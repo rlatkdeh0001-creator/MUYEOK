@@ -134,6 +134,36 @@ batchTrip.AdvanceTime(12);
 Require(batchTrip.Day == 12 && batchTrip.CityId == "eisenburg" && batchTrip.LastSeen["tiel"].Day == 4,
     "Large time steps must record the middle city on its pass-through day");
 Console.WriteLine("PASS 06 Shortest route: Kornfeld → Tiel → Eisenburg (10 days); Tiel prices recorded on day 4 without stopping.");
+var forward = new Simulation(rules, "kornfeld");
+Require(forward.BeginTravel("eisenburg"), "Forward reroute setup failed");
+forward.AdvanceTime(2);
+Require(forward.PreviewReroute("tiel")?.TotalDays == 2 && forward.ChangeDestination("tiel"), "Remaining leg to Tiel should take two days");
+forward.AdvanceTime(1.5);
+Require(forward.Destination == "tiel", "Rerouted trip arrived early");
+forward.AdvanceTime(0.5);
+Require(forward.Day == 4 && forward.CityId == "tiel" && forward.Destination is null, "Forward reroute must arrive on day 4");
+
+var reverse = new Simulation(rules, "kornfeld");
+Require(reverse.BeginTravel("eisenburg"), "Reverse reroute setup failed");
+reverse.AdvanceTime(6);
+Require(reverse.PreviewReroute("tiel")?.TotalDays is double reverseDays && Math.Abs(reverseDays - 2) < 1e-9 &&
+    reverse.ChangeDestination("tiel"), "Backtracking from the second leg should take two days");
+reverse.AdvanceTime(1.5);
+Require(reverse.Destination == "tiel" && reverse.LastSeen["tiel"].Day == 4, "Backtracking must not teleport or record prices early");
+reverse.AdvanceTime(0.5);
+Require(reverse.Day == 8 && reverse.CityId == "tiel" && reverse.Destination is null && reverse.LastSeen["tiel"].Day == 8,
+    "Backtracking must arrive on day 8 and refresh Tiel prices");
+
+var fractional = new Simulation(rules, "kornfeld");
+Require(fractional.BeginTravel("eisenburg"), "Fractional reroute setup failed");
+fractional.AdvanceTime(1.25);
+Require(fractional.ChangeDestination("kornfeld"), "Could not turn back to the origin");
+fractional.AdvanceTime(0.5);
+Require(fractional.PreviewReroute("eisenburg")?.TotalDays == 9.25 && fractional.ChangeDestination("eisenburg"),
+    "A second reroute must preserve the fractional position after reversing");
+fractional.AdvanceTime(9.25);
+Require(fractional.Day == 11 && fractional.CityId == "eisenburg", "Repeated fractional reroute arrival is incorrect");
+Console.WriteLine("PASS 07 Mid-route reroute: forward to Tiel on day 4, turn back on day 6 and arrive day 8; repeated fractional rerouting preserves position.");
 return 0;
 
 static void Require(bool condition, string message)

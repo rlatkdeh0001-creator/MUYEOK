@@ -16,7 +16,7 @@ func _play() -> void:
 	if not direct.has("tiel") or direct.has("eisenburg"):
 		_fail("Direct buttons do not match Kornfeld's neighbors")
 		return
-	_click(ui.get("_time_buttons")[60])
+	_key(KEY_F9)
 	_key(KEY_M)
 	await process_frame
 	var map: Control = ui.get("_map")

@@ -18,7 +18,7 @@ public sealed class Simulation
     private readonly RoutePlanner _routes;
     private double _journeyStart;
     private int _legIndex;
-    private int _legEndOffset;
+    private double _legEndOffset;
     private readonly Dictionary<string, MarketMemory> _memory = new();
     private readonly HashSet<string> _foodClasses;
 
@@ -37,11 +37,13 @@ public sealed class Simulation
     public Balance Rules { get; }
     public Market Market { get; }
     public string CityId { get; private set; }
-    public Journey? ActiveJourney { get; private set; }
+    public TravelPlan? ActiveJourney { get; private set; }
     public string? Destination => ActiveJourney?.Destination;
     public int LegIndex => _legIndex;
-    public int LegDaysElapsed => ActiveJourney is { } journey
-        ? journey.Legs[_legIndex].Days - (int)Math.Ceiling(_journeyStart + _legEndOffset - _timeDays) : 0;
+    public double LegDaysElapsed => ActiveJourney is { } journey
+        ? Math.Clamp(journey.Legs[_legIndex].Days - (_journeyStart + _legEndOffset - _timeDays), 0, journey.Legs[_legIndex].Days) : 0;
+    public double RemainingDays => ActiveJourney is { } active
+        ? Math.Max(0, (_journeyStart + active.TotalDays) - _timeDays) : 0;
     public int TravelDaysLeft { get; private set; }
     public int Day { get; private set; }
     public decimal Cash { get; private set; }
@@ -65,12 +67,45 @@ public sealed class Simulation
     {
         if (ActiveJourney is not null || journey is null) return false;
         RememberCity();
+        SetPlan(new TravelPlan(Array.AsReadOnly(journey.Legs.Select(leg => new TravelLeg(leg)).ToArray())));
+        return true;
+    }
+
+    public TravelPlan? PreviewReroute(string city)
+    {
+        if (ActiveJourney is not { } active) return null;
+        var leg = active.Legs[_legIndex];
+        // Distance from A in game days is p × road duration, including any earlier reroute.
+        var fromA = leg.StartOffset + LegDaysElapsed;
+        var goingForward = Via(new TravelLeg(leg.Road, fromA), city);
+        var goingBack = Via(new TravelLeg(new Route(leg.B, leg.A, leg.Road.Days), leg.Road.Days - fromA), city);
+        return goingForward is not null && (goingBack is null || goingForward.TotalDays <= goingBack.TotalDays)
+            ? goingForward : goingBack;
+    }
+
+    private TravelPlan? Via(TravelLeg first, string city)
+    {
+        if (first.B == city) return new TravelPlan(Array.AsReadOnly(new[] { first }));
+        var rest = _routes.Find(first.B, city);
+        if (rest is null) return null;
+        return new TravelPlan(Array.AsReadOnly(rest.Legs.Select(leg => new TravelLeg(leg)).Prepend(first).ToArray()));
+    }
+
+    public bool ChangeDestination(string city)
+    {
+        if (city == Destination || PreviewReroute(city) is not { } plan) return false;
+        SetPlan(plan);
+        AdvanceTime(0); // If the traveler is already at the new endpoint, arrive now.
+        return true;
+    }
+
+    private void SetPlan(TravelPlan journey)
+    {
         ActiveJourney = journey;
         _journeyStart = _timeDays;
         _legIndex = 0;
         _legEndOffset = journey.Legs[0].Days;
-        TravelDaysLeft = journey.TotalDays;
-        return true;
+        TravelDaysLeft = (int)Math.Ceiling(journey.TotalDays);
     }
 
     public void AdvanceDay() => AdvanceTime(1);
@@ -108,8 +143,7 @@ public sealed class Simulation
                     _legEndOffset += journey.Legs[_legIndex].Days;
             }
         }
-        TravelDaysLeft = ActiveJourney is { } active
-            ? (int)Math.Ceiling(_journeyStart + active.TotalDays - _timeDays) : 0;
+        TravelDaysLeft = (int)Math.Ceiling(RemainingDays);
         return passedCity || previousDay != Day || previousTravelDays != TravelDaysLeft;
     }
 

@@ -6,6 +6,20 @@ public sealed record Journey(IReadOnlyList<Route> Legs)
     public string Destination => Legs[^1].B;
 }
 
+public sealed record TravelLeg(Route Road, double StartOffset = 0)
+{
+    public string A => Road.A;
+    public string B => Road.B;
+    public double Days => Road.Days - StartOffset;
+    public double StartFraction => StartOffset / Road.Days;
+}
+
+public sealed record TravelPlan(IReadOnlyList<TravelLeg> Legs)
+{
+    public double TotalDays { get; } = Legs.Sum(leg => leg.Days);
+    public string Destination => Legs[^1].B;
+}
+
 internal sealed class RoutePlanner
 {
     private readonly Dictionary<string, List<Route>> _outgoing;

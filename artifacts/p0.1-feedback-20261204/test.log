@@ -4,3 +4,4 @@ PASS 03 Food loss: away sale blocked per lot; same-city exception and eligible-l
 PASS 04 Expiration: day 59 tradable; day 60 blocked; fresh mixed cargo tradable.
 PASS 05 City listings: all city/item pairs match JSON; unlisted orders and price memory excluded.
 PASS 06 Shortest route: Kornfeld → Tiel → Eisenburg (10 days); Tiel prices recorded on day 4 without stopping.
+PASS 07 Mid-route reroute: forward to Tiel on day 4, turn back on day 6 and arrive day 8; repeated fractional rerouting preserves position.

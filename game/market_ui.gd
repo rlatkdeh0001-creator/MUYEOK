@@ -30,6 +30,7 @@ var _map: RouteMap
 func _ready() -> void:
 	_build()
 	_map = RouteMap.new()
+	_map.preview_route = func(city: String) -> String: return bridge.call("RoutePreview", city)
 	add_child(_map)
 	_map.travel_requested.connect(_travel_to)
 	_map.visibility_changed.connect(func() -> void: _market_layout.visible = not _map.visible)
@@ -40,7 +41,10 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode == KEY_M:
+	if event.keycode == KEY_F9:
+		bridge.call("SetSpeed", 60)
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_M:
 		if _map.visible:
 			_map.close_map()
 		else:
@@ -75,7 +79,7 @@ func _build() -> void:
 	var top := _row(body, 8)
 	_heading = _label(top, "", 34)
 	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for speed in [0, 1, 10, 60]:
+	for speed in [0, 1, 3, 5]:
 		var text := "일시정지" if speed == 0 else "×%d" % speed
 		var button := _button(top, text, 84, 38)
 		button.pressed.connect(func() -> void: bridge.call("SetSpeed", speed))

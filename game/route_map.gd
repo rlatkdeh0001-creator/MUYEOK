@@ -11,6 +11,7 @@ const BUTTON_SIZE := Vector2(160, 40)
 const INK := Color("e9efec")
 const ACCENT := Color("afd7a5")
 const JOURNEY_COLOR := Color("edce8c")
+var preview_route: Callable
 var _state: Dictionary = {}
 var _cities: Dictionary = {}
 var _spans: Array[Label] = []
@@ -65,6 +66,7 @@ func update_state(state: Dictionary) -> void:
 			button.size = BUTTON_SIZE
 			button.add_theme_font_size_override("font_size", 17)
 			button.pressed.connect(_choose.bind(city.id))
+			button.mouse_entered.connect(_refresh_hover.bind(button, city.id))
 			_canvas.add_child(button)
 			_cities[city.id] = button
 		for road: Dictionary in _state.roads:
@@ -84,19 +86,28 @@ func update_state(state: Dictionary) -> void:
 			tag = "목적 · "
 		button.text = tag + city.city
 		button.add_theme_color_override("font_color", ACCENT if current or destination else INK)
-		var observed: String = city.age if city.prices == "—" else "%s\n%s" % [city.age, city.prices]
-		var route: String = _state.previews.get(city.id, "")
-		if destination:
-			route = _state.journey_text
-		button.tooltip_text = observed if route.is_empty() else "%s\n%s" % [route, observed]
+		_set_tooltip(button, city, _state.previews.get(city.id, ""))
 	_refresh_status()
 	_layout_map()
 
 
+func _set_tooltip(button: Button, city: Dictionary, route: String) -> void:
+	var observed: String = city.age if city.prices == "—" else "%s\n%s" % [city.age, city.prices]
+	button.tooltip_text = observed if route.is_empty() else "%s\n%s" % [route, observed]
+
+
+func _refresh_hover(button: Button, id: String) -> void:
+	if not preview_route.is_valid(): return
+	for city: Dictionary in _state.memory:
+		if city.id == id:
+			_set_tooltip(button, city, preview_route.call(id))
+			return
+
+
 func _choose(city: String) -> void:
-	if _state.traveling:
-		_feedback = "이동 중에는 목적지를 바꿀 수 없습니다."
-	elif city == _state.city_id:
+	if _state.traveling and city == _state.destination:
+		_feedback = "현재 목적지입니다."
+	elif not _state.traveling and city == _state.city_id:
 		_feedback = "이미 이 도시에 있습니다."
 	elif _state.previews.has(city):
 		_feedback = ""
@@ -110,7 +121,7 @@ func _choose(city: String) -> void:
 func _refresh_status() -> void:
 	_status.text = _state.place
 	if _state.traveling:
-		_status.text = "%s  |  %d일 남음" % [_state.journey_text, _state.travel_days_left]
+		_status.text = "%s  |  %s일 남음" % [_state.journey_text, _state.remaining_text]
 	if not _feedback.is_empty():
 		_status.text += "    |    " + _feedback
 
@@ -141,12 +152,11 @@ func _draw_map() -> void:
 	var legs: Array = _state.journey_legs
 	for i in legs.size():
 		var leg: Dictionary = legs[i]
-		var a := _point(leg.a)
 		var b := _point(leg.b)
+		var a := _point(leg.a).lerp(b, leg.start)
 		_canvas.draw_line(a, b, ACCENT if i < _state.leg_index else JOURNEY_COLOR, 5, true)
 		if i == _state.leg_index:
-			var progress := float(_state.leg_days_elapsed) / float(leg.days)
-			var marker := a.lerp(b, progress)
+			var marker := a.lerp(b, _state.leg_progress)
 			_canvas.draw_line(a, marker, ACCENT, 5, true)
 			_canvas.draw_circle(marker, 9, JOURNEY_COLOR, true, -1, true)
 
