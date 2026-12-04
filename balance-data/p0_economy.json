@@ -20,7 +20,11 @@
     "target_days": 30,
     "target_formula": "target = target_days * max(prod_per_day, cons_per_day)",
     "background_trade_rate": 0.08,
-    "background_trade_note": "매일 stock += prod - cons + (target - stock) * rate. 보이지 않는 NPC 상인들의 유통을 흉내 낸다"
+    "background_trade_note": "매일 stock += prod - cons + (target - stock) * rate. 보이지 않는 NPC 상인들의 유통을 흉내 낸다",
+    "elasticity_by_class": {
+      "식료품": 0.3
+    },
+    "elasticity_by_class_note": "분류별 탄력도 덮어쓰기. 식료품은 이익이 낮아야 한다 (사용자 피드백 2026-12-04: 곡물 수익률이 너무 높다). 0.8이면 약 97%, 0.3이면 약 29%"
   },
   "goods": {
     "grain": {
@@ -79,7 +83,6 @@
         "grain": 10,
         "salt": 4,
         "beer": 8,
-        "iron": 3,
         "cloth": 4,
         "monster": 2
       }
@@ -95,8 +98,7 @@
         "grain": 3,
         "beer": 2,
         "salt": 3,
-        "iron": 3,
-        "cloth": 2
+        "iron": 3
       }
     },
     "eisenburg": {
@@ -109,7 +111,6 @@
         "grain": 5,
         "beer": 4,
         "cloth": 3,
-        "salt": 2,
         "iron": 1
       }
     },
@@ -121,8 +122,6 @@
       },
       "cons": {
         "grain": 4,
-        "beer": 2,
-        "iron": 3,
         "cloth": 2,
         "salt": 1
       }
@@ -134,11 +133,8 @@
         "monster": 3
       },
       "cons": {
-        "grain": 3,
         "beer": 3,
-        "iron": 4,
-        "cloth": 3,
-        "salt": 2
+        "iron": 4
       }
     }
   },
@@ -188,5 +184,6 @@
   "freshness": {
     "note": "초안. 가치 = 기준 가치 × 신선도 계수. 유통기한이 지나면 팔 수 없거나 헐값이 된다 (docs/design/ECONOMY.md 3.2)",
     "curve": "미정"
-  }
+  },
+  "cities_note": "도시마다 거래 품목을 다르게 한다 (사용자 피드백 2026-12-04: 모든 도시에 다 있는 건 별로다). prod나 cons에 있는 품목만 그 도시 시장에 나온다"
 }

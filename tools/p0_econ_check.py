@@ -18,8 +18,15 @@ pm, goods, cities = data["price_model"], data["goods"], data["cities"]
 E, LO, HI, TD, R = pm["elasticity"], pm["min_ratio"], pm["max_ratio"], pm["target_days"], pm["background_trade_rate"]
 
 
-def price(base, target, stock):
-    ratio = (target / max(stock, 1.0)) ** E
+EBC = pm.get("elasticity_by_class", {})
+
+
+def elasticity_of(g):
+    return EBC.get(goods[g].get("class"), E)
+
+
+def price(base, target, stock, e=None):
+    ratio = (target / max(stock, 1.0)) ** (E if e is None else e)
     return base * min(max(ratio, LO), HI)
 
 
@@ -46,7 +53,7 @@ print("\n[2] 안정 상태 가격 (1년 계산 후)")
 prices = {}
 for (cid, g), m in market.items():
     base = goods[g]["base"]
-    prices[(cid, g)] = price(base, m["target"], m["stock"])
+    prices[(cid, g)] = price(base, m["target"], m["stock"], elasticity_of(g))
     print(f"  {cities[cid]['ko']:7} {goods[g]['ko']:6} 가격 {prices[(cid, g)]:6.1f} (기준가의 {prices[(cid, g)] / base:.2f}배)")
 
 # 3) 교역로 순위
@@ -68,9 +75,9 @@ for r in sorted(rows, reverse=True)[:10]:
 # 4) 플레이어가 사들였을 때의 가격 영향
 print("\n[4] 생산지에서 한 번에 사들였을 때 가격 상승")
 m = market[("kornfeld", "grain")]
-p0 = price(goods["grain"]["base"], m["target"], m["stock"])
+p0 = price(goods["grain"]["base"], m["target"], m["stock"], elasticity_of("grain"))
 for q in (20, 50, 200):
-    p1 = price(goods["grain"]["base"], m["target"], m["stock"] - q)
+    p1 = price(goods["grain"]["base"], m["target"], m["stock"] - q, elasticity_of("grain"))
     print(f"  코른펠트 곡물 {q}개 구매 -> +{(p1 / p0 - 1) * 100:.0f}%")
 
 # 5) 식료품 규칙 (ECONOMY.md 3.2): 손해가 나는 값에는 팔지 않고 다음 마을로 간다.
@@ -86,7 +93,7 @@ for g in food:
         outlets = [b for b in cities if b != a and (b, g) in prices and prices[(b, g)] >= buy]
         # 스트레스: 생산지 재고가 절반일 때(값이 오른 상태에서 샀을 때)도 평상시 소비지 중 팔 곳이 남는가
         m = market[(a, g)]
-        buy_hi = price(goods[g]["base"], m["target"], m["stock"] * 0.5)
+        buy_hi = price(goods[g]["base"], m["target"], m["stock"] * 0.5, elasticity_of(g))
         outlets_hi = [b for b in cities if b != a and (b, g) in prices and prices[(b, g)] >= buy_hi]
         if not outlets or not outlets_hi:
             ok = False
