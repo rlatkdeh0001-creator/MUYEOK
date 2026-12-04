@@ -22,7 +22,8 @@
       "de": "Korn",
       "category": 1,
       "class": "식료품",
-      "base": 10
+      "base": 10,
+      "shelf_life_days": 180
     },
     "salt": {
       "ko": "소금",
@@ -36,7 +37,8 @@
       "de": "Bier",
       "category": 2,
       "class": "주류",
-      "base": 22
+      "base": 22,
+      "shelf_life_days": 60
     },
     "iron": {
       "ko": "철물",
@@ -176,5 +178,9 @@
       "식료품"
     ],
     "note": "산 마을에 되파는 경우가 아니면 손해를 보지 않는다 (docs/design/ECONOMY.md 3.2)"
+  },
+  "freshness": {
+    "note": "초안. 가치 = 기준 가치 × 신선도 계수. 유통기한이 지나면 팔 수 없거나 헐값이 된다 (docs/design/ECONOMY.md 3.2)",
+    "curve": "미정"
   }
 }

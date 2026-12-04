@@ -5,7 +5,7 @@
 
 - **[개발 현황 및 인계](HANDOFF.md)**: 실행 상태의 기준이다. 지금 무엇을 하고 있고 다음에 무엇을 할지 적는다.
 - **[게임 기획서 GDD](design/GDD.md)**: 컨셉, 핵심 재미, 설계 원칙, 시스템 목록
-  - [공통 세계관](design/WORLD.md) · [마물 바이블](design/MONSTERS.md) · [품목 분류](design/GOODS.md) · [경제와 교역](design/ECONOMY.md) · [번영과 전쟁 사이클](design/WAR_CYCLE.md) · [이동과 시간](design/TRAVEL.md)
+  - [공통 세계관](design/WORLD.md) · [마물 바이블](design/MONSTERS.md) · [품목 분류](design/GOODS.md) · [경제와 교역](design/ECONOMY.md) · [번영과 전쟁 사이클](design/WAR_CYCLE.md) · [투자권과 호감도](design/INVEST_FAVOR.md) · [이동과 시간](design/TRAVEL.md)
   - [성장 (행상인 → 거물, 후계, 스킬)](design/GROWTH.md) · [거물과 정치](design/TYCOON.md) · [라이벌과 엔딩](design/RIVALS.md) · [해외 교역](design/FOREIGN.md) · [기술](design/TECH.md)
 - **[개발 순서 및 QA](production/ROADMAP_QA.md)** · **[의사결정](production/DECISIONS.md)** · [백로그](BACKLOG.md)
 - **[AI 협업과 GitHub 사용 지침](../AGENTS.md)** · [실수 기록](../mistake.md) · [문서 양식](templates/)
