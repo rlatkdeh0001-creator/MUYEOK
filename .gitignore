@@ -1,0 +1,13 @@
+# Godot
+.godot/
+*.import
+*.uid
+export_presets.cfg
+# .NET
+.mono/
+bin/
+obj/
+*.user
+# OS
+Thumbs.db
+.DS_Store
