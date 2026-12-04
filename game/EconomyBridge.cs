@@ -79,7 +79,7 @@ public partial class EconomyBridge : Node
             var expired = _sim.ExpiredCount(id);
             var expiry = expires is int d ? $"{d}일" : "—";
             if (expired > 0) expiry = _sim.FreshDaysLeft(id) is int fresh ? $"{fresh}일 / 만료 {expired}" : $"만료 {expired}개";
-            goods.Add(new GDict { ["id"] = id, ["name"] = good.Name, ["class"] = $"{good.Category} · {good.Class}",
+            goods.Add(new GDict { ["id"] = id, ["name"] = good.Name, ["listed"] = listing, ["class"] = $"{good.Category} · {good.Class}",
                 ["stock"] = listing ? $"{_sim.Market.Stock(_sim.CityId, id):F1}" : "—",
                 ["price"] = listing ? $"{_sim.Market.Price(_sim.CityId, id):F2}" : "—",
                 ["quantity"] = quantity, ["cost"] = quantity > 0 ? $"{_sim.AverageCost(id):F2}" : "—",
@@ -92,19 +92,23 @@ public partial class EconomyBridge : Node
         var memory = new GArray();
         foreach (var (id, city) in rules.Cities)
         {
-            if (local && id == _sim.CityId) continue;
+            // Include the current city for the map; the market UI filters it out.
             memory.Add(_sim.LastSeen.TryGetValue(id, out var last)
-                ? new GDict { ["city"] = city.Name, ["age"] = $"마지막으로 본 값 ({_sim.Day - last.Day}일 전)",
+                ? new GDict { ["id"] = id, ["city"] = city.Name, ["age"] = $"마지막으로 본 값 ({_sim.Day - last.Day}일 전)",
                     ["prices"] = string.Join(" · ", last.Prices.Select(p => $"{rules.Goods[p.Key].Name} {p.Value:F2}")) }
-                : new GDict { ["city"] = city.Name, ["age"] = "미방문", ["prices"] = "—" });
+                : new GDict { ["id"] = id, ["city"] = city.Name, ["age"] = "미방문", ["prices"] = "—" });
         }
+        var roads = new GArray();
+        foreach (var route in rules.Routes)
+            roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["days"] = route.Days });
         var monthDays = rules.Time.GameDaysPerMonth;
         var monthIndex = _sim.Day / monthDays;
         return new GDict { ["city_id"] = _sim.CityId, ["place"] = local ? CityName(_sim.CityId) : $"{CityName(_sim.CityId)} → {CityName(_sim.Destination!)} 이동 중 · { _sim.TravelDaysLeft}일 남음",
             ["day"] = _sim.Day, ["date"] = $"{monthIndex / 12 + 1}년 {monthIndex % 12 + 1}월 {_sim.Day % monthDays + 1}일",
             ["cash"] = (double)_sim.Cash, ["cash_text"] = $"{_sim.Cash:F2}", ["cargo"] = _sim.CargoCount,
             ["capacity"] = rules.Player.CargoCapacity, ["speed"] = _speed, ["traveling"] = !local,
-            ["goods"] = goods, ["routes"] = routes, ["memory"] = memory, ["log"] = string.Join("\n", _notes) };
+            ["goods"] = goods, ["routes"] = routes, ["memory"] = memory, ["roads"] = roads,
+            ["destination"] = _sim.Destination ?? "", ["travel_days_left"] = _sim.TravelDaysLeft, ["log"] = string.Join("\n", _notes) };
     }
 
     private string CityName(string id) => _sim.Rules.Cities[id].Name;

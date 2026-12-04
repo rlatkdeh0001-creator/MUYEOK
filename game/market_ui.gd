@@ -5,6 +5,7 @@ const MUTED := Color("a8bcb8")
 const ACCENT := Color("afd7a5")
 const BUY := true
 const SELL := false
+const RouteMap = preload("res://route_map.gd")
 
 @onready var bridge: Node = $EconomyBridge
 var selected := "grain"
@@ -22,12 +23,40 @@ var _good_buttons: Dictionary = {}
 var _order_buttons: Dictionary = {}
 var _move_buttons: Dictionary = {}
 var _market_cells: Dictionary = {}
+var _market_layout: MarginContainer
+var _map: RouteMap
 
 
 func _ready() -> void:
 	_build()
+	_map = RouteMap.new()
+	add_child(_map)
+	_map.travel_requested.connect(_travel_to)
+	_map.visibility_changed.connect(func() -> void: _market_layout.visible = not _map.visible)
 	bridge.connect("Changed", _refresh)
 	_refresh()
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_M:
+		if _map.visible:
+			_map.close_map()
+		else:
+			_map.show()
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_ESCAPE and _map.visible:
+		_map.close_map()
+		get_viewport().set_input_as_handled()
+
+
+func _map_show() -> void:
+	_map.show()
+
+
+func _travel_to(city: String) -> void:
+	bridge.call("TravelTo", city)
 
 
 func _build() -> void:
@@ -40,8 +69,9 @@ func _build() -> void:
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 28 if side in ["left", "right"] else 20)
 	add_child(margin)
+	_market_layout = margin
 	var body := _column(margin, 12)
-	_label(body, "MUYEOK  /  P0 경제 시뮬레이터", 16, ACCENT)
+	_label(body, "MUYEOK  /  P0.1 경제 시뮬레이터", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 34)
 	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -50,6 +80,7 @@ func _build() -> void:
 		var button := _button(top, text, 84, 38)
 		button.pressed.connect(func() -> void: bridge.call("SetSpeed", speed))
 		_time_buttons[speed] = button
+	_button(top, "지도 [M]", 96, 38).pressed.connect(_map_show)
 	_summary = _label(body, "", 19, MUTED)
 
 	var main := _row(body, 14)
@@ -62,7 +93,7 @@ func _build() -> void:
 	_grid.add_theme_constant_override("h_separation", 9)
 	_grid.add_theme_constant_override("v_separation", 4)
 	board.add_child(_grid)
-	var widths := [126, 108, 72, 78, 61, 94, 93]
+	var widths := [126, 94, 51, 146, 46, 91, 98]
 	var headers := ["품목", "분류", "재고", "시세", "보유", "평균 매입가", "유통기한"]
 	for i in headers.size():
 		_label(_grid, headers[i], 15, MUTED).custom_minimum_size.x = widths[i]
@@ -109,6 +140,7 @@ func _refresh() -> void:
 		_state.date, _state.cash_text, _state.cargo, _state.capacity]
 	for speed in _time_buttons:
 		_time_buttons[speed].disabled = speed == _state.speed
+	var available: Array[String] = []
 	for good: Dictionary in _state.goods:
 		var id: String = good.id
 		if not _market_cells.has(id):
@@ -119,9 +151,19 @@ func _refresh() -> void:
 			for i in 6:
 				cells.append(_label(_grid, "", 16))
 			_market_cells[id] = cells
-		var values := [good["class"], good.stock, good.price, str(good.quantity), good.cost, good.expiry]
+		var shown: bool = good.listed or good.quantity > 0
+		_good_buttons[id].visible = shown
+		if shown:
+			available.append(id)
+		var price: String = good.price
+		if not good.listed and good.quantity > 0 and not _state.traveling:
+			price = "이 도시에서는 거래 불가"
+		var values := [good["class"], good.stock, price, str(good.quantity), good.cost, good.expiry]
 		for i in values.size():
+			_market_cells[id][i].visible = shown
 			_market_cells[id][i].text = values[i]
+	if selected not in available:
+		selected = available[0] if not available.is_empty() else ""
 	_select(selected)
 
 	var route_ids: Array[String] = []
@@ -130,7 +172,7 @@ func _refresh() -> void:
 		route_ids.append(id)
 		if not _move_buttons.has(id):
 			var button := _button(_routes, "%s · %d일" % [route.name, route.days], 147, 36)
-			button.pressed.connect(func() -> void: bridge.call("TravelTo", id))
+			button.pressed.connect(_travel_to.bind(id))
 			_move_buttons[id] = button
 	for id in _move_buttons.keys():
 		if id not in route_ids:
@@ -143,11 +185,14 @@ func _refresh() -> void:
 		_memory.remove_child(child)
 		child.queue_free()
 	for entry: Dictionary in _state.memory:
+		if not _state.traveling and entry.id == _state.city_id:
+			continue
 		var line := "%s  ·  %s" % [entry.city, entry.age]
 		if entry.prices != "—":
 			line += "  |  " + entry.prices
 		_label(_memory, line, 14, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ledger.text = _state.log
+	_map.update_state(_state)
 
 
 func _select(id: String) -> void:
@@ -158,6 +203,8 @@ func _select(id: String) -> void:
 		if good.id == selected:
 			_detail.text = "%s   |   시세 %s   |   보유 %d개" % [good.name, good.price, good.quantity]
 			break
+	if selected.is_empty():
+		_detail.text = "거래할 시장이 없습니다."
 	var reasons := PackedStringArray()
 	for buy in [BUY, SELL]:
 		for qty in [1, 10, 0]:

@@ -2,12 +2,13 @@ namespace Muyeok.Core;
 
 public sealed class Market
 {
-    private sealed class Listing(int prod, int cons, double target, double basePrice)
+    private sealed class Listing(int prod, int cons, double target, double basePrice, double elasticity)
     {
         public double Stock = target;
         public readonly double Target = target;
         public readonly double NetProduction = prod - cons;
         public readonly double BasePrice = basePrice;
+        public readonly double Elasticity = elasticity;
     }
 
     private readonly PriceRules _rules;
@@ -22,7 +23,8 @@ public sealed class Market
             var prod = city.Prod.GetValueOrDefault(goodId);
             var cons = city.Cons.GetValueOrDefault(goodId);
             if (prod != 0 || cons != 0)
-                _listings.Add((cityId, goodId), new Listing(prod, cons, _rules.TargetDays * Math.Max(prod, cons), good.Base));
+                _listings.Add((cityId, goodId), new Listing(prod, cons, _rules.TargetDays * Math.Max(prod, cons),
+                    good.Base, _rules.ForClass(good.Class)));
         }
         for (var day = 0; day < _rules.WarmupDays; day++)
             AdvanceDay();
@@ -47,7 +49,7 @@ public sealed class Market
     internal double PriceAt(string city, string good, double stock)
     {
         var listing = _listings[(city, good)];
-        var ratio = Math.Pow(listing.Target / Math.Max(stock, 1.0), _rules.Elasticity);
+        var ratio = Math.Pow(listing.Target / Math.Max(stock, 1.0), listing.Elasticity);
         return listing.BasePrice * Math.Clamp(ratio, _rules.MinRatio, _rules.MaxRatio);
     }
 

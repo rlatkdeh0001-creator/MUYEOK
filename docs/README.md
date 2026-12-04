@@ -12,6 +12,8 @@
 
 - **[P0 경제 시뮬레이터 실행 및 검증 결과](../artifacts/p0-econ-sim-20261204/RESULT.md)**
 
+- **[P0.1 피드백 반영 실행·검증 결과](../artifacts/p0.1-feedback-20261204/RESULT.md)**
+
 ## 예정
 - 캐릭터 바이블 (주요 NPC, 라이벌 상단주): 라이벌 성향이 정해지면 만든다
 - 디렉터 대시보드 (GitHub Issues/Projects 연동): 구현 단계에 들어가면 만든다

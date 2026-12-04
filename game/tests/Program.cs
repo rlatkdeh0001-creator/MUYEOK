@@ -11,12 +11,12 @@ if (args.Length != 1)
 var root = args[0];
 var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204b", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
-if (expected.Count != 27 || market.Count != expected.Count)
-    throw new Exception($"Expected 27 reference listings, got {expected.Count} reference and {market.Count} market listings");
+if (expected.Count != 19 || market.Count != expected.Count)
+    throw new Exception($"Expected 19 reference listings, got {expected.Count} reference and {market.Count} market listings");
 
 foreach (Match row in expected)
 {
@@ -38,14 +38,14 @@ Require(purchase == quote && purchase.Units == 200 && bulk.Quantity("grain") == 
     bulk.Cash == 10_000m - purchase.Total, "200-grain quote and purchase disagree");
 var after = bulk.Market.Price("kornfeld", "grain");
 var change = (after / before - 1) * 100;
-if (Math.Round(change, MidpointRounding.AwayFromZero) != 22)
-    throw new Exception($"Kornfeld grain: expected +22% rounded as in reference [4], got {change:F4}%");
+if (Math.Round(change, MidpointRounding.AwayFromZero) != 8)
+    throw new Exception($"Kornfeld grain: expected +8% rounded as in reference [4], got {change:F4}%");
 var singles = new Simulation(rules with { Player = new PlayerRules(10_000m, 200) }, "kornfeld");
 decimal singleTotal = 0;
 for (var i = 0; i < 200; i++) singleTotal += singles.Trade("grain", true, 1).Total;
 Require(singleTotal == purchase.Total && purchase.Average > (decimal)before && purchase.Average < (decimal)after,
     "Bulk price must equal sequential individual fills");
-Console.WriteLine($"PASS 02 Market impact: buying 200 Kornfeld grain changes price by +{change:F2}% (+22% rounded).");
+Console.WriteLine($"PASS 02 Market impact: buying 200 Kornfeld grain changes price by +{change:F2}% (+8% rounded).");
 
 var local = new Simulation(rules, "tiel");
 var localBuy = local.Trade("grain", true, 1);
@@ -85,6 +85,23 @@ Require(expiry.DaysLeft("beer") == 0 && expiry.Trade("beer", false, 1).Failure =
 Require(expiry.Trade("beer", true, 1).Units == 1 && expiry.Trade("beer", false, 0).Units == 1 &&
     expiry.Quantity("beer") == 1 && expiry.DaysLeft("beer") == 0, "Fresh lot must still sell alongside expired cargo");
 Console.WriteLine($"PASS 04 Expiration: day {lifetime - 1} tradable; day {lifetime} blocked; fresh mixed cargo tradable.");
+foreach (var (cityId, city) in rules.Cities)
+{
+    var listed = city.Prod.Keys.Union(city.Cons.Keys).ToHashSet();
+    var localMarket = new Simulation(rules, cityId);
+    foreach (var good in rules.Goods.Keys)
+    {
+        Require(market.HasListing(cityId, good) == listed.Contains(good), $"Unexpected listing status for {cityId}/{good}");
+        if (!listed.Contains(good))
+        {
+            Require(localMarket.Quote(good, true, 1).Failure == TradeFailure.NoListing, $"Unlisted buy: {cityId}/{good}");
+            Require(localMarket.Quote(good, false, 1).Failure == TradeFailure.NoListing, $"Unlisted sell: {cityId}/{good}");
+            Require(!localMarket.LastSeen[cityId].Prices.ContainsKey(good), $"Unlisted memory: {cityId}/{good}");
+        }
+    }
+}
+Require(!market.HasListing("eisenburg", "salt"), "Eisenburg must not trade salt");
+Console.WriteLine("PASS 05 City listings: all city/item pairs match JSON; unlisted orders and price memory excluded.");
 return 0;
 
 static void Require(bool condition, string message)

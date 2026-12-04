@@ -1,0 +1,5 @@
+PASS 01 Stable prices: 19 listings within ±0.2 of reference [2].
+PASS 02 Market impact: buying 200 Kornfeld grain changes price by +7.86% (+8% rounded).
+PASS 03 Food loss: away sale blocked per lot; same-city exception and eligible-lot selection verified.
+PASS 04 Expiration: day 59 tradable; day 60 blocked; fresh mixed cargo tradable.
+PASS 05 City listings: all city/item pairs match JSON; unlisted orders and price memory excluded.
