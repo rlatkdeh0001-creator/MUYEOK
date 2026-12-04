@@ -11,7 +11,7 @@
 
 ## 다음 작업
 1. 미정 항목 결정: 전쟁 결과와 보상 범위(WAR_CYCLE), 식료품 손해 방지 방식 A/B(ECONOMY)
-2. P0 작업 지시서 작성 (`docs/templates/INSTRUCTION_TEMPLATE.md` 사용, 근거: `design/ECONOMY.md` 4장, `balance-data/p0_economy.json`) → 구현 봇이 생기면 넘긴다
+2. **P0 구현 진행 중**: 지시서 `docs/production/instructions/P0_ECONOMY_SIM_20261204.md` → 무역지피티 (브랜치 `feature/p0-economy`)
 
 ## 최근 완료
 - 품목 분류 체계(GOODS), 번영과 전쟁 사이클(WAR_CYCLE), 해외 교역(FOREIGN), 교역 스킬과 후계(GROWTH) 문서화
