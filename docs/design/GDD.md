@@ -44,4 +44,8 @@
 | [GROWTH.md](GROWTH.md) | 4단계 성장, 새끼 행상, 본부, 행정 보너스 |
 | [TYCOON.md](TYCOON.md) | 시세 조작, 왕실 정치, 국가 붕괴 |
 | [RIVALS.md](RIVALS.md) | 라이벌 AI, 난이도, 엔딩 |
+| [GOODS.md](GOODS.md) | 품목 분류, 유통기한, 전쟁 시 품목별 시세 방향 |
+| [WAR_CYCLE.md](WAR_CYCLE.md) | 평상시 → 전운 → 전쟁 → 전후 사이클 |
+| [INVEST_FAVOR.md](INVEST_FAVOR.md) | 투자권, 호감도, 적국 지원 적발 |
+| [FOREIGN.md](FOREIGN.md) | 관세, 신앙, 언어 |
 | [TECH.md](TECH.md) | 엔진, 언어 분담, 툴체인, 시간 저장 |
