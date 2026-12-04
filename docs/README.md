@@ -1,0 +1,15 @@
+# 디렉터 안내 (MUYEOK 문서 목차)
+
+> 모든 문서의 입구다. 문서를 새로 만들면 여기에 링크를 추가한다.
+> 이전 단일 기획서(v0.3)는 [`_old/기획서_v0.3.md`](_old/기획서_v0.3.md)에 보관했다. 현행 근거로 쓰지 않는다.
+
+- **[개발 현황 및 인계](HANDOFF.md)**: 실행 상태의 기준이다. 지금 무엇을 하고 있고 다음에 무엇을 할지 적는다.
+- **[게임 기획서 GDD](design/GDD.md)**: 컨셉, 핵심 재미, 설계 원칙, 시스템 목록
+  - [공통 세계관](design/WORLD.md) · [마물 바이블](design/MONSTERS.md) · [경제와 교역](design/ECONOMY.md) · [이동과 시간](design/TRAVEL.md)
+  - [성장 (행상인부터 거물까지)](design/GROWTH.md) · [거물과 정치](design/TYCOON.md) · [라이벌과 엔딩](design/RIVALS.md) · [기술](design/TECH.md)
+- **[개발 순서 및 QA](production/ROADMAP_QA.md)** · **[의사결정](production/DECISIONS.md)** · [백로그](BACKLOG.md)
+- **[AI 협업과 GitHub 사용 지침](../AGENTS.md)** · [실수 기록](../mistake.md) · [문서 양식](templates/)
+
+## 예정
+- 캐릭터 바이블 (주요 NPC, 라이벌 상단주): 라이벌 성향이 정해지면 만든다
+- 디렉터 대시보드 (GitHub Issues/Projects 연동): 구현 단계에 들어가면 만든다
