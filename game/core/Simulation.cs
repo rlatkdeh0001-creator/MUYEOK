@@ -15,7 +15,10 @@ public sealed class Simulation
     private sealed record Lot(string Good, string Origin, int Day, decimal Cost);
     private readonly List<Lot> _cargo = new();
     private double _timeDays;
-    private double _arrivalDay;
+    private readonly RoutePlanner _routes;
+    private double _journeyStart;
+    private int _legIndex;
+    private int _legEndOffset;
     private readonly Dictionary<string, MarketMemory> _memory = new();
     private readonly HashSet<string> _foodClasses;
 
@@ -23,6 +26,7 @@ public sealed class Simulation
     {
         if (!rules.Cities.ContainsKey(startCity)) throw new ArgumentException("Unknown starting city", nameof(startCity));
         Rules = rules;
+        _routes = new RoutePlanner(rules);
         _foodClasses = new(rules.FoodRule.Classes, StringComparer.Ordinal);
         Market = new Market(rules);
         CityId = startCity;
@@ -33,26 +37,39 @@ public sealed class Simulation
     public Balance Rules { get; }
     public Market Market { get; }
     public string CityId { get; private set; }
-    public string? Destination { get; private set; }
+    public Journey? ActiveJourney { get; private set; }
+    public string? Destination => ActiveJourney?.Destination;
+    public int LegIndex => _legIndex;
+    public int LegDaysElapsed => ActiveJourney is { } journey
+        ? journey.Legs[_legIndex].Days - (int)Math.Ceiling(_journeyStart + _legEndOffset - _timeDays) : 0;
     public int TravelDaysLeft { get; private set; }
     public int Day { get; private set; }
     public decimal Cash { get; private set; }
     public int CargoCount => _cargo.Count;
     public IReadOnlyDictionary<string, MarketMemory> LastSeen => _memory;
 
-    public IEnumerable<(string City, int Days)> Connections() => Rules.Routes
-        .Where(r => r.A == CityId || r.B == CityId)
-        .Select(r => (r.A == CityId ? r.B : r.A, r.Days));
+    public IEnumerable<(string City, int Days)> Connections() => _routes.Direct(CityId)
+        .Select(leg => (leg.B, leg.Days));
 
-    public bool BeginTravel(string city)
+    public Journey? FindRoute(string destination) => _routes.Find(CityId, destination);
+
+    public bool BeginTravel(string city) => StartJourney(FindRoute(city));
+
+    public bool BeginDirectTravel(string city)
     {
-        if (Destination is not null) return false;
-        var days = Connections().Where(r => r.City == city).Select(r => r.Days).FirstOrDefault();
-        if (days <= 0) return false;
+        var leg = _routes.Direct(CityId).FirstOrDefault(r => r.B == city);
+        return leg is not null && StartJourney(new Journey(Array.AsReadOnly(new[] { leg })));
+    }
+
+    private bool StartJourney(Journey? journey)
+    {
+        if (ActiveJourney is not null || journey is null) return false;
         RememberCity();
-        Destination = city;
-        _arrivalDay = _timeDays + days;
-        TravelDaysLeft = days;
+        ActiveJourney = journey;
+        _journeyStart = _timeDays;
+        _legIndex = 0;
+        _legEndOffset = journey.Legs[0].Days;
+        TravelDaysLeft = journey.TotalDays;
         return true;
     }
 
@@ -63,27 +80,43 @@ public sealed class Simulation
         _timeDays += days;
         var previousDay = Day;
         var previousTravelDays = TravelDaysLeft;
-        while (Day < (int)_timeDays)
+        var passedCity = false;
+        // Interleave market ticks and waypoints; an exact tie uses the newly updated market.
+        while (true)
         {
-            Market.AdvanceDay();
-            Day++;
-        }
-        if (Destination is not null)
-        {
-            TravelDaysLeft = Math.Max(0, (int)Math.Ceiling(_arrivalDay - _timeDays));
-            if (TravelDaysLeft == 0)
+            var nextDay = Day + 1;
+            var waypoint = ActiveJourney is null ? double.PositiveInfinity : _journeyStart + _legEndOffset;
+            if (Math.Min(nextDay, waypoint) > _timeDays) break;
+            if (nextDay <= waypoint)
             {
-                CityId = Destination;
-                Destination = null;
+                Market.AdvanceDay();
+                Day = nextDay;
+                if (ActiveJourney is null) RememberCity();
+            }
+            else if (ActiveJourney is { } journey)
+            {
+                var city = journey.Legs[_legIndex].B;
+                Remember(city);
+                passedCity = true;
+                _legIndex++;
+                if (_legIndex == journey.Legs.Count)
+                {
+                    CityId = city;
+                    ActiveJourney = null;
+                }
+                else
+                    _legEndOffset += journey.Legs[_legIndex].Days;
             }
         }
-        var changed = previousDay != Day || previousTravelDays != TravelDaysLeft;
-        if (changed && Destination is null) RememberCity();
-        return changed;
+        TravelDaysLeft = ActiveJourney is { } active
+            ? (int)Math.Ceiling(_journeyStart + active.TotalDays - _timeDays) : 0;
+        return passedCity || previousDay != Day || previousTravelDays != TravelDaysLeft;
     }
 
-    private void RememberCity() => _memory[CityId] = new MarketMemory(Day, Rules.Goods.Keys
-        .Where(g => Market.HasListing(CityId, g)).ToDictionary(g => g, g => Market.Price(CityId, g)));
+    private void RememberCity() => Remember(CityId);
+
+    private void Remember(string city) => _memory[city] = new MarketMemory(Day, Rules.Goods.Keys
+        .Where(g => Market.HasListing(city, g)).ToDictionary(g => g, g => Market.Price(city, g)));
 
     public int Quantity(string good) => _cargo.Count(lot => lot.Good == good);
     public decimal AverageCost(string good) => _cargo.Where(lot => lot.Good == good)

@@ -3,3 +3,4 @@ PASS 02 Market impact: buying 200 Kornfeld grain changes price by +7.86% (+8% ro
 PASS 03 Food loss: away sale blocked per lot; same-city exception and eligible-lot selection verified.
 PASS 04 Expiration: day 59 tradable; day 60 blocked; fresh mixed cargo tradable.
 PASS 05 City listings: all city/item pairs match JSON; unlisted orders and price memory excluded.
+PASS 06 Shortest route: Kornfeld → Tiel → Eisenburg (10 days); Tiel prices recorded on day 4 without stopping.

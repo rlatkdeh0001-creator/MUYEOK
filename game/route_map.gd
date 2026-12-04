@@ -10,6 +10,7 @@ const POSITIONS := {
 const BUTTON_SIZE := Vector2(160, 40)
 const INK := Color("e9efec")
 const ACCENT := Color("afd7a5")
+const JOURNEY_COLOR := Color("edce8c")
 var _state: Dictionary = {}
 var _cities: Dictionary = {}
 var _spans: Array[Label] = []
@@ -46,7 +47,7 @@ func _ready() -> void:
 	_canvas.resized.connect(_layout_map)
 	_canvas.draw.connect(_draw_map)
 	_status = _label(layout, "", 18, ACCENT)
-	_label(layout, "도시 클릭: 출발  ·  마우스 올리기: 마지막으로 본 시세", 15, INK)
+	_label(layout, "도시 클릭: 최단 경로로 출발  ·  마우스 올리기: 경로와 마지막 시세", 15, INK)
 	hide()
 
 
@@ -83,7 +84,11 @@ func update_state(state: Dictionary) -> void:
 			tag = "목적 · "
 		button.text = tag + city.city
 		button.add_theme_color_override("font_color", ACCENT if current or destination else INK)
-		button.tooltip_text = city.age if city.prices == "—" else "%s\n%s" % [city.age, city.prices]
+		var observed: String = city.age if city.prices == "—" else "%s\n%s" % [city.age, city.prices]
+		var route: String = _state.previews.get(city.id, "")
+		if destination:
+			route = _state.journey_text
+		button.tooltip_text = observed if route.is_empty() else "%s\n%s" % [route, observed]
 	_refresh_status()
 	_layout_map()
 
@@ -93,18 +98,19 @@ func _choose(city: String) -> void:
 		_feedback = "이동 중에는 목적지를 바꿀 수 없습니다."
 	elif city == _state.city_id:
 		_feedback = "이미 이 도시에 있습니다."
+	elif _state.previews.has(city):
+		_feedback = ""
+		travel_requested.emit(city)
+		return
 	else:
-		for route: Dictionary in _state.routes:
-			if route.id == city:
-				_feedback = ""
-				travel_requested.emit(city)
-				return
-		_feedback = "직접 연결된 길이 없음"
+		_feedback = "도달할 수 있는 길이 없음"
 	_refresh_status()
 
 
 func _refresh_status() -> void:
 	_status.text = _state.place
+	if _state.traveling:
+		_status.text = "%s  |  %d일 남음" % [_state.journey_text, _state.travel_days_left]
 	if not _feedback.is_empty():
 		_status.text += "    |    " + _feedback
 
@@ -130,16 +136,19 @@ func _draw_map() -> void:
 	for road: Dictionary in _state.roads:
 		var a := _point(road.a)
 		var b := _point(road.b)
-		var active: bool = _state.traveling and (
-			(road.a == _state.city_id and road.b == _state.destination) or
-			(road.b == _state.city_id and road.a == _state.destination))
 		var nearby: bool = road.a == _state.city_id or road.b == _state.city_id
-		_canvas.draw_line(a, b, ACCENT if active else Color("718d77") if nearby else Color("405753"), 5 if active else 2, true)
-		if active:
-			var start := _point(_state.city_id)
-			var end := _point(_state.destination)
-			var progress := 1.0 - float(_state.travel_days_left) / float(road.days)
-			_canvas.draw_circle(start.lerp(end, progress), 9, Color("edce8c"), true, -1, true)
+		_canvas.draw_line(a, b, Color("718d77") if nearby else Color("405753"), 2, true)
+	var legs: Array = _state.journey_legs
+	for i in legs.size():
+		var leg: Dictionary = legs[i]
+		var a := _point(leg.a)
+		var b := _point(leg.b)
+		_canvas.draw_line(a, b, ACCENT if i < _state.leg_index else JOURNEY_COLOR, 5, true)
+		if i == _state.leg_index:
+			var progress := float(_state.leg_days_elapsed) / float(leg.days)
+			var marker := a.lerp(b, progress)
+			_canvas.draw_line(a, marker, ACCENT, 5, true)
+			_canvas.draw_circle(marker, 9, JOURNEY_COLOR, true, -1, true)
 
 
 func _label(parent: Node, text: String, font_size: int, color: Color) -> Label:

@@ -55,8 +55,8 @@ func _map_show() -> void:
 	_map.show()
 
 
-func _travel_to(city: String) -> void:
-	bridge.call("TravelTo", city)
+func _travel_to(city: String, direct_only: bool = false) -> void:
+	bridge.call("TravelTo", city, direct_only)
 
 
 func _build() -> void:
@@ -172,7 +172,7 @@ func _refresh() -> void:
 		route_ids.append(id)
 		if not _move_buttons.has(id):
 			var button := _button(_routes, "%s · %d일" % [route.name, route.days], 147, 36)
-			button.pressed.connect(_travel_to.bind(id))
+			button.pressed.connect(_travel_to.bind(id, true))
 			_move_buttons[id] = button
 	for id in _move_buttons.keys():
 		if id not in route_ids:

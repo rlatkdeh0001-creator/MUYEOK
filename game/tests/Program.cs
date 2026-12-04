@@ -102,6 +102,38 @@ foreach (var (cityId, city) in rules.Cities)
 }
 Require(!market.HasListing("eisenburg", "salt"), "Eisenburg must not trade salt");
 Console.WriteLine("PASS 05 City listings: all city/item pairs match JSON; unlisted orders and price memory excluded.");
+var trip = new Simulation(rules, "kornfeld");
+var shortest = trip.FindRoute("eisenburg");
+Require(shortest is not null && shortest.TotalDays == 10 &&
+    shortest.Legs.Select(leg => leg.B).Prepend("kornfeld").SequenceEqual(new[] { "kornfeld", "tiel", "eisenburg" }),
+    "Expected Kornfeld → Tiel → Eisenburg in ten days");
+Require(!trip.Connections().Any(r => r.City == "eisenburg") && !trip.BeginDirectTravel("eisenburg"),
+    "Eisenburg must not appear as a direct route");
+Require(trip.FindRoute("missing") is null && !trip.BeginTravel("kornfeld"), "Invalid destination accepted");
+trip.Market.RemoveStock("tiel", "grain", 10);
+trip.AdvanceTime(0.5);
+Require(trip.BeginTravel("eisenburg"), "Could not start the ten-day route");
+trip.AdvanceTime(3.5);
+Require(trip.Day == 4 && !trip.LastSeen.ContainsKey("tiel"), "Tiel observed before passing it");
+var passPrice = trip.Market.Price("tiel", "grain");
+trip.AdvanceTime(0.5);
+Require(trip.LastSeen["tiel"].Day == 4 && trip.LastSeen["tiel"].Prices["grain"] == passPrice &&
+    trip.Destination == "eisenburg" && trip.TravelDaysLeft == 6 && trip.CityId == "kornfeld" &&
+    trip.Trade("grain", true, 1).Failure == TradeFailure.InTransit && !trip.BeginTravel("tiel"),
+    "Tiel should be observed without stopping or enabling trade");
+trip.AdvanceTime(5.5);
+Require(trip.Day == 10 && trip.Destination == "eisenburg", "Fractional departure shortened the route");
+trip.AdvanceTime(0.5);
+Require(trip.Day == 10 && trip.CityId == "eisenburg" && trip.Destination is null && trip.TravelDaysLeft == 0 &&
+    trip.LastSeen["eisenburg"].Day == 10 && trip.LastSeen["tiel"].Day == 4 &&
+    trip.LastSeen["tiel"].Prices["grain"] == passPrice && trip.Market.Price("tiel", "grain") != passPrice,
+    "Arrival or frozen pass-through prices are incorrect");
+var batchTrip = new Simulation(rules, "kornfeld");
+Require(batchTrip.BeginTravel("eisenburg"), "Could not start batched route");
+batchTrip.AdvanceTime(12);
+Require(batchTrip.Day == 12 && batchTrip.CityId == "eisenburg" && batchTrip.LastSeen["tiel"].Day == 4,
+    "Large time steps must record the middle city on its pass-through day");
+Console.WriteLine("PASS 06 Shortest route: Kornfeld → Tiel → Eisenburg (10 days); Tiel prices recorded on day 4 without stopping.");
 return 0;
 
 static void Require(bool condition, string message)

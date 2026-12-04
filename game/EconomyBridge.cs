@@ -34,10 +34,10 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
-    public void TravelTo(string city)
+    public void TravelTo(string city, bool directOnly)
     {
-        if (!_sim.BeginTravel(city)) return;
-        Note($"{CityName(_sim.CityId)} → {CityName(city)} 출발 ({_sim.TravelDaysLeft}일)");
+        if (!(directOnly ? _sim.BeginDirectTravel(city) : _sim.BeginTravel(city))) return;
+        Note($"출발: {Describe(_sim.ActiveJourney!)}");
         EmitSignal(SignalName.Changed);
     }
 
@@ -90,9 +90,11 @@ public partial class EconomyBridge : Node
             foreach (var route in _sim.Connections())
                 routes.Add(new GDict { ["id"] = route.City, ["name"] = CityName(route.City), ["days"] = route.Days });
         var memory = new GArray();
+        var previews = new GDict();
         foreach (var (id, city) in rules.Cities)
         {
-            // Include the current city for the map; the market UI filters it out.
+            if (local && _sim.FindRoute(id) is { } route)
+                previews[id] = Describe(route);
             memory.Add(_sim.LastSeen.TryGetValue(id, out var last)
                 ? new GDict { ["id"] = id, ["city"] = city.Name, ["age"] = $"마지막으로 본 값 ({_sim.Day - last.Day}일 전)",
                     ["prices"] = string.Join(" · ", last.Prices.Select(p => $"{rules.Goods[p.Key].Name} {p.Value:F2}")) }
@@ -101,6 +103,11 @@ public partial class EconomyBridge : Node
         var roads = new GArray();
         foreach (var route in rules.Routes)
             roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["days"] = route.Days });
+        var active = _sim.ActiveJourney;
+        var legs = new GArray();
+        if (active is not null)
+            foreach (var leg in active.Legs)
+                legs.Add(new GDict { ["a"] = leg.A, ["b"] = leg.B, ["days"] = leg.Days });
         var monthDays = rules.Time.GameDaysPerMonth;
         var monthIndex = _sim.Day / monthDays;
         return new GDict { ["city_id"] = _sim.CityId, ["place"] = local ? CityName(_sim.CityId) : $"{CityName(_sim.CityId)} → {CityName(_sim.Destination!)} 이동 중 · { _sim.TravelDaysLeft}일 남음",
@@ -108,10 +115,15 @@ public partial class EconomyBridge : Node
             ["cash"] = (double)_sim.Cash, ["cash_text"] = $"{_sim.Cash:F2}", ["cargo"] = _sim.CargoCount,
             ["capacity"] = rules.Player.CargoCapacity, ["speed"] = _speed, ["traveling"] = !local,
             ["goods"] = goods, ["routes"] = routes, ["memory"] = memory, ["roads"] = roads,
-            ["destination"] = _sim.Destination ?? "", ["travel_days_left"] = _sim.TravelDaysLeft, ["log"] = string.Join("\n", _notes) };
+            ["destination"] = _sim.Destination ?? "", ["travel_days_left"] = _sim.TravelDaysLeft,
+            ["previews"] = previews, ["journey_legs"] = legs, ["journey_text"] = active is null ? "" : Describe(active),
+            ["leg_index"] = _sim.LegIndex, ["leg_days_elapsed"] = _sim.LegDaysElapsed, ["log"] = string.Join("\n", _notes) };
     }
 
     private string CityName(string id) => _sim.Rules.Cities[id].Name;
+
+    private string Describe(Journey journey) =>
+        $"{string.Join(" → ", journey.Legs.Select(leg => CityName(leg.B)).Prepend(CityName(journey.Legs[0].A)))} · {journey.TotalDays}일";
     private void Note(string text)
     {
         _notes.Enqueue($"[{_sim.Day + 1}일차] {text}");
