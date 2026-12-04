@@ -1,0 +1,93 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Muyeok.Core;
+
+if (args.Length != 1)
+{
+    Console.Error.WriteLine("Usage: Economy.Tests <repository root>");
+    return 2;
+}
+
+var root = args[0];
+var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
+var market = new Market(rules);
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204", "output.txt"));
+var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
+var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
+
+if (expected.Count != 27 || market.Count != expected.Count)
+    throw new Exception($"Expected 27 reference listings, got {expected.Count} reference and {market.Count} market listings");
+
+foreach (Match row in expected)
+{
+    var city = rules.Cities.Single(x => x.Value.Name == row.Groups["city"].Value).Key;
+    var good = rules.Goods.Single(x => x.Value.Name == row.Groups["good"].Value).Key;
+    var reference = double.Parse(row.Groups["price"].Value, CultureInfo.InvariantCulture);
+    var actual = market.Price(city, good);
+    if (!(Math.Abs(actual - reference) <= 0.2))
+        throw new Exception($"{city}/{good}: expected {reference:F1} ±0.2, got {actual:F4}");
+}
+Console.WriteLine($"PASS 01 Stable prices: {expected.Count} listings within ±0.2 of reference [2].");
+
+var bulk = new Simulation(rules with { Player = new PlayerRules(10_000m, 200) }, "kornfeld");
+var before = bulk.Market.Price("kornfeld", "grain");
+var quote = bulk.Quote("grain", true, 200);
+Require(bulk.Cash == 10_000m && bulk.Quantity("grain") == 0, "Preview mutated the player");
+var purchase = bulk.Trade("grain", true, 200);
+Require(purchase == quote && purchase.Units == 200 && bulk.Quantity("grain") == 200 &&
+    bulk.Cash == 10_000m - purchase.Total, "200-grain quote and purchase disagree");
+var after = bulk.Market.Price("kornfeld", "grain");
+var change = (after / before - 1) * 100;
+if (Math.Round(change, MidpointRounding.AwayFromZero) != 22)
+    throw new Exception($"Kornfeld grain: expected +22% rounded as in reference [4], got {change:F4}%");
+var singles = new Simulation(rules with { Player = new PlayerRules(10_000m, 200) }, "kornfeld");
+decimal singleTotal = 0;
+for (var i = 0; i < 200; i++) singleTotal += singles.Trade("grain", true, 1).Total;
+Require(singleTotal == purchase.Total && purchase.Average > (decimal)before && purchase.Average < (decimal)after,
+    "Bulk price must equal sequential individual fills");
+Console.WriteLine($"PASS 02 Market impact: buying 200 Kornfeld grain changes price by +{change:F2}% (+22% rounded).");
+
+var local = new Simulation(rules, "tiel");
+var localBuy = local.Trade("grain", true, 1);
+Require(localBuy.Total == (decimal)local.Market.Price("tiel", "grain"), "One unit must fill at the price of resulting stock");
+var localSale = local.Trade("grain", false, 1);
+Require(localSale.Total == (decimal)local.Market.Price("tiel", "grain"), "Sale must fill at the price of resulting stock");
+Require(localSale.Units == 1 && localSale.Total < localBuy.Total, "Same-city food resale at a loss should succeed");
+var food = new Simulation(rules, "tiel");
+Require(food.Trade("grain", true, 1).Units == 1, "Food test setup failed");
+food.AdvanceTime(0.5);
+Require(food.BeginTravel("kornfeld"), "Travel setup failed");
+Require(!food.Quote("grain", false, 1).Allowed, "Trading in transit must fail");
+for (var i = 0; i < 4; i++) food.AdvanceDay();
+Require(food.CityId == "kornfeld" && food.Day == 4, "Travel did not take four days");
+var cash = food.Cash;
+var cheap = food.Trade("grain", true, 1);
+Require(cheap.Units == 1, "Second purchase failed");
+var rejected = food.Trade("grain", false, 10);
+Require(rejected.Units == 0 && food.Quantity("grain") == 2, "An exact order must not partially fill");
+var eligible = food.Trade("grain", false, 0);
+Require(eligible.Units == 1 && food.Quantity("grain") == 1, "Sell max must skip the older ineligible lot");
+var stock = food.Market.Stock("kornfeld", "grain");
+var balance = food.Cash;
+var loss = food.Trade("grain", false, 1);
+Require(loss.Failure == TradeFailure.Loss && loss.Units == 0 && food.Quantity("grain") == 1 &&
+    food.Cash == balance && food.Market.Stock("kornfeld", "grain") == stock && cash > 0, "Away loss must not mutate state");
+Console.WriteLine("PASS 03 Food loss: away sale blocked per lot; same-city exception and eligible-lot selection verified.");
+
+var expiry = new Simulation(rules, "kornfeld");
+var lifetime = rules.Goods["beer"].ShelfLifeDays!.Value;
+Require(expiry.Trade("beer", true, 1).Units == 1, "Beer purchase failed");
+for (var i = 1; i < lifetime; i++) expiry.AdvanceDay();
+Require(expiry.DaysLeft("beer") == 1 && expiry.Quote("beer", false, 1).Allowed, "Must be tradable on the last fresh day");
+expiry.AdvanceDay();
+Require(expiry.DaysLeft("beer") == 0 && expiry.Trade("beer", false, 1).Failure == TradeFailure.Expired &&
+    expiry.Quantity("beer") == 1, "Expired cargo must be retained and unsellable at the cutoff");
+Require(expiry.Trade("beer", true, 1).Units == 1 && expiry.Trade("beer", false, 0).Units == 1 &&
+    expiry.Quantity("beer") == 1 && expiry.DaysLeft("beer") == 0, "Fresh lot must still sell alongside expired cargo");
+Console.WriteLine($"PASS 04 Expiration: day {lifetime - 1} tradable; day {lifetime} blocked; fresh mixed cargo tradable.");
+return 0;
+
+static void Require(bool condition, string message)
+{
+    if (!condition) throw new Exception(message);
+}

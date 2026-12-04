@@ -10,6 +10,8 @@
 - **[개발 순서 및 QA](production/ROADMAP_QA.md)** · **[의사결정](production/DECISIONS.md)** · [백로그](BACKLOG.md)
 - **[AI 협업과 GitHub 사용 지침](../AGENTS.md)** · [실수 기록](../mistake.md) · [문서 양식](templates/)
 
+- **[P0 경제 시뮬레이터 실행 및 검증 결과](../artifacts/p0-econ-sim-20261204/RESULT.md)**
+
 ## 예정
 - 캐릭터 바이블 (주요 NPC, 라이벌 상단주): 라이벌 성향이 정해지면 만든다
 - 디렉터 대시보드 (GitHub Issues/Projects 연동): 구현 단계에 들어가면 만든다

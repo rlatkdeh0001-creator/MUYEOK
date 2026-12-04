@@ -6,7 +6,13 @@
     "real_seconds_per_game_day_auto": 120,
     "manual_move_speed_multiplier": 2.0
   },
+  "player": {
+    "_comment": "P0 테스트 초안, 미확정",
+    "starting_cash": 300,
+    "cargo_capacity": 50
+  },
   "price_model": {
+    "warmup_days": 365,
     "formula": "price = base * clamp((target / stock) ^ elasticity, min_ratio, max_ratio)",
     "elasticity": 0.8,
     "min_ratio": 0.4,
