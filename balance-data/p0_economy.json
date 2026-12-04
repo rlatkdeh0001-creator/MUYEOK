@@ -1,5 +1,5 @@
 {
-  "_comment": "P0 경제 시뮬레이터용 테스트 초기값 (초안, 2026-12-04). 최종값이 아님. 검산: python tools/p0_econ_check.py",
+  "_comment": "P0 경제 시뮬레이터용 테스트 초기값 (초안, 2026-12-04). 최종값이 아님. 검산: python tools/p0_econ_check.py | 품목 분류: docs/design/GOODS.md",
   "time": {
     "real_hour_to_game_month": 1,
     "game_days_per_month": 30,
@@ -17,27 +17,158 @@
     "background_trade_note": "매일 stock += prod - cons + (target - stock) * rate. 보이지 않는 NPC 상인들의 유통을 흉내 낸다"
   },
   "goods": {
-    "grain":   {"ko": "곡물",     "de": "Korn",       "base": 10},
-    "salt":    {"ko": "소금",     "de": "Salz",       "base": 18},
-    "beer":    {"ko": "맥주",     "de": "Bier",       "base": 22},
-    "iron":    {"ko": "철물",     "de": "Eisenwaren", "base": 40},
-    "cloth":   {"ko": "모직물",   "de": "Tuch",       "base": 35},
-    "monster": {"ko": "마물 소재", "de": "Ungeheuerhaut", "base": 120}
+    "grain": {
+      "ko": "곡물",
+      "de": "Korn",
+      "category": 1,
+      "class": "식료품",
+      "base": 10
+    },
+    "salt": {
+      "ko": "소금",
+      "de": "Salz",
+      "category": 1,
+      "class": "조미료",
+      "base": 18
+    },
+    "beer": {
+      "ko": "맥주",
+      "de": "Bier",
+      "category": 2,
+      "class": "주류",
+      "base": 22
+    },
+    "iron": {
+      "ko": "철물",
+      "de": "Eisenwaren",
+      "category": 2,
+      "class": "공업품",
+      "base": 40
+    },
+    "cloth": {
+      "ko": "모직물",
+      "de": "Tuch",
+      "category": 3,
+      "class": "직물",
+      "base": 35
+    },
+    "monster": {
+      "ko": "마물 소재",
+      "de": "Ungeheuerhaut",
+      "category": "special",
+      "class": "마물 소재",
+      "base": 120
+    }
   },
   "cities": {
-    "tiel":       {"ko": "티엘",       "de": "Tiel",       "prod": {"cloth": 14}, "cons": {"grain": 10, "salt": 4, "beer": 8, "iron": 3, "cloth": 4, "monster": 2}},
-    "kornfeld":   {"ko": "코른펠트",   "de": "Kornfeld",   "prod": {"grain": 22, "beer": 12}, "cons": {"grain": 3, "beer": 2, "salt": 3, "iron": 3, "cloth": 2}},
-    "eisenburg":  {"ko": "아이젠부르크", "de": "Eisenburg",  "prod": {"iron": 12}, "cons": {"grain": 5, "beer": 4, "cloth": 3, "salt": 2, "iron": 1}},
-    "salzbrueck": {"ko": "잘츠브뤼크", "de": "Salzbrück",  "prod": {"salt": 12}, "cons": {"grain": 4, "beer": 2, "iron": 3, "cloth": 2, "salt": 1}},
-    "grenzstadt": {"ko": "그렌츠슈타트", "de": "Grenzstadt", "prod": {"monster": 3}, "cons": {"grain": 3, "beer": 3, "iron": 4, "cloth": 3, "salt": 2}}
+    "tiel": {
+      "ko": "티엘",
+      "de": "Tiel",
+      "prod": {
+        "cloth": 14
+      },
+      "cons": {
+        "grain": 10,
+        "salt": 4,
+        "beer": 8,
+        "iron": 3,
+        "cloth": 4,
+        "monster": 2
+      }
+    },
+    "kornfeld": {
+      "ko": "코른펠트",
+      "de": "Kornfeld",
+      "prod": {
+        "grain": 22,
+        "beer": 12
+      },
+      "cons": {
+        "grain": 3,
+        "beer": 2,
+        "salt": 3,
+        "iron": 3,
+        "cloth": 2
+      }
+    },
+    "eisenburg": {
+      "ko": "아이젠부르크",
+      "de": "Eisenburg",
+      "prod": {
+        "iron": 12
+      },
+      "cons": {
+        "grain": 5,
+        "beer": 4,
+        "cloth": 3,
+        "salt": 2,
+        "iron": 1
+      }
+    },
+    "salzbrueck": {
+      "ko": "잘츠브뤼크",
+      "de": "Salzbrück",
+      "prod": {
+        "salt": 12
+      },
+      "cons": {
+        "grain": 4,
+        "beer": 2,
+        "iron": 3,
+        "cloth": 2,
+        "salt": 1
+      }
+    },
+    "grenzstadt": {
+      "ko": "그렌츠슈타트",
+      "de": "Grenzstadt",
+      "prod": {
+        "monster": 3
+      },
+      "cons": {
+        "grain": 3,
+        "beer": 3,
+        "iron": 4,
+        "cloth": 3,
+        "salt": 2
+      }
+    }
   },
   "routes_game_days": [
-    ["tiel", "kornfeld", 4],
-    ["tiel", "salzbrueck", 5],
-    ["tiel", "eisenburg", 6],
-    ["tiel", "grenzstadt", 7],
-    ["kornfeld", "salzbrueck", 5],
-    ["kornfeld", "grenzstadt", 6],
-    ["eisenburg", "grenzstadt", 6]
+    [
+      "tiel",
+      "kornfeld",
+      4
+    ],
+    [
+      "tiel",
+      "salzbrueck",
+      5
+    ],
+    [
+      "tiel",
+      "eisenburg",
+      6
+    ],
+    [
+      "tiel",
+      "grenzstadt",
+      7
+    ],
+    [
+      "kornfeld",
+      "salzbrueck",
+      5
+    ],
+    [
+      "kornfeld",
+      "grenzstadt",
+      6
+    ],
+    [
+      "eisenburg",
+      "grenzstadt",
+      6
+    ]
   ]
 }
