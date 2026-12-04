@@ -73,8 +73,9 @@ for q in (20, 50, 200):
     p1 = price(goods["grain"]["base"], m["target"], m["stock"] - q)
     print(f"  코른펠트 곡물 {q}개 구매 -> +{(p1 / p0 - 1) * 100:.0f}%")
 
-# 5) 식료품 손해 방지 규칙
-print("\n[5] 식료품 손해 방지 규칙 점검 (산 마을이 아닌 곳에 팔 때 손해가 나면 안 된다)")
+# 5) 식료품 규칙 (ECONOMY.md 3.2): 손해가 나는 값에는 팔지 않고 다음 마을로 간다.
+#    그러려면 "산 마을이 아닌 곳 중에 손해 없이 팔 수 있는 마을이 적어도 하나" 있어야 한다.
+print("\n[5] 식료품 규칙: 손해 없이 팔 수 있는 다른 마을이 있는가")
 food = [g for g, i in goods.items() if i.get("class") in data.get("food_rule", {}).get("classes", [])]
 ok = True
 for g in food:
@@ -82,16 +83,12 @@ for g in food:
         if g not in cities[a]["prod"]:
             continue
         buy = prices[(a, g)]
+        outlets = [b for b in cities if b != a and (b, g) in prices and prices[(b, g)] >= buy]
+        # 스트레스: 생산지 재고가 절반일 때(값이 오른 상태에서 샀을 때)도 평상시 소비지 중 팔 곳이 남는가
         m = market[(a, g)]
-        buy_worst = price(goods[g]["base"], m["target"], m["stock"] * 0.5)  # 생산지 재고가 절반으로 줄었을 때 매입가
-        for b in cities:
-            if b == a or (b, g) not in prices:
-                continue
-            sell = prices[(b, g)]
-            floor_sell = goods[g]["base"] * LO  # 소비지에 물량이 넘칠 때 공식상 최저가
-            eq = "OK" if sell >= buy else "손해"
-            worst = "OK" if floor_sell >= buy_worst else "손해 가능"
-            if worst != "OK" or eq != "OK":
-                ok = False
-            print(f"  {goods[g]['ko']} {cities[a]['ko']}->{cities[b]['ko']}: 평상시 {buy:.1f}->{sell:.1f} {eq} | 최악 {buy_worst:.1f}->{floor_sell:.1f} {worst}")
-print("  결과:", "규칙 충족" if ok else "가격 공식만으로는 규칙이 깨질 수 있음 -> 별도 장치 필요 (ECONOMY.md 3.2의 A 또는 B)")
+        buy_hi = price(goods[g]["base"], m["target"], m["stock"] * 0.5)
+        outlets_hi = [b for b in cities if b != a and (b, g) in prices and prices[(b, g)] >= buy_hi]
+        if not outlets or not outlets_hi:
+            ok = False
+        print(f"  {goods[g]['ko']} ({cities[a]['ko']}에서 구매) 평상시 {buy:.1f}: 팔 곳 {len(outlets)}곳 | 비싸게 샀을 때 {buy_hi:.1f}: 팔 곳 {len(outlets_hi)}곳")
+print("  결과:", "규칙 충족 (손해 없이 팔 수 있는 마을이 있다)" if ok else "팔 곳이 없는 경우가 있다 -> 수치 조정 필요")
