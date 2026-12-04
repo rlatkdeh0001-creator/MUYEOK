@@ -10,8 +10,10 @@
 - 참고 지도: `assets/reference/world_map_v0.png`
 
 ## 다음 작업
-1. 미정인 "나이·후계"와 "소비지 가격 차별화"를 정한다 → `design/GROWTH.md`, `design/ECONOMY.md`
-2. P0 작업 지시서를 쓴다 (`docs/templates/INSTRUCTION_TEMPLATE.md` 사용, 근거: `design/ECONOMY.md` 4장, `balance-data/p0_economy.json`). 구현 봇이 생기면 넘긴다
+1. 미정 항목 결정: 전쟁 결과와 보상 범위(WAR_CYCLE), 식료품 손해 방지 방식 A/B(ECONOMY)
+2. P0 작업 지시서 작성 (`docs/templates/INSTRUCTION_TEMPLATE.md` 사용, 근거: `design/ECONOMY.md` 4장, `balance-data/p0_economy.json`) → 구현 봇이 생기면 넘긴다
 
 ## 최근 완료
+- 품목 분류 체계(GOODS), 번영과 전쟁 사이클(WAR_CYCLE), 해외 교역(FOREIGN), 교역 스킬과 후계(GROWTH) 문서화
+- 검산 스크립트에 식료품 규칙 점검 [5] 추가. 가격 공식만으로는 규칙이 깨질 수 있어서 별도 장치가 필요함을 확인
 - P0 도시 5곳(독일 지명)과 품목 6종, 가격 공식 초안 확정. `tools/p0_econ_check.py`로 검산 완료 (`artifacts/p0-econ-check-20261204/`)

@@ -5,6 +5,7 @@ balance-data/p0_economy.json을 읽어 다음을 출력한다.
   2) 플레이어 없이 시장이 안정됐을 때 도시별 가격 (매일 반복 계산으로 수렴시킨다)
   3) 교역로별 1개당 하루 이익 순위
   4) 플레이어가 한 번에 많이 샀을 때 가격이 얼마나 오르는지
+  5) 식료품 손해 방지 규칙(ECONOMY.md 3.2) 점검
 
 실행: python tools/p0_econ_check.py
 """
@@ -71,3 +72,26 @@ p0 = price(goods["grain"]["base"], m["target"], m["stock"])
 for q in (20, 50, 200):
     p1 = price(goods["grain"]["base"], m["target"], m["stock"] - q)
     print(f"  코른펠트 곡물 {q}개 구매 -> +{(p1 / p0 - 1) * 100:.0f}%")
+
+# 5) 식료품 손해 방지 규칙
+print("\n[5] 식료품 손해 방지 규칙 점검 (산 마을이 아닌 곳에 팔 때 손해가 나면 안 된다)")
+food = [g for g, i in goods.items() if i.get("class") in data.get("food_rule", {}).get("classes", [])]
+ok = True
+for g in food:
+    for a in cities:
+        if g not in cities[a]["prod"]:
+            continue
+        buy = prices[(a, g)]
+        m = market[(a, g)]
+        buy_worst = price(goods[g]["base"], m["target"], m["stock"] * 0.5)  # 생산지 재고가 절반으로 줄었을 때 매입가
+        for b in cities:
+            if b == a or (b, g) not in prices:
+                continue
+            sell = prices[(b, g)]
+            floor_sell = goods[g]["base"] * LO  # 소비지에 물량이 넘칠 때 공식상 최저가
+            eq = "OK" if sell >= buy else "손해"
+            worst = "OK" if floor_sell >= buy_worst else "손해 가능"
+            if worst != "OK" or eq != "OK":
+                ok = False
+            print(f"  {goods[g]['ko']} {cities[a]['ko']}->{cities[b]['ko']}: 평상시 {buy:.1f}->{sell:.1f} {eq} | 최악 {buy_worst:.1f}->{floor_sell:.1f} {worst}")
+print("  결과:", "규칙 충족" if ok else "가격 공식만으로는 규칙이 깨질 수 있음 -> 별도 장치 필요 (ECONOMY.md 3.2의 A 또는 B)")

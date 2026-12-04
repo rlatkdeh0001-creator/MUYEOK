@@ -53,10 +53,10 @@
       "base": 35
     },
     "monster": {
-      "ko": "마물 소재",
+      "ko": "마물 가죽",
       "de": "Ungeheuerhaut",
-      "category": "special",
-      "class": "마물 소재",
+      "category": 3,
+      "class": "섬유",
       "base": 120
     }
   },
@@ -170,5 +170,11 @@
       "grenzstadt",
       6
     ]
-  ]
+  ],
+  "food_rule": {
+    "classes": [
+      "식료품"
+    ],
+    "note": "산 마을에 되파는 경우가 아니면 손해를 보지 않는다 (docs/design/ECONOMY.md 3.2)"
+  }
 }
