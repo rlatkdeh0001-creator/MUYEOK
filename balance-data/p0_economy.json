@@ -7,9 +7,9 @@
     "manual_move_speed_multiplier": 2.0
   },
   "player": {
-    "_comment": "P0 테스트 초안, 미확정",
+    "_comment": "starting_cash는 P0 테스트용 초안(미확정). cargo_capacity 20은 말 1마리 기준으로 사용자 확정(2026-12-04)",
     "starting_cash": 300,
-    "cargo_capacity": 50
+    "cargo_capacity": 20
   },
   "price_model": {
     "warmup_days": 365,
