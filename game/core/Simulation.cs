@@ -1,7 +1,7 @@
 namespace Muyeok.Core;
 
 public enum TradeFailure { None, InTransit, NoListing, NoStock, NoSpace, NoCash, NoCargo, Expired, Loss, Bankrupt }
-public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, SoldOut, HerdLimit, Bankrupt }
+public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, SoldOut, Bankrupt }
 
 public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure Failure)
 {
@@ -109,7 +109,8 @@ public sealed partial class Simulation
     public int Animals => _horses.Count;
     /// <summary>Speed multiplier for route estimates in town (no road-specific effects).</summary>
     public double SpeedForEstimate => (Wagons > 0 ? WagonRule.Speed : 1.0) * SizeMult * (Manual ? Rules.ManualTravel.SpeedMult : 1.0);
-    /// <summary>Big caravans are slower (user decision 2026-12-04): −1% per animal beyond 4, floor ×0.5 (draft).</summary>
+    /// <summary>Big caravans are slower (user decision 2026-12-04): −1% per animal beyond 100, floor ×0.5 (draft).
+    /// No hard cap. The free limit will grow with the total trade-skill level (GROWTH 6, formula TBD).</summary>
     public double SizeMult
     {
         get
@@ -506,7 +507,6 @@ public sealed partial class Simulation
         if (ActiveJourney is not null) return PurchaseFailure.InTransit;
         if (Cash < 0) return PurchaseFailure.NegativeCash;
         if (kind == "horse" && Stables.Stock(CityId, id) <= 0) return PurchaseFailure.SoldOut;
-        if (kind == "horse" && _horses.Count >= Rules.Travel.MaxAnimals) return PurchaseFailure.HerdLimit;
         if (kind == "wagon" && (Wagons + 1) * WagonRule.HorsesPerWagon > _horses.Count) return PurchaseFailure.NoHorses;
         if (Cash - price < 0) return PurchaseFailure.NoCash;
         return PurchaseFailure.None;

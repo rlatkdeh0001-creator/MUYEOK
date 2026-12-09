@@ -10,5 +10,5 @@ PASS 09 Supply: carried food eaten first, forced grain at any price, hungry 4-da
 PASS 10 Transport: breeds bought by tier (20/30/40), 4 horses + wagon = 150, 5th horse 170, 2nd wagon needs 8 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days, camel = normal horse at 2× price (3000).
 PASS 11 Merit: same-city resale 0; 5 grain carried 4 days → skill 40, invest Tiel 28 / Kornfeld 12, food gauge +5.
 PASS 12 Market depth & flow: 20 hides in Tiel −6.8%; Tiel flow 0.08 → 0.016 with 4/5 roads blocked → 0.0048 at war front.
-PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs, encounters wait/avoid/fight (39% of 315 small fights won, formula 43%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 208 → -2357); solvent company 21,600 days in 0.42s.
-PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), max 100 animals with no penalty, penalty rule beyond 100 (110 → ×0.90, 5 days), floor ×0.5, customs 30%.
+PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs, encounters wait/avoid/fight (39% of 315 small fights won, formula 43%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 208 → -2357); solvent company 21,600 days in 0.51s.
+PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), no penalty up to 100 animals, no hard cap (101st → ×0.99), 110 → ×0.90 (5 days), floor ×0.5, customs 30%.

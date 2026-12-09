@@ -51,7 +51,7 @@ public sealed record ForeignTrade(decimal Tariff);
 public sealed record ManualTravel(double SpeedMult);
 public sealed record OfflineRules(bool PauseOnCloseDefault);
 public sealed record SizePenalty(int FreeAnimals, double PenaltyPerExtra, double MinMult);
-public sealed record TravelRules(double BaseKmPerDay, SizePenalty SizePenalty, int MaxAnimals);
+public sealed record TravelRules(double BaseKmPerDay, SizePenalty SizePenalty);
 
 public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules PriceModel,
     Dictionary<string, Good> Goods, Dictionary<string, City> Cities, FoodRule FoodRule,
