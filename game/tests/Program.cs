@@ -212,9 +212,12 @@ var forced = starving.DrainEvents().Where(e => e.Kind == "forced_food").ToList()
 Require(starving.Day == 7 && starving.CityId == "tiel" && !starving.Hungry && starving.HungerDebt == 0 &&
     forced.Count == 1 && forced[0].Units == 7, "Hungry travel must take 7 days (−50%) and force-buy the 7 missing grain");
 var border = new Simulation(rules with { Supply = rules.Supply with { PerPersonMonth = 30, PerHorseMonth = 0 } }, "grenzstadt");
+var borderCash = border.Cash;
 border.AdvanceDay();
-Require(border.Hungry && border.HungerDebt == 1, "No grain market: hunger must persist");
-Console.WriteLine("PASS 09 Supply: carried food eaten first, forced grain at any price, hungry 4-day road takes 7 days, no grain market keeps hunger.");
+var inn = border.DrainEvents().Where(e => e.Kind == "inn_food").ToList();
+Require(!border.Hungry && border.HungerDebt == 0 && inn.Count == 1 && inn[0].Units == 1 && inn[0].Amount == 30m &&
+    border.Cash == borderCash - 30m - border.UpkeepPerMonth / 30m, "No grain market: inn meal must cost grain base 10 × 3");
+Console.WriteLine("PASS 09 Supply: carried food eaten first, forced grain at any price, hungry 4-day road takes 7 days, no grain market → inn meal at 3× grain base (30).");
 
 // ── 10 transport: horses, breeds, vehicles, mountain road ─────────────────────────────
 var rich = rules with { Player = rules.Player with { StartingCash = 200_000m } };
@@ -230,14 +233,19 @@ Require(stable.Purchase("vehicle", "wagon") == PurchaseFailure.None && stable.Ca
 Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 180,
     "Draft uses the lowest-load horses (normal 20, bred 30); the purebred (40) becomes a pack horse: 140 + 40");
 Require(new Simulation(rich, "kornfeld").Offers().All(o => o.Kind != "upgrade"), "Kornfeld has no breeding");
+Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Horses.Count == 4 && stable.Capacity == 210,
+    "Fourth horse must be allowed");
+Require(stable.Purchase("horse", "normal") == PurchaseFailure.HorseLimit && stable.Horses.Count == 4,
+    "A fifth horse must be refused (max 4)");
 var fantasy = new Simulation(rich, "grenzstadt");
-Require(fantasy.Purchase("horse", "fantasy") == PurchaseFailure.None && fantasy.Capacity == 120, "Fantasy horse carries 100");
+Require(fantasy.Offers().All(o => o.Id != "fantasy") && fantasy.Purchase("horse", "fantasy") != PurchaseFailure.None &&
+    rich.Cities.Keys.All(c => new Simulation(rich, c).Offers().All(o => o.Id != "fantasy")), "Fantasy horses cannot be bought anywhere");
 var mountainRules = rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "normal", "normal" }, "wagon") } };
 var wagon = new Simulation(mountainRules, "eisenburg");
 var pack = new Simulation(rich, "eisenburg");
 Require(pack.FindRoute("grenzstadt")!.TotalDays == 6 && wagon.FindRoute("grenzstadt")!.TotalDays == 13 &&
     !wagon.Connections().Any(c => c.City == "grenzstadt"), "Wagons must avoid the mountain road");
-Console.WriteLine("PASS 10 Transport: horse 20→40, bred 30, purebred 40, wagon 140, +normal horse → draft swaps so purebred packs 40 (180), fantasy 100, wagon detours the mountain road (6→13 days).");
+Console.WriteLine("PASS 10 Transport: horse 20→40, bred 30, purebred 40, wagon 140, +normal horse → draft swaps so purebred packs 40 (180), 4th horse 210 (two normals pull), 5th refused, fantasy horse not for sale, wagon detours the mountain road (6→13 days).");
 
 // ── 11 merit: only carried goods count, by distance ───────────────────────────────────
 var merit = new Simulation(routeRules, "kornfeld");

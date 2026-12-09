@@ -19,14 +19,14 @@ public sealed record City([property: JsonPropertyName("ko")] string Name,
 public sealed record Route(string A, string B, int Days);
 public sealed record FoodRule(string[] Classes);
 
-public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double StarveSpeedMult, string ForcedFoodGood);
+public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double StarveSpeedMult, string ForcedFoodGood, decimal InnMultiplier);
 public sealed record FinanceRules(decimal InterestMonthlyBase, decimal InterestStep, decimal InterestMax,
     int BankruptcyNegativeDays, int ResetPositiveDays);
 public sealed record Breed([property: JsonPropertyName("ko")] string Name, int Pack, decimal? Price,
     decimal? UpgradePrice, decimal UpkeepMonth, string? Next, double? DesertSpeed);
 public sealed record Vehicle([property: JsonPropertyName("ko")] string Name, int Horses, int Cargo, double Speed,
     double Mountain, decimal Price, decimal UpkeepMonth, int Drivers);
-public sealed record TransportRules(Dictionary<string, Breed> Breeds, Dictionary<string, Vehicle> Vehicles, decimal VehicleResale);
+public sealed record TransportRules(Dictionary<string, Breed> Breeds, Dictionary<string, Vehicle> Vehicles, decimal VehicleResale, int MaxHorses);
 public sealed record MarketScale(double Global, double[] CitySizeMult)
 {
     public double For(int size) => Global * CitySizeMult[Math.Clamp(size, 0, CitySizeMult.Length - 1)];

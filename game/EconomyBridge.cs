@@ -55,6 +55,7 @@ public partial class EconomyBridge : Node
         switch (e.Kind)
         {
             case "forced_food": Note($"{CityName(e.City)}: 식량 부족분 곡물 {e.Units}개 강제 구매 · {e.Amount:F2}"); break;
+            case "inn_food": Note($"{CityName(e.City)} 여관: 곡물 시장이 없어 식사 {e.Units}끼니 · {e.Amount:F2} (곡물 기준가 ×{_sim.Rules.Supply.InnMultiplier})"); break;
             case "hungry": Note("식량이 떨어졌습니다. 다음 곡물 시장까지 이동속도 -50%"); break;
             case "bankrupt": Note($"파산했습니다. 현금 마이너스가 {_sim.Rules.Finance.BankruptcyNegativeDays}일 이어졌습니다."); break;
         }
@@ -68,12 +69,13 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
-    private static string PurchaseReason(PurchaseFailure f) => f switch
+    private string PurchaseReason(PurchaseFailure f) => f switch
     {
         PurchaseFailure.InTransit => "이동 중에는 살 수 없습니다.",
         PurchaseFailure.NegativeCash => "마이너스(대출) 상태에서는 교역만 할 수 있습니다.",
         PurchaseFailure.NoCash => "사고 나면 소지금이 마이너스가 됩니다.",
         PurchaseFailure.NoHorses => "끌 말이 부족합니다.",
+        PurchaseFailure.HorseLimit => $"말은 최대 {_sim.Rules.Transport.MaxHorses}마리까지 보유할 수 있습니다.",
         PurchaseFailure.Owned => "이미 가지고 있습니다.",
         PurchaseFailure.Bankrupt => "파산했습니다.",
         _ => ""

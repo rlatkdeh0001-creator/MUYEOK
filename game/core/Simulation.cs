@@ -1,7 +1,7 @@
 namespace Muyeok.Core;
 
 public enum TradeFailure { None, InTransit, NoListing, NoStock, NoSpace, NoCash, NoCargo, Expired, Loss, Bankrupt }
-public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, NothingToUpgrade, Owned, Bankrupt }
+public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, HorseLimit, NothingToUpgrade, Owned, Bankrupt }
 
 public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure Failure)
 {
@@ -259,7 +259,18 @@ public sealed class Simulation
     private void ForcedFood(string city)
     {
         var good = Rules.Supply.ForcedFoodGood;
-        if (HungerDebt == 0 || !Market.HasListing(city, good)) return;
+        if (HungerDebt == 0) return;
+        if (!Market.HasListing(city, good))
+        {
+            // No grain market: eat at the inn for base grain price × inn multiplier (user decision 2026-12-04).
+            var units = HungerDebt;
+            var cost = (decimal)Rules.Goods[good].Base * Rules.Supply.InnMultiplier * units;
+            Cash -= cost;
+            HungerDebt = 0;
+            Hungry = false;
+            _events.Add(new SimEvent("inn_food", city, units, cost));
+            return;
+        }
         var bought = 0;
         var total = 0m;
         while (HungerDebt > 0 && Market.Stock(city, good) >= 1)
@@ -304,8 +315,6 @@ public sealed class Simulation
         var t = Rules.Transport;
         if (Rules.HasFacility(CityId, "horse"))
             offers.Add(MakeOffer("horse", "normal", $"{t.Breeds["normal"].Name} 구입", t.Breeds["normal"].Price ?? 0));
-        if (Rules.HasFacility(CityId, "fantasy_horse"))
-            offers.Add(MakeOffer("horse", "fantasy", $"{t.Breeds["fantasy"].Name} 구입", t.Breeds["fantasy"].Price ?? 0));
         if (Rules.HasFacility(CityId, "breeding") && UpgradeCandidate() is { } h && t.Breeds[h].Next is { } next)
             offers.Add(MakeOffer("upgrade", next, $"{t.Breeds[h].Name} → {t.Breeds[next].Name}", t.Breeds[next].UpgradePrice ?? 0));
         foreach (var (id, v) in t.Vehicles)
@@ -333,6 +342,7 @@ public sealed class Simulation
             if (id == VehicleId) return PurchaseFailure.Owned;
             if (_horses.Count < Rules.Transport.Vehicles[id].Horses) return PurchaseFailure.NoHorses;
         }
+        if (kind == "horse" && _horses.Count >= Rules.Transport.MaxHorses) return PurchaseFailure.HorseLimit;
         if (kind == "upgrade" && UpgradeCandidate() is null) return PurchaseFailure.NothingToUpgrade;
         if (Cash - price < 0) return PurchaseFailure.NoCash;
         return PurchaseFailure.None;
