@@ -160,6 +160,9 @@ public partial class EconomyBridge : Node
     }
 
     /// <summary>Debug (F8): force a monster encounter while travelling.</summary>
+    /// <summary>UI tests: set cash (e.g. to rebuild the old 300-cash credit scenario).</summary>
+    public void DebugCash(double cash) => _sim.DebugSetCash((decimal)cash);
+
     public void DebugEncounter(string tier)
     {
         if (!_sim.TriggerEncounter(tier)) return;
@@ -222,6 +225,14 @@ public partial class EconomyBridge : Node
             case "fight_won": Note($"{e.Detail}를 물리쳤습니다. 마물 가죽 {e.Units}개를 얻었습니다."); break;
             case "fight_lost": Note($"{e.Detail}에게 졌습니다. 짐 {e.Units}개를 잃고 하루가 늦어집니다."); break;
             case "fled": Note($"{e.Detail}를 피해 돌아갑니다. {e.Amount:F0}일이 늦어지고 짐 {e.Units}개를 잃었습니다."); break;
+            case "national_event":
+            {
+                var parts = e.Detail.Split('|');
+                var realmName = _sim.Rules.Realms.GetValueOrDefault(parts[0], parts[0]);
+                var ev = _sim.Rules.PriceModel.NationalEvents![parts[1]];
+                Note($"[{realmName}] {ev.Name}! {e.Units}일 동안 {string.Join(", ", ev.Classes)} 시세가 크게 오릅니다.");
+                break;
+            }
             case "bankrupt": Note($"파산했습니다. 현금 마이너스가 {_sim.Rules.Finance.BankruptcyNegativeDays}일 이어졌습니다."); break;
         }
     }

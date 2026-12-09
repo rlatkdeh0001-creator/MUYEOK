@@ -11,7 +11,7 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     List<SaveLeg>? Legs, double JourneyPos, int LegIndex, double LegEndOffset,
     Dictionary<string, double> SkillXp, Dictionary<string, double> Invest, Dictionary<string, double> FoodGauge,
     Dictionary<string, MarketMemory> Memory, Dictionary<string, double> MarketStock, Dictionary<string, int[]> Stables,
-    Dictionary<string, double>? Fulfillment = null);
+    Dictionary<string, double>? Fulfillment = null, ulong? MarketRng = null);
 
 public sealed partial class Simulation
 {
@@ -20,7 +20,7 @@ public sealed partial class Simulation
         _foodPortion, Hungry, HungerDebt, NegativeDays, _positiveStreak, Bankrupt, _stallDays, PendingEncounter,
         ActiveJourney?.Legs.Select(l => new SaveLeg(l.A, l.B, l.Road.Km, l.StartOffset)).ToList(),
         _journeyPos, _legIndex, _legEndOffset, new(SkillXp), new(Invest), new(FoodGauge),
-        new(_memory), Market.ExportStock(), Stables.Export(), Market.ExportFulfillment()));
+        new(_memory), Market.ExportStock(), Stables.Export(), Market.ExportFulfillment(), Market.RngState));
 
     public static Simulation Load(Balance rules, string json)
     {
@@ -46,6 +46,7 @@ public sealed partial class Simulation
         foreach (var (k, v) in s.Memory) sim._memory[k] = v;
         sim.Market.ImportStock(s.MarketStock);
         sim.Market.ImportFulfillment(s.Fulfillment);
+        if (s.MarketRng is { } mr) sim.Market.RngState = mr;
         sim.Stables.Import(s.Stables);
         if (s.Legs is { Count: > 0 } legs)
         {

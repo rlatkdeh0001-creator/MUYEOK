@@ -18,6 +18,8 @@ func _play() -> void:
 		_fail("Expected capacity 20 and Kornfeld facilities")
 		return
 	# Buy beer on credit: cash goes negative, facility purchases lock.
+	# Starting cash is 500 since 2026-12-04, enough for 20 beer, so this check starts from 300 as before.
+	bridge.call("DebugCash", 300.0)
 	var orders: Dictionary = ui.get("_order_buttons")
 	ui.call("_select", "beer")
 	if not _press(orders["true:0"]): return

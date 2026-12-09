@@ -47,7 +47,7 @@ public sealed partial class Simulation
         Rules = rules;
         _routes = new RoutePlanner(rules);
         _foodClasses = new(rules.FoodRule.Classes, StringComparer.Ordinal);
-        Market = new Market(rules);
+        Market = new Market(rules, seed ^ 0xD1B54A32D192ED03UL);
         CityId = startCity;
         Cash = rules.Player.StartingCash;
         var party = rules.Player.StartParty ?? new StartParty(new[] { "normal" }, 0);
@@ -72,6 +72,9 @@ public sealed partial class Simulation
     public int TravelDaysLeft { get; private set; }
     public int Day { get; private set; }
     public decimal Cash { get; private set; }
+
+    /// <summary>Debug and UI tests only.</summary>
+    public void DebugSetCash(decimal cash) => Cash = cash;
     public int CargoCount => _cargo.Count;
     public IReadOnlyDictionary<string, MarketMemory> LastSeen => _memory;
 
@@ -321,6 +324,8 @@ public sealed partial class Simulation
     private void DayTick(int nextDay)
     {
         Market.AdvanceDay();
+        foreach (var (realm, id) in Market.StartedToday)
+            _events.Add(new SimEvent("national_event", CityId, Market.ActiveEvents[(realm, id)], 0) { Detail = $"{realm}|{id}" });
         Stables.AdvanceDay();
         Day = nextDay;
         if (_stallDays > 0) _stallDays--;

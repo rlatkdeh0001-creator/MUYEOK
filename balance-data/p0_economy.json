@@ -7,8 +7,8 @@
     "manual_move_speed_multiplier": 2.0
   },
   "player": {
-    "_comment": "starting_cash는 P0 테스트 초안(미확정). 시작 일행은 일반마 5마리(사용자 확정 2026-12-04). 적재량은 일행 구성에서 계산한다(말 1마리 = 4)",
-    "starting_cash": 300,
+    "_comment": "시작 자금 500(사용자 확정 2026-12-04: 코른펠트 곡물 9.1 × 적재 20 ≈ 180원 기준). 시작 일행은 일반마 5마리(사용자 확정 2026-12-04). 적재량은 일행 구성에서 계산한다(말 1마리 = 4)",
+    "starting_cash": 500,
     "start_party": {
       "horses": [
         "normal",
@@ -33,7 +33,36 @@
     "elasticity_by_class": {
       "식료품": 0.3
     },
-    "elasticity_by_class_note": "분류별 탄력도 덮어쓰기. 식료품은 이익이 낮아야 한다 (사용자 피드백 2026-12-04: 곡물 수익률이 너무 높다). 0.8이면 약 97%, 0.3이면 약 29%"
+    "elasticity_by_class_note": "분류별 탄력도 덮어쓰기. 식료품은 이익이 낮아야 한다 (사용자 피드백 2026-12-04: 곡물 수익률이 너무 높다). 0.8이면 약 97%, 0.3이면 약 29%",
+    "producer_band": [
+      0.5,
+      1.5
+    ],
+    "consumer_band": [
+      0.5,
+      2.0
+    ],
+    "band_comment": "사용자 확정 2026-12-04: 가격은 기준 시세 대비 구매지(도시가 파는 품목) -50%~+50%, 판매지(도시가 사들이는 품목) -50%~+100% 안에서 움직인다. 구매지 +50%, 판매지 +100%는 흉작 같은 사건 때나 닿는다. min_ratio/max_ratio는 더 이상 쓰지 않는다",
+    "noise": {
+      "_comment": "초안: 시세는 수급 경향을 따르되 매일 조금씩 무작위로 흔들린다. 로그 계수 x ← x × (1 − revert) + daily_sd × N(0,1), |x| ≤ ln(1 + max). 평소 흔들림은 약 ±7%",
+      "daily_sd": 0.03,
+      "revert": 0.1,
+      "max": 0.15
+    },
+    "national_events": {
+      "_comment": "사용자 확정 2026-12-04: 흉작 같은 사건은 한 지방이 아니라 나라 전체(realm)에 일어난다. 전 세계가 아니라 특정 나라 하나. 발생 확률·기간·배수는 초안. 사건 중에는 그 나라의 해당 분류 시세에 배수가 곱해진다(구매지는 +50%, 판매지는 +100% 상한까지)",
+      "harvest_failure": {
+        "ko": "흉작",
+        "classes": [
+          "식료품"
+        ],
+        "chance_per_year": 0.15,
+        "min_days": 60,
+        "max_days": 120,
+        "producer_mult": 1.5,
+        "consumer_mult": 1.8
+      }
+    }
   },
   "goods": {
     "grain": {
@@ -147,7 +176,12 @@
         "grain": 0.1,
         "craft": 0.4
       },
-      "pop": 100000
+      "pop": 100000,
+      "realm": "tiel_empire",
+      "price_level": {
+        "grain": 2.0
+      },
+      "_comment": "수도는 곡물이 비싸다(사용자 확정 2026-12-04: 약 20원). price_level은 그 도시가 파는 품목의 기준 시세 배수"
     },
     "kornfeld": {
       "ko": "코른펠트",
@@ -157,7 +191,8 @@
         "beer": 12,
         "sausage": 6
       },
-      "pop": 1000
+      "pop": 1000,
+      "realm": "tiel_empire"
     },
     "eisenburg": {
       "ko": "아이젠부르크",
@@ -167,7 +202,8 @@
         "wood": 10,
         "sword": 2
       },
-      "pop": 1000
+      "pop": 1000,
+      "realm": "tiel_empire"
     },
     "salzbrueck": {
       "ko": "잘츠브뤼크",
@@ -176,7 +212,8 @@
         "salt": 12,
         "herbs": 4
       },
-      "pop": 1000
+      "pop": 1000,
+      "realm": "tiel_empire"
     },
     "grenzstadt": {
       "ko": "그렌츠슈타트",
@@ -185,7 +222,8 @@
         "monster": 3,
         "monster_drug": 2
       },
-      "pop": 100
+      "pop": 100,
+      "realm": "tiel_empire"
     },
     "tamast": {
       "ko": "타마스트",
@@ -196,7 +234,8 @@
       },
       "foreign": true,
       "language": "베르베르어",
-      "pop": 1000
+      "pop": 1000,
+      "realm": "south_desert"
     }
   },
   "food_rule": {
@@ -550,5 +589,9 @@
       "_comment": "사용자 확정 2026-12-04: 탭 하나의 하루 수요는 그 탭이 열린 뒤로 인구가 10배 될 때마다 +100개. 수요 = per_decade × (1 + log10(인구 ÷ 그 카테고리가 열리는 인구)). 예: 1만 명 도시는 카테고리 1 탭마다 300, 카테고리 2 탭마다 200, 카테고리 3 탭마다 100. 사이 값은 연속으로 늘어난다",
       "per_decade": 100
     }
+  },
+  "realms": {
+    "tiel_empire": "티엘 제국",
+    "south_desert": "남부 사막"
   }
 }

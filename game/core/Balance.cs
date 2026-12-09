@@ -7,15 +7,25 @@ public sealed record TimeRules(int GameDaysPerMonth, int RealSecondsPerGameDayAu
 public sealed record StartParty(string[] Horses, int Wagons);
 // CargoCapacity is an optional override for tests; normally capacity is derived from the party.
 public sealed record PlayerRules(decimal StartingCash, int? CargoCapacity = null, StartParty? StartParty = null);
+public sealed record PriceNoise(double DailySd, double Revert, double Max);
+public sealed record NationalEvent([property: JsonPropertyName("ko")] string Name, string[] Classes, double ChancePerYear,
+    int MinDays, int MaxDays, double ProducerMult, double ConsumerMult);
 public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRatio, int TargetDays,
-    double BackgroundTradeRate, int WarmupDays, Dictionary<string, double>? ElasticityByClass = null)
+    double BackgroundTradeRate, int WarmupDays, Dictionary<string, double>? ElasticityByClass = null,
+    double[]? ProducerBand = null, double[]? ConsumerBand = null, PriceNoise? Noise = null,
+    [property: JsonIgnore] Dictionary<string, NationalEvent>? NationalEvents = null)
 {
+    /// <summary>Price band around the base (user decision 2026-12-04): where the city sells −50%~+50%, where it buys −50%~+100%.</summary>
+    public (double Lo, double Hi) Band(bool producer) =>
+        (producer ? ProducerBand : ConsumerBand) is { Length: 2 } b ? (b[0], b[1]) : (MinRatio, MaxRatio);
+
     public double ForClass(string category) => ElasticityByClass?.GetValueOrDefault(category, Elasticity) ?? Elasticity;
 }
 public sealed record Good([property: JsonPropertyName("ko")] string Name, int Category,
     [property: JsonPropertyName("class")] string Class, double Base, int? ShelfLifeDays);
 public sealed record City([property: JsonPropertyName("ko")] string Name,
-    Dictionary<string, double> Prod, int Pop = 100, bool Foreign = false, string? Language = null);
+    Dictionary<string, double> Prod, int Pop = 100, bool Foreign = false, string? Language = null,
+    string Realm = "tiel_empire", Dictionary<string, double>? PriceLevel = null);
 public sealed record Route(string A, string B, int Km);
 public sealed record FoodRule(string[] Classes);
 
@@ -88,6 +98,9 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     BackgroundTrade BackgroundTrade, MeritRules Merit, string[][] DesertRoutes, ForeignTrade ForeignTrade,
     ManualTravel ManualTravel, EncounterRules Encounters, OfflineRules Offline, TravelRules Travel, TradeLevelRules TradeLevel)
 {
+    /// <summary>Country names (realm id → Korean name).</summary>
+    public Dictionary<string, string> Realms { get; init; } = new();
+
     public static Balance Load(string path)
     {
         using var json = JsonDocument.Parse(File.ReadAllText(path));
@@ -96,7 +109,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
         var balance = new Balance(
             root.GetProperty("time").Deserialize<TimeRules>(options)!,
             root.GetProperty("player").Deserialize<PlayerRules>(options)!,
-            root.GetProperty("price_model").Deserialize<PriceRules>(options)!,
+            LoadPrices(root.GetProperty("price_model"), options),
             root.GetProperty("goods").Deserialize<Dictionary<string, Good>>(options)!,
             root.GetProperty("cities").Deserialize<Dictionary<string, City>>(options)!,
             root.GetProperty("food_rule").Deserialize<FoodRule>(options)!,
@@ -119,7 +132,16 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("offline").Deserialize<OfflineRules>(options)!,
             root.GetProperty("travel").Deserialize<TravelRules>(options)!,
             root.GetProperty("trade_level").Deserialize<TradeLevelRules>(options)!);
-        return balance;
+        return root.TryGetProperty("realms", out var realms)
+            ? balance with { Realms = realms.Deserialize<Dictionary<string, string>>(options)! } : balance;
+    }
+
+    private static PriceRules LoadPrices(JsonElement e, JsonSerializerOptions options)
+    {
+        var rules = e.Deserialize<PriceRules>(options)!;
+        if (!e.TryGetProperty("national_events", out var ev)) return rules;
+        return rules with { NationalEvents = ev.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
+            .ToDictionary(p => p.Name, p => p.Value.Deserialize<NationalEvent>(options)!) };
     }
 
     /// <summary>Builds need groups from the goods' classes and the category → population tiers.</summary>

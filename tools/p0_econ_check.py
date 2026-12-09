@@ -63,9 +63,18 @@ def group_of(g):
     return None
 
 
-def ratio_price(base, target, stock, e):
+# 가격 폭 (사용자 확정 2026-12-04): 구매지(도시가 파는 품목) -50%~+50%, 판매지 -50%~+100%. 무작위 흔들림과 나라 사건은 빼고 계산한다
+PB, CB = pm["producer_band"], pm["consumer_band"]
+
+
+def ratio_price(base, target, stock, e, band=None):
+    lo, hi = band or CB
     ratio = (target / max(stock, 1.0)) ** e
-    return base * min(max(ratio, LO), HI)
+    return base * min(max(ratio, lo), hi)
+
+
+def level(cid, g):
+    return cities[cid].get("price_level", {}).get(g, 1.0)
 
 
 # 시장 만들기
@@ -106,7 +115,7 @@ for _ in range(365):
 
 def buy_price(cid, g, stock=None):
     m = producers[(cid, g)]
-    return ratio_price(goods[g]["base"], m["target"], m["stock"] if stock is None else stock, m["e"])
+    return ratio_price(goods[g]["base"] * level(cid, g), m["target"], m["stock"] if stock is None else stock, m["e"], PB)
 
 
 def sell_price(cid, g, delta=0.0):
@@ -116,7 +125,7 @@ def sell_price(cid, g, delta=0.0):
         p = ratio_price(1.0, m["target"], m["stock"] + delta, m["e"]) * goods[g]["base"]
     elif (cid, g) in producers:
         m = producers[(cid, g)]
-        return ratio_price(goods[g]["base"], m["target"], m["stock"] + delta, m["e"]) * POP["resale_cap"]
+        return ratio_price(goods[g]["base"] * level(cid, g), m["target"], m["stock"] + delta, m["e"], PB) * POP["resale_cap"]
     else:
         m = side[(cid, g)]
         return ratio_price(goods[g]["base"] * POP["unrequested"]["price_mult"], m["target"], m["stock"] + delta, m["e"])

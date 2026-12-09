@@ -10,9 +10,14 @@ namespace Muyeok.Core;
 /// </summary>
 public sealed class Market
 {
-    private sealed class Stockpile(string city, double net, double target, double basePrice, double elasticity, double daily, bool pool)
+    private sealed class Stockpile(string city, double net, double target, double basePrice, double elasticity, double daily, bool pool,
+        bool producer = false, string cls = "", string realm = "")
     {
         public readonly string City = city;
+        public readonly bool Producer = producer;
+        public readonly string Class = cls;
+        public readonly string Realm = realm;
+        public double Noise;                            // log price factor, random but mean-reverting
         public double Stock = target;
         public readonly double Target = target;
         public readonly double Net = net;
@@ -30,11 +35,16 @@ public sealed class Market
     private readonly Dictionary<(string, string), string> _roadState = new();
     private readonly Dictionary<string, string> _warState = new();
     private readonly Dictionary<string, double> _fulfillment = new();
+    private readonly Dictionary<(string Realm, string Event), int> _activeEvents = new();
+    private readonly List<(string Realm, string Event)> _startedToday = new();
+    private ulong _rng;
 
-    public Market(Balance balance)
+    /// <param name="seed">Random seed for daily price noise and national events (both only when the data enables them).</param>
+    public Market(Balance balance, ulong seed = 0x2545F4914F6CDD1DUL)
     {
         _balance = balance;
         _rules = balance.PriceModel;
+        _rng = seed == 0 ? 1 : seed;
         var pop = balance.Population;
         foreach (var (cityId, city) in balance.Cities)
         {
@@ -52,20 +62,21 @@ public sealed class Market
                 foreach (var (g, p) in local.Where(x => x.Value > 0))
                     localUse[g] = supplied * p / totalLocal;
                 _pools.Add((cityId, groupId), new Stockpile(cityId, supplied - need, _rules.TargetDays * need, 1.0,
-                    group.Elasticity, need, true));
+                    group.Elasticity, need, true, false, groupId, city.Realm));
             }
             foreach (var (goodId, good) in balance.Goods)
             {
                 var prod = city.Prod.GetValueOrDefault(goodId) * scale;
                 if (prod > 0)
                     _producers.Add((cityId, goodId), new Stockpile(cityId, prod - localUse.GetValueOrDefault(goodId),
-                        _rules.TargetDays * prod, good.Base, _rules.ForClass(good.Class), prod, false));
+                        _rules.TargetDays * prod, good.Base * (city.PriceLevel?.GetValueOrDefault(goodId, 1.0) ?? 1.0),
+                        _rules.ForClass(good.Class), prod, false, true, good.Class, city.Realm));
                 else if (pop.GroupOf(goodId) is not { } g || !needs.ContainsKey(g))
                 {
                     var latent = pop.Unrequested.LatentWeight * scale;
                     // No standing shortage: the usual price is base × price_mult; dumping lowers it and it recovers slowly.
                     _side.Add((cityId, goodId), new Stockpile(cityId, 0, _rules.TargetDays * latent,
-                        good.Base * pop.Unrequested.PriceMult, _rules.ForClass(good.Class), latent, false));
+                        good.Base * pop.Unrequested.PriceMult, _rules.ForClass(good.Class), latent, false, false, good.Class, city.Realm));
                 }
             }
         }
@@ -135,11 +146,66 @@ public sealed class Market
     public double DailyProduction(string city, string good) => _producers.TryGetValue((city, good), out var p) ? p.Daily : 0;
     public double DailyNeed(string city, string group) => _pools.TryGetValue((city, group), out var p) ? p.Daily : 0;
 
+    /// <summary>base × clamp(supply ratio × daily noise × national event, band). Bands: sold here −50%~+50%, bought here −50%~+100%.</summary>
     private double PriceOf(Stockpile s, double stock)
     {
-        var ratio = Math.Pow(s.Target / Math.Max(stock, 1.0), s.Elasticity);
-        return s.BasePrice * Math.Clamp(ratio, _rules.MinRatio, _rules.MaxRatio);
+        var ratio = Math.Pow(s.Target / Math.Max(stock, 1.0), s.Elasticity) * Math.Exp(s.Noise) * EventFactor(s);
+        var (lo, hi) = _rules.Band(s.Producer);
+        return s.BasePrice * Math.Clamp(ratio, lo, hi);
     }
+
+    // ── national events (user decision 2026-12-04: a whole country, never just one town) ──
+    private double EventFactor(Stockpile s)
+    {
+        if (_rules.NationalEvents is not { Count: > 0 } events || _activeEvents.Count == 0) return 1.0;
+        var f = 1.0;
+        foreach (var ((realm, id), _) in _activeEvents)
+            if (realm == s.Realm && events[id].Classes.Contains(s.Class))
+                f *= s.Producer ? events[id].ProducerMult : events[id].ConsumerMult;
+        return f;
+    }
+
+    public IReadOnlyDictionary<(string Realm, string Event), int> ActiveEvents => _activeEvents;
+
+    /// <summary>Events that started on the last AdvanceDay (for the log).</summary>
+    public IReadOnlyList<(string Realm, string Event)> StartedToday => _startedToday;
+
+    /// <summary>Starts an event now (debug and tests).</summary>
+    public void StartEvent(string realm, string id, int days)
+    {
+        if (_rules.NationalEvents?.ContainsKey(id) != true) throw new ArgumentException("Unknown event", nameof(id));
+        _activeEvents[(realm, id)] = days;
+    }
+
+    private void RollEvents()
+    {
+        _startedToday.Clear();
+        foreach (var key in _activeEvents.Keys.ToList())
+            if (--_activeEvents[key] <= 0) _activeEvents.Remove(key);
+        if (_rules.NationalEvents is not { Count: > 0 } events) return;
+        var year = _balance.Time.GameDaysPerMonth * 12.0;
+        foreach (var realm in _balance.Cities.Values.Select(c => c.Realm).Distinct().OrderBy(x => x, StringComparer.Ordinal))
+            foreach (var (id, e) in events.OrderBy(x => x.Key, StringComparer.Ordinal))
+            {
+                if (_activeEvents.ContainsKey((realm, id)) || NextRandom() >= e.ChancePerYear / year) continue;
+                _activeEvents[(realm, id)] = e.MinDays + (int)(NextRandom() * (e.MaxDays - e.MinDays + 1));
+                _startedToday.Add((realm, id));
+            }
+    }
+
+    private double NextRandom()
+    {
+        var z = _rng += 0x9E3779B97F4A7C15UL;
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+        z ^= z >> 31;
+        return (z >> 11) * (1.0 / (1UL << 53));
+    }
+
+    private double NextGaussian() =>
+        Math.Sqrt(-2.0 * Math.Log(1.0 - NextRandom())) * Math.Cos(2.0 * Math.PI * NextRandom());
+
+    public ulong RngState { get => _rng; set => _rng = value; }
 
     // ── fulfillment ────────────────────────────────────────────────────────
     public double NeedFulfillment(string city, string group) =>
@@ -192,13 +258,34 @@ public sealed class Market
             .Concat(_pools.Select(p => new KeyValuePair<string, Stockpile>($"N|{p.Key.City}|{p.Key.Group}", p.Value)))
             .Concat(_side.Select(p => new KeyValuePair<string, Stockpile>($"S|{p.Key.City}|{p.Key.Good}", p.Value)));
 
-    public Dictionary<string, double> ExportStock() => All().ToDictionary(p => p.Key, p => p.Value.Stock);
+    /// <summary>Stocks, price noise (X|...) and active national events (E|realm|id = days left).</summary>
+    public Dictionary<string, double> ExportStock()
+    {
+        var all = All().ToList();
+        var d = all.ToDictionary(p => p.Key, p => p.Value.Stock);
+        foreach (var (k, s) in all.Where(p => p.Value.Noise != 0)) d["X|" + k] = s.Noise;
+        foreach (var ((realm, id), days) in _activeEvents) d[$"E|{realm}|{id}"] = days;
+        return d;
+    }
 
     public void ImportStock(Dictionary<string, double> stock)
     {
         var all = All().ToDictionary(p => p.Key, p => p.Value);
+        _activeEvents.Clear();
+        foreach (var s in all.Values) s.Noise = 0;
         foreach (var (key, value) in stock)
-            if (all.TryGetValue(key, out var s)) s.Stock = value;
+        {
+            if (key.StartsWith("E|", StringComparison.Ordinal))
+            {
+                var parts = key.Split('|');
+                _activeEvents[(parts[1], parts[2])] = (int)value;
+            }
+            else if (key.StartsWith("X|", StringComparison.Ordinal))
+            {
+                if (all.TryGetValue(key[2..], out var n)) n.Noise = value;
+            }
+            else if (all.TryGetValue(key, out var s)) s.Stock = value;
+        }
     }
 
     public Dictionary<string, double> ExportFulfillment() => new(_fulfillment);
@@ -212,8 +299,15 @@ public sealed class Market
     public void AdvanceDay()
     {
         var rates = _balance.Cities.Keys.ToDictionary(c => c, FlowRate);
+        var noise = _rules.Noise;
+        var cap = noise is null ? 0 : Math.Log(1 + noise.Max);
         foreach (var s in _producers.Values.Concat(_pools.Values).Concat(_side.Values))
+        {
             s.Stock = Math.Max(1.0, s.Stock + s.Net + (s.Target - s.Stock) * rates[s.City]);
+            if (noise is { DailySd: > 0 })
+                s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), -cap, cap);
+        }
+        RollEvents();
         var days = _balance.Population.FulfillmentEmaDays;
         foreach (var city in _balance.Cities.Keys)
         {

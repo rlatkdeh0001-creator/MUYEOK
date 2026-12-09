@@ -9,9 +9,12 @@ if (args.Length != 1)
 }
 
 var root = args[0];
-var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
+var live = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
+// Tests 01–15 check the supply model against the hand-calculated reference, so daily price noise and national
+// events are switched off there. Test 16 checks noise and events with the live data.
+var rules = live with { PriceModel = live.PriceModel with { Noise = null, NationalEvents = null } };
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204l", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204m", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
@@ -488,6 +491,58 @@ for (var day = 0; day < 60; day++)
 Require(feed.Fulfillment("grenzstadt") > rules.Population.GrowAt, $"Supplying all of Grenzstadt's needs for 60 days must lift fulfillment above 70% (got {feed.Fulfillment("grenzstadt"):P0})");
 Require(popMarket.CanBuy("tiel", "grain") && popMarket.BuyPrice("tiel", "grain") > popMarket.BuyPrice("kornfeld", "grain"), "Tiel sells grain at a higher price than Kornfeld");
 Console.WriteLine($"PASS 15 Population: tab need 100 when opened +100 per tenfold (10,000 city 300/200/100), 섬유·직물 from 1,000, needs = GOODS tabs by category (100 → 1, 1,000 → 2, 10,000 → 3, 100,000 → 4), grain and sausage share 식료품, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), all needs supplied 60 days → {feed.Fulfillment("grenzstadt"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
+// ── 16 Price bands, daily noise and national events (user decisions 2026-12-04) ───────
+Require(live.Player.StartingCash == 500m, "Starting cash is 500");
+var calmTiel = new Market(rules);
+Require(Math.Abs(calmTiel.BuyPrice("tiel", "grain") - 20) < 0.5, $"The capital sells grain at about 20 (got {calmTiel.BuyPrice("tiel", "grain"):F2})");
+// Bands: where the city sells, base −50%~+50%; where it buys, −50%~+100%. Noise never leaves them.
+var noisy = new Market(live, 12345);
+double kornLo = double.MaxValue, kornHi = 0, eisenLo = double.MaxValue, eisenHi = 0;
+var moved = 0; var last = noisy.BuyPrice("kornfeld", "grain");
+for (var day = 0; day < 3_600; day++)
+{
+    noisy.AdvanceDay();
+    var k = noisy.BuyPrice("kornfeld", "grain"); var e = noisy.SellPrice("eisenburg", "grain");
+    kornLo = Math.Min(kornLo, k); kornHi = Math.Max(kornHi, k); eisenLo = Math.Min(eisenLo, e); eisenHi = Math.Max(eisenHi, e);
+    if (Math.Abs(k - last) > 1e-9) moved++;
+    last = k;
+}
+Require(kornLo >= 5 - 1e-9 && kornHi <= 15 + 1e-9 && eisenLo >= 5 - 1e-9 && eisenHi <= 20 + 1e-9,
+    $"Grain must stay in 5–15 where sold and 5–20 where bought (Kornfeld {kornLo:F1}–{kornHi:F1}, Eisenburg {eisenLo:F1}–{eisenHi:F1})");
+Require(moved > 3_000, "Prices must move a little every day");
+// A harvest failure hits the whole country (every imperial city), never the desert.
+var famine = new Market(rules);
+var before16 = (k: famine.BuyPrice("kornfeld", "grain"), e: famine.SellPrice("eisenburg", "grain"), g: famine.SellPrice("grenzstadt", "grain"),
+    t: famine.SellPrice("tamast", "grain"), s: famine.BuyPrice("kornfeld", "beer"));
+var famineRules = rules with { PriceModel = rules.PriceModel with { NationalEvents = live.PriceModel.NationalEvents } };
+famine = new Market(famineRules);
+famine.StartEvent("tiel_empire", "harvest_failure", 90);
+var famineKorn = famine.BuyPrice("kornfeld", "grain"); var famineEisen = famine.SellPrice("eisenburg", "grain");
+Require(famine.BuyPrice("kornfeld", "grain") > before16.k * 1.3 && famine.BuyPrice("kornfeld", "grain") <= 15 + 1e-9 &&
+    famine.SellPrice("eisenburg", "grain") > before16.e * 1.5 && famine.SellPrice("grenzstadt", "grain") > before16.g * 1.5 &&
+    famine.SellPrice("eisenburg", "grain") <= 20 + 1e-9, "Harvest failure must raise grain in every imperial city, within the bands");
+Require(Math.Abs(famine.SellPrice("tamast", "grain") - before16.t) < 1e-9 && Math.Abs(famine.BuyPrice("kornfeld", "beer") - before16.s) < 1e-9,
+    "Harvest failure must not touch another country or other classes");
+for (var day = 0; day < 90; day++) famine.AdvanceDay();
+Require(!famine.ActiveEvents.ContainsKey(("tiel_empire", "harvest_failure")), "The event must end after its days");
+// Random national events over 100 years: about chance_per_year per country.
+var ev = live.PriceModel.NationalEvents!["harvest_failure"];
+var years = new Market(live, 777); var starts = 0;
+for (var day = 0; day < 36_000; day++) { years.AdvanceDay(); starts += years.StartedToday.Count; }
+var famineExpected = 2 * 100 * ev.ChancePerYear;
+Require(starts > famineExpected * 0.4 && starts < famineExpected * 1.8, $"Harvest failures over 100 years × 2 countries: famineExpected about {famineExpected:F0}, got {starts}");
+// Save and reload keep noise, active events and the market's random state.
+var liveSim = new Simulation(live, "kornfeld", 99);
+liveSim.Market.StartEvent("tiel_empire", "harvest_failure", 30);
+liveSim.AdvanceTime(5);
+var liveJson = liveSim.Save();
+var liveLoaded = Simulation.Load(live, liveJson);
+Require(liveLoaded.Save() == liveJson && Math.Abs(liveLoaded.Market.BuyPrice("kornfeld", "grain") - liveSim.Market.BuyPrice("kornfeld", "grain")) < 1e-12,
+    "Save must keep price noise and national events");
+liveSim.AdvanceTime(10); liveLoaded.AdvanceTime(10);
+Require(liveLoaded.Save() == liveSim.Save(), "Loaded market must continue on the same random path");
+Console.WriteLine($"PASS 16 Prices: start cash 500, Tiel grain {calmTiel.BuyPrice("tiel", "grain"):F1}, 10 years of noise keep Kornfeld grain {kornLo:F1}–{kornHi:F1} (band 5–15) and Eisenburg {eisenLo:F1}–{eisenHi:F1} (band 5–20), harvest failure lifts the whole empire (Kornfeld {before16.k:F1}→{famineKorn:F1}, Eisenburg {before16.e:F1}→{famineEisen:F1}) but not Tamast, {starts} famines in 100 years × 2 countries (expected ~{famineExpected:F0}), save keeps noise and events.");
+
 return 0;
 
 static void Require(bool condition, string message)
