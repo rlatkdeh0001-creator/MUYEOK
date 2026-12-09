@@ -6,28 +6,188 @@ using GArray = Godot.Collections.Array<Godot.Collections.Dictionary>;
 public partial class EconomyBridge : Node
 {
     [Signal] public delegate void ChangedEventHandler();
+    /// <summary>Tests turn this off before the node enters the tree so they never touch the player's save.</summary>
+    [Export] public bool UseSave { get; set; } = true;
+    private const string SavePath = "user://muyeok_save.json";
+    private const string SettingsPath = "user://muyeok_settings.json";
+    private const double AutosaveSeconds = 10;
+    private Balance _rules = null!;
     private Simulation _sim = null!;
     private int _speed = 1;
+    private double _sinceSave;
+    private bool _pauseOnClose;
+    private string _report = "";
     private readonly Queue<string> _notes = new();
 
     public override void _Ready()
     {
         var path = ProjectSettings.GlobalizePath("res://");
-        var rules = Balance.Load(Path.Combine(path, "..", "balance-data", "p0_economy.json"));
-        _sim = new Simulation(rules, "kornfeld");
+        _rules = Balance.Load(Path.Combine(path, "..", "balance-data", "p0_economy.json"));
+        _pauseOnClose = _rules.Offline.PauseOnCloseDefault;
+        if (UseSave) LoadSettings();
+        if (UseSave && TryLoad()) return;
+        StartNew();
+    }
+
+    private void StartNew()
+    {
+        _sim = new Simulation(_rules, "kornfeld", (ulong)Time.GetTicksUsec() | 1);
+        _notes.Clear();
         Note("코른펠트 시장에서 시작했습니다.");
     }
 
+    public void NewGame()
+    {
+        StartNew();
+        _report = "";
+        _speed = 1;
+        SaveNow();
+        EmitSignal(SignalName.Changed);
+    }
+
+    // ── save / offline ─────────────────────────────────────────────────────
+    private bool TryLoad()
+    {
+        if (!Godot.FileAccess.FileExists(SavePath)) return false;
+        try
+        {
+            using var file = Godot.FileAccess.Open(SavePath, Godot.FileAccess.ModeFlags.Read);
+            var root = System.Text.Json.Nodes.JsonNode.Parse(file.GetAsText())!;
+            _sim = Simulation.Load(_rules, root["sim"]!.GetValue<string>());
+            var savedAt = root["saved_at"]!.GetValue<double>();
+            var paused = root["pause_on_close"]?.GetValue<bool>() ?? false;
+            // Clock moved backwards → treat as no time passed (TECH.md 3).
+            var elapsed = Math.Max(0, Time.GetUnixTimeFromSystem() - savedAt);
+            Note("저장된 게임을 불러왔습니다.");
+            if (!paused && elapsed >= 1)
+            {
+                var report = _sim.CatchUp(elapsed / _rules.Time.RealSecondsPerGameDayAuto);
+                _sim.DrainEvents();
+                _report = ReportText(report, elapsed);
+                Note($"부재중 {report.Days:F1}일이 흘렀습니다.");
+            }
+            return true;
+        }
+        catch (Exception e)
+        {
+            GD.PushWarning($"Save load failed, starting a new game: {e.Message}");
+            return false;
+        }
+    }
+
+    private string ReportText(OfflineReport r, double realSeconds)
+    {
+        var count = (string kind) => r.EventCounts.GetValueOrDefault(kind);
+        var hours = realSeconds / 3600;
+        var lines = new List<string>
+        {
+            $"자리를 비운 시간: 현실 {hours:F1}시간 → 게임 {r.Days:F0}일",
+            $"소지금: {r.CashBefore:F0} → {r.CashAfter:F0} ({r.CashAfter - r.CashBefore:+0;-0})",
+            $"위치: {PlaceName(r.CityBefore)}  ⇒  지금 {PlaceName(r.Place)}",
+        };
+        var fights = count("fight_won") + count("fight_lost");
+        if (count("encounter") > 0)
+            lines.Add($"마물 조우 {count("encounter")}번 (싸움 {fights}: 승 {count("fight_won")} · 패 {count("fight_lost")}, 회피 {count("fled")})");
+        if (count("monster_avoided") > 0) lines.Add($"상단의 위세에 마물이 {count("monster_avoided")}번 길을 비켰습니다.");
+        if (count("forced_food") + count("inn_food") > 0)
+            lines.Add($"식량이 떨어져 강제로 산 횟수: 곡물 {count("forced_food")}번, 여관 {count("inn_food")}번");
+        if (r.Bankrupt) lines.Add("파산했습니다. 현금 마이너스가 1년 동안 이어졌습니다.");
+        return string.Join("\n", lines);
+    }
+
+    private string PlaceName(string place) => place.Split('→') is { Length: 2 } p
+        ? $"{CityName(p[0])}→{CityName(p[1])} 이동 중" : CityName(place);
+
+    private void SaveNow()
+    {
+        if (!UseSave || _sim is null) return;
+        var root = new System.Text.Json.Nodes.JsonObject
+        {
+            ["saved_at"] = Time.GetUnixTimeFromSystem(),
+            ["pause_on_close"] = _pauseOnClose,
+            ["sim"] = _sim.Save()
+        };
+        using var file = Godot.FileAccess.Open(SavePath, Godot.FileAccess.ModeFlags.Write);
+        file?.StoreString(root.ToJsonString());
+    }
+
+    private void LoadSettings()
+    {
+        if (!Godot.FileAccess.FileExists(SettingsPath)) return;
+        using var file = Godot.FileAccess.Open(SettingsPath, Godot.FileAccess.ModeFlags.Read);
+        _pauseOnClose = System.Text.Json.Nodes.JsonNode.Parse(file.GetAsText())?["pause_on_close"]?.GetValue<bool>() ?? _pauseOnClose;
+    }
+
+    public void TogglePauseOnClose()
+    {
+        _pauseOnClose = !_pauseOnClose;
+        if (UseSave)
+        {
+            using var file = Godot.FileAccess.Open(SettingsPath, Godot.FileAccess.ModeFlags.Write);
+            file?.StoreString(new System.Text.Json.Nodes.JsonObject { ["pause_on_close"] = _pauseOnClose }.ToJsonString());
+        }
+        SaveNow();
+        EmitSignal(SignalName.Changed);
+    }
+
+    public void DismissReport()
+    {
+        _report = "";
+        EmitSignal(SignalName.Changed);
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationWMCloseRequest) SaveNow();
+    }
+
+    public override void _ExitTree() => SaveNow();
+
     public override void _Process(double delta)
     {
-        if (_speed == 0) return;
+        _sinceSave += delta;
+        if (_sinceSave >= AutosaveSeconds) { _sinceSave = 0; SaveNow(); }
+        if (_speed == 0 || _sim.PendingEncounter is not null) return;
         var traveling = _sim.Destination is not null;
         var changed = _sim.AdvanceTime(delta * _speed / _sim.Rules.Time.RealSecondsPerGameDayAuto);
         var events = _sim.DrainEvents();
         if (!changed && events.Count == 0) return;
         if (traveling && _sim.Destination is null) Note($"{CityName(_sim.CityId)} 도착");
         foreach (var e in events) NoteEvent(e);
+        if (_sim.PendingEncounter is not null) _speed = 1; // meeting a monster drops the speed to ×1 (TRAVEL.md 2)
         if (_sim.Bankrupt) _speed = 0;
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>Debug (F8): force a monster encounter while travelling.</summary>
+    public void DebugEncounter(string tier)
+    {
+        if (!_sim.TriggerEncounter(tier)) return;
+        foreach (var e in _sim.DrainEvents()) NoteEvent(e);
+        _speed = 1;
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>Debug (F10): pretend the game was closed for the given real hours.</summary>
+    public void DebugOffline(double hours)
+    {
+        var report = _sim.CatchUp(hours * 3600 / _rules.Time.RealSecondsPerGameDayAuto);
+        _sim.DrainEvents();
+        _report = ReportText(report, hours * 3600);
+        Note($"(디버그) 부재중 {report.Days:F0}일이 흘렀습니다.");
+        EmitSignal(SignalName.Changed);
+    }
+
+    public void SetManual(bool on)
+    {
+        if (_sim.SetManual(on)) Note(on ? "직접 몰기: 같은 시간에 2배 거리를 갑니다." : "자동 이동으로 바꿨습니다.");
+        EmitSignal(SignalName.Changed);
+    }
+
+    public void ResolveEncounter(bool fight)
+    {
+        if (!_sim.ResolveEncounter(fight)) return;
+        foreach (var e in _sim.DrainEvents()) NoteEvent(e);
         EmitSignal(SignalName.Changed);
     }
 
@@ -57,6 +217,11 @@ public partial class EconomyBridge : Node
             case "forced_food": Note($"{CityName(e.City)}: 식량 부족분 곡물 {e.Units}개 강제 구매 · {e.Amount:F2}"); break;
             case "inn_food": Note($"{CityName(e.City)} 여관: 곡물 시장이 없어 식사 {e.Units}끼니 · {e.Amount:F2} (곡물 기준가 ×{_sim.Rules.Supply.InnMultiplier})"); break;
             case "hungry": Note("식량이 떨어졌습니다. 다음 곡물 시장까지 이동속도 -50%"); break;
+            case "monster_avoided": Note($"{e.Detail}가 상단의 위세에 눌려 길을 비켰습니다."); break;
+            case "encounter": Note($"{e.Detail}와 마주쳤습니다! ({CityName(e.City)} 근처)"); break;
+            case "fight_won": Note($"{e.Detail}를 물리쳤습니다. 마물 가죽 {e.Units}개를 얻었습니다."); break;
+            case "fight_lost": Note($"{e.Detail}에게 졌습니다. 짐 {e.Units}개를 잃고 하루가 늦어집니다."); break;
+            case "fled": Note($"{e.Detail}를 피해 돌아갑니다. {e.Amount:F0}일이 늦어지고 짐 {e.Units}개를 잃었습니다."); break;
             case "bankrupt": Note($"파산했습니다. 현금 마이너스가 {_sim.Rules.Finance.BankruptcyNegativeDays}일 이어졌습니다."); break;
         }
     }
@@ -162,10 +327,31 @@ public partial class EconomyBridge : Node
             ["leg_index"] = _sim.LegIndex, ["leg_days_elapsed"] = (int)Math.Floor(_sim.LegDaysElapsed),
             ["leg_progress"] = active is null || active.Legs[_sim.LegIndex].Days <= 0 ? 0 : _sim.LegDaysElapsed / active.Legs[_sim.LegIndex].Days,
             ["log"] = string.Join("\n", _notes), ["party"] = PartyText(), ["finance"] = FinanceText(),
-            ["finance_alert"] = _sim.Cash < 0 || _sim.Hungry || _sim.Bankrupt, ["offers"] = OffersArray(local) };
+            ["finance_alert"] = _sim.Cash < 0 || _sim.Hungry || _sim.Bankrupt, ["offers"] = OffersArray(local),
+            ["manual"] = _sim.Manual, ["encounter"] = EncounterDict(), ["buff"] = BuffText(), ["report"] = _report,
+            ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityTag(_sim.CityId) : "", ["stall_days"] = _sim.StallDays };
     }
 
-    private string CityName(string id) => _sim.Rules.Cities[id].Name;
+    private string CityName(string id) => _sim.Rules.Cities.TryGetValue(id, out var c) ? c.Name : id;
+
+    private string CityTag(string id)
+    {
+        var city = _sim.Rules.Cities[id];
+        return city.Foreign ? $"해외 · {city.Language} · 관세 {_sim.Rules.ForeignTrade.Tariff:P0}" : "";
+    }
+
+    // Shown top-left. Deliberately says only "fast in the desert"; the number stops at +50% (user decision 2026-12-04).
+    private string BuffText() => _sim.Camels > 0 ? $"사막 이동 +{_sim.DesertBonus * 100:0}%" : "";
+
+    private GDict EncounterDict()
+    {
+        if (_sim.PendingEncounter is not { } e) return new GDict();
+        var tier = _sim.Rules.Encounters.Tiers[e.Tier];
+        return new GDict { ["name"] = e.Name, ["win"] = $"{e.WinChance:P0}", ["near"] = CityName(e.NearCity),
+            ["power"] = $"{_sim.Power:0} 대 {e.EnemyPower:0}",
+            ["fight"] = $"싸운다 · 승률 {e.WinChance:P0} (이기면 마물 가죽 {tier.Loot}개, 지면 짐 {tier.LoseCargo:P0}와 하루)",
+            ["flee"] = $"피한다 · {tier.FleeDays}일 지연, 짐 {tier.FleeCargo:P0} 손실" };
+    }
 
     private string PartyText()
     {

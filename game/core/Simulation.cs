@@ -9,14 +9,21 @@ public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure 
     public decimal Average => Units == 0 ? 0 : Total / Units;
 }
 
+public sealed record Encounter(string Tier, string Name, double EnemyPower, double WinChance, string NearCity);
+public sealed record OfflineReport(double Days, decimal CashBefore, decimal CashAfter, string CityBefore, string Place,
+    IReadOnlyDictionary<string, int> EventCounts, bool Bankrupt);
+
 public sealed record MarketMemory(int Day, IReadOnlyDictionary<string, double> Prices);
-public sealed record SimEvent(string Kind, string City, int Units, decimal Amount);
+public sealed record SimEvent(string Kind, string City, int Units, decimal Amount)
+{
+    public string Detail { get; init; } = "";
+}
 public sealed record Offer(string Kind, string Id, string Label, decimal Price, PurchaseFailure Failure)
 {
     public bool Allowed => Failure == PurchaseFailure.None;
 }
 
-public sealed class Simulation
+public sealed partial class Simulation
 {
     private sealed record Lot(string Good, string Origin, int Day, decimal Cost);
     private readonly List<Lot> _cargo = new();
@@ -31,8 +38,10 @@ public sealed class Simulation
     private int _foodPortion;       // consumption counted in 1/30 of a food unit
     private int _positiveStreak;
     private readonly List<SimEvent> _events = new();
+    private ulong _rng;
+    private int _stallDays;
 
-    public Simulation(Balance rules, string startCity)
+    public Simulation(Balance rules, string startCity, ulong seed = 0x9E3779B97F4A7C15UL)
     {
         if (!rules.Cities.ContainsKey(startCity)) throw new ArgumentException("Unknown starting city", nameof(startCity));
         Rules = rules;
@@ -45,6 +54,7 @@ public sealed class Simulation
         _horses.AddRange(party.Horses);
         Wagons = party.Wagons;
         Stables = new Stables(rules.Transport);
+        _rng = seed == 0 ? 1 : seed;
         RememberCity();
     }
 
@@ -77,6 +87,43 @@ public sealed class Simulation
     public Dictionary<string, double> SkillXp { get; } = new();
     public Dictionary<string, double> Invest { get; } = new();
     public Dictionary<string, double> FoodGauge { get; } = new();
+
+    // ── P1b: manual travel, encounters, desert ────────────────────────────
+    /// <summary>Manual driving: the same world time covers twice the distance (user decision 2026-12-04).</summary>
+    public bool Manual { get; private set; }
+    /// <summary>Offline / auto mode resolves encounters by rule instead of waiting for the player.</summary>
+    public bool AutoResolve { get; set; }
+    public Encounter? PendingEncounter { get; private set; }
+    public int StallDays => _stallDays;
+    public int Camels => _horses.Count(h => Rules.Transport.Breeds[h].DesertSpeedPerHead is not null);
+    /// <summary>Desert speed bonus from camels: +1% per head up to 50 (user decision 2026-12-04).</summary>
+    public double DesertBonus
+    {
+        get
+        {
+            var camel = Rules.Transport.Breeds.Values.FirstOrDefault(b => b.DesertSpeedPerHead is not null);
+            return camel is null ? 0 : Math.Min(Camels, camel.DesertSpeedCapHeads ?? int.MaxValue) * camel.DesertSpeedPerHead!.Value;
+        }
+    }
+    public double Power
+    {
+        get
+        {
+            var p = Rules.Encounters.Power;
+            return People * p.PerPerson + _horses.Count * p.PerHorse + Wagons * p.PerWagon;
+        }
+    }
+    public double WinChance(string tier) => Power / (Power + Rules.Encounters.Tiers[tier].Power);
+    public bool OnDesertRoad => ActiveJourney is { } j && Rules.IsDesert(j.Legs[_legIndex].A, j.Legs[_legIndex].B);
+    public bool IsForeign(string city) => Rules.Cities[city].Foreign;
+
+    public bool SetManual(bool on)
+    {
+        if (on && (ActiveJourney is null || AutoResolve || Bankrupt)) return false;
+        Manual = on;
+        UpdateTravelDaysLeft();
+        return true;
+    }
 
     public int Capacity => Rules.Player.CargoCapacity
         ?? Wagons * WagonRule.Cargo + _horses.Sum(h => Rules.Transport.Breeds[h].Pack);
@@ -155,11 +202,15 @@ public sealed class Simulation
     }
 
     /// <summary>Road-days covered per world day on the current leg.</summary>
-    public double TravelRate
+    public double TravelRate => _stallDays > 0 ? 0 : MovingRate;
+
+    private double MovingRate
     {
         get
         {
             var rate = Wagons > 0 ? WagonRule.Speed : 1.0;
+            if (Manual) rate *= Rules.ManualTravel.SpeedMult;
+            if (OnDesertRoad) rate *= 1 + DesertBonus;
             if (Wagons > 0 && ActiveJourney is { } j && _routes.IsMountain(j.Legs[_legIndex].Road)) rate *= WagonRule.Mountain;
             if (Hungry) rate *= Rules.Supply.StarveSpeedMult;
             return rate;
@@ -168,8 +219,8 @@ public sealed class Simulation
 
     private void UpdateTravelDaysLeft()
     {
-        var rate = TravelRate;
-        TravelDaysLeft = ActiveJourney is null || rate <= 0 ? 0 : (int)Math.Ceiling(RemainingDays / rate - 1e-9);
+        var rate = MovingRate;
+        TravelDaysLeft = ActiveJourney is null || rate <= 0 ? 0 : (int)Math.Ceiling(RemainingDays / rate - 1e-9) + _stallDays;
     }
 
     // ── time ───────────────────────────────────────────────────────────────
@@ -185,6 +236,7 @@ public sealed class Simulation
         // Interleave market ticks and waypoints; an exact tie runs the day tick first.
         while (!Bankrupt)
         {
+            if (PendingEncounter is not null) break; // the world waits for the player's choice
             var nextDay = Day + 1;
             var rate = TravelRate;
             var waypoint = ActiveJourney is null || rate <= 0
@@ -213,6 +265,8 @@ public sealed class Simulation
                 {
                     CityId = city;
                     ActiveJourney = null;
+                    Manual = false;
+                    _stallDays = 0;
                 }
                 else
                     _legEndOffset += journey.Legs[_legIndex].Days;
@@ -232,10 +286,115 @@ public sealed class Simulation
         Market.AdvanceDay();
         Stables.AdvanceDay();
         Day = nextDay;
+        if (_stallDays > 0) _stallDays--;
         Cash -= UpkeepPerMonth / Rules.Time.GameDaysPerMonth;
         ConsumeFood();
         ApplyFinance();
         if (ActiveJourney is null) RememberCity();
+        else if (!Bankrupt && _stallDays == 0) RollEncounter();
+    }
+
+    // ── encounters ─────────────────────────────────────────────────────────
+    private double NextRandom()
+    {
+        // SplitMix64: small, deterministic and easy to save.
+        var z = _rng += 0x9E3779B97F4A7C15UL;
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+        z ^= z >> 31;
+        return (z >> 11) * (1.0 / (1UL << 53));
+    }
+
+    private void RollEncounter()
+    {
+        var e = Rules.Encounters;
+        var leg = ActiveJourney!.Legs[_legIndex];
+        var risk = e.Risk(leg.A, leg.B);
+        if (NextRandom() >= e.ChancePerDay.GetValueOrDefault(risk)) return;
+        var pick = NextRandom();
+        var tierId = "small";
+        foreach (var (id, weight) in e.TierWeights[risk])
+        {
+            tierId = id;
+            if ((pick -= weight) < 0) break;
+        }
+        var tier = e.Tiers[tierId];
+        var near = LegDaysElapsed <= leg.Days / 2 ? leg.A : leg.B;
+        if (tier.Avoids && Power >= e.AvoidRatio * tier.Power)
+        {
+            _events.Add(new SimEvent("monster_avoided", near, 0, 0) { Detail = tier.Name });
+            return;
+        }
+        PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), near);
+        _events.Add(new SimEvent("encounter", near, 0, 0) { Detail = tier.Name });
+        if (AutoResolve) ResolveEncounter(WinChance(tierId) >= 0.5);
+    }
+
+    /// <summary>Debug/test hook (F8): meet a monster of the given tier now, if travelling.</summary>
+    public bool TriggerEncounter(string tierId)
+    {
+        if (ActiveJourney is null || PendingEncounter is not null || !Rules.Encounters.Tiers.TryGetValue(tierId, out var tier)) return false;
+        var leg = ActiveJourney.Legs[_legIndex];
+        PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), LegDaysElapsed <= leg.Days / 2 ? leg.A : leg.B);
+        _events.Add(new SimEvent("encounter", PendingEncounter.NearCity, 0, 0) { Detail = tier.Name });
+        return true;
+    }
+
+    /// <summary>Fight or flee. Fighting: win chance = power / (power + enemy).</summary>
+    public bool ResolveEncounter(bool fight)
+    {
+        if (PendingEncounter is not { } enc) return false;
+        var e = Rules.Encounters;
+        var tier = e.Tiers[enc.Tier];
+        PendingEncounter = null;
+        if (fight)
+        {
+            if (NextRandom() < enc.WinChance)
+            {
+                var units = Math.Min(tier.Loot, Math.Max(0, Capacity - CargoCount));
+                for (var i = 0; i < units; i++) _cargo.Add(new Lot(e.LootGood, enc.NearCity, Day, 0m));
+                _events.Add(new SimEvent("fight_won", enc.NearCity, units, 0) { Detail = tier.Name });
+            }
+            else
+            {
+                var lost = LoseCargo(tier.LoseCargo);
+                _stallDays += e.LoseDelayDays;
+                _events.Add(new SimEvent("fight_lost", enc.NearCity, lost, 0) { Detail = tier.Name });
+            }
+        }
+        else
+        {
+            var lost = LoseCargo(tier.FleeCargo);
+            _stallDays += tier.FleeDays;
+            _events.Add(new SimEvent("fled", enc.NearCity, lost, tier.FleeDays) { Detail = tier.Name });
+        }
+        UpdateTravelDaysLeft();
+        return true;
+    }
+
+    private int LoseCargo(double fraction)
+    {
+        var count = (int)Math.Floor(_cargo.Count * fraction);
+        for (var i = 0; i < count; i++) _cargo.RemoveAt((int)(NextRandom() * _cargo.Count));
+        return count;
+    }
+
+    // ── offline ────────────────────────────────────────────────────────────
+    /// <summary>Run elapsed offline days with automatic rules and return an absence report.</summary>
+    public OfflineReport CatchUp(double days)
+    {
+        days = Math.Max(0, days);
+        var cashBefore = Cash;
+        var cityBefore = Destination is null ? CityId : $"{CityId}→{Destination}";
+        var wasAuto = AutoResolve;
+        AutoResolve = true;
+        Manual = false;
+        if (PendingEncounter is { } pending) ResolveEncounter(pending.WinChance >= 0.5);
+        AdvanceTime(days);
+        AutoResolve = wasAuto;
+        var counts = _events.GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
+        return new OfflineReport(days, cashBefore, Cash, cityBefore, Destination is null ? CityId : $"{CityId}→{Destination}",
+            counts, Bankrupt);
     }
 
     // ── supply ─────────────────────────────────────────────────────────────
@@ -427,13 +586,15 @@ public sealed class Simulation
         var stock = Market.Stock(CityId, good);
         var remainingLots = buy ? null : _cargo.Where(lot => lot.Good == good).ToList();
         var food = IsFood(good);
+        var t = IsForeign(CityId) ? Rules.ForeignTrade.Tariff : 0m;
+        var tariff = buy ? 1 + t : 1 - t;   // foreign cities charge customs both ways (draft)
         var total = 0m;
         var failure = TradeFailure.None;
         while (units == 0 || fills.Count < units)
         {
             // Quote each unit against its resulting stock, including the prior fills.
             var nextStock = stock + (buy ? -1 : 1);
-            var price = (decimal)Market.PriceAt(CityId, good, nextStock);
+            var price = (decimal)Market.PriceAt(CityId, good, nextStock) * tariff;
             Lot lot;
             if (buy)
             {

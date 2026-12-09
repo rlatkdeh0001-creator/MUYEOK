@@ -24,6 +24,18 @@ public sealed class Stables
         return true;
     }
 
+    public Dictionary<string, int[]> Export() =>
+        _stock.ToDictionary(p => $"{p.Key.City}|{p.Key.Breed}", p => new[] { p.Value.Stock, p.Value.Progress });
+
+    public void Import(Dictionary<string, int[]> state)
+    {
+        foreach (var (key, v) in state)
+        {
+            var parts = key.Split('|');
+            if (_stock.TryGetValue((parts[0], parts[1]), out var s)) _stock[(parts[0], parts[1])] = (s.Rule, v[0], v[1]);
+        }
+    }
+
     public void AdvanceDay()
     {
         foreach (var key in _stock.Keys.ToList())

@@ -89,6 +89,18 @@ public sealed class Market
         return _rules.BackgroundTradeRate * openness * war;
     }
 
+    public Dictionary<string, double> ExportStock() =>
+        _listings.ToDictionary(p => $"{p.Key.City}|{p.Key.Good}", p => p.Value.Stock);
+
+    public void ImportStock(Dictionary<string, double> stock)
+    {
+        foreach (var (key, value) in stock)
+        {
+            var parts = key.Split('|');
+            if (_listings.TryGetValue((parts[0], parts[1]), out var listing)) listing.Stock = value;
+        }
+    }
+
     public void AdvanceDay()
     {
         var rates = _balance.Cities.Keys.ToDictionary(c => c, FlowRate);

@@ -9,6 +9,7 @@ func _initialize() -> void:
 
 func _play() -> void:
 	var ui: Control = load("res://main.tscn").instantiate()
+	ui.get_node("EconomyBridge").set("UseSave", false)
 	root.add_child(ui)
 	var bridge: Node = ui.get_node("EconomyBridge")
 	var output := ProjectSettings.globalize_path("res://").path_join("../artifacts/p1a-core-20261204")

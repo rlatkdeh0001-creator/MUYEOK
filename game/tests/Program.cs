@@ -11,12 +11,13 @@ if (args.Length != 1)
 var root = args[0];
 var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204c", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204d", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
-if (expected.Count != 19 || market.Count != expected.Count)
-    throw new Exception($"Expected 19 reference listings, got {expected.Count} reference and {market.Count} market listings");
+// 19 P0 listings + Tamast 4 (spice, grain, cloth, iron) + Tiel spice = 24 (P1b)
+if (expected.Count != 24 || market.Count != expected.Count)
+    throw new Exception($"Expected 24 reference listings, got {expected.Count} reference and {market.Count} market listings");
 
 foreach (Match row in expected)
 {
@@ -104,7 +105,9 @@ foreach (var (cityId, city) in rules.Cities)
 Require(!market.HasListing("eisenburg", "salt"), "Eisenburg must not trade salt");
 Console.WriteLine("PASS 05 City listings: all city/item pairs match JSON; unlisted orders and price memory excluded.");
 // Route tests (06, 07) isolate travel timing from food consumption.
-var routeRules = rules with { Supply = rules.Supply with { PerPersonMonth = 0, PerHorseMonth = 0 } };
+// Encounters are random; tests that only check routes, supply or merit switch them off (P1b, test 13 covers them).
+var calm = rules with { Encounters = rules.Encounters with { ChancePerDay = new() } };
+var routeRules = calm with { Supply = rules.Supply with { PerPersonMonth = 0, PerHorseMonth = 0 } };
 var trip = new Simulation(routeRules, "kornfeld");
 var shortest = trip.FindRoute("eisenburg");
 Require(shortest is not null && shortest.TotalDays == 10 &&
@@ -203,7 +206,7 @@ Require(eater.Quantity("grain") == 0 && !eater.DrainEvents().Any(e => e.Kind == 
 eater.AdvanceTime(10);
 Require(eater.DrainEvents().Any(e => e.Kind == "forced_food" && e.Units == 1) && !eater.Hungry,
     "Without food in a grain city one unit is bought automatically");
-var starving = new Simulation(rules with { Supply = rules.Supply with { PerPersonMonth = 30, PerHorseMonth = 0 } }, "kornfeld");
+var starving = new Simulation(calm with { Supply = rules.Supply with { PerPersonMonth = 30, PerHorseMonth = 0 } }, "kornfeld");
 Require(starving.BeginTravel("tiel"), "Hunger travel setup failed");
 starving.AdvanceTime(3);
 Require(starving.Hungry && starving.HungerDebt == 3 && starving.Destination == "tiel", "Hunger must start on the road");
@@ -277,10 +280,100 @@ Require(Math.Abs(flow.FlowRate("tiel") - 0.08) < 1e-12, "Default flow must be th
 flow.SetRoadState("tiel", "kornfeld", "blocked");
 flow.SetRoadState("tiel", "salzbrueck", "blocked");
 flow.SetRoadState("tiel", "eisenburg", "blocked");
-Require(Math.Abs(flow.FlowRate("tiel") - 0.02) < 1e-12, "Three of four roads blocked must give 0.02");
+flow.SetRoadState("tiel", "tamast", "blocked");
+// Tiel has 5 roads since P1b (Tamast); 4 of 5 blocked → 0.08 × 1/5.
+Require(Math.Abs(flow.FlowRate("tiel") - 0.016) < 1e-12, "Four of five roads blocked must give 0.016");
 flow.SetWarState("tiel", "war_front");
-Require(Math.Abs(flow.FlowRate("tiel") - 0.006) < 1e-12, "War front multiplies the flow by 0.3");
-Console.WriteLine($"PASS 12 Market depth & flow: 20 hides in Tiel −{drop:P1}; Tiel flow 0.08 → 0.02 with 3/4 roads blocked → 0.006 at war front.");
+Require(Math.Abs(flow.FlowRate("tiel") - 0.0048) < 1e-12, "War front multiplies the flow by 0.3");
+Console.WriteLine($"PASS 12 Market depth & flow: 20 hides in Tiel −{drop:P1}; Tiel flow 0.08 → 0.016 with 4/5 roads blocked → 0.0048 at war front.");
+// ── 13 P1b: manual travel, encounters, desert, foreign trade, offline ──────────────────
+// Manual driving doubles the distance per world day.
+var manual = new Simulation(routeRules, "kornfeld");
+manual.BeginTravel("tiel");
+Require(manual.SetManual(true) && manual.TravelDaysLeft == 2, "Manual driving must halve the 4-day road");
+manual.AdvanceTime(2);
+Require(manual.CityId == "tiel" && manual.Destination is null && manual.Day == 2 && !manual.Manual,
+    "Manual trip Kornfeld → Tiel must arrive on day 2 and switch manual off");
+Require(!manual.SetManual(true), "Manual needs an active journey");
+
+// Desert: camels speed up the Tiel–Tamast road by +1% each, capped at 50.
+var camelRules = routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("camel", 60).ToArray(), 0) } };
+var caravan = new Simulation(camelRules, "tiel");
+Require(Math.Abs(caravan.DesertBonus - 0.5) < 1e-12, "60 camels must cap the desert bonus at +50%");
+caravan.BeginTravel("tamast");
+Require(caravan.TravelDaysLeft == 4 && Math.Abs(caravan.TravelRate - 1.5) < 1e-12, "6-day desert road at ×1.5 must take 4 days");
+var tenCamels = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("camel", 10).ToArray(), 0) } }, "tiel");
+tenCamels.BeginTravel("kornfeld");
+Require(Math.Abs(tenCamels.DesertBonus - 0.1) < 1e-12 && tenCamels.TravelRate == 1.0, "Camel bonus applies only on desert roads");
+
+// Foreign city: customs on both buy and sell, camels for sale.
+var foreign = new Simulation(routeRules, "tamast");
+var spiceQuote = foreign.Quote("spice", true, 1);
+var spiceRaw = (decimal)foreign.Market.PriceAt("tamast", "spice", foreign.Market.Stock("tamast", "spice") - 1);
+Require(Math.Abs(spiceQuote.Total - spiceRaw * 1.15m) < 0.0001m, "Buying in a foreign city must add 15% customs");
+Require(foreign.Offers().Any(o => o.Id == "camel" && o.Price == 3000m), "Tamast must sell camels at 3000");
+
+// Encounters: deterministic RNG, waiting for the player's choice, avoidance by size.
+var risky = rules with { Encounters = rules.Encounters with { ChancePerDay = new() { ["low"] = 1.0, ["mid"] = 1.0, ["high"] = 1.0 } } };
+var ambush = new Simulation(risky, "kornfeld");
+ambush.BeginTravel("tiel");
+ambush.AdvanceTime(3);
+Require(ambush.PendingEncounter is not null && ambush.Day == 1, "A certain encounter must stop the world on day 1");
+var frozenDay = ambush.Day;
+ambush.AdvanceTime(5);
+Require(ambush.Day == frozenDay, "Time must wait while an encounter is pending");
+Require(ambush.ResolveEncounter(false) && ambush.StallDays >= 1 && ambush.PendingEncounter is null, "Fleeing must cost travel days");
+var bigRules = risky with { Player = risky.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 40).ToArray(), 0) } };
+var big = new Simulation(bigRules, "kornfeld");
+big.BeginTravel("tiel");
+big.AdvanceTime(1);
+var avoided = big.DrainEvents().Count(e => e.Kind == "monster_avoided");
+Require(big.Power == 42 && (avoided == 1 || big.PendingEncounter?.Tier == "large"),
+    "Power 42 ≥ 3 × medium (36): small and medium monsters must avoid the company");
+var odds = new Simulation(rules, "kornfeld");
+Require(Math.Abs(odds.Power - 3) < 1e-12 && Math.Abs(odds.WinChance("small") - 3.0 / 7) < 1e-12, "Start power 3 vs small 4 → 3/7");
+
+// Fight outcomes over many seeds: win rate tracks the formula.
+var wins = 0; var fights = 0;
+for (ulong seed = 1; seed <= 400; seed++)
+{
+    var s = new Simulation(risky, "kornfeld", seed);
+    s.BeginTravel("tiel");
+    s.AdvanceTime(1);
+    if (s.PendingEncounter is not { Tier: "small" }) continue;
+    s.ResolveEncounter(true);
+    fights++;
+    if (s.DrainEvents().Any(e => e.Kind == "fight_won")) wins++;
+}
+var rate = (double)wins / fights;
+Require(fights > 100 && Math.Abs(rate - 3.0 / 7) < 0.1, $"Small-monster win rate {rate:P0} over {fights} fights should be near 43%");
+
+// Offline: save, reload and catch up a whole real month (21,600 game days) with auto rules.
+var saver = new Simulation(rules, "kornfeld", 77);
+saver.Trade("grain", true, 10);
+saver.BeginTravel("grenzstadt");
+saver.AdvanceTime(2.5);
+if (saver.PendingEncounter is not null) saver.ResolveEncounter(false);
+var json = saver.Save();
+var loaded = Simulation.Load(rules, json);
+Require(loaded.Save() == json, "Save → load → save must round-trip exactly");
+Require(loaded.Destination == saver.Destination && loaded.CargoCount == saver.CargoCount && loaded.Cash == saver.Cash &&
+    loaded.TravelDaysLeft == saver.TravelDaysLeft, "Loaded state must match");
+saver.AdvanceTime(30); loaded.AdvanceTime(30);
+Require(saver.Save() == loaded.Save(), "A loaded game must continue identically (same RNG)");
+var clock = System.Diagnostics.Stopwatch.StartNew();
+var away = Simulation.Load(rules, json);
+var report = away.CatchUp(21_600);
+clock.Stop();
+Require(report.Days == 21_600 && away.PendingEncounter is null && clock.Elapsed.TotalSeconds < 20,
+    $"Offline month must finish (took {clock.Elapsed.TotalSeconds:F1}s)");
+var richAway = new Simulation(rules with { Player = rules.Player with { StartingCash = 100_000_000m } }, "tiel");
+var perf = System.Diagnostics.Stopwatch.StartNew();
+var longReport = richAway.CatchUp(21_600);
+perf.Stop();
+Require(!longReport.Bankrupt && richAway.Day == 21_600 && perf.Elapsed.TotalSeconds < 30,
+    $"Solvent offline month must simulate all 21,600 days (day {richAway.Day}, {perf.Elapsed.TotalSeconds:F1}s)");
+Console.WriteLine($"PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs 15%, encounters wait/avoid/fight ({rate:P0} of {fights} small fights won, formula 43%), save round-trip, offline month: idle 300-cash company bankrupt={report.Bankrupt} (cash {report.CashBefore:F0} → {report.CashAfter:F0}); solvent company 21,600 days in {perf.Elapsed.TotalSeconds:F2}s.");
 return 0;
 
 static void Require(bool condition, string message)

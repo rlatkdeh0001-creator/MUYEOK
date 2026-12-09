@@ -5,7 +5,7 @@ signal travel_requested(city: String)
 const POSITIONS := {
 	"tiel": Vector2(0.50, 0.49), "eisenburg": Vector2(0.50, 0.14),
 	"kornfeld": Vector2(0.45, 0.84), "salzbrueck": Vector2(0.82, 0.58),
-	"grenzstadt": Vector2(0.17, 0.40),
+	"grenzstadt": Vector2(0.17, 0.40), "tamast": Vector2(0.60, 0.97),
 }
 const BUTTON_SIZE := Vector2(160, 40)
 const INK := Color("e9efec")

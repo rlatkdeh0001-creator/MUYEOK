@@ -27,6 +27,16 @@ var _move_buttons: Dictionary = {}
 var _market_cells: Dictionary = {}
 var _market_layout: MarginContainer
 var _map: RouteMap
+var _buff: Label
+var _tag: Label
+var _manual: Button
+var _pause_close: Button
+var _encounter: PanelContainer
+var _encounter_text: Label
+var _fight: Button
+var _flee: Button
+var _report: PanelContainer
+var _report_text: Label
 
 
 func _ready() -> void:
@@ -45,6 +55,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_F9:
 		bridge.call("SetSpeed", 60)
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_F8:
+		bridge.call("DebugEncounter", "medium")
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_F10:
+		bridge.call("DebugOffline", 1.0)
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_M:
 		if _map.visible:
@@ -77,16 +93,28 @@ func _build() -> void:
 	add_child(margin)
 	_market_layout = margin
 	var body := _column(margin, 12)
-	_label(body, "MUYEOK  /  P1a 보급·재정·운송 코어", 16, ACCENT)
+	var title := _row(body, 14)
+	# Top-left buff badge (user decision 2026-12-04): camels say only "fast in the desert".
+	_buff = _label(title, "", 16, Color("f2d27a"))
+	_buff.tooltip_text = "사막에서 빠르다"
+	_buff.mouse_filter = Control.MOUSE_FILTER_STOP
+	_label(title, "MUYEOK  /  P1b 이동·마물·사막·오프라인", 16, ACCENT)
 	var top := _row(body, 8)
-	_heading = _label(top, "", 34)
-	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_heading = _label(top, "", 30)
+	_tag = _label(top, "", 16, Color("f2d27a"))
+	_tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for speed in [0, 1, 3, 5]:
 		var text := "일시정지" if speed == 0 else "×%d" % speed
-		var button := _button(top, text, 84, 38)
+		var button := _button(top, text, 66, 38)
 		button.pressed.connect(func() -> void: bridge.call("SetSpeed", speed))
 		_time_buttons[speed] = button
-	_button(top, "지도 [M]", 96, 38).pressed.connect(_map_show)
+	_button(top, "지도 [M]", 84, 38).pressed.connect(_map_show)
+	_pause_close = _button(top, "", 124, 38)
+	_pause_close.add_theme_font_size_override("font_size", 13)
+	_pause_close.pressed.connect(func() -> void: bridge.call("TogglePauseOnClose"))
+	var fresh := _button(top, "새 게임", 64, 38)
+	fresh.add_theme_font_size_override("font_size", 13)
+	fresh.pressed.connect(func() -> void: bridge.call("NewGame"))
 	_summary = _label(body, "", 19, MUTED)
 	_party = _label(body, "", 15, MUTED)
 
@@ -123,6 +151,8 @@ func _build() -> void:
 	var travel := _row(body, 8)
 	_label(travel, "교역로", 18, ACCENT)
 	_routes = _row(travel, 8)
+	_manual = _button(travel, "", 190, 36)
+	_manual.pressed.connect(func() -> void: bridge.call("SetManual", not _state.manual))
 	var shop := _row(body, 8)
 	_label(shop, "시설", 18, ACCENT)
 	_facilities = _row(shop, 8)
@@ -142,11 +172,60 @@ func _build() -> void:
 	var log_panel := _column(_panel(bottom, 446), 4)
 	_label(log_panel, "거래·이동 기록", 18, ACCENT)
 	_ledger = _label(log_panel, "", 15, MUTED)
+	_ledger.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ledger.custom_minimum_size.x = 400
+	_build_overlays()
+
+
+func _build_overlays() -> void:
+	_encounter = _overlay()
+	var box := _column(_encounter, 12)
+	_label(box, "마물 조우", 24, Color("f0b37e"))
+	_encounter_text = _label(box, "", 17)
+	_fight = _button(box, "", 520, 46)
+	_fight.pressed.connect(func() -> void: bridge.call("ResolveEncounter", true))
+	_flee = _button(box, "", 520, 46)
+	_flee.pressed.connect(func() -> void: bridge.call("ResolveEncounter", false))
+	_report = _overlay()
+	var rbox := _column(_report, 12)
+	_label(rbox, "부재중 보고서", 24, ACCENT)
+	_report_text = _label(rbox, "", 17)
+	_button(rbox, "확인", 520, 42).pressed.connect(func() -> void: bridge.call("DismissReport"))
+
+
+func _overlay() -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("1d302d")
+	style.border_color = Color("f0b37e")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.set_content_margin_all(22)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	panel.visible = false
+	add_child(panel)
+	return panel
 
 
 func _refresh() -> void:
 	_state = bridge.call("Snapshot")
 	_heading.text = _state.place
+	_tag.text = _state.city_tag
+	_buff.text = _state.buff
+	_pause_close.text = "끌 때: 일시정지" if _state.pause_on_close else "끌 때: 시간 흐름"
+	_manual.visible = _state.traveling
+	_manual.text = "직접 몰기 중 (×2) · 끄기" if _state.manual else "직접 몰기 (2배 빠름)"
+	var enc: Dictionary = _state.encounter
+	_encounter.visible = not enc.is_empty()
+	if not enc.is_empty():
+		_encounter_text.text = "%s 근처에서 %s와 마주쳤습니다.\n전력 %s" % [enc.near, enc.name, enc.power]
+		_fight.text = enc.fight
+		_flee.text = enc.flee
+	_report.visible = enc.is_empty() and not String(_state.report).is_empty()
+	_report_text.text = _state.report
 	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s" % [
 		_state.date, _state.cash_text, _state.cargo, _state.capacity, _state.finance]
 	_party.text = _state.party

@@ -15,7 +15,7 @@ public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRa
 public sealed record Good([property: JsonPropertyName("ko")] string Name, int Category,
     [property: JsonPropertyName("class")] string Class, double Base, int? ShelfLifeDays);
 public sealed record City([property: JsonPropertyName("ko")] string Name,
-    Dictionary<string, int> Prod, Dictionary<string, int> Cons, int Size = 0);
+    Dictionary<string, int> Prod, Dictionary<string, int> Cons, int Size = 0, bool Foreign = false, string? Language = null);
 public sealed record Route(string A, string B, int Days);
 public sealed record FoodRule(string[] Classes);
 
@@ -37,11 +37,26 @@ public sealed record BackgroundTrade(Dictionary<string, double> RoadOpenness, Di
 public sealed record InvestSplit(double SellCity, double OriginCity);
 public sealed record MeritRules(double RefDays, double DistCap, InvestSplit InvestSplit);
 
+public sealed record MonsterTier([property: JsonPropertyName("ko")] string Name, double Power, int Loot, double LoseCargo,
+    int FleeDays, double FleeCargo, bool Avoids);
+public sealed record PowerRules(double PerPerson, double PerHorse, double PerWagon);
+public sealed record EncounterRules(Dictionary<string, string> RoadRisk, Dictionary<string, double> ChancePerDay,
+    Dictionary<string, Dictionary<string, double>> TierWeights, Dictionary<string, MonsterTier> Tiers,
+    double AvoidRatio, int LoseDelayDays, string LootGood, PowerRules Power)
+{
+    public string Risk(string a, string b) =>
+        RoadRisk.GetValueOrDefault($"{a}|{b}") ?? RoadRisk.GetValueOrDefault($"{b}|{a}") ?? "low";
+}
+public sealed record ForeignTrade(decimal Tariff);
+public sealed record ManualTravel(double SpeedMult);
+public sealed record OfflineRules(bool PauseOnCloseDefault);
+
 public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules PriceModel,
     Dictionary<string, Good> Goods, Dictionary<string, City> Cities, FoodRule FoodRule,
     Route[] Routes, SupplyRules Supply, FinanceRules Finance, TransportRules Transport,
     Dictionary<string, string[]> Facilities, string[][] MountainRoutes, MarketScale MarketScale,
-    BackgroundTrade BackgroundTrade, MeritRules Merit)
+    BackgroundTrade BackgroundTrade, MeritRules Merit, string[][] DesertRoutes, ForeignTrade ForeignTrade,
+    ManualTravel ManualTravel, EncounterRules Encounters, OfflineRules Offline)
 {
     public static Balance Load(string path)
     {
@@ -66,7 +81,12 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("mountain_routes").Deserialize<string[][]>(options)!,
             root.GetProperty("market_scale").Deserialize<MarketScale>(options)!,
             root.GetProperty("background_trade").Deserialize<BackgroundTrade>(options)!,
-            root.GetProperty("merit").Deserialize<MeritRules>(options)!);
+            root.GetProperty("merit").Deserialize<MeritRules>(options)!,
+            root.GetProperty("desert_routes").Deserialize<string[][]>(options)!,
+            root.GetProperty("foreign_trade").Deserialize<ForeignTrade>(options)!,
+            root.GetProperty("manual_travel").Deserialize<ManualTravel>(options)!,
+            root.GetProperty("encounters").Deserialize<EncounterRules>(options)!,
+            root.GetProperty("offline").Deserialize<OfflineRules>(options)!);
         return balance;
     }
 
@@ -78,6 +98,9 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
 
     public bool IsMountain(string a, string b) =>
         MountainRoutes.Any(r => (r[0] == a && r[1] == b) || (r[0] == b && r[1] == a));
+
+    public bool IsDesert(string a, string b) =>
+        DesertRoutes.Any(r => (r[0] == a && r[1] == b) || (r[0] == b && r[1] == a));
 
     public bool HasFacility(string city, string facility) =>
         Facilities.TryGetValue(city, out var list) && list.Contains(facility);
