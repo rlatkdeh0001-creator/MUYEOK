@@ -44,7 +44,7 @@ public sealed class Market
             foreach (var (groupId, weight) in needs)
             {
                 var group = pop.NeedGroups[groupId];
-                var need = weight * scale;
+                var need = weight * pop.GroupNeed(city.Pop);
                 // Local production feeds the city's own need first, split by output (food towns feed themselves).
                 var local = group.Goods.ToDictionary(g => g, g => city.Prod.GetValueOrDefault(g) * scale);
                 var totalLocal = local.Values.Sum();

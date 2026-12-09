@@ -11,7 +11,7 @@ if (args.Length != 1)
 var root = args[0];
 var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204j", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204k", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
@@ -440,8 +440,11 @@ Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day),
 var popMarket = new Market(rules);
 Require(Math.Abs(rules.Population.MarketPop(10_000) - 10_000) < 1e-9 && Math.Abs(rules.Population.MarketPop(100_000) - 31_622.7766) < 0.001 &&
     Math.Abs(rules.Population.MarketPop(500_000) - 70_710.678) < 0.001, "Market population: linear to 10,000, then 100 × √P");
-Require(Math.Abs(popMarket.DailyProduction("kornfeld", "grain") - 1_100) < 1e-9 && Math.Abs(popMarket.DailyNeed("grenzstadt", "식료품") - 10) < 1e-9,
-    "Kornfeld (1,000) grain 1,100/day; Grenzstadt (100) 식료품 need 100 × 0.05 × 2 = 10/day");
+// One group's daily need: 100 at 100 people, 200 at 1,000, 300 at 10,000, smooth in between (user decision 2026-12-04).
+Require(Math.Abs(popMarket.DailyNeed("grenzstadt", "식료품") - 100) < 1e-9 && Math.Abs(popMarket.DailyNeed("kornfeld", "식료품") - 200) < 1e-9 &&
+    Math.Abs(rules.Population.GroupNeed(10_000) - 300) < 1e-9 && rules.Population.GroupNeed(3_000) > 200 && rules.Population.GroupNeed(3_000) < 300,
+    "Group need must be 100 / 200 / 300 at 100 / 1,000 / 10,000 people and rise smoothly");
+Require(Math.Abs(popMarket.DailyProduction("kornfeld", "grain") - 1_100) < 1e-9, "Kornfeld (1,000) grain 1,100/day");
 // Categories add up by population: 100 → category 1, 1,000 → 2, 10,000 → 3, 100,000 → 4 (luxury), 500,000 → nothing new.
 string[] ClassesOf(params int[] cats) => rules.Goods.Values.Where(g => cats.Contains(g.Category)).Select(g => g.Class).Distinct().OrderBy(x => x).ToArray();
 Require(popMarket.Needs("grenzstadt").OrderBy(x => x).SequenceEqual(ClassesOf(1)) &&
@@ -471,7 +474,7 @@ for (var day = 0; day < 60; day++)
 }
 Require(feed.Fulfillment("grenzstadt") > rules.Population.GrowAt, $"Supplying all of Grenzstadt's needs for 60 days must lift fulfillment above 70% (got {feed.Fulfillment("grenzstadt"):P0})");
 Require(popMarket.CanBuy("tiel", "grain") && popMarket.BuyPrice("tiel", "grain") > popMarket.BuyPrice("kornfeld", "grain"), "Tiel sells grain at a higher price than Kornfeld");
-Console.WriteLine($"PASS 15 Population: market pop √ above 10,000, needs = GOODS tabs by category (100 → 1, 1,000 → 2, 10,000 → 3, 100,000 → 4), grain and sausage share 식료품, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), all needs supplied 60 days → {feed.Fulfillment("grenzstadt"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
+Console.WriteLine($"PASS 15 Population: group need 100/200/300 at 100/1,000/10,000 people, needs = GOODS tabs by category (100 → 1, 1,000 → 2, 10,000 → 3, 100,000 → 4), grain and sausage share 식료품, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), all needs supplied 60 days → {feed.Fulfillment("grenzstadt"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
 return 0;
 
 static void Require(bool condition, string message)

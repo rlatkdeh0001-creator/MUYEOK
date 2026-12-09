@@ -32,10 +32,14 @@ public sealed record TransportRules(Dictionary<string, Breed> Breeds, Wagon Wago
 public sealed record Unrequested(double PriceMult, double LatentWeight);
 public sealed record NeedGroup([property: JsonPropertyName("ko")] string Name, string[] Goods, double Elasticity);
 public sealed record NeedTier(int Pop, Dictionary<string, double> Needs);
-public sealed record CategoryNeed(int Pop, double Weight);
+public sealed record CategoryNeed(int Pop);
+public sealed record NeedPerGroup(double PerDecade);
 public sealed record PopulationRules(double SqrtCoef, double PerCapita,
-    double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested, double ResaleCap = 0.9)
+    double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested, NeedPerGroup NeedPerGroup, double ResaleCap = 0.9)
 {
+    /// <summary>Daily need of one group: 100 at 100 people, 200 at 1,000, 300 at 10,000, rising smoothly (user decision 2026-12-04).</summary>
+    public double GroupNeed(int pop) => NeedPerGroup.PerDecade * Math.Log10(Math.Max(pop, 10) / 10.0);
+
     /// <summary>Need groups = GOODS.md classes (tabs) that have goods; filled by any good of the class (user decision 2026-12-04).</summary>
     public Dictionary<string, NeedGroup> NeedGroups { get; init; } = new();
     public NeedTier[] NeedTiers { get; init; } = Array.Empty<NeedTier>();
@@ -129,7 +133,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
         var groups = goods.GroupBy(g => g.Value.Class).ToDictionary(c => c.Key, c => new NeedGroup(c.Key,
             c.Select(g => g.Key).ToArray(), prices.ForClass(c.Key)));
         var tiers = byCategory.OrderBy(c => c.Value.Pop).Select(c => new NeedTier(c.Value.Pop, goods.Values
-            .Where(g => g.Category == c.Key).Select(g => g.Class).Distinct().ToDictionary(cls => cls, _ => c.Value.Weight))).ToArray();
+            .Where(g => g.Category == c.Key).Select(g => g.Class).Distinct().ToDictionary(cls => cls, _ => 1.0))).ToArray();
         return pop with { NeedGroups = groups, NeedTiers = tiers };
     }
 

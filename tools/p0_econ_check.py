@@ -46,7 +46,13 @@ def scale_of(c):
 
 def needs_of(c):
     # 인구 단계마다 카테고리의 분류들이 누적으로 더해진다
-    return {cls: CAT[cat]["weight"] for cls, cat in CLASS_CAT.items() if c["pop"] >= CAT[cat]["pop"]}
+    return {cls: 1.0 for cls, cat in CLASS_CAT.items() if c["pop"] >= CAT[cat]["pop"]}
+
+
+def group_need(pop):
+    # 묶음 하나의 하루 수요: 100명 100, 1,000명 200, 1만 명 300 (사용자 확정 2026-12-04)
+    import math
+    return POP["need_per_group"]["per_decade"] * math.log10(max(pop, 10) / 10)
 
 
 def group_of(g):
@@ -68,7 +74,7 @@ for cid, c in cities.items():
     needs = needs_of(c)
     local_use = {}
     for gid, w in needs.items():
-        need = w * sc
+        need = w * group_need(c["pop"])
         local = {g: c["prod"].get(g, 0) * sc for g in GROUPS[gid]["goods"]}
         total = sum(local.values())
         supplied = min(need, total)
