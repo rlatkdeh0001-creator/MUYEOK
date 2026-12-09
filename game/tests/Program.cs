@@ -245,7 +245,13 @@ Require(rich.Cities.Keys.All(c => new Simulation(rich, c).Offers().All(o => o.Id
 var wagonRules = rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "normal", "normal", "normal", "normal" }, 1) } };
 var wagon = new Simulation(wagonRules, "eisenburg");
 Require(wagon.BeginTravel("grenzstadt") && wagon.TravelDaysLeft == 10, $"Wagon on the 6-day mountain road must take 10 days (×0.9×0.7), got {wagon.TravelDaysLeft}");
-Console.WriteLine("PASS 10 Transport: breeds bought by tier (20/30/40), 4 horses + wagon = 150, 5th horse 170, 2nd wagon needs 8 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days.");
+var camel = rich.Transport.Breeds["camel"]; var normalHorse = rich.Transport.Breeds["normal"];
+Require(camel.Pack == normalHorse.Pack && camel.UpkeepMonth == normalHorse.UpkeepMonth && camel.Price == normalHorse.Price * 2,
+    "Camel must equal a normal horse except for double price");
+var camelParty = new Simulation(rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "camel", "camel", "camel", "normal" }, 0) } }, "tiel");
+Require(camelParty.Capacity == 80 && camelParty.FoodPerMonth == 9 && camelParty.Purchase("wagon", "wagon") == PurchaseFailure.None && camelParty.Capacity == 120,
+    "Camels carry 20, eat 2 and pull wagons like normal horses");
+Console.WriteLine("PASS 10 Transport: breeds bought by tier (20/30/40), 4 horses + wagon = 150, 5th horse 170, 2nd wagon needs 8 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days, camel = normal horse at 2× price (3000).");
 
 // ── 11 merit: only carried goods count, by distance ───────────────────────────────────
 var merit = new Simulation(routeRules, "kornfeld");
