@@ -25,6 +25,15 @@ def elasticity_of(g):
     return EBC.get(goods[g].get("class"), E)
 
 
+MS = data.get("market_scale", {"global": 1.0, "city_size_mult": [1.0]})
+
+
+def scale_of(c):
+    # 시장 규모 (Fable 해결안 A(3)): 생산, 소비, 목표 재고를 같은 비율로 키운다
+    mult = MS["city_size_mult"]
+    return MS["global"] * mult[max(0, min(c.get("size", 0), len(mult) - 1))]
+
+
 def price(base, target, stock, e=None):
     ratio = (target / max(stock, 1.0)) ** (E if e is None else e)
     return base * min(max(ratio, LO), HI)
@@ -41,7 +50,8 @@ for g, info in goods.items():
 market = {}
 for cid, c in cities.items():
     for g in goods:
-        pr, cs = c["prod"].get(g, 0), c["cons"].get(g, 0)
+        sc = scale_of(c)
+        pr, cs = c["prod"].get(g, 0) * sc, c["cons"].get(g, 0) * sc
         if pr or cs:
             target = TD * max(pr, cs)
             market[(cid, g)] = {"target": target, "stock": float(target), "prod": pr, "cons": cs}
@@ -99,3 +109,14 @@ for g in food:
             ok = False
         print(f"  {goods[g]['ko']} ({cities[a]['ko']}에서 구매) 평상시 {buy:.1f}: 팔 곳 {len(outlets)}곳 | 비싸게 샀을 때 {buy_hi:.1f}: 팔 곳 {len(outlets_hi)}곳")
 print("  결과:", "규칙 충족 (손해 없이 팔 수 있는 마을이 있다)" if ok else "팔 곳이 없는 경우가 있다 -> 수치 조정 필요")
+
+# 6) 기준 적재 20개를 소비지에 한 번에 팔 때의 가격 하락 (Fable 해결안 A(3) 불변 조건: 15% 이하 목표)
+print("\n[6] 적재 20개 일괄 매도 시 가격 하락 (목표 15% 이하)")
+for (cid, g), m in market.items():
+    if g in cities[cid]["prod"]:
+        continue
+    e = elasticity_of(g)
+    p0 = price(goods[g]["base"], m["target"], m["stock"], e)
+    p1 = price(goods[g]["base"], m["target"], m["stock"] + 20, e)
+    drop = (1 - p1 / p0) * 100
+    print(f"  {cities[cid]['ko']:7} {goods[g]['ko']:6} {p0:6.1f} -> {p1:6.1f}  -{drop:.0f}%{'  (초과)' if drop > 15 else ''}")

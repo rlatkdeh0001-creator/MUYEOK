@@ -4,7 +4,9 @@ using System.Text.Json.Serialization;
 namespace Muyeok.Core;
 
 public sealed record TimeRules(int GameDaysPerMonth, int RealSecondsPerGameDayAuto);
-public sealed record PlayerRules(decimal StartingCash, int CargoCapacity);
+public sealed record StartParty(string[] Horses, string Vehicle);
+// CargoCapacity is an optional override for tests; normally capacity is derived from the party.
+public sealed record PlayerRules(decimal StartingCash, int? CargoCapacity = null, StartParty? StartParty = null);
 public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRatio, int TargetDays,
     double BackgroundTradeRate, int WarmupDays, Dictionary<string, double>? ElasticityByClass = null)
 {
@@ -13,23 +15,62 @@ public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRa
 public sealed record Good([property: JsonPropertyName("ko")] string Name, int Category,
     [property: JsonPropertyName("class")] string Class, double Base, int? ShelfLifeDays);
 public sealed record City([property: JsonPropertyName("ko")] string Name,
-    Dictionary<string, int> Prod, Dictionary<string, int> Cons);
+    Dictionary<string, int> Prod, Dictionary<string, int> Cons, int Size = 0);
 public sealed record Route(string A, string B, int Days);
 public sealed record FoodRule(string[] Classes);
 
+public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double StarveSpeedMult, string ForcedFoodGood);
+public sealed record FinanceRules(decimal InterestMonthlyBase, decimal InterestStep, decimal InterestMax,
+    int BankruptcyNegativeDays, int ResetPositiveDays);
+public sealed record Breed([property: JsonPropertyName("ko")] string Name, int Pack, decimal? Price,
+    decimal? UpgradePrice, decimal UpkeepMonth, string? Next, double? DesertSpeed);
+public sealed record Vehicle([property: JsonPropertyName("ko")] string Name, int Horses, int Cargo, double Speed,
+    double Mountain, decimal Price, decimal UpkeepMonth, int Drivers);
+public sealed record TransportRules(Dictionary<string, Breed> Breeds, Dictionary<string, Vehicle> Vehicles, decimal VehicleResale);
+public sealed record MarketScale(double Global, double[] CitySizeMult)
+{
+    public double For(int size) => Global * CitySizeMult[Math.Clamp(size, 0, CitySizeMult.Length - 1)];
+}
+public sealed record BackgroundTrade(Dictionary<string, double> RoadOpenness, Dictionary<string, double> WarFactor);
+public sealed record InvestSplit(double SellCity, double OriginCity);
+public sealed record MeritRules(double RefDays, double DistCap, InvestSplit InvestSplit);
+
 public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules PriceModel,
     Dictionary<string, Good> Goods, Dictionary<string, City> Cities, FoodRule FoodRule,
-    Route[] Routes)
+    Route[] Routes, SupplyRules Supply, FinanceRules Finance, TransportRules Transport,
+    Dictionary<string, string[]> Facilities, string[][] MountainRoutes, MarketScale MarketScale,
+    BackgroundTrade BackgroundTrade, MeritRules Merit)
 {
     public static Balance Load(string path)
     {
         using var json = JsonDocument.Parse(File.ReadAllText(path));
         var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
-        var balance = json.Deserialize<Balance>(options) ?? throw new InvalidDataException("Missing balance data");
-        return balance with
-        {
-            Routes = json.RootElement.GetProperty("routes_game_days").EnumerateArray()
-                .Select(r => new Route(r[0].GetString()!, r[1].GetString()!, r[2].GetInt32())).ToArray()
-        };
+        var root = json.RootElement;
+        var balance = new Balance(
+            root.GetProperty("time").Deserialize<TimeRules>(options)!,
+            root.GetProperty("player").Deserialize<PlayerRules>(options)!,
+            root.GetProperty("price_model").Deserialize<PriceRules>(options)!,
+            root.GetProperty("goods").Deserialize<Dictionary<string, Good>>(options)!,
+            root.GetProperty("cities").Deserialize<Dictionary<string, City>>(options)!,
+            root.GetProperty("food_rule").Deserialize<FoodRule>(options)!,
+            root.GetProperty("routes_game_days").EnumerateArray()
+                .Select(r => new Route(r[0].GetString()!, r[1].GetString()!, r[2].GetInt32())).ToArray(),
+            root.GetProperty("supply").Deserialize<SupplyRules>(options)!,
+            root.GetProperty("finance").Deserialize<FinanceRules>(options)!,
+            root.GetProperty("transport").Deserialize<TransportRules>(options)!,
+            root.GetProperty("facilities").EnumerateObject()
+                .Where(p => p.Value.ValueKind == JsonValueKind.Array)
+                .ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(x => x.GetString()!).ToArray()),
+            root.GetProperty("mountain_routes").Deserialize<string[][]>(options)!,
+            root.GetProperty("market_scale").Deserialize<MarketScale>(options)!,
+            root.GetProperty("background_trade").Deserialize<BackgroundTrade>(options)!,
+            root.GetProperty("merit").Deserialize<MeritRules>(options)!);
+        return balance;
     }
+
+    public bool IsMountain(string a, string b) =>
+        MountainRoutes.Any(r => (r[0] == a && r[1] == b) || (r[0] == b && r[1] == a));
+
+    public bool HasFacility(string city, string facility) =>
+        Facilities.TryGetValue(city, out var list) && list.Contains(facility);
 }

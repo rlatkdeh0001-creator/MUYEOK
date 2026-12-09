@@ -22,8 +22,12 @@ public partial class EconomyBridge : Node
     {
         if (_speed == 0) return;
         var traveling = _sim.Destination is not null;
-        if (!_sim.AdvanceTime(delta * _speed / _sim.Rules.Time.RealSecondsPerGameDayAuto)) return;
+        var changed = _sim.AdvanceTime(delta * _speed / _sim.Rules.Time.RealSecondsPerGameDayAuto);
+        var events = _sim.DrainEvents();
+        if (!changed && events.Count == 0) return;
         if (traveling && _sim.Destination is null) Note($"{CityName(_sim.CityId)} 도착");
+        foreach (var e in events) NoteEvent(e);
+        if (_sim.Bankrupt) _speed = 0;
         EmitSignal(SignalName.Changed);
     }
 
@@ -46,6 +50,35 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
+    private void NoteEvent(SimEvent e)
+    {
+        switch (e.Kind)
+        {
+            case "forced_food": Note($"{CityName(e.City)}: 식량 부족분 곡물 {e.Units}개 강제 구매 · {e.Amount:F2}"); break;
+            case "hungry": Note("식량이 떨어졌습니다. 다음 곡물 시장까지 이동속도 -50%"); break;
+            case "bankrupt": Note($"파산했습니다. 현금 마이너스가 {_sim.Rules.Finance.BankruptcyNegativeDays}일 이어졌습니다."); break;
+        }
+    }
+
+    public void Purchase(string kind, string id)
+    {
+        var offer = _sim.Offers().FirstOrDefault(o => o.Kind == kind && o.Id == id);
+        var result = _sim.Purchase(kind, id);
+        if (result == PurchaseFailure.None && offer is not null) Note($"{offer.Label} · {offer.Price:F0}");
+        EmitSignal(SignalName.Changed);
+    }
+
+    private static string PurchaseReason(PurchaseFailure f) => f switch
+    {
+        PurchaseFailure.InTransit => "이동 중에는 살 수 없습니다.",
+        PurchaseFailure.NegativeCash => "마이너스(대출) 상태에서는 교역만 할 수 있습니다.",
+        PurchaseFailure.NoCash => "사고 나면 소지금이 마이너스가 됩니다.",
+        PurchaseFailure.NoHorses => "끌 말이 부족합니다.",
+        PurchaseFailure.Owned => "이미 가지고 있습니다.",
+        PurchaseFailure.Bankrupt => "파산했습니다.",
+        _ => ""
+    };
+
     public void ExecuteTrade(string good, bool buy, int units)
     {
         var quote = _sim.Trade(good, buy, units);
@@ -64,6 +97,7 @@ public partial class EconomyBridge : Node
                 TradeFailure.NoStock => "시장 재고가 부족합니다.",
                 TradeFailure.NoSpace => "적재 공간이 부족합니다.",
                 TradeFailure.NoCash => "소지금이 부족합니다.",
+                TradeFailure.Bankrupt => "파산했습니다.",
                 TradeFailure.NoCargo => "판매 가능한 보유량이 부족합니다.",
                 TradeFailure.Expired => "유통기한이 지난 짐은 팔 수 없습니다.",
                 TradeFailure.Loss => "매입 도시가 아닌 곳에서는 식료품을 손해 보고 팔 수 없습니다.",
@@ -118,18 +152,49 @@ public partial class EconomyBridge : Node
         return new GDict { ["city_id"] = _sim.CityId, ["place"] = local ? CityName(_sim.CityId) : $"{CityName(_sim.CityId)} → {CityName(_sim.Destination!)} 이동 중 · { _sim.TravelDaysLeft}일 남음",
             ["day"] = _sim.Day, ["date"] = $"{monthIndex / 12 + 1}년 {monthIndex % 12 + 1}월 {_sim.Day % monthDays + 1}일",
             ["cash"] = (double)_sim.Cash, ["cash_text"] = $"{_sim.Cash:F2}", ["cargo"] = _sim.CargoCount,
-            ["capacity"] = rules.Player.CargoCapacity, ["speed"] = _speed, ["traveling"] = !local,
+            ["capacity"] = _sim.Capacity, ["speed"] = _speed, ["traveling"] = !local,
             ["goods"] = goods, ["routes"] = routes, ["memory"] = memory, ["roads"] = roads,
             ["destination"] = _sim.Destination ?? "", ["travel_days_left"] = _sim.TravelDaysLeft,
             ["previews"] = previews, ["journey_legs"] = legs, ["journey_text"] = active is null ? "" : Describe(active),
             ["remaining_text"] = active is not null && active.Legs[0].StartOffset > 0
-                ? $"{_sim.RemainingDays:0.#}" : $"{_sim.TravelDaysLeft}",
+                ? $"{_sim.TravelDaysLeft}" : $"{_sim.TravelDaysLeft}",
             ["leg_index"] = _sim.LegIndex, ["leg_days_elapsed"] = (int)Math.Floor(_sim.LegDaysElapsed),
             ["leg_progress"] = active is null || active.Legs[_sim.LegIndex].Days <= 0 ? 0 : _sim.LegDaysElapsed / active.Legs[_sim.LegIndex].Days,
-            ["log"] = string.Join("\n", _notes) };
+            ["log"] = string.Join("\n", _notes), ["party"] = PartyText(), ["finance"] = FinanceText(),
+            ["finance_alert"] = _sim.Cash < 0 || _sim.Hungry || _sim.Bankrupt, ["offers"] = OffersArray(local) };
     }
 
     private string CityName(string id) => _sim.Rules.Cities[id].Name;
+
+    private string PartyText()
+    {
+        var t = _sim.Rules.Transport;
+        var horses = string.Join(", ", _sim.Horses.GroupBy(h => h).Select(g => $"{t.Breeds[g.Key].Name} {g.Count()}"));
+        var hunger = _sim.Hungry ? $"  ·  굶주림(이동 -50%, 부족 {_sim.HungerDebt})" : "";
+        return $"일행: 사람 {_sim.People} · 말 {_sim.Horses.Count}({horses}) · {_sim.CurrentVehicle.Name}  |  " +
+               $"식량 {_sim.FoodCarried}개 (월 {_sim.FoodPerMonth}개 소비){hunger}";
+    }
+
+    private string FinanceText()
+    {
+        if (_sim.Bankrupt) return "파산";
+        var upkeep = $"월 유지비 {_sim.UpkeepPerMonth:F0}";
+        if (_sim.Cash >= 0 && _sim.NegativeDays == 0) return upkeep;
+        var limit = _sim.Rules.Finance.BankruptcyNegativeDays;
+        return $"{upkeep}  |  대출 이자 월 {_sim.MonthlyInterestRate:P0} · 마이너스 {_sim.NegativeDays}/{limit}일";
+    }
+
+    private GArray OffersArray(bool local)
+    {
+        var list = new GArray();
+        if (!local) return list;
+        foreach (var o in _sim.Offers())
+            list.Add(new GDict { ["kind"] = o.Kind, ["id"] = o.Id, ["label"] = $"{o.Label} · {o.Price:F0}",
+                ["allowed"] = o.Allowed, ["reason"] = PurchaseReason(o.Failure) });
+        return list;
+    }
+
+    private static string DaysText(double days) => $"{Math.Ceiling(days - 1e-9):0}일";
 
     public string RoutePreview(string city)
     {
@@ -138,7 +203,7 @@ public partial class EconomyBridge : Node
             if (city == active.Destination)
             {
                 var remaining = active.Legs.Skip(_sim.LegIndex).Select(leg => CityName(leg.B)).Prepend("현재 위치");
-                return $"{string.Join(" → ", remaining)} · {_sim.RemainingDays:0.##}일";
+                return $"{string.Join(" → ", remaining)} · {DaysText(_sim.RemainingDays)}";
             }
             return _sim.PreviewReroute(city) is { } plan ? Describe(plan, true) : "";
         }
@@ -150,7 +215,7 @@ public partial class EconomyBridge : Node
     private string Describe(TravelPlan plan, bool fromRoad = false)
     {
         var start = fromRoad || plan.Legs[0].StartOffset > 0 ? "현재 위치" : CityName(plan.Legs[0].A);
-        return $"{string.Join(" → ", plan.Legs.Select(leg => CityName(leg.B)).Prepend(start))} · {plan.TotalDays:0.##}일";
+        return $"{string.Join(" → ", plan.Legs.Select(leg => CityName(leg.B)).Prepend(start))} · {DaysText(plan.TotalDays)}";
     }
     private void Note(string text)
     {

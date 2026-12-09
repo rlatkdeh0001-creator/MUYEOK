@@ -22,11 +22,13 @@ public sealed record TravelPlan(IReadOnlyList<TravelLeg> Legs)
 
 internal sealed class RoutePlanner
 {
+    private readonly Balance _rules;
     private readonly Dictionary<string, List<Route>> _outgoing;
-    private readonly Dictionary<string, Dictionary<string, Journey>> _cache = new();
+    private readonly Dictionary<(string, bool), Dictionary<string, Journey>> _cache = new();
 
     public RoutePlanner(Balance rules)
     {
+        _rules = rules;
         _outgoing = rules.Cities.Keys.ToDictionary(id => id, _ => new List<Route>());
         foreach (var route in rules.Routes)
         {
@@ -36,17 +38,20 @@ internal sealed class RoutePlanner
         }
     }
 
-    public IEnumerable<Route> Direct(string origin) => _outgoing[origin];
+    public bool IsMountain(Route road) => _rules.IsMountain(road.A, road.B);
 
-    public Journey? Find(string origin, string destination)
+    public IEnumerable<Route> Direct(string origin, bool allowMountain = true) =>
+        _outgoing[origin].Where(r => allowMountain || !IsMountain(r));
+
+    public Journey? Find(string origin, string destination, bool allowMountain = true)
     {
         if (origin == destination || !_outgoing.ContainsKey(destination)) return null;
-        if (!_cache.TryGetValue(origin, out var results))
-            _cache[origin] = results = BuildRoutes(origin);
+        if (!_cache.TryGetValue((origin, allowMountain), out var results))
+            _cache[(origin, allowMountain)] = results = BuildRoutes(origin, allowMountain);
         return results.GetValueOrDefault(destination);
     }
 
-    private Dictionary<string, Journey> BuildRoutes(string origin)
+    private Dictionary<string, Journey> BuildRoutes(string origin, bool allowMountain)
     {
         var previous = new Dictionary<string, Route>();
         var distance = new Dictionary<string, int> { [origin] = 0 };
@@ -56,7 +61,7 @@ internal sealed class RoutePlanner
         while (queue.TryDequeue(out var city, out var priority))
         {
             if (priority.Days != distance[city]) continue;
-            foreach (var road in _outgoing[city])
+            foreach (var road in Direct(city, allowMountain))
             {
                 var days = checked(priority.Days + road.Days);
                 if (distance.TryGetValue(road.B, out var oldDays) && oldDays <= days) continue;

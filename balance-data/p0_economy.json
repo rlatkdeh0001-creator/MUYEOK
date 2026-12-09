@@ -7,9 +7,14 @@
     "manual_move_speed_multiplier": 2.0
   },
   "player": {
-    "_comment": "starting_cash는 P0 테스트용 초안(미확정). cargo_capacity 20은 말 1마리 기준으로 사용자 확정(2026-12-04)",
+    "_comment": "starting_cash는 P0 테스트 초안(미확정). 적재량은 일행 구성에서 계산한다(말 1마리 = 20, 사용자 확정 2026-12-04)",
     "starting_cash": 300,
-    "cargo_capacity": 20
+    "start_party": {
+      "horses": [
+        "normal"
+      ],
+      "vehicle": "pack"
+    }
   },
   "price_model": {
     "warmup_days": 365,
@@ -85,7 +90,8 @@
         "beer": 8,
         "cloth": 4,
         "monster": 2
-      }
+      },
+      "size": 2
     },
     "kornfeld": {
       "ko": "코른펠트",
@@ -99,7 +105,8 @@
         "beer": 2,
         "salt": 3,
         "iron": 3
-      }
+      },
+      "size": 1
     },
     "eisenburg": {
       "ko": "아이젠부르크",
@@ -112,7 +119,8 @@
         "beer": 4,
         "cloth": 3,
         "iron": 1
-      }
+      },
+      "size": 1
     },
     "salzbrueck": {
       "ko": "잘츠브뤼크",
@@ -124,7 +132,8 @@
         "grain": 4,
         "cloth": 2,
         "salt": 1
-      }
+      },
+      "size": 0
     },
     "grenzstadt": {
       "ko": "그렌츠슈타트",
@@ -135,7 +144,8 @@
       "cons": {
         "beer": 3,
         "iron": 4
-      }
+      },
+      "size": 0
     }
   },
   "routes_game_days": [
@@ -185,5 +195,169 @@
     "note": "초안. 가치 = 기준 가치 × 신선도 계수. 유통기한이 지나면 팔 수 없거나 헐값이 된다 (docs/design/ECONOMY.md 3.2)",
     "curve": "미정"
   },
-  "cities_note": "도시마다 거래 품목을 다르게 한다 (사용자 피드백 2026-12-04: 모든 도시에 다 있는 건 별로다). prod나 cons에 있는 품목만 그 도시 시장에 나온다"
+  "cities_note": "도시마다 거래 품목을 다르게 한다 (사용자 피드백 2026-12-04: 모든 도시에 다 있는 건 별로다). prod나 cons에 있는 품목만 그 도시 시장에 나온다",
+  "supply": {
+    "_comment": "사용자 확정 2026-12-04: 사람 월 1, 말 월 2. 이동 중이 아니어도 먹는다. 식료품이 떨어지면 이동속도 -50%, 다음 곡물 시장에서 시세와 상관없이 부족분 강제 구매",
+    "per_person_month": 1,
+    "per_horse_month": 2,
+    "starve_speed_mult": 0.5,
+    "forced_food_good": "grain"
+  },
+  "finance": {
+    "_comment": "사용자 확정 2026-12-04: 마이너스(대출) 상태에서는 교역만 가능, 한도 없음. 이자 월 3% + 매달 1%p 누진(상한 15%). 현금 마이너스 360일이면 파산, 30일 연속 0 이상이어야 카운터 초기화",
+    "interest_monthly_base": 0.03,
+    "interest_step": 0.01,
+    "interest_max": 0.15,
+    "bankruptcy_negative_days": 360,
+    "reset_positive_days": 30
+  },
+  "transport": {
+    "_comment": "사용자 확정 2026-12-04: 마차 중심 + 말 품종. 일반마만 테크트리(일반마 20 → 품종마 30 → 순혈마 40), 환상마 100과 낙타는 1티어가 최종. 낙타는 사막 이동속도 보너스. 가격, 유지비, 차량 수치는 초안(Fable 제안 기반)",
+    "breeds": {
+      "normal": {
+        "ko": "일반마",
+        "pack": 20,
+        "price": 1500,
+        "upkeep_month": 10,
+        "next": "bred"
+      },
+      "bred": {
+        "ko": "품종마",
+        "pack": 30,
+        "upgrade_price": 4000,
+        "upkeep_month": 12,
+        "next": "purebred"
+      },
+      "purebred": {
+        "ko": "순혈마",
+        "pack": 40,
+        "upgrade_price": 10000,
+        "upkeep_month": 15
+      },
+      "fantasy": {
+        "ko": "환상마",
+        "pack": 100,
+        "price": 30000,
+        "upkeep_month": 30
+      },
+      "camel": {
+        "ko": "낙타",
+        "pack": 20,
+        "price": 2000,
+        "upkeep_month": 8,
+        "desert_speed": 1.3
+      }
+    },
+    "vehicles": {
+      "pack": {
+        "ko": "등짐",
+        "horses": 0,
+        "cargo": 0,
+        "speed": 1.0,
+        "mountain": 1.0,
+        "price": 0,
+        "upkeep_month": 0,
+        "drivers": 0
+      },
+      "cart": {
+        "ko": "수레",
+        "horses": 1,
+        "cargo": 60,
+        "speed": 0.9,
+        "mountain": 0.7,
+        "price": 5000,
+        "upkeep_month": 20,
+        "drivers": 0
+      },
+      "wagon": {
+        "ko": "쌍두 마차",
+        "horses": 2,
+        "cargo": 140,
+        "speed": 0.8,
+        "mountain": 0.0,
+        "price": 15000,
+        "upkeep_month": 60,
+        "drivers": 0
+      },
+      "heavy": {
+        "ko": "대형 포장마차",
+        "horses": 4,
+        "cargo": 320,
+        "speed": 0.7,
+        "mountain": 0.0,
+        "price": 45000,
+        "upkeep_month": 160,
+        "drivers": 1
+      }
+    },
+    "vehicle_resale": 0.5,
+    "draft_rule": "차량을 끄는 말은 적재량이 가장 낮은 말부터 배정한다. 나머지 말은 품종 적재량만큼 짐을 진다"
+  },
+  "facilities": {
+    "_comment": "도시별 시설(초안). horse=일반마 판매, breeding=품종 개량, fantasy_horse=환상마 판매, cart/wagon/heavy=차량 공방. 낙타는 사막 지역에서 판다(제국 안에는 없음)",
+    "tiel": [
+      "horse",
+      "breeding",
+      "cart",
+      "wagon",
+      "heavy"
+    ],
+    "kornfeld": [
+      "horse",
+      "cart"
+    ],
+    "eisenburg": [
+      "horse",
+      "breeding",
+      "cart",
+      "wagon"
+    ],
+    "salzbrueck": [
+      "cart"
+    ],
+    "grenzstadt": [
+      "fantasy_horse"
+    ]
+  },
+  "mountain_routes": [
+    [
+      "eisenburg",
+      "grenzstadt"
+    ]
+  ],
+  "market_scale": {
+    "_comment": "Fable 해결안 A(3) 채택 2026-12-04. 생산, 소비, 목표 재고를 같은 비율로 키우므로 안정 가격은 그대로이고 시장 깊이만 커진다",
+    "global": 2.5,
+    "city_size_mult": [
+      1.0,
+      1.6,
+      2.5,
+      4.0,
+      6.0
+    ]
+  },
+  "background_trade": {
+    "_comment": "Fable 해결안 A(4) 채택. 도시별 NPC 유통률 = price_model.background_trade_rate × 열린 길 비율 × 전쟁 계수. NPC 유통은 식료품 게이지를 채우지 않는다",
+    "road_openness": {
+      "normal": 1.0,
+      "raided": 0.3,
+      "blocked": 0.0
+    },
+    "war_factor": {
+      "peace": 1.0,
+      "tension": 0.8,
+      "war_front": 0.3,
+      "postwar": 0.7
+    },
+    "fills_food_gauge": false
+  },
+  "merit": {
+    "_comment": "Fable 해결안 A(2) 채택. 실적은 판매 시에만, 구매 도시와 판매 도시의 최단 경로 일수로 가중한다. 같은 도시는 0",
+    "ref_days": 5,
+    "dist_cap": 2.0,
+    "invest_split": {
+      "sell_city": 0.7,
+      "origin_city": 0.3
+    }
+  }
 }

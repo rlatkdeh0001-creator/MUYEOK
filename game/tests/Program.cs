@@ -11,7 +11,7 @@ if (args.Length != 1)
 var root = args[0];
 var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204b", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204c", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
@@ -38,14 +38,15 @@ Require(purchase == quote && purchase.Units == 200 && bulk.Quantity("grain") == 
     bulk.Cash == 10_000m - purchase.Total, "200-grain quote and purchase disagree");
 var after = bulk.Market.Price("kornfeld", "grain");
 var change = (after / before - 1) * 100;
-if (Math.Round(change, MidpointRounding.AwayFromZero) != 8)
-    throw new Exception($"Kornfeld grain: expected +8% rounded as in reference [4], got {change:F4}%");
+var refBulk = int.Parse(Regex.Match(benchmark, @"코른펠트 곡물 200개 구매 -> \+(?<p>\d+)%").Groups["p"].Value);
+if (Math.Round(change, MidpointRounding.AwayFromZero) != refBulk)
+    throw new Exception($"Kornfeld grain: expected +{refBulk}% rounded as in reference [4], got {change:F4}%");
 var singles = new Simulation(rules with { Player = new PlayerRules(10_000m, 200) }, "kornfeld");
 decimal singleTotal = 0;
 for (var i = 0; i < 200; i++) singleTotal += singles.Trade("grain", true, 1).Total;
 Require(singleTotal == purchase.Total && purchase.Average > (decimal)before && purchase.Average < (decimal)after,
     "Bulk price must equal sequential individual fills");
-Console.WriteLine($"PASS 02 Market impact: buying 200 Kornfeld grain changes price by +{change:F2}% (+8% rounded).");
+Console.WriteLine($"PASS 02 Market impact: buying 200 Kornfeld grain changes price by +{change:F2}% (+{refBulk}% rounded, reference [4]).");
 
 var local = new Simulation(rules, "tiel");
 var localBuy = local.Trade("grain", true, 1);
@@ -102,7 +103,9 @@ foreach (var (cityId, city) in rules.Cities)
 }
 Require(!market.HasListing("eisenburg", "salt"), "Eisenburg must not trade salt");
 Console.WriteLine("PASS 05 City listings: all city/item pairs match JSON; unlisted orders and price memory excluded.");
-var trip = new Simulation(rules, "kornfeld");
+// Route tests (06, 07) isolate travel timing from food consumption.
+var routeRules = rules with { Supply = rules.Supply with { PerPersonMonth = 0, PerHorseMonth = 0 } };
+var trip = new Simulation(routeRules, "kornfeld");
 var shortest = trip.FindRoute("eisenburg");
 Require(shortest is not null && shortest.TotalDays == 10 &&
     shortest.Legs.Select(leg => leg.B).Prepend("kornfeld").SequenceEqual(new[] { "kornfeld", "tiel", "eisenburg" }),
@@ -128,13 +131,13 @@ Require(trip.Day == 10 && trip.CityId == "eisenburg" && trip.Destination is null
     trip.LastSeen["eisenburg"].Day == 10 && trip.LastSeen["tiel"].Day == 4 &&
     trip.LastSeen["tiel"].Prices["grain"] == passPrice && trip.Market.Price("tiel", "grain") != passPrice,
     "Arrival or frozen pass-through prices are incorrect");
-var batchTrip = new Simulation(rules, "kornfeld");
+var batchTrip = new Simulation(routeRules, "kornfeld");
 Require(batchTrip.BeginTravel("eisenburg"), "Could not start batched route");
 batchTrip.AdvanceTime(12);
 Require(batchTrip.Day == 12 && batchTrip.CityId == "eisenburg" && batchTrip.LastSeen["tiel"].Day == 4,
     "Large time steps must record the middle city on its pass-through day");
 Console.WriteLine("PASS 06 Shortest route: Kornfeld → Tiel → Eisenburg (10 days); Tiel prices recorded on day 4 without stopping.");
-var forward = new Simulation(rules, "kornfeld");
+var forward = new Simulation(routeRules, "kornfeld");
 Require(forward.BeginTravel("eisenburg"), "Forward reroute setup failed");
 forward.AdvanceTime(2);
 Require(forward.PreviewReroute("tiel")?.TotalDays == 2 && forward.ChangeDestination("tiel"), "Remaining leg to Tiel should take two days");
@@ -143,7 +146,7 @@ Require(forward.Destination == "tiel", "Rerouted trip arrived early");
 forward.AdvanceTime(0.5);
 Require(forward.Day == 4 && forward.CityId == "tiel" && forward.Destination is null, "Forward reroute must arrive on day 4");
 
-var reverse = new Simulation(rules, "kornfeld");
+var reverse = new Simulation(routeRules, "kornfeld");
 Require(reverse.BeginTravel("eisenburg"), "Reverse reroute setup failed");
 reverse.AdvanceTime(6);
 Require(reverse.PreviewReroute("tiel")?.TotalDays is double reverseDays && Math.Abs(reverseDays - 2) < 1e-9 &&
@@ -154,7 +157,7 @@ reverse.AdvanceTime(0.5);
 Require(reverse.Day == 8 && reverse.CityId == "tiel" && reverse.Destination is null && reverse.LastSeen["tiel"].Day == 8,
     "Backtracking must arrive on day 8 and refresh Tiel prices");
 
-var fractional = new Simulation(rules, "kornfeld");
+var fractional = new Simulation(routeRules, "kornfeld");
 Require(fractional.BeginTravel("eisenburg"), "Fractional reroute setup failed");
 fractional.AdvanceTime(1.25);
 Require(fractional.ChangeDestination("kornfeld"), "Could not turn back to the origin");
@@ -164,6 +167,106 @@ Require(fractional.PreviewReroute("eisenburg")?.TotalDays == 9.25 && fractional.
 fractional.AdvanceTime(9.25);
 Require(fractional.Day == 11 && fractional.CityId == "eisenburg", "Repeated fractional reroute arrival is incorrect");
 Console.WriteLine("PASS 07 Mid-route reroute: forward to Tiel on day 4, turn back on day 6 and arrive day 8; repeated fractional rerouting preserves position.");
+
+// ── 08 finance: credit trade, purchase lock, interest, bankruptcy, reset ──────────────
+var debtor = new Simulation(rules, "tiel");
+var credit = debtor.Trade("cloth", true, 20);
+Require(credit.Units == 20 && debtor.Cash < 0, "Goods must be purchasable on unlimited credit");
+Require(debtor.Offers().All(o => o.Failure == PurchaseFailure.NegativeCash) && debtor.Offers().Count > 0 &&
+    debtor.Purchase("horse", "normal") == PurchaseFailure.NegativeCash, "Only trade is allowed while cash is negative");
+var startDebt = debtor.Cash;
+for (var i = 0; i < 30; i++) debtor.AdvanceDay();
+Require(debtor.NegativeDays == 30 && debtor.MonthlyInterestRate == 0.04m && debtor.Cash < startDebt,
+    "Interest must accrue and step up after a month");
+for (var i = 0; i < 329; i++) debtor.AdvanceDay();
+Require(!debtor.Bankrupt && debtor.NegativeDays == 359, "Bankrupt too early");
+debtor.AdvanceDay();
+Require(debtor.Bankrupt && debtor.Trade("cloth", false, 1).Failure == TradeFailure.Bankrupt && !debtor.AdvanceTime(5),
+    "360 negative days must bankrupt and freeze the company");
+var recover = new Simulation(rules, "tiel");
+recover.Trade("cloth", true, 20);
+for (var i = 0; i < 10; i++) recover.AdvanceDay();
+Require(recover.Trade("cloth", false, 20).Units == 20 && recover.Cash > 0, "Recovery sale failed");
+for (var i = 0; i < 29; i++) recover.AdvanceDay();
+Require(recover.NegativeDays == 10, "Counter must not reset before 30 positive days");
+recover.AdvanceDay();
+Require(recover.NegativeDays == 0, "Counter must reset after 30 consecutive positive days");
+Console.WriteLine("PASS 08 Finance: credit trade only, purchases locked while negative, interest 3%→4%, bankruptcy on day 360, reset after 30 positive days.");
+
+// ── 09 supply: eat carried food, forced purchase, hunger slows travel ─────────────────
+var eater = new Simulation(rules, "kornfeld");
+Require(eater.FoodPerMonth == 3, "Start party must eat 3 food per month");
+eater.Trade("grain", true, 3);
+var eaterCash = eater.Cash;
+for (var i = 0; i < 30; i++) eater.AdvanceDay();
+Require(eater.Quantity("grain") == 0 && !eater.DrainEvents().Any(e => e.Kind == "forced_food"), "Carried food must be eaten first");
+eater.AdvanceTime(10);
+Require(eater.DrainEvents().Any(e => e.Kind == "forced_food" && e.Units == 1) && !eater.Hungry,
+    "Without food in a grain city one unit is bought automatically");
+var starving = new Simulation(rules with { Supply = rules.Supply with { PerPersonMonth = 30, PerHorseMonth = 0 } }, "kornfeld");
+Require(starving.BeginTravel("tiel"), "Hunger travel setup failed");
+starving.AdvanceTime(3);
+Require(starving.Hungry && starving.HungerDebt == 3 && starving.Destination == "tiel", "Hunger must start on the road");
+starving.AdvanceTime(4);
+var forced = starving.DrainEvents().Where(e => e.Kind == "forced_food").ToList();
+Require(starving.Day == 7 && starving.CityId == "tiel" && !starving.Hungry && starving.HungerDebt == 0 &&
+    forced.Count == 1 && forced[0].Units == 7, "Hungry travel must take 7 days (−50%) and force-buy the 7 missing grain");
+var border = new Simulation(rules with { Supply = rules.Supply with { PerPersonMonth = 30, PerHorseMonth = 0 } }, "grenzstadt");
+border.AdvanceDay();
+Require(border.Hungry && border.HungerDebt == 1, "No grain market: hunger must persist");
+Console.WriteLine("PASS 09 Supply: carried food eaten first, forced grain at any price, hungry 4-day road takes 7 days, no grain market keeps hunger.");
+
+// ── 10 transport: horses, breeds, vehicles, mountain road ─────────────────────────────
+var rich = rules with { Player = rules.Player with { StartingCash = 200_000m } };
+var stable = new Simulation(rich, "tiel");
+Require(stable.Capacity == 20, "Start capacity must be 20");
+Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 40 &&
+    stable.FoodPerMonth == 5 && stable.UpkeepPerMonth == 20, "Second horse must give 40 capacity");
+Require(stable.Purchase("upgrade", "bred") == PurchaseFailure.None && stable.Capacity == 50, "Bred horse carries 30");
+Require(stable.Purchase("upgrade", "bred") == PurchaseFailure.None && stable.Capacity == 60, "Both bred");
+Require(stable.Purchase("upgrade", "purebred") == PurchaseFailure.None && stable.Capacity == 70, "Purebred carries 40");
+Require(stable.Purchase("vehicle", "wagon") == PurchaseFailure.None && stable.Capacity == 140 && stable.CurrentVehicle.Speed == 0.8,
+    "Wagon (both horses pulling) must carry 140");
+Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 180,
+    "Draft uses the lowest-load horses (normal 20, bred 30); the purebred (40) becomes a pack horse: 140 + 40");
+Require(new Simulation(rich, "kornfeld").Offers().All(o => o.Kind != "upgrade"), "Kornfeld has no breeding");
+var fantasy = new Simulation(rich, "grenzstadt");
+Require(fantasy.Purchase("horse", "fantasy") == PurchaseFailure.None && fantasy.Capacity == 120, "Fantasy horse carries 100");
+var mountainRules = rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "normal", "normal" }, "wagon") } };
+var wagon = new Simulation(mountainRules, "eisenburg");
+var pack = new Simulation(rich, "eisenburg");
+Require(pack.FindRoute("grenzstadt")!.TotalDays == 6 && wagon.FindRoute("grenzstadt")!.TotalDays == 13 &&
+    !wagon.Connections().Any(c => c.City == "grenzstadt"), "Wagons must avoid the mountain road");
+Console.WriteLine("PASS 10 Transport: horse 20→40, bred 30, purebred 40, wagon 140, +normal horse → draft swaps so purebred packs 40 (180), fantasy 100, wagon detours the mountain road (6→13 days).");
+
+// ── 11 merit: only carried goods count, by distance ───────────────────────────────────
+var merit = new Simulation(routeRules, "kornfeld");
+merit.Trade("grain", true, 10);
+merit.Trade("grain", false, 5);
+Require(merit.SkillXp.Count == 0 && merit.Invest.Count == 0, "Same-city resale must give no merit");
+merit.BeginTravel("tiel");
+merit.AdvanceTime(4);
+Require(merit.Trade("grain", false, 5).Units == 5, "Carried grain sale failed");
+Require(Math.Abs(merit.SkillXp["식료품"] - 40) < 1e-9 && Math.Abs(merit.Invest["tiel"] - 28) < 1e-9 &&
+    Math.Abs(merit.Invest["kornfeld"] - 12) < 1e-9 && merit.FoodGauge["tiel"] == 5 && merit.FoodGauge["kornfeld"] == 0,
+    "Merit must be qty × base × days/5 with a 70/30 invest split");
+Console.WriteLine("PASS 11 Merit: same-city resale 0; 5 grain carried 4 days → skill 40, invest Tiel 28 / Kornfeld 12, food gauge +5.");
+
+// ── 12 market depth and NPC flow ──────────────────────────────────────────────────────
+var depth = new Market(rules);
+var hide0 = depth.Price("tiel", "monster");
+depth.AddStock("tiel", "monster", 20);
+var drop = 1 - depth.Price("tiel", "monster") / hide0;
+Require(drop > 0.06 && drop < 0.08, $"Selling 20 hides in Tiel should drop ~7% (reference [6]), got {drop:P1}");
+var flow = new Market(rules);
+Require(Math.Abs(flow.FlowRate("tiel") - 0.08) < 1e-12, "Default flow must be the base rate");
+flow.SetRoadState("tiel", "kornfeld", "blocked");
+flow.SetRoadState("tiel", "salzbrueck", "blocked");
+flow.SetRoadState("tiel", "eisenburg", "blocked");
+Require(Math.Abs(flow.FlowRate("tiel") - 0.02) < 1e-12, "Three of four roads blocked must give 0.02");
+flow.SetWarState("tiel", "war_front");
+Require(Math.Abs(flow.FlowRate("tiel") - 0.006) < 1e-12, "War front multiplies the flow by 0.3");
+Console.WriteLine($"PASS 12 Market depth & flow: 20 hides in Tiel −{drop:P1}; Tiel flow 0.08 → 0.02 with 3/4 roads blocked → 0.006 at war front.");
 return 0;
 
 static void Require(bool condition, string message)

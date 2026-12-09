@@ -1,0 +1,12 @@
+PASS 01 Stable prices: 19 listings within ±0.2 of reference [2].
+PASS 02 Market impact: buying 200 Kornfeld grain changes price by +1.73% (+2% rounded, reference [4]).
+PASS 03 Food loss: away sale blocked per lot; same-city exception and eligible-lot selection verified.
+PASS 04 Expiration: day 59 tradable; day 60 blocked; fresh mixed cargo tradable.
+PASS 05 City listings: all city/item pairs match JSON; unlisted orders and price memory excluded.
+PASS 06 Shortest route: Kornfeld → Tiel → Eisenburg (10 days); Tiel prices recorded on day 4 without stopping.
+PASS 07 Mid-route reroute: forward to Tiel on day 4, turn back on day 6 and arrive day 8; repeated fractional rerouting preserves position.
+PASS 08 Finance: credit trade only, purchases locked while negative, interest 3%→4%, bankruptcy on day 360, reset after 30 positive days.
+PASS 09 Supply: carried food eaten first, forced grain at any price, hungry 4-day road takes 7 days, no grain market keeps hunger.
+PASS 10 Transport: horse 20→40, bred 30, purebred 40, wagon 140, +normal horse → draft swaps so purebred packs 40 (180), fantasy 100, wagon detours the mountain road (6→13 days).
+PASS 11 Merit: same-city resale 0; 5 grain carried 4 days → skill 40, invest Tiel 28 / Kornfeld 12, food gauge +5.
+PASS 12 Market depth & flow: 20 hides in Tiel −6.8%; Tiel flow 0.08 → 0.02 with 3/4 roads blocked → 0.006 at war front.

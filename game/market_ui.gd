@@ -12,6 +12,8 @@ var selected := "grain"
 var _state: Dictionary
 var _heading: Label
 var _summary: Label
+var _party: Label
+var _facilities: HBoxContainer
 var _detail: Label
 var _reason: Label
 var _ledger: Label
@@ -75,7 +77,7 @@ func _build() -> void:
 	add_child(margin)
 	_market_layout = margin
 	var body := _column(margin, 12)
-	_label(body, "MUYEOK  /  P0.1 경제 시뮬레이터", 16, ACCENT)
+	_label(body, "MUYEOK  /  P1a 보급·재정·운송 코어", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 34)
 	_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -86,6 +88,7 @@ func _build() -> void:
 		_time_buttons[speed] = button
 	_button(top, "지도 [M]", 96, 38).pressed.connect(_map_show)
 	_summary = _label(body, "", 19, MUTED)
+	_party = _label(body, "", 15, MUTED)
 
 	var main := _row(body, 14)
 	var market := _panel(main, 740)
@@ -120,6 +123,10 @@ func _build() -> void:
 	var travel := _row(body, 8)
 	_label(travel, "교역로", 18, ACCENT)
 	_routes = _row(travel, 8)
+	var shop := _row(body, 8)
+	_label(shop, "시설", 18, ACCENT)
+	_facilities = _row(shop, 8)
+	_facilities.custom_minimum_size.y = 32
 
 	var bottom := _row(body, 14)
 	var mem_panel := _panel(bottom, 740)
@@ -140,8 +147,23 @@ func _build() -> void:
 func _refresh() -> void:
 	_state = bridge.call("Snapshot")
 	_heading.text = _state.place
-	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d" % [
-		_state.date, _state.cash_text, _state.cargo, _state.capacity]
+	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s" % [
+		_state.date, _state.cash_text, _state.cargo, _state.capacity, _state.finance]
+	_party.text = _state.party
+	_party.add_theme_color_override("font_color", Color("f0b37e") if _state.finance_alert else MUTED)
+	for child in _facilities.get_children():
+		_facilities.remove_child(child)
+		child.queue_free()
+	if _state.offers.is_empty():
+		_label(_facilities, "이 도시에는 마구간·공방이 없습니다." if not _state.traveling else "이동 중", 14, MUTED)
+	for offer: Dictionary in _state.offers:
+		var b := _button(_facilities, offer.label, 0, 32)
+		b.add_theme_font_size_override("font_size", 13)
+		b.disabled = not offer.allowed
+		b.tooltip_text = offer.reason
+		var kind: String = offer.kind
+		var oid: String = offer.id
+		b.pressed.connect(func() -> void: bridge.call("Purchase", kind, oid))
 	for speed in _time_buttons:
 		_time_buttons[speed].disabled = speed == _state.speed
 	var available: Array[String] = []
