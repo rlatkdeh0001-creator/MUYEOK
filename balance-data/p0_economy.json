@@ -50,19 +50,348 @@
       "max": 0.4
     },
     "national_events": {
-      "_comment": "사용자 확정 2026-12-04: 사건은 한 나라 전체(realm)에 일어난다. 흉작은 나라마다 연 10%, 그 나라가 전쟁을 한 다음 해에는 50%. 사건은 상단 일지에 뜨지 않는다: 여관 소문이나 직접 방문으로만 안다. 기간·배수는 초안",
-      "harvest_failure": {
-        "ko": "흉작",
-        "classes": [
-          "식료품"
-        ],
-        "chance_per_year": 0.1,
-        "min_days": 60,
-        "max_days": 120,
-        "producer_mult": 1.5,
-        "consumer_mult": 1.8,
-        "chance_after_war": 0.5
-      }
+      "_comment": "사용자 확정 2026-12-04: 사건은 한 나라 전체(realm)에 일어난다. 사건은 시세에 직접 곱하지 않고 재고를 움직인다: 사건 중에는 그 분류의 재고가 '배수만큼 시세가 바뀌는 수준'으로 서서히(약 15일) 끌려가고, 끝나면 NPC 유통으로 서서히 돌아온다(평균 1~2달, 빠르면 15일, 회복 속도는 사건마다 무작위). 그래서 유저가 물건을 쏟아부으면 시세가 바로 내려간다(예: 흉작 때 30일치 식량 투하 → 평년 가격). 사건은 상단 일지에 뜨지 않고 여관 소문이나 직접 방문으로만 안다. p=구매지(도시가 파는 품목) 시세 배수, c=판매지 시세 배수. 사용자 확정이 아닌 확률·기간·배수는 모두 초안(Fable 검수 REVIEW_NATIONAL_EVENTS_FABLE52_20261204 기반)",
+      "recovery_rate_mult": [
+        0.25,
+        1.1
+      ],
+      "recovery_days": 120,
+      "famine_memory_days": 90,
+      "harvest": {
+        "_comment": "사용자 확정 2026-12-04: 작황은 수확기(day_of_year)에 나라마다 1년에 한 번 정한다. 평년: 흉작 10% 풍작 10%. 전쟁(전선)이 있던 해의 다음 해: 흉작 50% 평년 50%. 흉작 다음 해: 평년 50% 풍작 50%. 둘 다 해당하면 전쟁 쪽",
+        "day_of_year": 240,
+        "normal": {
+          "harvest_failure": 0.1,
+          "bumper_harvest": 0.1
+        },
+        "after_war": {
+          "harvest_failure": 0.5
+        },
+        "after_famine": {
+          "bumper_harvest": 0.5
+        }
+      },
+      "events": {
+        "harvest_failure": {
+          "ko": "흉작",
+          "roll": "harvest",
+          "min_days": 60,
+          "max_days": 120,
+          "encounter_mult": 1.5,
+          "effects": [
+            {
+              "classes": [
+                "식료품"
+              ],
+              "p": 1.5,
+              "c": 1.8
+            },
+            {
+              "classes": [
+                "주류"
+              ],
+              "p": 1.2,
+              "c": 1.2
+            },
+            {
+              "classes": [
+                "가축"
+              ],
+              "p": 0.8
+            }
+          ]
+        },
+        "bumper_harvest": {
+          "ko": "풍작",
+          "roll": "harvest",
+          "min_days": 60,
+          "max_days": 120,
+          "effects": [
+            {
+              "classes": [
+                "식료품"
+              ],
+              "p": 0.7,
+              "c": 0.8
+            },
+            {
+              "classes": [
+                "주류"
+              ],
+              "p": 0.85,
+              "c": 0.9
+            }
+          ]
+        },
+        "plague": {
+          "ko": "역병",
+          "roll": "daily",
+          "chance_per_year": 0.04,
+          "chance_if": {
+            "famine": 0.12,
+            "at_war": 0.1,
+            "neighbor_plague": 0.2
+          },
+          "min_days": 90,
+          "max_days": 180,
+          "flow_mult": 0.5,
+          "effects": [
+            {
+              "classes": [
+                "의약품"
+              ],
+              "p": 1.4,
+              "c": 1.8
+            },
+            {
+              "classes": [
+                "향료"
+              ],
+              "c": 1.5
+            },
+            {
+              "classes": [
+                "식료품"
+              ],
+              "c": 1.2
+            },
+            {
+              "classes": [
+                "직물",
+                "공예품",
+                "기호품",
+                "미술품",
+                "보석"
+              ],
+              "c": 0.7
+            }
+          ]
+        },
+        "war": {
+          "ko": "전쟁",
+          "roll": "war",
+          "_comment": "무작위로 일어나지 않는다. 나라의 도시가 전선(war_front)인 동안 이어진다(전쟁 주기 WAR_CYCLE)",
+          "effects": [
+            {
+              "classes": [
+                "무기류",
+                "총포류"
+              ],
+              "p": 1.5,
+              "c": 2.0
+            },
+            {
+              "classes": [
+                "의약품"
+              ],
+              "p": 1.4,
+              "c": 1.8
+            },
+            {
+              "classes": [
+                "식료품"
+              ],
+              "p": 1.3,
+              "c": 1.5
+            },
+            {
+              "classes": [
+                "공업품",
+                "섬유",
+                "직물",
+                "가축"
+              ],
+              "c": 1.3
+            },
+            {
+              "classes": [
+                "공예품",
+                "미술품",
+                "향료",
+                "보석",
+                "기호품"
+              ],
+              "p": 0.7,
+              "c": 0.6
+            }
+          ]
+        },
+        "postwar": {
+          "ko": "전후 재건",
+          "roll": "postwar",
+          "min_days": 60,
+          "max_days": 60,
+          "effects": [
+            {
+              "classes": [
+                "잡화",
+                "공업품"
+              ],
+              "c": 1.3
+            },
+            {
+              "classes": [
+                "무기류"
+              ],
+              "c": 0.7
+            }
+          ]
+        },
+        "festival": {
+          "ko": "경사",
+          "roll": "daily",
+          "chance_per_year": 0.1,
+          "min_days": 30,
+          "max_days": 45,
+          "lead_days": [
+            30,
+            60
+          ],
+          "_comment": "대관식·황실 혼례·대축제. 열리기 30~60일 전부터 소문이 돈다",
+          "effects": [
+            {
+              "classes": [
+                "주류",
+                "직물",
+                "공예품",
+                "기호품",
+                "향신료",
+                "향료",
+                "미술품",
+                "보석"
+              ],
+              "c": 1.5
+            },
+            {
+              "classes": [
+                "식료품"
+              ],
+              "c": 1.2
+            }
+          ]
+        },
+        "monster_migration": {
+          "ko": "마물 대이동",
+          "roll": "daily",
+          "chance_per_year": 0.08,
+          "chance_if": {
+            "at_war": 0.16
+          },
+          "min_days": 30,
+          "max_days": 60,
+          "encounter_mult": 2.5,
+          "flow_mult": 0.4,
+          "effects": [
+            {
+              "classes": [
+                "무기류",
+                "의약품"
+              ],
+              "c": 1.4
+            },
+            {
+              "goods": [
+                "monster",
+                "monster_drug"
+              ],
+              "p": 0.7
+            }
+          ]
+        },
+        "bandits": {
+          "ko": "도적 창궐",
+          "roll": "daily",
+          "chance_per_year": 0.03,
+          "chance_if": {
+            "after_war": 0.7
+          },
+          "min_days": 60,
+          "max_days": 90,
+          "encounter_mult": 2.0,
+          "flow_mult": 0.5,
+          "effects": [
+            {
+              "classes": [
+                "무기류"
+              ],
+              "c": 1.3
+            }
+          ]
+        },
+        "harsh_winter": {
+          "ko": "혹한",
+          "roll": "season",
+          "roll_day": 330,
+          "chance_per_year": 0.12,
+          "chance_by_realm": {
+            "south_desert": 0
+          },
+          "min_days": 30,
+          "max_days": 60,
+          "speed_mult": 0.7,
+          "effects": [
+            {
+              "classes": [
+                "잡화",
+                "섬유",
+                "직물"
+              ],
+              "c": 1.4
+            },
+            {
+              "classes": [
+                "식료품",
+                "주류"
+              ],
+              "c": 1.2
+            }
+          ]
+        },
+        "heat_wave": {
+          "ko": "혹서",
+          "roll": "season",
+          "roll_day": 150,
+          "chance_per_year": 0.08,
+          "chance_by_realm": {
+            "south_desert": 0.2
+          },
+          "min_days": 30,
+          "max_days": 60,
+          "speed_mult": 0.8,
+          "effects": [
+            {
+              "classes": [
+                "주류"
+              ],
+              "c": 1.5
+            },
+            {
+              "classes": [
+                "의약품",
+                "조미료"
+              ],
+              "c": 1.2
+            },
+            {
+              "classes": [
+                "식료품"
+              ],
+              "c": 1.1
+            }
+          ]
+        },
+        "trade_dispute": {
+          "ko": "통상 분쟁",
+          "roll": "daily",
+          "chance_per_year": 0.05,
+          "min_days": 90,
+          "max_days": 180,
+          "tariff_mult": 2.0,
+          "_comment": "그 나라가 외국 상인에게 관세를 2배로 물린다",
+          "effects": []
+        }
+      },
+      "recovery_comment": "사건이 끝난 뒤 NPC 유통 속도 배수(사건마다 무작위). 0.25~1.1이면 평소 시세 ±5%로 돌아오는 데 약 18~80일, 평균 약 35일(사용자 확정: 평균 1~2달, 빠르면 15일)"
     }
   },
   "goods": {
@@ -182,7 +511,8 @@
       "price_level": {
         "grain": 2.0
       },
-      "_comment": "수도는 곡물이 비싸다(사용자 확정 2026-12-04: 약 20원). price_level은 그 도시가 파는 품목의 기준 시세 배수"
+      "_comment": "수도는 곡물이 비싸다(사용자 확정 2026-12-04: 약 20원). price_level은 그 도시가 파는 품목의 기준 시세 배수",
+      "capital": true
     },
     "kornfeld": {
       "ko": "코른펠트",
@@ -596,9 +926,9 @@
     "south_desert": "남부 사막"
   },
   "rumors": {
-    "_comment": "사용자 확정 2026-12-04: 여관에서 술값을 내고 대화하면 소문을 듣는다. 기준 시세에서 threshold(30%)보다 더 벗어난 시세가 소문 대상이다(오르면 품귀, 내리면 폭락). 나라 사건도 소문으로 듣는다. 술값·소문 개수는 초안",
+    "_comment": "사용자 확정 2026-12-04: 여관에서 술 한 잔을 사면 소문 하나(사건 하나 또는 시세 하나)를 듣는다. 시세 소문은 길 하나로 바로 이어진 도시만, 같은 분류는 한 줄. 지금 있는 도시는 빼다. 사건 소문은 내 나라만. 예외: 국경 도시(다른 나라 도시와 길이 바로 이어진 도시)는 그 이웃 나라 사건도, 수도는 무작위로(capital_world_chance) 전 세계 사건도 듣는다. 사건은 '막 시작됐대요 / 한창이래요 / 끝나간대요'로 말한다. 평소 시세보다 threshold(30%) 넘게 벗어나면 품귀/폭락 소문. 술값·수도 확률은 초안",
     "fee": 5,
     "threshold": 0.3,
-    "max_price_rumors": 3
+    "capital_world_chance": 0.5
   }
 }

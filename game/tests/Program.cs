@@ -12,7 +12,7 @@ var root = args[0];
 var live = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 // Tests 01–15 check the supply model against the hand-calculated reference, so daily price noise and national
 // events are switched off there. Test 16 checks noise and events with the live data.
-var rules = live with { PriceModel = live.PriceModel with { Noise = null, NationalEvents = null } };
+var rules = live with { PriceModel = live.PriceModel with { Noise = null, Events = null } };
 var market = new Market(rules);
 var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204m", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
@@ -63,7 +63,9 @@ Require(Math.Abs(localSale.Total - (decimal)local.Market.SellPrice("tiel", "grai
 Require(localSale.Units == 1 && localSale.Total < localBuy.Total, "Same-city food resale at a loss should succeed");
 // One-horse party: this check is about exact orders, not about how much a 5-horse start party eats on the road.
 var oneHorse = rules with { Player = rules.Player with { StartParty = new StartParty(new[] { "normal" }, 0) } };
-var food = new Simulation(oneHorse, "tiel");
+// Tiel's dear grain is the loss-making lot here. Since 2026-12-04 grain bought in the capital may be sold at a loss,
+// so this mechanics check treats Tiel as an ordinary city (the capital exception is checked in test 17).
+var food = new Simulation(oneHorse with { Cities = new(oneHorse.Cities) { ["tiel"] = oneHorse.Cities["tiel"] with { Capital = false } } }, "tiel");
 Require(food.Trade("grain", true, 1).Units == 1, "Food test setup failed");
 food.AdvanceTime(0.5);
 Require(food.BeginTravel("kornfeld"), "Travel setup failed");
@@ -491,11 +493,10 @@ for (var day = 0; day < 60; day++)
 Require(feed.Fulfillment("grenzstadt") > rules.Population.GrowAt, $"Supplying all of Grenzstadt's needs for 60 days must lift fulfillment above 70% (got {feed.Fulfillment("grenzstadt"):P0})");
 Require(popMarket.CanBuy("tiel", "grain") && popMarket.BuyPrice("tiel", "grain") > popMarket.BuyPrice("kornfeld", "grain"), "Tiel sells grain at a higher price than Kornfeld");
 Console.WriteLine($"PASS 15 Population: tab need 100 when opened +100 per tenfold (10,000 city 300/200/100), 섬유·직물 from 1,000, needs = GOODS tabs by category (100 → 1, 1,000 → 2, 10,000 → 3, 100,000 → 4), grain and sausage share 식료품, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), all needs supplied 60 days → {feed.Fulfillment("grenzstadt"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
-// ── 16 Price bands, daily noise and national events (user decisions 2026-12-04) ───────
+// ── 16 Price bands and daily noise (user decisions 2026-12-04) ────────────────────────
 Require(live.Player.StartingCash == 500m, "Starting cash is 500");
 var calmTiel = new Market(rules);
 Require(Math.Abs(calmTiel.BuyPrice("tiel", "grain") - 20) < 0.5, $"The capital sells grain at about 20 (got {calmTiel.BuyPrice("tiel", "grain"):F2})");
-// Bands: where the city sells, base −50%~+50%; where it buys, −50%~+100%. Noise never leaves them.
 var noisy = new Market(live, 12345);
 double kornLo = double.MaxValue, kornHi = 0, eisenLo = double.MaxValue, eisenHi = 0;
 var moved = 0; var last = noisy.BuyPrice("kornfeld", "grain");
@@ -510,8 +511,7 @@ for (var day = 0; day < 3_600; day++)
 Require(kornLo >= 5 - 1e-9 && kornHi <= 15 + 1e-9 && eisenLo >= 5 - 1e-9 && eisenHi <= 20 + 1e-9,
     $"Grain must stay in 5–15 where sold and 5–20 where bought (Kornfeld {kornLo:F1}–{kornHi:F1}, Eisenburg {eisenLo:F1}–{eisenHi:F1})");
 Require(moved > 3_000, "Prices must move a little every day");
-// Noise alone: usually about ±10%, never beyond ±40% (user decision 2026-12-04).
-var noiseOnly = new Market(live with { PriceModel = live.PriceModel with { NationalEvents = null } }, 4242);
+var noiseOnly = new Market(live with { PriceModel = live.PriceModel with { Events = null } }, 4242);
 var devs = new List<double>();
 for (var day = 0; day < 3_600; day++)
 {
@@ -521,70 +521,162 @@ for (var day = 0; day < 3_600; day++)
 var noiseSd = Math.Sqrt(devs.Average(x => x * x));
 var noiseMax = devs.Max(x => Math.Abs(Math.Exp(x) - 1));
 Require(noiseSd > 0.07 && noiseSd < 0.13 && noiseMax <= 0.4 + 1e-9, $"Noise must be about ±10% and at most ±40% (sd {noiseSd:P1}, max {noiseMax:P1})");
-// A harvest failure hits the whole country (every imperial city), never the desert.
-var famine = new Market(rules);
-var before16 = (k: famine.BuyPrice("kornfeld", "grain"), e: famine.SellPrice("eisenburg", "grain"), g: famine.SellPrice("grenzstadt", "grain"),
-    t: famine.SellPrice("tamast", "grain"), s: famine.BuyPrice("kornfeld", "beer"));
-var famineRules = rules with { PriceModel = rules.PriceModel with { NationalEvents = live.PriceModel.NationalEvents } };
-famine = new Market(famineRules);
+Console.WriteLine($"PASS 16 Prices: start cash 500, Tiel grain {calmTiel.BuyPrice("tiel", "grain"):F1}, 10 years with noise and events keep Kornfeld grain {kornLo:F1}–{kornHi:F1} (band 5–15) and Eisenburg {eisenLo:F1}–{eisenHi:F1} (band 5–20); noise alone sd {noiseSd:P0}, max {noiseMax:P0}.");
+
+// ── 17 National events act on stocks (user decisions 2026-12-04) ───────────────────────
+var evRules = rules with { PriceModel = rules.PriceModel with { Events = live.PriceModel.Events } };
+var evData = live.PriceModel.Events!;
+var calm17 = new Market(rules);
+// Mechanics checks use only the event under test, so a random plague or migration cannot slow the stock pull.
+Balance Only(params string[] ids) => rules with { PriceModel = rules.PriceModel with { Events = evData with {
+    Events = evData.Events.Where(e => ids.Contains(e.Key)).ToDictionary(e => e.Key, e => e.Value) } } };
+var famineOnly = Only("harvest_failure");
+var famine = new Market(famineOnly, 1);
 famine.StartEvent("tiel_empire", "harvest_failure", 90);
-var famineKorn = famine.BuyPrice("kornfeld", "grain"); var famineEisen = famine.SellPrice("eisenburg", "grain");
-Require(famine.BuyPrice("kornfeld", "grain") > before16.k * 1.3 && famine.BuyPrice("kornfeld", "grain") <= 15 + 1e-9 &&
-    famine.SellPrice("eisenburg", "grain") > before16.e * 1.5 && famine.SellPrice("grenzstadt", "grain") > before16.g * 1.5 &&
-    famine.SellPrice("eisenburg", "grain") <= 20 + 1e-9, "Harvest failure must raise grain in every imperial city, within the bands");
-Require(Math.Abs(famine.SellPrice("tamast", "grain") - before16.t) < 1e-9 && Math.Abs(famine.BuyPrice("kornfeld", "beer") - before16.s) < 1e-9,
-    "Harvest failure must not touch another country or other classes");
-for (var day = 0; day < 90; day++) famine.AdvanceDay();
-Require(!famine.ActiveEvents.ContainsKey(("tiel_empire", "harvest_failure")), "The event must end after its days");
-// Random national events over 100 years: about chance_per_year per country.
-var ev = live.PriceModel.NationalEvents!["harvest_failure"];
-var years = new Market(live, 777); var starts = 0;
-for (var day = 0; day < 36_000; day++) { years.AdvanceDay(); starts += years.StartedToday.Count; }
-var famineExpected = 2 * 100 * ev.ChancePerYear;
-Require(Math.Abs(ev.ChancePerYear - 0.10) < 1e-12 && ev.ChanceAfterWar == 0.5, "Famine: 10% a year, 50% the year after a war");
-Require(starts > famineExpected * 0.4 && starts < famineExpected * 1.8, $"Harvest failures over 100 years × 2 countries: famineExpected about {famineExpected:F0}, got {starts}");
-// A country at war this year → famine chance 50% next year.
-var warYears = new Market(live with { PriceModel = live.PriceModel with { Noise = null } }, 31337);
-var warStarts = 0; var peaceStarts = 0;
-for (var day = 0; day < 36_000; day++)
+Require(Math.Abs(famine.BuyPrice("kornfeld", "grain") - calm17.BuyPrice("kornfeld", "grain")) < 0.05, "An event does not jump the price on day one");
+var rise = new List<double>();
+for (var day = 0; day < 40; day++) { famine.AdvanceDay(); rise.Add(famine.BuyPrice("kornfeld", "grain")); }
+var day15 = rise[14] / calm17.BuyPrice("kornfeld", "grain"); var day40 = rise[39] / calm17.BuyPrice("kornfeld", "grain");
+Require(day15 > 1.25 && day40 > 1.4 && rise[39] <= 15 + 1e-9, $"Famine prices climb over about 15 days toward ×1.5 (day 15 ×{day15:F2}, day 40 ×{day40:F2})");
+var eisenFamine = famine.SellPrice("eisenburg", "grain") / calm17.SellPrice("eisenburg", "grain");
+Require(eisenFamine > 1.5 && Math.Abs(famine.SellPrice("tamast", "grain") - calm17.SellPrice("tamast", "grain")) < 1e-6 &&
+    Math.Abs(famine.BuyPrice("eisenburg", "iron") - calm17.BuyPrice("eisenburg", "iron")) < 1e-6,
+    "Famine raises food across the empire only (not Tamast, not iron)");
+// The player pours 30 days of Eisenburg's food need in: back to a normal price.
+var poured = new Market(famineOnly, 1);
+poured.StartEvent("tiel_empire", "harvest_failure", 90);
+for (var day = 0; day < 40; day++) poured.AdvanceDay();
+poured.AddStock("eisenburg", "grain", (int)(30 * poured.DailyNeed("eisenburg", "식료품")));
+var afterPour = poured.SellPrice("eisenburg", "grain") / calm17.SellPrice("eisenburg", "grain");
+Require(afterPour < 1.1, $"30 days of food must bring the famine price back to normal (×{afterPour:F2})");
+// After the famine: back to normal in 15 days to 2 months, depending on a random recovery speed.
+var recoveries = new List<int>();
+for (ulong seed = 1; seed <= 12; seed++)
 {
-    warYears.SetWarState("grenzstadt", "war_front");      // the empire is at war every year
-    warYears.AdvanceDay();
-    foreach (var (realm, _) in warYears.StartedToday) { if (realm == "tiel_empire") warStarts++; else peaceStarts++; }
+    var m = new Market(famineOnly, seed);
+    m.StartEvent("tiel_empire", "harvest_failure", 60);
+    for (var day = 0; day < 60; day++) m.AdvanceDay();
+    var usual = calm17.SellPrice("eisenburg", "grain");
+    var days = 0;
+    while (m.SellPrice("eisenburg", "grain") > usual * 1.05 && days < 170) { m.AdvanceDay(); days++; }   // before the next harvest (day 240)
+    recoveries.Add(days);
 }
-Require(warYears.WarLastYear("tiel_empire") && !warYears.WarLastYear("south_desert") && warStarts > peaceStarts * 2.5,
-    $"War must raise next year's famine chance (empire at war {warStarts}, desert at peace {peaceStarts} over 100 years)");
-// Events are not written to the company log; the inn tells you for a drink.
-var innSim = new Simulation(live with { PriceModel = live.PriceModel with { Noise = null } }, "kornfeld", 5);
-innSim.Market.StartEvent("tiel_empire", "harvest_failure", 90);
-innSim.AdvanceTime(3);
-Require(!innSim.DrainEvents().Any(e => e.Kind.Contains("event")), "National events must not appear in the company log");
-var innCash = innSim.Cash;
-var heard = innSim.HearRumors();
-Require(heard.Failure == RumorFailure.None && innSim.Cash == innCash - live.Rumors.Fee &&
-    heard.Rumors.Any(x => x.Kind == "event" && x.Place == "tiel_empire") &&
-    heard.Rumors.Count(x => x.Kind != "event") is > 0 and <= 3 && heard.Rumors.Where(x => x.Kind != "event").All(x => Math.Abs(x.Deviation) > 0.3),
-    "The inn must tell the famine and up to 3 prices more than 30% off, for the drink fee");
-// All rumours listed here (not just the top 3) so the glut is not crowded out by bigger shortages.
-var glutSim = new Simulation(live with { PriceModel = live.PriceModel with { Noise = null }, Rumors = live.Rumors with { MaxPriceRumors = 99 } }, "kornfeld", 6);
-glutSim.Market.AddStock("salzbrueck", "grain", 200_000);
-var glut = glutSim.HearRumors();
-Require(glut.Rumors.Any(x => x.Kind == "glut" && x.Place == "salzbrueck" && x.Subject == "grain"), "A crashed price must be told as a glut");
-var quiet = new Simulation(rules, "kornfeld").HearRumors();
-Require(quiet.Failure == RumorFailure.None && quiet.Rumors.Count == 0, "Nothing unusual: no rumours");
-var walker = new Simulation(rules, "kornfeld"); walker.BeginTravel("tiel");
-Require(walker.HearRumors().Failure == RumorFailure.InTransit, "No inn on the road");
-// Save and reload keep noise, active events and the market's random state.
-var liveSim = new Simulation(live, "kornfeld", 99);
-liveSim.Market.StartEvent("tiel_empire", "harvest_failure", 30);
-liveSim.AdvanceTime(5);
-var liveJson = liveSim.Save();
-var liveLoaded = Simulation.Load(live, liveJson);
-Require(liveLoaded.Save() == liveJson && Math.Abs(liveLoaded.Market.BuyPrice("kornfeld", "grain") - liveSim.Market.BuyPrice("kornfeld", "grain")) < 1e-12,
-    "Save must keep price noise and national events");
-liveSim.AdvanceTime(10); liveLoaded.AdvanceTime(10);
-Require(liveLoaded.Save() == liveSim.Save(), "Loaded market must continue on the same random path");
-Console.WriteLine($"PASS 16 Prices: start cash 500, Tiel grain {calmTiel.BuyPrice("tiel", "grain"):F1}, 10 years of noise keep Kornfeld grain {kornLo:F1}–{kornHi:F1} (band 5–15) and Eisenburg {eisenLo:F1}–{eisenHi:F1} (band 5–20), noise sd {noiseSd:P0} max {noiseMax:P0}, harvest failure lifts the whole empire (Kornfeld {before16.k:F1}→{famineKorn:F1}, Eisenburg {before16.e:F1}→{famineEisen:F1}) but not Tamast, {starts} famines in 100 years × 2 countries (expected ~{famineExpected:F0}), at war every year {warStarts} vs peace {peaceStarts}, inn rumours for {live.Rumors.Fee:F0} (famine + {heard.Rumors.Count(x => x.Kind != "event")} prices, glut, none when calm, none on the road), save keeps noise and events.");
+Require(recoveries.Min() >= 12 && recoveries.Max() <= 90 && recoveries.Average() is > 25 and < 60,
+    $"Recovery within 5% must take about 15 days to 2 months (got {string.Join(",", recoveries)})");
+// Annual harvest: famine 10% / bumper 10%; after a famine bumper 50% and no famine.
+var century = new Market(evRules, 2024);
+var harvests = new List<(string Realm, string Outcome)>();
+for (var day = 0; day < 360 * 300; day++)
+{
+    century.AdvanceDay();
+    if (century.DayOfYear == evData.Harvest.DayOfYear) foreach (var realm in century.RealmIds) harvests.Add((realm, century.LastHarvest(realm)));
+}
+var byRealm = harvests.GroupBy(h => h.Realm).ToDictionary(g => g.Key, g => g.Select(x => x.Outcome).ToList());
+int famines = 0, bumpers = 0, afterFamine = 0, bumperAfterFamine = 0, famineAfterFamine = 0;
+foreach (var seq in byRealm.Values)
+    for (var i = 0; i < seq.Count; i++)
+    {
+        if (seq[i] == "harvest_failure") famines++;
+        if (seq[i] == "bumper_harvest") bumpers++;
+        if (i > 0 && seq[i - 1] == "harvest_failure") { afterFamine++; if (seq[i] == "bumper_harvest") bumperAfterFamine++; if (seq[i] == "harvest_failure") famineAfterFamine++; }
+    }
+var years17 = harvests.Count;
+Require(famines > years17 * 0.06 && famines < years17 * 0.14 && bumpers > years17 * 0.08 && bumpers < years17 * 0.2 &&
+    famineAfterFamine == 0 && bumperAfterFamine > afterFamine * 0.3 && bumperAfterFamine < afterFamine * 0.7,
+    $"Harvests over {years17} country-years: famine {famines}, bumper {bumpers}, after famine {bumperAfterFamine}/{afterFamine} bumper");
+var allEvents = century.History.Select(h => h.Event).Distinct().ToHashSet();
+foreach (var id in evData.Events.Keys.Where(k => evData.Events[k].Roll is not ("war" or "postwar")))
+    Require(allEvents.Contains(id), $"Event {id} must happen within 300 years");
+Require(century.History.Where(h => h.Event == "harsh_winter").All(h => h.Day % 360 == 330 && h.Realm != "south_desert") &&
+    century.History.Where(h => h.Event == "heat_wave").All(h => h.Day % 360 == 150),
+    "Cold winters start at winter only and never in the desert; heat waves in summer");
+// War: no dice; the year after a war famine 50%; when it ends rebuilding, bandits likely.
+var warM = new Market(evRules, 7);
+warM.SetWarState("grenzstadt", "war_front");
+warM.AdvanceDay();
+Require(warM.ActiveEvents.ContainsKey(("tiel_empire", "war")), "A war front means war in the whole country");
+var warFamine = 0; var warYearsN = 0;
+for (var day = 0; day < 360 * 100; day++)
+{
+    warM.AdvanceDay();
+    if (warM.DayOfYear == evData.Harvest.DayOfYear) { warYearsN++; if (warM.LastHarvest("tiel_empire") == "harvest_failure") warFamine++; }
+}
+Require(warFamine > warYearsN * 0.35 && warFamine < warYearsN * 0.65, $"The year after a war: famine about 50% ({warFamine}/{warYearsN})");
+warM.SetWarState("grenzstadt", "peace");
+warM.AdvanceDay();
+Require(!warM.ActiveEvents.ContainsKey(("tiel_empire", "war")) && warM.ActiveEvents.ContainsKey(("tiel_empire", "postwar")), "Peace brings postwar rebuilding");
+// Other systems: encounters, speed, customs.
+var sys = new Market(evRules, 8);
+sys.StartEvent("tiel_empire", "monster_migration", 40);
+sys.StartEvent("tiel_empire", "harsh_winter", 40);
+sys.StartEvent("south_desert", "trade_dispute", 90);
+Require(Math.Abs(sys.EncounterMult("kornfeld", "tiel") - 2.5) < 1e-9 && Math.Abs(sys.SpeedMult("kornfeld", "tiel") - 0.7) < 1e-9 &&
+    Math.Abs(sys.TariffMult("south_desert") - 2) < 1e-9 && sys.TariffMult("tiel_empire") == 1, "Events reach encounters, speed and customs");
+var traveller = new Simulation(evRules, "kornfeld");
+traveller.Market.StartEvent("tiel_empire", "harsh_winter", 40);
+traveller.BeginTravel("tiel");
+Require(Math.Abs(traveller.TravelRate - 0.7) < 1e-9, "A cold winter slows the road to 70%");
+var disputed = new Simulation(evRules, "tamast");
+var tariffNormal = disputed.Quote("spice", true, 1).Total;
+disputed.Market.StartEvent("south_desert", "trade_dispute", 90);
+Require(disputed.Quote("spice", true, 1).Total > tariffNormal * 1.2m, "A trade dispute doubles customs");
+// Food loss: normally blocked; allowed when bought in the capital or during a famine (user decision 2026-12-04).
+// The party does not eat here, so the lots stay whole (this checks the loss rule, not supply).
+var noEating = famineOnly with { Supply = famineOnly.Supply with { PerPersonMonth = 0, PerHorseMonth = 0 } };
+var capitalGrain = new Simulation(noEating, "tiel");
+var capitalBuy = capitalGrain.Trade("grain", true, 5);
+capitalGrain.BeginTravel("kornfeld"); capitalGrain.AdvanceTime(4);
+var capitalSale = capitalGrain.Trade("grain", false, 5);
+Require(capitalGrain.CityId == "kornfeld" && capitalSale.Units == 5 && capitalSale.Average < capitalBuy.Average,
+    "Grain bought in the capital may be sold at a loss");
+var famineGrain = new Simulation(noEating, "kornfeld");
+famineGrain.Market.StartEvent("tiel_empire", "harvest_failure", 60);
+famineGrain.AdvanceTime(30);
+var famineBuy = famineGrain.Trade("grain", true, 20);
+famineGrain.Market.EndEvent("tiel_empire", "harvest_failure");
+famineGrain.BeginTravel("salzbrueck"); famineGrain.AdvanceTime(5);
+for (var day = 0; day < 80; day++) famineGrain.AdvanceDay();
+var famineSale = famineGrain.Trade("grain", false, 20);
+Require(famineSale.Units == 20 && famineSale.Average < famineBuy.Average, "Grain bought during a famine may be sold at a loss after it");
+// Inn: one drink, one rumour; prices one road away by class; events of this country only (border17 and capital exceptions).
+var inn17 = new Simulation(evRules with { Rumors = live.Rumors }, "kornfeld", 5);
+inn17.Market.StartEvent("tiel_empire", "harvest_failure", 90);
+inn17.Market.StartEvent("south_desert", "plague", 90);
+for (var day = 0; day < 30; day++) inn17.AdvanceDay();
+var pool17 = inn17.RumorPool();
+var nearKorn = new HashSet<string> { "tiel", "salzbrueck", "grenzstadt" };
+Require(pool17.Any(x => x.Kind == "event" && x.Place == "tiel_empire" && x.Stage == 1) && !pool17.Any(x => x.Place == "south_desert"),
+    "Kornfeld hears its own country's famine (in full swing), not the desert's plague");
+var priceRumors = pool17.Where(x => x.Kind is "shortage" or "glut").ToList();
+Require(priceRumors.Count > 0 && priceRumors.All(x => nearKorn.Contains(x.Place)) &&
+    priceRumors.GroupBy(x => (x.Place, x.Subject)).All(g => g.Count() == 1) && priceRumors.All(x => Math.Abs(x.Deviation) > 0.3),
+    "Price rumours: only cities one road away, never Kornfeld itself, one line per class");
+var cash17 = inn17.Cash;
+var first = inn17.HearRumors(); var second = inn17.HearRumors();
+Require(first.Rumors.Count == 1 && second.Rumors.Count == 1 && first.Rumors[0] != second.Rumors[0] && inn17.Cash == cash17 - 2 * live.Rumors.Fee,
+    "Each drink tells one new rumour");
+for (var i = 0; i < pool17.Count; i++) inn17.HearRumors();
+Require(inn17.HearRumors().Rumors.Count == 0, "When everything is told, a drink tells nothing new");
+var border17 = new Simulation(evRules, "tiel", 5);
+border17.Market.StartEvent("south_desert", "plague", 90);
+Require(border17.RumorPool().Any(x => x.Place == "south_desert"), "Tiel borders the desert by road: it hears the desert's events");
+var grenz = new Simulation(evRules, "grenzstadt", 5);
+grenz.Market.StartEvent("south_desert", "plague", 90);
+Require(!grenz.RumorPool().Any(x => x.Place == "south_desert"), "Grenzstadt does not hear the desert");
+var fest = new Market(evRules, 99);
+var announced = false;
+for (var day = 0; day < 360 * 40 && !announced; day++) { fest.AdvanceDay(); announced = fest.PendingEvents.Keys.Any(k => k.Event == "festival"); }
+Require(announced, "Festivals are announced before they start");
+// Save keeps events, announcements and recovery.
+var save17 = new Simulation(evRules, "kornfeld", 99);
+save17.Market.StartEvent("tiel_empire", "harvest_failure", 30);
+save17.AdvanceTime(35);
+var json17 = save17.Save();
+var load17 = Simulation.Load(evRules, json17);
+Require(load17.Save() == json17, "Save keeps events and recovery");
+save17.AdvanceTime(20); load17.AdvanceTime(20);
+Require(load17.Save() == save17.Save(), "Loaded events continue the same way");
+Console.WriteLine($"PASS 17 Events: famine climbs over ~15 days (×{day15:F2} on day 15, ×{day40:F2} on day 40, Eisenburg ×{eisenFamine:F2}), 30 days of food → ×{afterPour:F2}, recovery {recoveries.Min()}–{recoveries.Max()} days (avg {recoveries.Average():F0}), {years17} harvest years: famine {famines}, bumper {bumpers}, after famine bumper {bumperAfterFamine}/{afterFamine}, after war famine {warFamine}/{warYearsN}, all {evData.Events.Count} events seen, migration/winter/dispute reach encounters/speed/customs, capital and famine grain sell at a loss, inn one rumour per drink within one road and own country (border and capital exceptions), save round-trip.");
 
 return 0;
 

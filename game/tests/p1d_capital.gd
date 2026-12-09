@@ -16,7 +16,7 @@ func _play() -> void:
 	# Inn rumours (user decision 2026-12-04): pay for a drink, hear what is going on.
 	bridge.call("HearRumors")
 	var s: Dictionary = bridge.call("Snapshot")
-	if not String(s.log).contains("여관: 술 한 잔"):
+	if not String(s.log).contains("여관 (술값"):
 		push_error("Inn rumours must be heard in Tiel")
 		quit(1)
 		return

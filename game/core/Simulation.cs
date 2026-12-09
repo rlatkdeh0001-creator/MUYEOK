@@ -14,8 +14,9 @@ public sealed record OfflineReport(double Days, decimal CashBefore, decimal Cash
     IReadOnlyDictionary<string, int> EventCounts, bool Bankrupt);
 
 public enum RumorFailure { None, InTransit, NoCash, Bankrupt }
-/// <summary>Kind: event (Place = realm, Subject = event id, Days left), shortage or glut (Place = city, Subject = good).</summary>
-public sealed record Rumor(string Kind, string Place, string Subject, double Deviation, int Days);
+/// <summary>Kind: event (Place = realm, Subject = event id, Stage 0/1/2), coming (an announced event),
+/// shortage or glut (Place = city, Subject = goods class).</summary>
+public sealed record Rumor(string Kind, string Place, string Subject, double Deviation, int Stage);
 public sealed record RumorResult(RumorFailure Failure, IReadOnlyList<Rumor> Rumors);
 public sealed record MarketMemory(int Day, IReadOnlyDictionary<string, double> Prices);
 public sealed record SimEvent(string Kind, string City, int Units, decimal Amount)
@@ -29,7 +30,8 @@ public sealed record Offer(string Kind, string Id, string Label, decimal Price, 
 
 public sealed partial class Simulation
 {
-    private sealed record Lot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0);
+    /// <summary>LossOk: food that may be sold at a loss — bought in the capital or during a famine (user decision 2026-12-04).</summary>
+    private sealed record Lot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0, bool LossOk = false);
     private readonly List<Lot> _cargo = new();
     private double _timeDays;
     private readonly RoutePlanner _routes;
@@ -257,6 +259,7 @@ public sealed partial class Simulation
             if (OnDesertRoad) rate *= 1 + DesertBonus;
             if (Wagons > 0 && ActiveJourney is { } j && _routes.IsMountain(j.Legs[_legIndex].Road)) rate *= WagonRule.Mountain;
             if (Hungry) rate *= Rules.Supply.StarveSpeedMult;
+            if (ActiveJourney is { } road) rate *= Market.SpeedMult(road.Legs[_legIndex].A, road.Legs[_legIndex].B);   // cold winter, heat wave
             return rate;
         }
     }
@@ -340,7 +343,62 @@ public sealed partial class Simulation
     }
 
     // ── inn rumours (user decision 2026-12-04) ────────────────────────────
-    /// <summary>Pay for a drink at the inn and hear what is going on: national events and prices more than ±30% off.</summary>
+    private int _rumorDay = -1;
+    private string _rumorCity = "";
+    private int _rumorIndex;
+
+    /// <summary>
+    /// Everything the inn here could tell today, in the order it is told:
+    /// - events in this country; a border city also hears the countries its roads cross into; the capital may hear
+    ///   the rest of the world (at random each day);
+    /// - prices more than ±30% off the usual in cities one road away (not this city), one line per class.
+    /// </summary>
+    public IReadOnlyList<Rumor> RumorPool()
+    {
+        var r = Rules.Rumors;
+        var here = Rules.Cities[CityId];
+        var realms = new List<string> { here.Realm };
+        foreach (var route in Rules.Routes.Where(x => x.A == CityId || x.B == CityId))
+        {
+            var other = Rules.Cities[route.A == CityId ? route.B : route.A].Realm;
+            if (!realms.Contains(other)) realms.Add(other);
+        }
+        if (here.Capital)
+            foreach (var realm in Market.RealmIds.Where(x => !realms.Contains(x)))
+                if (DayHash(realm) < r.CapitalWorldChance) realms.Add(realm);
+        var list = new List<Rumor>();
+        foreach (var realm in realms)
+        {
+            foreach (var ((rr, id), a) in Market.ActiveEvents.Where(e => e.Key.Realm == realm).OrderBy(e => e.Key.Event, StringComparer.Ordinal))
+                list.Add(new Rumor("event", rr, id, 0, a.Stage));
+            foreach (var ((rr, id), _) in Market.PendingEvents.Where(e => e.Key.Realm == realm).OrderBy(e => e.Key.Event, StringComparer.Ordinal))
+                list.Add(new Rumor("coming", rr, id, 0, 0));
+        }
+        var prices = new List<Rumor>();
+        foreach (var route in Rules.Routes.Where(x => x.A == CityId || x.B == CityId))
+        {
+            var city = route.A == CityId ? route.B : route.A;
+            foreach (var cls in Rules.Goods.Where(g => Market.HasListing(city, g.Key)).GroupBy(g => g.Value.Class))
+            {
+                var dev = cls.Select(g => Market.Deviation(city, g.Key) - 1).OrderByDescending(Math.Abs).First();
+                if (Math.Abs(dev) > r.Threshold) prices.Add(new Rumor(dev > 0 ? "shortage" : "glut", city, cls.Key, dev, 0));
+            }
+        }
+        list.AddRange(prices.OrderByDescending(p => Math.Abs(p.Deviation)).ThenBy(p => p.Place, StringComparer.Ordinal)
+            .ThenBy(p => p.Subject, StringComparer.Ordinal));
+        return list;
+    }
+
+    private double DayHash(string key)
+    {
+        var h = 1469598103934665603UL ^ (ulong)Day;
+        foreach (var c in key) h = (h ^ c) * 1099511628211UL;
+        h ^= h >> 33; h *= 0xFF51AFD7ED558CCDUL; h ^= h >> 33;
+        return (h >> 11) * (1.0 / (1UL << 53));
+    }
+
+    /// <summary>Pay for a drink at the inn and hear one rumour: one event or one price (user decision 2026-12-04).
+    /// Each drink the same day tells the next one; when nothing is left the drink tells nothing new.</summary>
     public RumorResult HearRumors()
     {
         var r = Rules.Rumors;
@@ -348,19 +406,10 @@ public sealed partial class Simulation
         if (Bankrupt) return new(RumorFailure.Bankrupt, Array.Empty<Rumor>());
         if (Cash < r.Fee) return new(RumorFailure.NoCash, Array.Empty<Rumor>());
         Cash -= r.Fee;
-        var list = new List<Rumor>();
-        foreach (var ((realm, id), days) in Market.ActiveEvents.OrderBy(e => e.Key.Realm, StringComparer.Ordinal))
-            list.Add(new Rumor("event", realm, id, 0, days));
-        var prices = new List<Rumor>();
-        foreach (var city in Rules.Cities.Keys)
-            foreach (var good in Rules.Goods.Keys.Where(g => Market.HasListing(city, g)))
-            {
-                var dev = Market.Deviation(city, good) - 1;
-                if (Math.Abs(dev) > r.Threshold) prices.Add(new Rumor(dev > 0 ? "shortage" : "glut", city, good, dev, 0));
-            }
-        list.AddRange(prices.OrderByDescending(p => Math.Abs(p.Deviation)).ThenBy(p => p.Place, StringComparer.Ordinal)
-            .ThenBy(p => p.Subject, StringComparer.Ordinal).Take(r.MaxPriceRumors));
-        return new(RumorFailure.None, list);
+        if (_rumorDay != Day || _rumorCity != CityId) { _rumorDay = Day; _rumorCity = CityId; _rumorIndex = 0; }
+        var pool = RumorPool();
+        if (_rumorIndex >= pool.Count) return new(RumorFailure.None, Array.Empty<Rumor>());
+        return new(RumorFailure.None, new[] { pool[_rumorIndex++] });
     }
 
     // ── encounters ─────────────────────────────────────────────────────────
@@ -379,7 +428,7 @@ public sealed partial class Simulation
         var e = Rules.Encounters;
         var leg = ActiveJourney!.Legs[_legIndex];
         var risk = e.Risk(leg.A, leg.B);
-        if (NextRandom() >= e.ChancePerDay.GetValueOrDefault(risk)) return;
+        if (NextRandom() >= e.ChancePerDay.GetValueOrDefault(risk) * Market.EncounterMult(leg.A, leg.B)) return;
         var pick = NextRandom();
         var tierId = "small";
         foreach (var (id, weight) in e.TierWeights[risk])
@@ -660,7 +709,8 @@ public sealed partial class Simulation
         var stock = buy ? Market.BuyStock(CityId, good) : Market.SellStock(CityId, good);
         var remainingLots = buy ? null : _cargo.Where(lot => lot.Good == good).ToList();
         var food = IsFood(good);
-        var t = IsForeign(CityId) ? Rules.ForeignTrade.Tariff : 0m;
+        // A trade dispute doubles the country's customs for foreigners (national event, draft).
+        var t = IsForeign(CityId) ? Rules.ForeignTrade.Tariff * (decimal)Market.TariffMult(Rules.Cities[CityId].Realm) : 0m;
         var tariff = buy ? 1 + t : 1 - t;   // foreign cities charge customs both ways (draft)
         var total = 0m;
         var failure = TradeFailure.None;
@@ -676,15 +726,19 @@ public sealed partial class Simulation
                 // Goods may be bought on credit without limit (cash may go negative).
                 if (nextStock < 0) { failure = TradeFailure.NoStock; break; }
                 if (CargoCount + fills.Count >= Capacity) { failure = TradeFailure.NoSpace; break; }
-                lot = new Lot(good, CityId, Day, price, price - raw);
+                var city = Rules.Cities[CityId];
+                lot = new Lot(good, CityId, Day, price, price - raw,
+                    city.Capital || Market.ActiveEvents.ContainsKey((city.Realm, "harvest_failure")));
             }
             else
             {
                 if (remainingLots!.Count == 0) { failure = TradeFailure.NoCargo; break; }
                 // Lots are appended in purchase order. Skip expired or loss-making lots.
                 // Loss is judged before taxes: customs on either side do not count (user decision 2026-12-04).
+                // Food is normally never sold at a loss, except: resale where it was bought, bought in the capital,
+                // bought during a famine (user decision 2026-12-04).
                 var index = remainingLots.FindIndex(l => Remaining(l) != 0 &&
-                    (!food || l.Origin == CityId || raw >= l.Cost - l.Tax));
+                    (!food || l.Origin == CityId || l.LossOk || raw >= l.Cost - l.Tax));
                 if (index < 0)
                 {
                     failure = remainingLots.Any(l => Remaining(l) != 0) ? TradeFailure.Loss : TradeFailure.Expired;

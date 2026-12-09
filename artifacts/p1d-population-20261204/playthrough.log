@@ -1,3 +1,3 @@
-PASS UI P1a | capacity 20 | credit lock | horse unaffordable at 269.42
+PASS UI P1a | capacity 20 | credit lock | horse unaffordable at 265.42
 PASS UI P1b | manual 4→2 days | encounter overlay + flee | offline report (자리를 비운 시간: 현실 1.0시간 → 게임 30일)
 PASS UI P1d | Tiel goods 14 | beer: buy buttons hidden, sell shown | 인구 100,000 · 충족률 66% (식료품 75% 조미료 58% 잡화 58% 의약품 58% 주류 58% 공업품 58% 직물 100% 섬유 58% 무기류 58% 공예품 100% 향신료 58% 향료 58%)

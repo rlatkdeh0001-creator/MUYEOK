@@ -8,13 +8,34 @@ public sealed record StartParty(string[] Horses, int Wagons);
 // CargoCapacity is an optional override for tests; normally capacity is derived from the party.
 public sealed record PlayerRules(decimal StartingCash, int? CargoCapacity = null, StartParty? StartParty = null);
 public sealed record PriceNoise(double DailySd, double Revert, double Max);
-public sealed record NationalEvent([property: JsonPropertyName("ko")] string Name, string[] Classes, double ChancePerYear,
-    int MinDays, int MaxDays, double ProducerMult, double ConsumerMult, double? ChanceAfterWar = null);
-public sealed record RumorRules(decimal Fee, double Threshold, int MaxPriceRumors);
+public sealed record EventEffect(string[]? Classes = null, string[]? Goods = null, double P = 1, double C = 1);
+/// <summary>A national event (user decision 2026-12-04: a whole country). Roll: harvest, season, daily, war or postwar.</summary>
+public sealed record NationalEvent([property: JsonPropertyName("ko")] string Name, string Roll, EventEffect[] Effects,
+    double ChancePerYear = 0, Dictionary<string, double>? ChanceByRealm = null, Dictionary<string, double>? ChanceIf = null,
+    int MinDays = 30, int MaxDays = 60, int[]? LeadDays = null, int? RollDay = null,
+    double EncounterMult = 1, double SpeedMult = 1, double FlowMult = 1, double TariffMult = 1)
+{
+    public double Chance(string realm) => ChanceByRealm?.TryGetValue(realm, out var c) == true ? c : ChancePerYear;
+
+    /// <summary>Target price multiplier for a listing (producer: p, otherwise c).</summary>
+    public double Mult(string cls, string good, bool producer)
+    {
+        var m = 1.0;
+        foreach (var e in Effects)
+            if (e.Classes?.Contains(cls) == true || (good.Length > 0 && e.Goods?.Contains(good) == true))
+                m *= producer ? e.P : e.C;
+        return m;
+    }
+}
+public sealed record HarvestRules(int DayOfYear, Dictionary<string, double> Normal, Dictionary<string, double> AfterWar,
+    Dictionary<string, double> AfterFamine);
+public sealed record EventRules(Dictionary<string, NationalEvent> Events, HarvestRules Harvest, double[] RecoveryRateMult,
+    int RecoveryDays, int FamineMemoryDays);
+public sealed record RumorRules(decimal Fee, double Threshold, double CapitalWorldChance = 0.5);
 public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRatio, int TargetDays,
     double BackgroundTradeRate, int WarmupDays, Dictionary<string, double>? ElasticityByClass = null,
     double[]? ProducerBand = null, double[]? ConsumerBand = null, PriceNoise? Noise = null,
-    [property: JsonIgnore] Dictionary<string, NationalEvent>? NationalEvents = null)
+    [property: JsonIgnore] EventRules? Events = null)
 {
     /// <summary>Price band around the base (user decision 2026-12-04): where the city sells −50%~+50%, where it buys −50%~+100%.</summary>
     public (double Lo, double Hi) Band(bool producer) =>
@@ -26,7 +47,7 @@ public sealed record Good([property: JsonPropertyName("ko")] string Name, int Ca
     [property: JsonPropertyName("class")] string Class, double Base, int? ShelfLifeDays);
 public sealed record City([property: JsonPropertyName("ko")] string Name,
     Dictionary<string, double> Prod, int Pop = 100, bool Foreign = false, string? Language = null,
-    string Realm = "tiel_empire", Dictionary<string, double>? PriceLevel = null);
+    string Realm = "tiel_empire", Dictionary<string, double>? PriceLevel = null, bool Capital = false);
 public sealed record Route(string A, string B, int Km);
 public sealed record FoodRule(string[] Classes);
 
@@ -101,7 +122,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
 {
     /// <summary>Country names (realm id → Korean name).</summary>
     public Dictionary<string, string> Realms { get; init; } = new();
-    public RumorRules Rumors { get; init; } = new(5m, 0.3, 3);
+    public RumorRules Rumors { get; init; } = new(5m, 0.3);
 
     public static Balance Load(string path)
     {
@@ -145,8 +166,14 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     {
         var rules = e.Deserialize<PriceRules>(options)!;
         if (!e.TryGetProperty("national_events", out var ev)) return rules;
-        return rules with { NationalEvents = ev.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
-            .ToDictionary(p => p.Name, p => p.Value.Deserialize<NationalEvent>(options)!) };
+        var events = ev.GetProperty("events").EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
+            .ToDictionary(p => p.Name, p => p.Value.Deserialize<NationalEvent>(options)!);
+        var harvest = ev.GetProperty("harvest");
+        Dictionary<string, double> Table(string name) => harvest.GetProperty(name).Deserialize<Dictionary<string, double>>(options)!;
+        return rules with { Events = new EventRules(events,
+            new HarvestRules(harvest.GetProperty("day_of_year").GetInt32(), Table("normal"), Table("after_war"), Table("after_famine")),
+            ev.GetProperty("recovery_rate_mult").Deserialize<double[]>(options)!, ev.GetProperty("recovery_days").GetInt32(),
+            ev.GetProperty("famine_memory_days").GetInt32()) };
     }
 
     /// <summary>Builds need groups from the goods' classes and the category → population tiers.</summary>

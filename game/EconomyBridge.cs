@@ -229,7 +229,7 @@ public partial class EconomyBridge : Node
         }
     }
 
-    /// <summary>Inn: pay for a drink and hear rumours (user decision 2026-12-04).</summary>
+    /// <summary>Inn: one drink, one rumour (user decision 2026-12-04).</summary>
     public void HearRumors()
     {
         var result = _sim.HearRumors();
@@ -239,20 +239,39 @@ public partial class EconomyBridge : Node
             case RumorFailure.NoCash: Note($"술값 {_sim.Rules.Rumors.Fee:F0}이 없습니다."); break;
             case RumorFailure.Bankrupt: Note("파산했습니다."); break;
             default:
-                Note($"{CityName(_sim.CityId)} 여관: 술 한 잔을 사고 이야기를 들었습니다 (−{_sim.Rules.Rumors.Fee:F0}).");
-                if (result.Rumors.Count == 0) Note("  \"요즘은 별일 없대요.\"");
-                foreach (var r in result.Rumors) Note("  \"" + RumorText(r) + "\"");
+                var said = result.Rumors.Count == 0 ? "요즘은 별다른 이야기가 없대요." : RumorText(result.Rumors[0]);
+                Note($"{CityName(_sim.CityId)} 여관 (술값 {_sim.Rules.Rumors.Fee:F0}): \"{said}\"");
                 break;
         }
         EmitSignal(SignalName.Changed);
     }
 
-    private string RumorText(Rumor r) => r.Kind switch
+    /// <summary>Korean particle by final consonant: (이, 가), (은, 는), (과, 와) ...</summary>
+    private static string Josa(string word, string withFinal, string withoutFinal)
     {
-        "event" => $"{_sim.Rules.Realms.GetValueOrDefault(r.Place, r.Place)}에 {_sim.Rules.PriceModel.NationalEvents![r.Subject].Name}이 들었대요. {string.Join("·", _sim.Rules.PriceModel.NationalEvents[r.Subject].Classes)} 값이 뛰었다던데요.",
-        "shortage" => $"{CityName(r.Place)}는 지금 {_sim.Rules.Goods[r.Subject].Name}이 품귀 현상을 빚고 있대요.",
-        _ => $"{CityName(r.Place)}는 지금 {_sim.Rules.Goods[r.Subject].Name} 가격이 폭락했대요."
-    };
+        var c = word.Length == 0 ? ' ' : word[^1];
+        return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 != 0 ? withFinal : withoutFinal;
+    }
+
+    private string RumorText(Rumor r)
+    {
+        string stage(int s) => s switch { 0 => "막 시작됐대요", 2 => "끝나간대요", _ => "한창이래요" };
+        switch (r.Kind)
+        {
+            case "event":
+            case "coming":
+            {
+                var realm = _sim.Rules.Realms.GetValueOrDefault(r.Place, r.Place);
+                var name = _sim.Rules.PriceModel.Events!.Events[r.Subject].Name;
+                return r.Kind == "coming" ? $"{realm}에서 곧 {name}{Josa(name, "이", "가")} 있을 거래요."
+                    : $"{realm}에 {name}{Josa(name, "이", "가")} {stage(r.Stage)}.";
+            }
+            case "shortage":
+                return $"{CityName(r.Place)}{Josa(CityName(r.Place), "은", "는")} 지금 {r.Subject}{Josa(r.Subject, "이", "가")} 품귀 현상을 빚고 있대요.";
+            default:
+                return $"{CityName(r.Place)}{Josa(CityName(r.Place), "은", "는")} 지금 {r.Subject} 가격이 폭락했대요.";
+        }
+    }
 
     public void Purchase(string kind, string id)
     {
@@ -389,7 +408,7 @@ public partial class EconomyBridge : Node
         if (city.Foreign) parts.Add($"해외 · {city.Language} · 관세 {_sim.Rules.ForeignTrade.Tariff:P0}");
         // Visiting shows what is happening in this country (user decision 2026-12-04: events are learned at the inn or on the spot).
         foreach (var ((realm, ev), _) in _sim.Market.ActiveEvents.Where(e => e.Key.Realm == city.Realm))
-            parts.Add($"{_sim.Rules.PriceModel.NationalEvents![ev].Name} 중");
+            parts.Add($"{_sim.Rules.PriceModel.Events!.Events[ev].Name} 중");
         return string.Join(" · ", parts);
     }
 
