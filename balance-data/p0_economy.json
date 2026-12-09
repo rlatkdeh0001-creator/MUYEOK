@@ -942,40 +942,38 @@
     "capital_world_chance": 0.5
   },
   "rivals": {
-    "_comment": "P2 라이벌 상단(RIVALS.md: 같은 규칙, 같은 시장). 사용자 확정 2026-12-10: 라이벌도 유지비를 낸다(crew, 플레이어와 같은 규칙). 성장 목표는 난이도마다 다르고, 최고 난이도(master)는 유저와 똑같이 성장한다(성장 제한 없음). 상단주 몫(이익의 85%를 가져감) 규칙은 2026-12-10에 없앴다. 아래 수치는 모두 초안. 모든 난이도에서 시작 조건은 유저와 같다(starting_cash null = 플레이어와 같음, 일행도 같음). price_error = 시세를 읽을 때의 오차, grow_every_days = 확장 간격(0 = 제한 없음), max_horses_per_grow = 한 번에 사는 말 수(0 = 제한 없음, 이때 마차도 제한 없음), max_animals = 말 상한(0 = 플레이어와 같은 교역 레벨 한도만). companies: reserve = 남겨 두는 돈, ambition = 남는 돈 중 말·마차에 쓰는 비율",
+    "_comment": "P2 라이벌 상단(RIVALS.md: 같은 규칙, 같은 시장). 사용자 확정 2026-12-10: ① 라이벌은 시뮬레이션으로 사람처럼 교역하고, 한 일이 기록(장부)에 남는다. 사람처럼: 지금 서 있는 도시의 시세만 실제로 보고, 다른 도시는 전에 가서 본 값(오래될수록 평소 값 쪽으로 돌아간다고 본다)이나 그 도시의 평소 값으로 판단한다. ② 유지비는 플레이어와 같은 규칙으로 낸다. 일꾼 같은 규칙은 따로 만들지 않고, 유지비라는 항목이 있다는 것만 반영한다(지금 돈으로 내는 유지비는 없다). ③ 성장은 모든 난이도에서 플레이어와 같은 규칙(성장 제한 없음)이고, 난이도는 판단을 얼마나 잘하는지(최적화)로 정한다. 시작 조건도 유저와 같다. ④ 상단주 몫(85%)은 없앴다. 아래 수치는 모두 초안: price_error = 시세를 볼 때의 오차, reach_legs = 팔 곳을 찾을 때 보는 길 수(1 = 바로 이웃 도시만, 0 = 전부), depth = 한꺼번에 많이 사고팔면 값이 움직이는 것까지 계산하는지, ambition = 남는 돈 중 말·마차에 쓰는 비율, memory_fade_days = 본 지 이만큼 지난 시세는 평소 값 쪽으로 반쯤 돌아왔다고 본다, ledger_keep = 장부에 자세히 남기는 최근 줄 수(해마다 요약은 계속 남긴다). companies: reserve = 남겨 두는 돈",
     "difficulty": "normal",
+    "memory_fade_days": 30,
+    "ledger_keep": 1000,
     "levels": {
       "easy": {
         "ko": "쉬움",
-        "starting_cash": null,
         "price_error": 0.2,
-        "grow_every_days": 45,
-        "max_horses_per_grow": 2,
-        "max_animals": 100
+        "reach_legs": 1,
+        "depth": false,
+        "ambition": 0.3
       },
       "normal": {
         "ko": "보통",
-        "starting_cash": null,
         "price_error": 0.1,
-        "grow_every_days": 30,
-        "max_horses_per_grow": 3,
-        "max_animals": 200
+        "reach_legs": 2,
+        "depth": true,
+        "ambition": 0.5
       },
       "hard": {
         "ko": "어려움",
-        "starting_cash": null,
         "price_error": 0.05,
-        "grow_every_days": 15,
-        "max_horses_per_grow": 5,
-        "max_animals": 0
+        "reach_legs": 0,
+        "depth": true,
+        "ambition": 0.7
       },
       "master": {
         "ko": "최고",
-        "starting_cash": null,
-        "price_error": 0.05,
-        "grow_every_days": 0,
-        "max_horses_per_grow": 0,
-        "max_animals": 0
+        "price_error": 0.0,
+        "reach_legs": 0,
+        "depth": true,
+        "ambition": 0.9
       }
     },
     "companies": [
@@ -983,15 +981,8 @@
         "id": "hartmann",
         "ko": "하르트만 상단",
         "start_city": "eisenburg",
-        "reserve": 150,
-        "ambition": 0.6
+        "reserve": 150
       }
     ]
-  },
-  "crew": {
-    "_comment": "사용자 확정 2026-12-10: 라이벌도 플레이어와 같은 규칙으로 유지비를 낸다. 돈으로 내는 월 유지비는 사람에게만 붙는다(2026-12-04), 처음엔 상단주 혼자라 고정비가 없다. 아래는 초안: 말·낙타가 free_animals(10)마리를 넘으면 animals_per_hand(10)마리마다 일꾼 1명이 붙는다. 일꾼 한 명 월급 wage_month(300). 일꾼도 사람이라 식량(월 1개)을 먹고 전력(2)을 더한다. 새끼 행상 임금·본부와 지점 운영비·호위비(GROWTH 3.1)는 그 기능을 넣을 때 더한다",
-    "free_animals": 10,
-    "animals_per_hand": 10,
-    "wage_month": 300
   }
 }

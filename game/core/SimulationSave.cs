@@ -6,9 +6,9 @@ namespace Muyeok.Core;
 public sealed record SaveLot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0, bool LossOk = false);
 public sealed record SaveLeg(string A, string B, int Km, double StartOffset);
 /// <summary>A rival company: its caravan state (the market and stables are shared and saved with the player).</summary>
-public sealed record RivalSave(string Id, SaveData State, ulong Rng, RivalMind? Mind = null);
+public sealed record RivalSave(string Id, SaveData State, ulong Rng, RivalMind? Mind = null, LedgerSave? Books = null);
 /// <summary>The rival brain's memory between trips.</summary>
-public sealed record RivalMind(decimal TripStartCash, int TripStartDay, bool LastTripFull, double ProfitPerDay, int LastGrowDay = -1_000_000);
+public sealed record RivalMind(decimal TripStartCash, int TripStartDay, bool LastTripFull, double ProfitPerDay, string? TripFrom = null);
 public sealed record SaveData(int Version, string CityId, int Day, double TimeDays, decimal Cash, ulong Rng,
     List<SaveLot> Cargo, List<string> Horses, int Wagons, int FoodPortion, bool Hungry, int HungerDebt,
     int NegativeDays, int PositiveStreak, bool Bankrupt, int StallDays, Encounter? Pending,
@@ -31,7 +31,7 @@ public sealed partial class Simulation
         new(_memory), shared ? new() : Market.ExportStock(), shared ? new() : Stables.Export(),
         shared ? null : Market.ExportFulfillment(), shared ? null : Market.RngState,
         _rumorDay, _rumorCity, _rumorIndex,
-        shared ? null : _rivals.Select(r => new RivalSave(r.Id, r.Sim.BuildSave(shared: true), r.RngState, r.Mind)).ToList(),
+        shared ? null : _rivals.Select(r => new RivalSave(r.Id, r.Sim.BuildSave(shared: true), r.RngState, r.Mind, r.BooksSave)).ToList(),
         Victory);
 
     public static Simulation Load(Balance rules, string json)
@@ -46,6 +46,7 @@ public sealed partial class Simulation
                 rival.Sim.Apply(saved.State, shared: true);
                 rival.RngState = saved.Rng;
                 if (saved.Mind is { } mind) rival.Mind = mind;
+                if (saved.Books is { } books) rival.BooksSave = books;
             }
         return sim;
     }

@@ -116,6 +116,59 @@ public sealed partial class Market
     }
 
     public double SellPrice(string city, string good) => SellPriceAt(city, good, SellStock(city, good));
+
+    /// <summary>The price as a function of stock for one good in one city with every lookup done once: same values as
+    /// <see cref="BuyPriceAt"/> / <see cref="SellPriceAt"/>, for quoting big lots unit by unit.</summary>
+    internal Func<double, double> BuyCurve(string city, string good) => Curve(_producers[(city, good)]);
+
+    internal Func<double, double> SellCurve(string city, string good)
+    {
+        var target = SellTarget(city, good);
+        var mult = target.IsPool ? _balance.Goods[good].Base : 1.0;
+        var curve = Curve(target);
+        if (!_producers.TryGetValue((city, good), out var own)) return stock => curve(stock) * mult;
+        var cap = _balance.Population.ResaleCap;
+        if (own == target) return stock => curve(stock) * mult * cap;
+        var ceiling = PriceOf(own, own.Stock) * cap;
+        return stock => Math.Min(curve(stock) * mult, ceiling);
+    }
+
+    private Func<double, double> Curve(Stockpile s)
+    {
+        var (lo, hi) = _rules.Band(s.Producer);
+        var noise = Math.Exp(s.Noise);
+        var target = s.Target;
+        var elasticity = s.Elasticity;
+        var basePrice = s.BasePrice;
+        return stock => basePrice * Math.Clamp(Math.Pow(target / Math.Max(stock, 1.0), elasticity) * noise, lo, hi);
+    }
+
+    // ── what a trader knows without seeing the market (rivals trade like people, user decision 2026-12-10) ──
+    /// <summary>The city's usual price for a good it sells (supply alone, after warm-up): the level traders know of,
+    /// without today's stock or noise.</summary>
+    public double UsualBuyPrice(string city, string good) => _producers[(city, good)].Usual;
+    /// <summary>The city's usual price for a good brought to it.</summary>
+    public double UsualSellPrice(string city, string good)
+    {
+        var s = SellTarget(city, good);
+        return s.Usual * (s.IsPool ? _balance.Goods[good].Base : 1.0);
+    }
+    /// <summary>How much of a good a city usually has for sale.</summary>
+    public double NormalStock(string city, string good) => _producers[(city, good)].Target;
+    /// <summary>How much the price of a good rises once <paramref name="units"/> are bought there, judged at the
+    /// market's usual size (what an experienced trader knows of a market's depth).</summary>
+    public double BuyDepth(string city, string good, double units)
+    {
+        var s = _producers[(city, good)];
+        return Math.Pow(s.Target / Math.Max(1.0, s.Target - units), s.Elasticity);
+    }
+    /// <summary>How much a city's price falls once <paramref name="units"/> are brought in, same idea.</summary>
+    public double SellDepth(string city, string good, double units)
+    {
+        var s = SellTarget(city, good);
+        return Math.Pow(s.Target / (s.Target + units), s.Elasticity);
+    }
+
     internal void AddStock(string city, string good, int units) => SellTarget(city, good).Stock += units;
 
     // ── display helpers ────────────────────────────────────────────────────

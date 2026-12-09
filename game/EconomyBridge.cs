@@ -413,6 +413,64 @@ public partial class EconomyBridge : Node
         return (_sim.Victory ? "승리! 라이벌 상단이 모두 무너졌습니다.  |  " : "라이벌  |  ") + string.Join("   ", parts);
     }
 
+    /// <summary>The rivals' books for the ledger window (user decision 2026-12-10: what a rival does must leave a record).
+    /// Each finished year in one line, the running year, then the latest lines, newest first.</summary>
+    public string RivalBook()
+    {
+        if (_sim.Rivals.Count == 0) return "라이벌 상단이 없습니다.";
+        var lines = new List<string>();
+        foreach (var r in _sim.Rivals)
+        {
+            var b = r.Books;
+            lines.Add($"{r.Name}{(r.Bankrupt ? " (파산)" : "")}  —  현금 {r.Sim.Cash:N0} · 말 {r.Sim.Animals} · 마차 {r.Sim.Wagons} · 자산 약 {Math.Round(r.Worth / 1000m) * 1000m:N0}");
+            foreach (var y in b.Years.TakeLast(4))
+                lines.Add(YearLine(y, $"{y.Year + 1}년", y.Net));
+            lines.Add(YearLine(b.Current, $"{b.Current.Year + 1}년(진행 중)", r.Sim.Cash - b.YearStartCash));
+            lines.Add("최근 기록 (새것부터)");
+            foreach (var e in b.Entries.Reverse().Take(18)) lines.Add("  " + EntryLine(e));
+            lines.Add("");
+        }
+        return string.Join("\n", lines).TrimEnd();
+    }
+
+    private static string YearLine(LedgerYear y, string label, decimal net) =>
+        $"{label}: 여정 {y.Trips}번 · 매출 {y.Sales:N0} · 매입 {y.Purchases:N0} · 말·마차 {y.Caravan:N0} · 식량·유지비·이자 {y.Costs:N0} · 현금 증감 {net:+#,0;-#,0;0}";
+
+    private string EntryLine(LedgerEntry e)
+    {
+        var date = DateText(e.Day);
+        var city = CityName(e.City);
+        var good = _sim.Rules.Goods.TryGetValue(e.Subject, out var g) ? g.Name : e.Subject;
+        var breed = _sim.Rules.Transport.Breeds.TryGetValue(e.Subject, out var br) ? br.Name : e.Subject;
+        return e.Kind switch
+        {
+            "buy" => $"{date} {city}: {good} {e.Units}개 매입 {e.Amount:N0}",
+            "sell" => $"{date} {city}: {good} {e.Units}개 매출 +{e.Amount:N0}",
+            "horse" => $"{date} {city}: {breed} 1마리 구입 {e.Amount:N0}",
+            "wagon" => $"{date} {city}: 마차 1대 구입 {e.Amount:N0}",
+            "depart" => $"{date} {city} 출발 → {CityName(e.Subject)} (약 {e.Units}일)",
+            "trip" => $"{date} {city} 도착 ({CityName(e.Subject)}에서 {e.Units}일): 여정 손익 {e.Amount:+#,0;-#,0;0}",
+            "forced_food" => $"{date} {city}: 굶주려서 {good} {e.Units}개를 값 상관없이 삼 {e.Amount:N0}",
+            "inn_food" => $"{date} {city}: 굶주려서 여관에서 {e.Units}끼 먹음 {e.Amount:N0}",
+            "upkeep" => $"{date}: 이달 유지비 {e.Amount:N0}",
+            "interest" => $"{date}: 이달 빚 이자 {e.Amount:N0}",
+            "rumor" => $"{date} {city}: 여관 소문 {e.Amount:N0}",
+            "fight_won" => $"{date} {city} 근처: {e.Subject}와 싸워 이김 (전리품 {e.Units}개)",
+            "fight_lost" => $"{date} {city} 근처: {e.Subject}에게 져서 짐 {e.Units}개를 잃음",
+            "fled" => $"{date} {city} 근처: {e.Subject}를 피해 달아남 (짐 {e.Units}개를 잃음)",
+            "bankrupt" => $"{date}: 파산",
+            "debug" => $"{date}: (시험용) 현금 조정 {e.Amount:+#,0;-#,0;0}",
+            _ => $"{date} {city}: {e.Kind} {e.Subject} {e.Units} {e.Amount:N0}",
+        };
+    }
+
+    private string DateText(int day)
+    {
+        var monthDays = _sim.Rules.Time.GameDaysPerMonth;
+        var monthIndex = day / monthDays;
+        return $"{monthIndex / 12 + 1}년 {monthIndex % 12 + 1}월 {day % monthDays + 1}일";
+    }
+
     private string CityTag(string id)
     {
         var city = _sim.Rules.Cities[id];
@@ -443,8 +501,7 @@ public partial class EconomyBridge : Node
         var horses = string.Join(", ", _sim.Horses.GroupBy(h => h).Select(g => $"{t.Breeds[g.Key].Name} {g.Count()}"));
         var hunger = _sim.Hungry ? $"  ·  굶주림(이동 -50%, 부족 {_sim.HungerDebt})" : "";
         var size = _sim.Animals > _sim.FreeAnimals ? $" · 크기 감속 ×{_sim.SizeMult:0.00}" : "";
-        var hands = _sim.Hands > 0 ? $"(일꾼 {_sim.Hands}, 월급 {_sim.Hands * _sim.Rules.Crew.WageMonth:F0})" : "";
-        return $"일행: 사람 {_sim.People}{hands} · 말 {_sim.Horses.Count}/{_sim.FreeAnimals}({horses}){size} · 마차 {_sim.Wagons}대 · 교역 Lv {_sim.TotalTradeLevel}  |  " +
+        return $"일행: 사람 {_sim.People} · 말 {_sim.Horses.Count}/{_sim.FreeAnimals}({horses}){size} · 마차 {_sim.Wagons}대 · 교역 Lv {_sim.TotalTradeLevel}  |  " +
                $"식량 {_sim.FoodCarried}개 (월 {_sim.FoodPerMonth}개 소비){hunger}";
     }
 

@@ -31,8 +31,6 @@ public sealed record HarvestRules(int DayOfYear, Dictionary<string, double> Norm
     Dictionary<string, double> AfterFamine);
 public sealed record EventRules(Dictionary<string, NationalEvent> Events, HarvestRules Harvest, double[] RecoveryRateMult,
     int RecoveryDays, int FamineMemoryDays);
-/// <summary>Hired hands: one per AnimalsPerHand animals beyond FreeAnimals, paid WageMonth each (draft numbers).</summary>
-public sealed record CrewRules(int FreeAnimals, int AnimalsPerHand, decimal WageMonth);
 public sealed record RumorRules(decimal Fee, double Threshold, double CapitalWorldChance = 0.5);
 public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRatio, int TargetDays,
     double BackgroundTradeRate, int WarmupDays, Dictionary<string, double>? ElasticityByClass = null,
@@ -147,15 +145,17 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     public RivalBase[] RivalCompanies { get; init; } = Array.Empty<RivalBase>();
     public Dictionary<string, RivalLevel> RivalLevels { get; init; } = new();
     public string RivalDifficulty { get; init; } = "normal";
-    /// <summary>Hired hands and their wages (user decision 2026-12-10: money upkeep is for people only).</summary>
-    public CrewRules Crew { get; init; } = new(10, 10, 60m);
+    /// <summary>Rivals: days after which an old price is taken as half way back to usual, and ledger lines kept (drafts).</summary>
+    public double RivalMemoryFadeDays { get; init; } = 30;
+    public int RivalLedgerKeep { get; init; } = 1000;
 
-    /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master).</summary>
+    /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master). Every level starts like the
+    /// player and grows by the player's rules; the level only changes how well the rival judges (user decision 2026-12-10).</summary>
     public Balance WithRivalDifficulty(string level)
     {
         if (!RivalLevels.TryGetValue(level, out var l)) throw new ArgumentException("Unknown difficulty", nameof(level));
         return this with { RivalDifficulty = level, Rivals = RivalCompanies.Select(b => new RivalRules(b.Id, b.Name, b.StartCity,
-            l.StartingCash ?? Player.StartingCash, l.PriceError, b.Reserve, b.Ambition, l.GrowEveryDays, l.MaxHorsesPerGrow, l.MaxAnimals)).ToArray() };
+            Player.StartingCash, l.PriceError, b.Reserve, l.Ambition, l.ReachLegs, l.Depth, RivalMemoryFadeDays, RivalLedgerKeep)).ToArray() };
     }
 
     public static Balance Load(string path)
@@ -196,11 +196,11 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             balance = balance with {
                 RivalCompanies = rivals.GetProperty("companies").Deserialize<RivalBase[]>(options)!,
                 RivalLevels = rivals.GetProperty("levels").EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
-                    .ToDictionary(p => p.Name, p => p.Value.Deserialize<RivalLevel>(options)!) };
+                    .ToDictionary(p => p.Name, p => p.Value.Deserialize<RivalLevel>(options)!),
+                RivalMemoryFadeDays = rivals.GetProperty("memory_fade_days").GetDouble(),
+                RivalLedgerKeep = rivals.GetProperty("ledger_keep").GetInt32() };
             balance = balance.WithRivalDifficulty(rivals.GetProperty("difficulty").GetString()!);
         }
-        if (root.TryGetProperty("crew", out var crew))
-            balance = balance with { Crew = crew.Deserialize<CrewRules>(options)! };
         if (root.TryGetProperty("rumors", out var rumors))
             balance = balance with { Rumors = rumors.Deserialize<RumorRules>(options)! };
         return balance;

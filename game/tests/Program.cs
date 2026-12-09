@@ -367,9 +367,8 @@ var big = new Simulation(bigRules, "kornfeld");
 big.BeginTravel("tiel");
 big.AdvanceTime(1);
 var avoided = big.DrainEvents().Count(e => e.Kind == "monster_avoided");
-// Since 2026-12-10, 40 horses come with 3 hired hands (one per 10 beyond 10): power = 4 people × 2 + 40 = 48.
-Require(big.Power == 48 && (avoided == 1 || big.PendingEncounter?.Tier == "large"),
-    "Power 48 ≥ 3 × medium (36): small and medium monsters must avoid the company");
+Require(big.Power == 42 && (avoided == 1 || big.PendingEncounter?.Tier == "large"),
+    "Power 42 ≥ 3 × medium (36): small and medium monsters must avoid the company");
 var odds = new Simulation(rules, "kornfeld");
 // Start party since 2026-12-04 (5 horses): power = 1 × 2 + 5 × 1 = 7.
 Require(Math.Abs(odds.Power - 7) < 1e-12 && Math.Abs(odds.WinChance("small") - 7.0 / 11) < 1e-12, "Start power 7 vs small 4 → 7/11");
@@ -748,13 +747,18 @@ Require(growLoaded.Market.Population("salzbrueck") == 12_000 && growLoaded.Marke
 var idleText = string.Join(", ", growRules.Cities.Keys.Select(c => $"{c} {pops0[c]}→{idle18.Population(c)} ({idle18.Fulfillment(c):P0})"));
 Console.WriteLine($"PASS 18 Growth: 2 years of NPC trade only: {idleText}; fully supplied Grenzstadt grows {string.Join("/", firstMonths.Select(x => x.ToString("P1")))} a month and stops at 999 until 30 days of food came in, then crosses 1,000 and opens category 2, a cut-off town shrinks to 100, merchants' food fills the gauge, save keeps it.");
 
-// ── 19 Rival company (P2 draft; RIVALS.md: same rules, same market) ──────────────────────
-// The player just waits in Kornfeld here; enough cash that the player's own food bills never end the world.
+// ── 19 Rival company (P2; RIVALS.md: same rules, same market) ────────────────────────────
+// User decision 2026-12-10: the rival trades like a person by simulation (live prices only where it stands) and what it
+// does leaves a record (its books). The player just waits in Kornfeld; enough cash that the player's own food bills
+// never end the world. Set MUYEOK_BOOKS_DIR to also write the rivals' books as CSV files.
+var booksDir = Environment.GetEnvironmentVariable("MUYEOK_BOOKS_DIR");
+if (string.IsNullOrEmpty(booksDir)) booksDir = null;
 var rivalRules = rules with { Rivals = live.Rivals, Player = rules.Player with { StartingCash = 1_000_000m } };
 var world = new Simulation(rivalRules, "kornfeld", 2026);
 Require(world.Rivals.Count == 1 && world.Rivals[0].Sim.Market == world.Market && world.Rivals[0].Sim.Stables == world.Stables &&
-    world.Rivals[0].Sim.Cash == live.Rivals[0].StartingCash && world.Rivals[0].Sim.CityId == live.Rivals[0].StartCity,
-    "The rival shares the player's market and stables and starts with its own cash and city");
+    world.Rivals[0].Sim.Cash == live.Player.StartingCash && world.Rivals[0].Sim.CityId == live.Rivals[0].StartCity &&
+    world.Rivals[0].Sim.Animals == new Simulation(live, "kornfeld").Animals,
+    "The rival shares the player's market and stables and starts like the player (cash and party) in its own city");
 var rv19 = world.Rivals[0];
 var worth0 = rv19.Worth;
 var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -766,70 +770,118 @@ for (var day = 0; day < 720; day++)
 }
 var twoYears = watch.Elapsed.TotalSeconds;
 var worth2y = rv19.Worth; var animals2y = rv19.Sim.Animals; var cash2y = rv19.Sim.Cash; var wagons2y = rv19.Sim.Wagons;
-var wages2y = rv19.Sim.UpkeepPerMonth;
 Require(!rv19.Bankrupt && trips >= 20 && visited.Count >= 3, $"The rival must trade around ({trips} arrivals, {visited.Count} cities)");
 Require(rv19.Worth > worth0 * 3 && rv19.Sim.Animals > 5, $"Left alone for 2 years the rival must grow (worth {worth0:F0} → {rv19.Worth:F0}, animals {rv19.Sim.Animals})");
-// ...but at normal difficulty not snowball (user 2026-12-09: a player's own caravan is 100 horses early–mid game,
-// 200–300 late game). Draft target for 2 idle years at normal: 30–60 horses. The worth band (10,000–30,000) was
-// dropped on 2026-12-10: it only held with the owners' 85% cut, which the user replaced with wages.
-Require(rv19.Sim.Animals is >= 30 and <= 60, $"Left alone for 2 years a normal rival must stay mid-size: 30–60 horses (animals {rv19.Sim.Animals}, worth {rv19.Worth:F0}, cash {rv19.Sim.Cash:F0})");
-// It pays wages like the player would: one hand per 10 animals beyond 10 (user decision 2026-12-10, draft numbers).
-Require(rv19.Sim.Hands == (int)Math.Ceiling((rv19.Sim.Animals - live.Crew.FreeAnimals) / (double)live.Crew.AnimalsPerHand) &&
-    rv19.Sim.UpkeepPerMonth == rv19.Sim.Hands * live.Crew.WageMonth && rv19.Sim.UpkeepPerMonth > 0, "The rival pays its hands");
-// It competes for the same horses: the stables it bought from are short for the player too.
-var marketMoves = world.Market.ExportStock().Count;
-// Save and reload keep the rv19 and continue the same way.
+// Its books hold every coin (opening cash + every booked line = cash now) and keep each year's summary.
+var books19 = rv19.Books;
+Require(Math.Abs(books19.Opening + books19.Booked - rv19.Sim.Cash) < 0.01m,
+    $"The rival's books must balance ({books19.Opening:F2} + {books19.Booked:F2} vs cash {rv19.Sim.Cash:F2})");
+Require(books19.Years.Count == 2 && books19.Years.All(y => y.Trips > 0 && y.Sales > 0 &&
+        Math.Abs(y.Sales - y.Purchases - y.Caravan - y.Costs - y.Net) < 0.01m),
+    $"The books keep a summary of each year that adds up ({books19.Years.Count} years)");
+var bookTrips19 = books19.Years.Sum(y => y.Trips) + books19.Current.Trips;
+Require(new[] { "buy", "sell", "depart", "trip", "horse" }.All(k => books19.Entries.Any(e => e.Kind == k)) && bookTrips19 >= 20,
+    $"The books record buying, selling, departures, trips and new horses ({bookTrips19} trips)");
+if (booksDir is not null) WriteBooks(Path.Combine(booksDir, "rival_normal_2y_world.csv"), rv19, rivalRules);
+// It trades like a person: two worlds that differ only in markets far from the rival (every far need emptied, so
+// prices there jump) make the same first move — it only knows far cities by what it saw there or their usual prices.
+var peekA = new Simulation(rivalRules, "kornfeld", 99);
+var peekB = new Simulation(rivalRules, "kornfeld", 99);
+var rivalHome = live.Rivals[0].StartCity;
+var stockA = peekA.Market.ExportStock();
+var stockB = new Dictionary<string, double>(stockA);
+foreach (var key in stockA.Keys.Where(k => k.StartsWith("N|", StringComparison.Ordinal) && !k.StartsWith($"N|{rivalHome}|", StringComparison.Ordinal)))
+    stockB[key] = 1;
+peekA.Market.ImportStock(stockA);
+peekB.Market.ImportStock(stockB);
+var jumps = rivalRules.Cities.Keys.Where(c => c != rivalHome).SelectMany(c => rivalRules.Goods.Keys
+    .Where(gd => peekB.Market.Accepts(c, gd) && !peekB.Market.CanBuy(c, gd))
+    .Select(gd => peekB.Market.SellPrice(c, gd) / peekA.Market.SellPrice(c, gd))).ToList();
+Require(jumps.Count > 0 && jumps.Average() > 1.3, $"Emptied far markets must pay more (×{jumps.DefaultIfEmpty(1).Average():F2})");
+var peekRa = peekA.Rivals[0]; var peekRb = peekB.Rivals[0];
+peekRa.Act(); peekRb.Act();
+Require(peekRa.Sim.Destination is not null && peekRa.Sim.Destination == peekRb.Sim.Destination &&
+    peekRa.Sim.CargoCount == peekRb.Sim.CargoCount && peekRa.Sim.Cash == peekRb.Sim.Cash,
+    $"The rival must not see live prices where it is not (first move {peekRa.Sim.Destination} with {peekRa.Sim.CargoCount} goods vs {peekRb.Sim.Destination} with {peekRb.Sim.CargoCount})");
+// Save and reload keep the rival, its mind and its books, and continue the same way.
 var worldJson = world.Save();
 var worldLoaded = Simulation.Load(rivalRules, worldJson);
-Require(worldLoaded.Save() == worldJson, "Save keeps the rival");
+Require(worldLoaded.Save() == worldJson, "Save keeps the rival and its books");
 world.AdvanceTime(30); worldLoaded.AdvanceTime(30);
 Require(worldLoaded.Save() == world.Save(), "A loaded rival continues the same way");
 // Bankruptcy and victory: a rival 360 days in debt goes bankrupt; with every rival gone the player wins.
 rv19.Sim.DebugSetCash(-1_000_000m);
 for (var day = 0; day < 400 && !world.Victory; day++) world.AdvanceDay();
 Require(rv19.Bankrupt && world.Victory && world.DrainEvents().Any(e => e.Kind == "victory"), "All rivals bankrupt → victory");
+Require(rv19.Books.Entries.Any(e => e.Kind == "bankrupt") && rv19.Books.Entries.Any(e => e.Kind == "interest") &&
+    Math.Abs(rv19.Books.Opening + rv19.Books.Booked - rv19.Sim.Cash) < 0.01m,
+    "The books record the debt interest and the bankruptcy, and still balance");
 // Offline: a real month (21,600 game days) with the rival still runs fast.
 var offline = new Simulation(rivalRules, "kornfeld", 7);
 watch.Restart();
 offline.CatchUp(21_600);
 var monthSeconds = watch.Elapsed.TotalSeconds;
 Require(monthSeconds < 20, $"A real month offline with a rival must stay quick (took {monthSeconds:F1}s)");
-Console.WriteLine($"PASS 19 Rival: {rv19.Name} shares the market and stables, 2 years alone → {trips} trips over {visited.Count} cities, worth {worth0:F0} → {worth2y:F0} (cash {cash2y:F0}, horses 5 → {animals2y}, wagons {wagons2y}, wages {wages2y:F0}/month); save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival {monthSeconds:F1}s (2 years {twoYears:F1}s).");
+Console.WriteLine($"PASS 19 Rival: {rv19.Name} shares the market and stables and starts like the player, 2 years alone → {trips} arrivals over {visited.Count} cities, {bookTrips19} trips in its books, worth {worth0:F0} → {worth2y:F0} (cash {cash2y:F0}, horses 5 → {animals2y}, wagons {wagons2y}); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival {monthSeconds:F1}s (offline rival {offline.Rivals[0].Sim.Animals} horses; 2 years {twoYears:F1}s).");
 
-// ── 20 Crew wages and rival difficulty (user decisions 2026-12-10) ───────────────────────
-// Hands: one per 10 animals beyond the first 10, paid 60 a month each, eating and fighting like people (draft numbers).
-var crewRules = routeRules with { Player = routeRules.Player with { StartingCash = 10_000m,
-    StartParty = new StartParty(Enumerable.Repeat("normal", 25).ToArray(), 0) }, Crew = live.Crew };
-var crewSim = new Simulation(crewRules, "kornfeld");
-Require(crewSim.Hands == 2 && crewSim.People == 3 && crewSim.UpkeepPerMonth == 2 * live.Crew.WageMonth &&
-    new Simulation(rules, "kornfeld").UpkeepPerMonth == 0, "25 animals → 2 hands, 120 a month; the 5-horse start has no fixed cost");
-var cashBefore20 = crewSim.Cash;
-for (var day = 0; day < 30; day++) crewSim.AdvanceDay();
-Require(Math.Abs(crewSim.Cash - (cashBefore20 - 2 * live.Crew.WageMonth)) < 0.01m, "Wages are paid day by day");
-// Difficulty: lower levels limit the rival's growth; the top level grows exactly like the player (same start, no limits).
-var master = live.WithRivalDifficulty("master").Rivals[0];
-Require(master.StartingCash == live.Player.StartingCash && master.GrowEveryDays == 0 && master.MaxHorsesPerGrow == 0 && master.MaxAnimals == 0,
-    "Master difficulty: the player's starting cash and no growth limits");
-var byLevel = new Dictionary<string, (int Animals, decimal Worth, decimal Wages)>();
+// ── 20 Rival difficulty (user decision 2026-12-10) ──────────────────────────────────────
+// Every level starts like the player and grows by the player's rules; the level only changes how well the rival judges
+// (draft knobs: price reading error, roads it looks along, counting on its own lot moving prices, share of spare cash
+// put into the caravan). Two idle years at each level: harder levels must end up richer.
+var byLevel = new Dictionary<string, (decimal Worth, int Animals, int Trips, int MaxLegs, decimal Cash, string Pace)>();
 foreach (var level in new[] { "easy", "normal", "hard", "master" })
 {
-    var lr = rules.WithRivalDifficulty(level) with { Rivals = live.WithRivalDifficulty(level).Rivals,
-        Player = rules.Player with { StartingCash = 1_000_000m } };
+    var lr = rules with { Rivals = live.WithRivalDifficulty(level).Rivals, Player = rules.Player with { StartingCash = 1_000_000m } };
+    Require(lr.Rivals[0].StartingCash == live.Player.StartingCash, $"{level}: the rival starts with the player's cash");
     var w20 = new Simulation(lr, "kornfeld", 2026);
-    for (var day = 0; day < 720; day++) w20.AdvanceDay();
     var rv = w20.Rivals[0];
-    Require(!rv.Bankrupt, $"{level} rival must survive 2 years");
-    byLevel[level] = (rv.Sim.Animals, rv.Worth, rv.Sim.UpkeepPerMonth);
+    var maxLegs = 0;
+    var pace = new List<string>();
+    for (var day = 0; day < 720; day++)
+    {
+        var wasStill = rv.Sim.Destination is null;
+        w20.AdvanceDay();
+        if (wasStill && rv.Sim.ActiveJourney is { } journey20) maxLegs = Math.Max(maxLegs, journey20.Legs.Count);
+        if (w20.Day is 90 or 180 or 360 or 540) pace.Add($"{w20.Day}d {rv.Sim.Animals}");
+    }
+    Require(!rv.Bankrupt && Math.Abs(rv.Books.Opening + rv.Books.Booked - rv.Sim.Cash) < 0.01m,
+        $"{level}: the rival survives 2 years and its books balance");
+    byLevel[level] = (rv.Worth, rv.Sim.Animals, rv.Books.Years.Sum(y => y.Trips) + rv.Books.Current.Trips, maxLegs, rv.Sim.Cash,
+        string.Join(" → ", pace));
+    if (booksDir is not null) WriteBooks(Path.Combine(booksDir, $"rival_{level}_2y.csv"), rv, lr);
 }
-Require(byLevel["easy"].Animals <= byLevel["normal"].Animals && byLevel["normal"].Animals <= byLevel["hard"].Animals &&
-    byLevel["hard"].Animals <= byLevel["master"].Animals,
-    $"Harder rivals grow bigger ({string.Join(", ", byLevel.Select(x => $"{x.Key} {x.Value.Animals}"))})");
-Console.WriteLine($"PASS 20 Crew & difficulty: 25 animals → 2 hands at {live.Crew.WageMonth:F0}/month, paid daily; 2 idle years: " +
-    string.Join(", ", byLevel.Select(x => $"{x.Key} {x.Value.Animals} horses / worth {x.Value.Worth:F0} / wages {x.Value.Wages:F0}")) + ".");
+Require(byLevel["easy"].MaxLegs == 1, $"Easy looks only one road away (longest trip {byLevel["easy"].MaxLegs} roads)");
+Require(byLevel["easy"].Worth < byLevel["normal"].Worth && byLevel["normal"].Worth < byLevel["hard"].Worth &&
+    byLevel["hard"].Worth < byLevel["master"].Worth,
+    "Harder rivals judge better and end up richer (" + string.Join(", ", byLevel.Select(x => $"{x.Key} {x.Value.Worth:F0}")) + ")");
+Console.WriteLine("PASS 20 Rival difficulty: same start and growth rules, only judging differs; 2 idle years: " +
+    string.Join(", ", byLevel.Select(x => $"{x.Key} worth {x.Value.Worth:F0} (cash {x.Value.Cash:F0}) / horses {x.Value.Pace} → 720d {x.Value.Animals} / trips {x.Value.Trips} / longest {x.Value.MaxLegs} roads")) + ".");
 
 return 0;
 
 static void Require(bool condition, string message)
 {
     if (!condition) throw new Exception(message);
+}
+
+/// <summary>Write a rival's books as CSV (Korean names; detail lines, then one line a year).</summary>
+static void WriteBooks(string path, RivalCompany rival, Balance rules)
+{
+    string Name(string id) => rules.Cities.TryGetValue(id, out var c) ? c.Name
+        : rules.Goods.TryGetValue(id, out var g) ? g.Name
+        : rules.Transport.Breeds.TryGetValue(id, out var b) ? b.Name : id;
+    string F(decimal v) => v.ToString("F2", CultureInfo.InvariantCulture);
+    var md = rules.Time.GameDaysPerMonth;
+    var sb = new System.Text.StringBuilder();
+    sb.AppendLine("day,date,kind,city,subject,units,amount,cash");
+    foreach (var e in rival.Books.Entries)
+        sb.AppendLine(string.Join(",", e.Day, $"{e.Day / md / 12 + 1}년 {e.Day / md % 12 + 1}월 {e.Day % md + 1}일", e.Kind,
+            Name(e.City), Name(e.Subject), e.Units, F(e.Amount), F(e.Cash)));
+    sb.AppendLine();
+    sb.AppendLine("year,trips,sales,purchases,caravan,costs,net,end_cash");
+    var books = rival.Books;
+    var running = books.Current with { Net = rival.Sim.Cash - books.YearStartCash, EndCash = rival.Sim.Cash };
+    foreach (var y in books.Years.Append(running))
+        sb.AppendLine(string.Join(",", y.Year + 1, y.Trips, F(y.Sales), F(y.Purchases), F(y.Caravan), F(y.Costs), F(y.Net), F(y.EndCash)));
+    File.WriteAllText(path, sb.ToString(), new System.Text.UTF8Encoding(true));
 }

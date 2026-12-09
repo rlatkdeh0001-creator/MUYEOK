@@ -38,6 +38,9 @@ var _fight: Button
 var _flee: Button
 var _report: PanelContainer
 var _report_text: Label
+var _rival_book: PanelContainer
+var _rival_book_text: Label
+var _rival_book_button: Button
 
 
 func _ready() -> void:
@@ -123,7 +126,12 @@ func _build() -> void:
 	fresh.pressed.connect(func() -> void: bridge.call("NewGame"))
 	_summary = _label(body, "", 19, MUTED)
 	_party = _label(body, "", 15, MUTED)
-	_rivals = _label(body, "", 15, Color("e39a8f"))
+	var rival_row := _row(body, 10)
+	_rivals = _label(rival_row, "", 15, Color("e39a8f"))
+	# The rival's books (user decision 2026-12-10: what a rival does must leave a record).
+	_rival_book_button = _button(rival_row, "라이벌 장부", 96, 26)
+	_rival_book_button.add_theme_font_size_override("font_size", 12)
+	_rival_book_button.pressed.connect(_toggle_rival_book)
 
 	var main := _row(body, 14)
 	var market := _panel(main, 740)
@@ -204,6 +212,16 @@ func _build_overlays() -> void:
 	_label(rbox, "부재중 보고서", 24, ACCENT)
 	_report_text = _label(rbox, "", 17)
 	_button(rbox, "확인", 520, 42).pressed.connect(func() -> void: bridge.call("DismissReport"))
+	_rival_book = _overlay()
+	var bbox := _column(_rival_book, 10)
+	_label(bbox, "라이벌 장부", 22, Color("e39a8f"))
+	_rival_book_text = _label(bbox, "", 13)
+	_button(bbox, "닫기", 520, 38).pressed.connect(_toggle_rival_book)
+
+
+func _toggle_rival_book() -> void:
+	_rival_book.visible = not _rival_book.visible
+	_refresh()
 
 
 func _overlay() -> PanelContainer:
@@ -244,6 +262,9 @@ func _refresh() -> void:
 		_state.date, _state.cash_text, _state.cargo, _state.capacity, _state.finance]
 	_party.text = _state.party
 	_rivals.text = _state.rivals
+	_rival_book_button.visible = not String(_state.rivals).is_empty()
+	if _rival_book.visible:
+		_rival_book_text.text = bridge.call("RivalBook")
 	_party.add_theme_color_override("font_color", Color("f0b37e") if _state.finance_alert else MUTED)
 	for child in _facilities.get_children():
 		_facilities.remove_child(child)
