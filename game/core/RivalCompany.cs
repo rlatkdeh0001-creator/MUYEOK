@@ -1,8 +1,10 @@
 namespace Muyeok.Core;
 
-/// <summary>Data for one AI company (P2 draft). Difficulty lives in starting cash, price error and ambition.</summary>
+/// <summary>Data for one AI company (P2 draft). Difficulty lives in starting cash, price error, ambition, growth pace
+/// (GrowEveryDays, MaxHorsesPerGrow, MaxAnimals) and Payout (the owners' share of each profitable trip).</summary>
 public sealed record RivalRules(string Id, [property: System.Text.Json.Serialization.JsonPropertyName("ko")] string Name,
-    string StartCity, decimal StartingCash, double PriceError, decimal Reserve, double Ambition);
+    string StartCity, decimal StartingCash, double PriceError, decimal Reserve, double Ambition,
+    int GrowEveryDays = 30, int MaxHorsesPerGrow = 2, double Payout = 0, int MaxAnimals = 0);
 
 /// <summary>
 /// A rival company (P2). It is a full <see cref="Simulation"/> on the same market, stables and rules as the player
@@ -18,8 +20,11 @@ public sealed class RivalCompany
     private decimal _tripStartCash;
     private int _tripStartDay = -1;
     private bool _lastTripFull;
+    private int _lastGrowDay = -1_000_000;
     /// <summary>Profit per day of recent trips (moving average), used to decide whether to grow.</summary>
     public double ProfitPerDay { get; private set; }
+    /// <summary>Total the owners have taken out of the company so far (<see cref="RivalRules.Payout"/>).</summary>
+    public decimal PaidOut { get; private set; }
 
     internal RivalCompany(RivalRules rules, Simulation sim, ulong seed)
     {
@@ -37,8 +42,12 @@ public sealed class RivalCompany
 
     internal RivalMind Mind
     {
-        get => new(_tripStartCash, _tripStartDay, _lastTripFull, ProfitPerDay);
-        set { _tripStartCash = value.TripStartCash; _tripStartDay = value.TripStartDay; _lastTripFull = value.LastTripFull; ProfitPerDay = value.ProfitPerDay; }
+        get => new(_tripStartCash, _tripStartDay, _lastTripFull, ProfitPerDay, _lastGrowDay, PaidOut);
+        set
+        {
+            _tripStartCash = value.TripStartCash; _tripStartDay = value.TripStartDay; _lastTripFull = value.LastTripFull;
+            ProfitPerDay = value.ProfitPerDay; _lastGrowDay = value.LastGrowDay; PaidOut = value.PaidOut;
+        }
     }
 
     /// <summary>Rough worth: cash + animals + wagons + cargo at cost (for the ranking line).</summary>
@@ -64,8 +73,16 @@ public sealed class RivalCompany
         if (_tripStartDay >= 0)
         {
             var days = Math.Max(1, Sim.Day - _tripStartDay);
-            var profit = (double)(Sim.Cash - _tripStartCash) / days;
+            var gain = Sim.Cash - _tripStartCash;
+            var profit = (double)gain / days;
             ProfitPerDay = ProfitPerDay == 0 ? profit : ProfitPerDay * 0.7 + profit * 0.3;
+            // The owners take their share of a profitable trip out of the company (P2 draft difficulty knob).
+            if (gain > 0 && Data.Payout > 0)
+            {
+                var share = Math.Round(gain * (decimal)Data.Payout, 2);
+                Sim.PayOut(share);
+                PaidOut += share;
+            }
             _tripStartDay = -1;
         }
         Grow();
@@ -89,31 +106,43 @@ public sealed class RivalCompany
 
     // ── growing the caravan ────────────────────────────────────────────────
     /// <summary>Grow only when the last trip filled the caravan and trips pay well over the extra food,
-    /// keeping three months of food money in hand. Wagons first (no food), then horses with the best carry per coin.</summary>
+    /// keeping three months of food money in hand. Wagons first (no food), then horses with the best carry per coin.
+    /// Pace (P2 draft, difficulty): at most one wagon and <see cref="RivalRules.MaxHorsesPerGrow"/> horses every
+    /// <see cref="RivalRules.GrowEveryDays"/> days, so a rival left alone stays a mid-size company instead of
+    /// snowballing (user: 100 horses is early–mid game for a player, 200–300 late game).</summary>
     private void Grow()
     {
-        if (!_lastTripFull || Sim.Cash <= Data.Reserve) return;
+        if (!_lastTripFull || Sim.Cash <= Data.Reserve || Sim.Day - _lastGrowDay < Data.GrowEveryDays) return;
         var grain = Sim.Rules.Goods.Values.Where(g => Sim.Rules.FoodRule.Classes.Contains(g.Class)).Select(g => (decimal)g.Base).DefaultIfEmpty(10).Min();
         var foodPerDay = Sim.FoodPerMonth / (decimal)Sim.Rules.Time.GameDaysPerMonth * grain * 1.5m;
         var perCapacityDay = (decimal)ProfitPerDay / Math.Max(1, Sim.Capacity);
         var keep = Data.Reserve + foodPerDay * 90;
         var budget = (Sim.Cash - keep) * (decimal)Data.Ambition;
         if (budget <= 0 || perCapacityDay <= 0) return;
+        var bought = 0;
         var wagon = Sim.Offers().FirstOrDefault(o => o.Kind == "wagon");
-        while (wagon is { Allowed: true } && budget >= wagon.Price && Sim.Purchase("wagon", "wagon") == PurchaseFailure.None)
+        if (wagon is { Allowed: true } && budget >= wagon.Price && Sim.Purchase("wagon", "wagon") == PurchaseFailure.None)
         {
             budget -= wagon.Price;
-            wagon = Sim.Offers().FirstOrDefault(o => o.Kind == "wagon");
+            bought++;
         }
         // A horse eats 2 food a month: worth it only if its carry earns at least twice that.
+        var horses = 0;
         var horseFood = Sim.Rules.Supply.PerHorseMonth / (decimal)Sim.Rules.Time.GameDaysPerMonth * grain * 1.5m;
         foreach (var offer in Sim.Offers().Where(o => o.Kind == "horse" && o.Allowed)
                      .OrderByDescending(o => Sim.Rules.Transport.Breeds[o.Id].Pack / (double)o.Price))
         {
             if (perCapacityDay * Sim.Rules.Transport.Breeds[offer.Id].Pack < horseFood * 2) continue;
-            while (budget >= offer.Price && Sim.Animals < Sim.FreeAnimals && Sim.Purchase("horse", offer.Id) == PurchaseFailure.None)
+            while (horses < Data.MaxHorsesPerGrow && budget >= offer.Price && Sim.Animals < Sim.FreeAnimals &&
+                   (Data.MaxAnimals <= 0 || Sim.Animals < Data.MaxAnimals) &&
+                   Sim.Purchase("horse", offer.Id) == PurchaseFailure.None)
+            {
                 budget -= offer.Price;
+                horses++;
+                bought++;
+            }
         }
+        if (bought > 0) _lastGrowDay = Sim.Day;
     }
 
     // ── choosing a trip ────────────────────────────────────────────────────
@@ -169,12 +198,22 @@ public sealed class RivalCompany
                 // Largest lot that still pays at the margin (both markets move as units are added).
                 var sellStock = m.SellStock(dest, good);
                 var units = 0; double profit = 0, spent = 0;
-                while (units < free)
+                // Big caravans add units in chunks (priced at the chunk's last unit, so never optimistic) and halve the
+                // chunk at the margin: the cost stays ~log(capacity) instead of one price check per unit.
+                var step = Math.Max(1, free / 32);
+                var most = (int)Math.Min(free, Math.Floor(buyStock));
+                while (units < most)
                 {
-                    var buy = m.BuyPriceAt(here, good, buyStock - units - 1) * (1 + foreignHere);
-                    var sell = m.SellPriceAt(dest, good, sellStock + units + 1) * (1 - foreignThere) * seen;
-                    if (sell - buy <= buy * 0.05 || spent + buy > cash || (food && sell < buy)) break;
-                    profit += sell - buy; spent += buy; units++;
+                    var n = Math.Min(step, most - units);
+                    var buy = m.BuyPriceAt(here, good, buyStock - units - n) * (1 + foreignHere);
+                    var sell = m.SellPriceAt(dest, good, sellStock + units + n) * (1 - foreignThere) * seen;
+                    if (sell - buy <= buy * 0.05 || spent + buy * n > cash || (food && sell < buy))
+                    {
+                        if (step == 1) break;
+                        step /= 2;
+                        continue;
+                    }
+                    profit += (sell - buy) * n; spent += buy * n; units += n;
                 }
                 if (units == 0) continue;
                 var score = profit / (days + 0.5);

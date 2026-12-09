@@ -92,7 +92,18 @@ public sealed record PopulationRules(double SqrtCoef, double PerCapita,
         return needs;
     }
 
-    public string? GroupOf(string good) => NeedGroups.FirstOrDefault(g => g.Value.Goods.Contains(good)).Key;
+    public string? GroupOf(string good) => GroupIndex.GetValue(NeedGroups, BuildGroupIndex).GetValueOrDefault(good);
+
+    // good → first need group containing it; asked once per traded unit, so cached per NeedGroups table.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Dictionary<string, NeedGroup>, Dictionary<string, string>> GroupIndex = new();
+
+    private static Dictionary<string, string> BuildGroupIndex(Dictionary<string, NeedGroup> groups)
+    {
+        var index = new Dictionary<string, string>();
+        foreach (var (key, group) in groups)
+            foreach (var good in group.Goods) index.TryAdd(good, key);
+        return index;
+    }
 
     /// <summary>Market population: linear up to 10,000, then 100 × √P (user decision 2026-12-04).</summary>
     public double MarketPop(int pop) => Math.Min(pop, SqrtCoef * Math.Sqrt(pop));

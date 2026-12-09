@@ -764,10 +764,13 @@ for (var day = 0; day < 720; day++)
     if (rv19.Sim.CityId != lastCity) { trips++; lastCity = rv19.Sim.CityId; visited.Add(lastCity); }
 }
 var twoYears = watch.Elapsed.TotalSeconds;
-var worth2y = rv19.Worth; var animals2y = rv19.Sim.Animals;
-Console.WriteLine($"DEBUG rival cash {rv19.Sim.Cash:F0} neg {rv19.Sim.NegativeDays} wagons {rv19.Sim.Wagons} cap {rv19.Sim.Capacity} food/month {rv19.Sim.FoodPerMonth} level {rv19.Sim.TotalTradeLevel}");
+var worth2y = rv19.Worth; var animals2y = rv19.Sim.Animals; var cash2y = rv19.Sim.Cash; var wagons2y = rv19.Sim.Wagons; var paid2y = rv19.PaidOut;
 Require(!rv19.Bankrupt && trips >= 20 && visited.Count >= 3, $"The rival must trade around ({trips} arrivals, {visited.Count} cities)");
 Require(rv19.Worth > worth0 * 3 && rv19.Sim.Animals > 5, $"Left alone for 2 years the rival must grow (worth {worth0:F0} → {rv19.Worth:F0}, animals {rv19.Sim.Animals})");
+// ...but not snowball (user 2026-12-09: a player's own caravan is 100 horses early–mid game, 200–300 late game).
+// Draft target for 2 idle years: 30–60 horses, worth 10,000–30,000.
+Require(rv19.Sim.Animals is >= 30 and <= 60 && rv19.Worth is >= 10_000 and <= 30_000,
+    $"Left alone for 2 years the rival must stay mid-size: 30–60 horses, worth 10,000–30,000 (animals {rv19.Sim.Animals}, worth {rv19.Worth:F0}, cash {rv19.Sim.Cash:F0})");
 // It competes for the same horses: the stables it bought from are short for the player too.
 var marketMoves = world.Market.ExportStock().Count;
 // Save and reload keep the rv19 and continue the same way.
@@ -786,7 +789,7 @@ watch.Restart();
 offline.CatchUp(21_600);
 var monthSeconds = watch.Elapsed.TotalSeconds;
 Require(monthSeconds < 20, $"A real month offline with a rival must stay quick (took {monthSeconds:F1}s)");
-Console.WriteLine($"PASS 19 Rival: {rv19.Name} shares the market and stables, 2 years alone → {trips} trips over {visited.Count} cities, worth {worth0:F0} → {worth2y:F0}, animals 5 → {animals2y}; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival {monthSeconds:F1}s (2 years {twoYears:F1}s).");
+Console.WriteLine($"PASS 19 Rival: {rv19.Name} shares the market and stables, 2 years alone → {trips} trips over {visited.Count} cities, worth {worth0:F0} → {worth2y:F0} (cash {cash2y:F0}, horses 5 → {animals2y}, wagons {wagons2y}, owners took {paid2y:F0}); save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival {monthSeconds:F1}s (2 years {twoYears:F1}s).");
 
 return 0;
 

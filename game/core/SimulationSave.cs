@@ -8,7 +8,7 @@ public sealed record SaveLeg(string A, string B, int Km, double StartOffset);
 /// <summary>A rival company: its caravan state (the market and stables are shared and saved with the player).</summary>
 public sealed record RivalSave(string Id, SaveData State, ulong Rng, RivalMind? Mind = null);
 /// <summary>The rival brain's memory between trips.</summary>
-public sealed record RivalMind(decimal TripStartCash, int TripStartDay, bool LastTripFull, double ProfitPerDay);
+public sealed record RivalMind(decimal TripStartCash, int TripStartDay, bool LastTripFull, double ProfitPerDay, int LastGrowDay = -1_000_000, decimal PaidOut = 0);
 public sealed record SaveData(int Version, string CityId, int Day, double TimeDays, decimal Cash, ulong Rng,
     List<SaveLot> Cargo, List<string> Horses, int Wagons, int FoodPortion, bool Hungry, int HungerDebt,
     int NegativeDays, int PositiveStreak, bool Bankrupt, int StallDays, Encounter? Pending,
