@@ -32,9 +32,14 @@ public sealed record TransportRules(Dictionary<string, Breed> Breeds, Wagon Wago
 public sealed record Unrequested(double PriceMult, double LatentWeight);
 public sealed record NeedGroup([property: JsonPropertyName("ko")] string Name, string[] Goods, double Elasticity);
 public sealed record NeedTier(int Pop, Dictionary<string, double> Needs);
-public sealed record PopulationRules(double SqrtCoef, double PerCapita, Dictionary<string, NeedGroup> NeedGroups, NeedTier[] NeedTiers,
+public sealed record CategoryNeed(int Pop, double Weight);
+public sealed record PopulationRules(double SqrtCoef, double PerCapita,
     double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested, double ResaleCap = 0.9)
 {
+    /// <summary>Need groups = GOODS.md classes (tabs) that have goods; filled by any good of the class (user decision 2026-12-04).</summary>
+    public Dictionary<string, NeedGroup> NeedGroups { get; init; } = new();
+    public NeedTier[] NeedTiers { get; init; } = Array.Empty<NeedTier>();
+
     /// <summary>Need groups a city asks for: tiers add up as the population grows (user decision 2026-12-04).</summary>
     public Dictionary<string, double> Needs(City city)
     {
@@ -99,7 +104,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
                 .Where(p => p.Value.ValueKind == JsonValueKind.Array)
                 .ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(x => x.GetString()!).ToArray()),
             root.GetProperty("mountain_routes").Deserialize<string[][]>(options)!,
-            root.GetProperty("population").Deserialize<PopulationRules>(options)!,
+            LoadPopulation(root, options),
             root.GetProperty("background_trade").Deserialize<BackgroundTrade>(options)!,
             root.GetProperty("merit").Deserialize<MeritRules>(options)!,
             root.GetProperty("desert_routes").Deserialize<string[][]>(options)!,
@@ -110,6 +115,22 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("travel").Deserialize<TravelRules>(options)!,
             root.GetProperty("trade_level").Deserialize<TradeLevelRules>(options)!);
         return balance;
+    }
+
+    /// <summary>Builds need groups from the goods' classes and the category → population tiers.</summary>
+    private static PopulationRules LoadPopulation(JsonElement root, JsonSerializerOptions options)
+    {
+        var pop = root.GetProperty("population").Deserialize<PopulationRules>(options)!;
+        var goods = root.GetProperty("goods").Deserialize<Dictionary<string, Good>>(options)!;
+        var prices = root.GetProperty("price_model").Deserialize<PriceRules>(options)!;
+        var byCategory = root.GetProperty("population").GetProperty("need_by_category").EnumerateObject()
+            .Where(p => p.Value.ValueKind == JsonValueKind.Object)
+            .ToDictionary(p => int.Parse(p.Name), p => p.Value.Deserialize<CategoryNeed>(options)!);
+        var groups = goods.GroupBy(g => g.Value.Class).ToDictionary(c => c.Key, c => new NeedGroup(c.Key,
+            c.Select(g => g.Key).ToArray(), prices.ForClass(c.Key)));
+        var tiers = byCategory.OrderBy(c => c.Value.Pop).Select(c => new NeedTier(c.Value.Pop, goods.Values
+            .Where(g => g.Category == c.Key).Select(g => g.Class).Distinct().ToDictionary(cls => cls, _ => c.Value.Weight))).ToArray();
+        return pop with { NeedGroups = groups, NeedTiers = tiers };
     }
 
     private static TransportRules LoadTransport(JsonElement t, JsonSerializerOptions options) => new(

@@ -25,7 +25,13 @@ pm, goods, cities = data["price_model"], data["goods"], data["cities"]
 E, LO, HI, TD, R = pm["elasticity"], pm["min_ratio"], pm["max_ratio"], pm["target_days"], pm["background_trade_rate"]
 EBC = pm.get("elasticity_by_class", {})
 POP = data["population"]
-GROUPS = POP["need_groups"]
+# 수요 묶음 = GOODS.md 분류(탭). 카테고리마다 인구 단계와 가중치가 있다 (need_by_category)
+GROUPS = {}
+for g, info in goods.items():
+    GROUPS.setdefault(info["class"], {"ko": info["class"], "goods": [], "elasticity": pm.get("elasticity_by_class", {}).get(info["class"], pm["elasticity"])})
+    GROUPS[info["class"]]["goods"].append(g)
+CAT = {int(k): v for k, v in POP["need_by_category"].items() if not k.startswith("_")}
+CLASS_CAT = {info["class"]: info["category"] for info in goods.values()}
 
 
 def elasticity_of(g):
@@ -39,13 +45,8 @@ def scale_of(c):
 
 
 def needs_of(c):
-    # 인구 단계마다 묶음이 누적으로 더해진다
-    needs = {}
-    for tier in POP["need_tiers"]:
-        if c["pop"] >= tier["pop"]:
-            for grp, w in tier["needs"].items():
-                needs[grp] = max(needs.get(grp, 0), w)
-    return needs
+    # 인구 단계마다 카테고리의 분류들이 누적으로 더해진다
+    return {cls: CAT[cat]["weight"] for cls, cat in CLASS_CAT.items() if c["pop"] >= CAT[cat]["pop"]}
 
 
 def group_of(g):
