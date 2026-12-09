@@ -43,7 +43,7 @@ func _play() -> void:
 		if offer.id == "normal":
 			horse_allowed = offer.allowed
 	if horse_allowed:
-		_fail("300 cash must not afford a 1500 horse")
+		_fail("About 265 cash must not afford a 500 horse")
 		return
 	if not await _capture(output.path_join("market.png")):
 		return

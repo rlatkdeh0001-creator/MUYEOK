@@ -248,8 +248,12 @@ Console.WriteLine("PASS 09 Supply: carried food eaten first, forced grain at any
 var rich = rules with { Player = rules.Player with { StartingCash = 200_000m } };
 var stable = new Simulation(rich, "tiel");
 // Capacity plan B (user decision 2026-12-04): normal 4, bred 7, purebred 10, wagon 10; start with 5 normal horses.
-Require(stable.Horses.Count == 5 && stable.Capacity == 20 && stable.FoodPerMonth == 11 && stable.UpkeepPerMonth == 50,
-    "Start party: 5 normal horses × 4 = 20, food 1 + 5 × 2, upkeep 5 × 10");
+// Horses, camels and wagons cost no money per month: animals live on food (user decision 2026-12-04).
+Require(stable.Horses.Count == 5 && stable.Capacity == 20 && stable.FoodPerMonth == 11 && stable.UpkeepPerMonth == 0,
+    "Start party: 5 normal horses × 4 = 20, food 1 + 5 × 2, no money upkeep");
+Require(rich.Transport.Breeds["normal"].Price == 500m && rich.Transport.Breeds["bred"].Price == 1_200m &&
+    rich.Transport.Breeds["purebred"].Price == 3_000m && rich.Transport.Breeds["camel"].Price == 1_000m &&
+    rich.Transport.Wagon.Price == 2_000m && rich.Transport.Wagon.Cargo == 10, "Prices 500 / 1,200 / 3,000, camel 1,000, wagon 2,000 for 10");
 Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 24, "Sixth normal horse carries 4");
 Require(stable.Purchase("horse", "bred") == PurchaseFailure.None && stable.Capacity == 31, "Bred horse is bought directly and carries 7");
 Require(stable.Purchase("horse", "purebred") == PurchaseFailure.None && stable.Capacity == 41, "Purebred is bought directly and carries 10");
@@ -277,7 +281,7 @@ Require(camel.Pack == normalHorse.Pack && camel.UpkeepMonth == normalHorse.Upkee
 var camelParty = new Simulation(rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "camel", "camel", "camel", "normal" }, 0) } }, "tiel");
 Require(camelParty.Capacity == 16 && camelParty.FoodPerMonth == 9 && camelParty.Purchase("wagon", "wagon") == PurchaseFailure.None && camelParty.Capacity == 26,
     "Camels carry 4, eat 2 and pull wagons like normal horses");
-Console.WriteLine("PASS 10 Transport: plan B breeds 4/7/10, start 5 normal horses = 20, 8 horses + 2 wagons = 61, 3rd wagon needs 12 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days, camel = normal horse at 2× price (3000).");
+Console.WriteLine("PASS 10 Transport: plan B breeds 4/7/10, start 5 normal horses = 20, 8 horses + 2 wagons = 61, 3rd wagon needs 12 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days, camel = normal horse at 2× price (1000).");
 
 // ── 11 merit: only carried goods count, by distance ───────────────────────────────────
 var merit = new Simulation(routeRules, "kornfeld");
@@ -339,7 +343,7 @@ var foreign = new Simulation(routeRules, "tamast");
 var spiceQuote = foreign.Quote("spice", true, 1);
 var spiceRaw = (decimal)foreign.Market.PriceAt("tamast", "spice", foreign.Market.Stock("tamast", "spice") - 1);
 Require(Math.Abs(spiceQuote.Total - spiceRaw * (1 + rules.ForeignTrade.Tariff)) < 0.0001m, "Buying in a foreign city must add customs");
-Require(foreign.Offers().Any(o => o.Id == "camel" && o.Price == 3000m), "Tamast must sell camels at 3000");
+Require(foreign.Offers().Any(o => o.Id == "camel" && o.Price == 1000m), "Tamast must sell camels at 1000");
 
 // Encounters: deterministic RNG, waiting for the player's choice, avoidance by size.
 var risky = rules with { Encounters = rules.Encounters with { ChancePerDay = new() { ["low"] = 1.0, ["mid"] = 1.0, ["high"] = 1.0 } } };
