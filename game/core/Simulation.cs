@@ -110,8 +110,6 @@ public sealed partial class Simulation
 
     /// <summary>Debug and UI tests only.</summary>
     public void DebugSetCash(decimal cash) => Cash = cash;
-    /// <summary>Money a rival company's owners take out of a trip's profit (P2 draft difficulty knob).</summary>
-    internal void PayOut(decimal amount) => Cash -= amount;
     public int CargoCount => _cargo.Count;
     public IReadOnlyDictionary<string, MarketMemory> LastSeen => _memory;
 
@@ -120,7 +118,17 @@ public sealed partial class Simulation
     public int Wagons { get; private set; }
     private Wagon WagonRule => Rules.Transport.Wagon;
     public IReadOnlyList<string> Horses => _horses;
-    public int People => 1;
+    /// <summary>Hired hands (user decision 2026-12-10: money upkeep is for people only; draft: one per 10 animals
+    /// beyond the first 10). They eat like people and add to the company's strength.</summary>
+    public int Hands
+    {
+        get
+        {
+            var c = Rules.Crew;
+            return Math.Max(0, (int)Math.Ceiling((Animals - c.FreeAnimals) / (double)c.AnimalsPerHand));
+        }
+    }
+    public int People => 1 + Hands;
     public bool Hungry { get; private set; }
     public int HungerDebt { get; private set; }
     public int NegativeDays { get; private set; }
@@ -204,7 +212,8 @@ public sealed partial class Simulation
     public int Capacity => Rules.Player.CargoCapacity
         ?? Wagons * WagonRule.Cargo + _horses.Sum(h => Rules.Transport.Breeds[h].Pack);
     public int FoodPerMonth => People * Rules.Supply.PerPersonMonth + _horses.Count * Rules.Supply.PerHorseMonth;
-    public decimal UpkeepPerMonth => _horses.Sum(h => Rules.Transport.Breeds[h].UpkeepMonth) + Wagons * WagonRule.UpkeepMonth;
+    public decimal UpkeepPerMonth => _horses.Sum(h => Rules.Transport.Breeds[h].UpkeepMonth) + Wagons * WagonRule.UpkeepMonth
+        + Hands * Rules.Crew.WageMonth;
     public int FoodCarried => _cargo.Count(lot => IsFood(lot.Good) && Remaining(lot) != 0);
     public decimal MonthlyInterestRate => Math.Min(Rules.Finance.InterestMonthlyBase
         + Rules.Finance.InterestStep * (NegativeDays / Rules.Time.GameDaysPerMonth), Rules.Finance.InterestMax);

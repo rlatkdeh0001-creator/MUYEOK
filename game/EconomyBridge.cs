@@ -443,7 +443,8 @@ public partial class EconomyBridge : Node
         var horses = string.Join(", ", _sim.Horses.GroupBy(h => h).Select(g => $"{t.Breeds[g.Key].Name} {g.Count()}"));
         var hunger = _sim.Hungry ? $"  ·  굶주림(이동 -50%, 부족 {_sim.HungerDebt})" : "";
         var size = _sim.Animals > _sim.FreeAnimals ? $" · 크기 감속 ×{_sim.SizeMult:0.00}" : "";
-        return $"일행: 사람 {_sim.People} · 말 {_sim.Horses.Count}/{_sim.FreeAnimals}({horses}){size} · 마차 {_sim.Wagons}대 · 교역 Lv {_sim.TotalTradeLevel}  |  " +
+        var hands = _sim.Hands > 0 ? $"(일꾼 {_sim.Hands}, 월급 {_sim.Hands * _sim.Rules.Crew.WageMonth:F0})" : "";
+        return $"일행: 사람 {_sim.People}{hands} · 말 {_sim.Horses.Count}/{_sim.FreeAnimals}({horses}){size} · 마차 {_sim.Wagons}대 · 교역 Lv {_sim.TotalTradeLevel}  |  " +
                $"식량 {_sim.FoodCarried}개 (월 {_sim.FoodPerMonth}개 소비){hunger}";
     }
 

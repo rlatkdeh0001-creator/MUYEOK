@@ -1,10 +1,15 @@
 namespace Muyeok.Core;
 
-/// <summary>Data for one AI company (P2 draft). Difficulty lives in starting cash, price error, ambition, growth pace
-/// (GrowEveryDays, MaxHorsesPerGrow, MaxAnimals) and Payout (the owners' share of each profitable trip).</summary>
-public sealed record RivalRules(string Id, [property: System.Text.Json.Serialization.JsonPropertyName("ko")] string Name,
-    string StartCity, decimal StartingCash, double PriceError, decimal Reserve, double Ambition,
-    int GrowEveryDays = 30, int MaxHorsesPerGrow = 2, double Payout = 0, int MaxAnimals = 0);
+/// <summary>A rival company as written in the data (who it is, how it spends).</summary>
+public sealed record RivalBase(string Id, [property: System.Text.Json.Serialization.JsonPropertyName("ko")] string Name,
+    string StartCity, decimal Reserve, double Ambition);
+/// <summary>A difficulty level (user decision 2026-12-10: growth depends on difficulty; the top level grows exactly
+/// like the player — same starting cash, no growth limits). 0 = no limit; null starting cash = the player's.</summary>
+public sealed record RivalLevel([property: System.Text.Json.Serialization.JsonPropertyName("ko")] string Name, decimal? StartingCash,
+    double PriceError, int GrowEveryDays, int MaxHorsesPerGrow, int MaxAnimals);
+/// <summary>One AI company at the chosen difficulty.</summary>
+public sealed record RivalRules(string Id, string Name, string StartCity, decimal StartingCash, double PriceError,
+    decimal Reserve, double Ambition, int GrowEveryDays = 0, int MaxHorsesPerGrow = 0, int MaxAnimals = 0);
 
 /// <summary>
 /// A rival company (P2). It is a full <see cref="Simulation"/> on the same market, stables and rules as the player
@@ -23,8 +28,6 @@ public sealed class RivalCompany
     private int _lastGrowDay = -1_000_000;
     /// <summary>Profit per day of recent trips (moving average), used to decide whether to grow.</summary>
     public double ProfitPerDay { get; private set; }
-    /// <summary>Total the owners have taken out of the company so far (<see cref="RivalRules.Payout"/>).</summary>
-    public decimal PaidOut { get; private set; }
 
     internal RivalCompany(RivalRules rules, Simulation sim, ulong seed)
     {
@@ -42,11 +45,11 @@ public sealed class RivalCompany
 
     internal RivalMind Mind
     {
-        get => new(_tripStartCash, _tripStartDay, _lastTripFull, ProfitPerDay, _lastGrowDay, PaidOut);
+        get => new(_tripStartCash, _tripStartDay, _lastTripFull, ProfitPerDay, _lastGrowDay);
         set
         {
             _tripStartCash = value.TripStartCash; _tripStartDay = value.TripStartDay; _lastTripFull = value.LastTripFull;
-            ProfitPerDay = value.ProfitPerDay; _lastGrowDay = value.LastGrowDay; PaidOut = value.PaidOut;
+            ProfitPerDay = value.ProfitPerDay; _lastGrowDay = value.LastGrowDay;
         }
     }
 
@@ -73,16 +76,8 @@ public sealed class RivalCompany
         if (_tripStartDay >= 0)
         {
             var days = Math.Max(1, Sim.Day - _tripStartDay);
-            var gain = Sim.Cash - _tripStartCash;
-            var profit = (double)gain / days;
+            var profit = (double)(Sim.Cash - _tripStartCash) / days;
             ProfitPerDay = ProfitPerDay == 0 ? profit : ProfitPerDay * 0.7 + profit * 0.3;
-            // The owners take their share of a profitable trip out of the company (P2 draft difficulty knob).
-            if (gain > 0 && Data.Payout > 0)
-            {
-                var share = Math.Round(gain * (decimal)Data.Payout, 2);
-                Sim.PayOut(share);
-                PaidOut += share;
-            }
             _tripStartDay = -1;
         }
         Grow();
@@ -105,35 +100,41 @@ public sealed class RivalCompany
     }
 
     // ── growing the caravan ────────────────────────────────────────────────
-    /// <summary>Grow only when the last trip filled the caravan and trips pay well over the extra food,
-    /// keeping three months of food money in hand. Wagons first (no food), then horses with the best carry per coin.
-    /// Pace (P2 draft, difficulty): at most one wagon and <see cref="RivalRules.MaxHorsesPerGrow"/> horses every
-    /// <see cref="RivalRules.GrowEveryDays"/> days, so a rival left alone stays a mid-size company instead of
-    /// snowballing (user: 100 horses is early–mid game for a player, 200–300 late game).</summary>
+    /// <summary>Grow only when the last trip filled the caravan and trips pay well over the extra food and wages,
+    /// keeping three months of food and wages in hand. Wagons first (no food), then horses with the best carry per coin.
+    /// Pace by difficulty (draft; the top level has no limit, user decision 2026-12-10): one wagon and
+    /// <see cref="RivalRules.MaxHorsesPerGrow"/> horses every <see cref="RivalRules.GrowEveryDays"/> days.</summary>
     private void Grow()
     {
         if (!_lastTripFull || Sim.Cash <= Data.Reserve || Sim.Day - _lastGrowDay < Data.GrowEveryDays) return;
         var grain = Sim.Rules.Goods.Values.Where(g => Sim.Rules.FoodRule.Classes.Contains(g.Class)).Select(g => (decimal)g.Base).DefaultIfEmpty(10).Min();
         var foodPerDay = Sim.FoodPerMonth / (decimal)Sim.Rules.Time.GameDaysPerMonth * grain * 1.5m;
+        var wagesPerDay = Sim.UpkeepPerMonth / Sim.Rules.Time.GameDaysPerMonth;
         var perCapacityDay = (decimal)ProfitPerDay / Math.Max(1, Sim.Capacity);
-        var keep = Data.Reserve + foodPerDay * 90;
+        var keep = Data.Reserve + (foodPerDay + wagesPerDay) * 90;
         var budget = (Sim.Cash - keep) * (decimal)Data.Ambition;
         if (budget <= 0 || perCapacityDay <= 0) return;
         var bought = 0;
+        var wagonLimit = Data.MaxHorsesPerGrow > 0 ? 1 : int.MaxValue;
         var wagon = Sim.Offers().FirstOrDefault(o => o.Kind == "wagon");
-        if (wagon is { Allowed: true } && budget >= wagon.Price && Sim.Purchase("wagon", "wagon") == PurchaseFailure.None)
+        for (var w = 0; w < wagonLimit && wagon is { Allowed: true } && budget >= wagon.Price &&
+             Sim.Purchase("wagon", "wagon") == PurchaseFailure.None; w++)
         {
             budget -= wagon.Price;
             bought++;
+            wagon = Sim.Offers().FirstOrDefault(o => o.Kind == "wagon");
         }
-        // A horse eats 2 food a month: worth it only if its carry earns at least twice that.
+        // A horse eats 2 food a month and adds to the wages (one hand per 10 animals): worth it only if its carry
+        // earns at least twice that.
         var horses = 0;
-        var horseFood = Sim.Rules.Supply.PerHorseMonth / (decimal)Sim.Rules.Time.GameDaysPerMonth * grain * 1.5m;
+        var crew = Sim.Rules.Crew;
+        var horseFood = Sim.Rules.Supply.PerHorseMonth / (decimal)Sim.Rules.Time.GameDaysPerMonth * grain * 1.5m
+            + crew.WageMonth / crew.AnimalsPerHand / Sim.Rules.Time.GameDaysPerMonth;
         foreach (var offer in Sim.Offers().Where(o => o.Kind == "horse" && o.Allowed)
                      .OrderByDescending(o => Sim.Rules.Transport.Breeds[o.Id].Pack / (double)o.Price))
         {
             if (perCapacityDay * Sim.Rules.Transport.Breeds[offer.Id].Pack < horseFood * 2) continue;
-            while (horses < Data.MaxHorsesPerGrow && budget >= offer.Price && Sim.Animals < Sim.FreeAnimals &&
+            while ((Data.MaxHorsesPerGrow <= 0 || horses < Data.MaxHorsesPerGrow) && budget >= offer.Price && Sim.Animals < Sim.FreeAnimals &&
                    (Data.MaxAnimals <= 0 || Sim.Animals < Data.MaxAnimals) &&
                    Sim.Purchase("horse", offer.Id) == PurchaseFailure.None)
             {
