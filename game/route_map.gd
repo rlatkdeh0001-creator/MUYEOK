@@ -70,7 +70,7 @@ func update_state(state: Dictionary) -> void:
 			_canvas.add_child(button)
 			_cities[city.id] = button
 		for road: Dictionary in _state.roads:
-			var span := _label(_canvas, "%d일" % road.days, 16, INK)
+			var span := _label(_canvas, "%dkm" % road.km, 15, INK)
 			span.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			span.add_theme_color_override("font_outline_color", Color("101c1a"))
 			span.add_theme_constant_override("outline_size", 8)

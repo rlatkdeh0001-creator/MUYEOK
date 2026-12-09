@@ -68,7 +68,8 @@ for (cid, g), m in market.items():
 
 # 3) 교역로 순위
 routes = {}
-for a, b, d in data["routes_game_days"]:
+KM_PER_DAY = data["travel"]["base_km_per_day"]
+for a, b, d in ((a, b, km / KM_PER_DAY) for a, b, km in data["routes_km"]):
     routes[(a, b)] = d
     routes[(b, a)] = d
 rows = []

@@ -64,10 +64,11 @@ public sealed partial class Simulation
     public TravelPlan? ActiveJourney { get; private set; }
     public string? Destination => ActiveJourney?.Destination;
     public int LegIndex => _legIndex;
-    public double LegDaysElapsed => ActiveJourney is { } journey
-        ? Math.Clamp(journey.Legs[_legIndex].Days - (_legEndOffset - _journeyPos), 0, journey.Legs[_legIndex].Days) : 0;
+    /// <summary>Km travelled on the current leg.</summary>
+    public double LegKmElapsed => ActiveJourney is { } journey
+        ? Math.Clamp(journey.Legs[_legIndex].Km - (_legEndOffset - _journeyPos), 0, journey.Legs[_legIndex].Km) : 0;
     /// <summary>Remaining road-days on the plan (not adjusted for speed).</summary>
-    public double RemainingDays => ActiveJourney is { } active ? Math.Max(0, active.TotalDays - _journeyPos) : 0;
+    public double RemainingKm => ActiveJourney is { } active ? Math.Max(0, active.TotalKm - _journeyPos) : 0;
     public int TravelDaysLeft { get; private set; }
     public int Day { get; private set; }
     public decimal Cash { get; private set; }
@@ -103,6 +104,18 @@ public sealed partial class Simulation
         {
             var camel = Rules.Transport.Breeds.Values.FirstOrDefault(b => b.DesertSpeedPerHead is not null);
             return camel is null ? 0 : Math.Min(Camels, camel.DesertSpeedCapHeads ?? int.MaxValue) * camel.DesertSpeedPerHead!.Value;
+        }
+    }
+    public int Animals => _horses.Count;
+    /// <summary>Speed multiplier for route estimates in town (no road-specific effects).</summary>
+    public double SpeedForEstimate => (Wagons > 0 ? WagonRule.Speed : 1.0) * SizeMult * (Manual ? Rules.ManualTravel.SpeedMult : 1.0);
+    /// <summary>Big caravans are slower (user decision 2026-12-04): −1% per animal beyond 4, floor ×0.5 (draft).</summary>
+    public double SizeMult
+    {
+        get
+        {
+            var s = Rules.Travel.SizePenalty;
+            return Math.Max(s.MinMult, 1 - s.PenaltyPerExtra * Math.Max(0, Animals - s.FreeAnimals));
         }
     }
     public double Power
@@ -143,8 +156,8 @@ public sealed partial class Simulation
     }
 
     // ── routes ─────────────────────────────────────────────────────────────
-    public IEnumerable<(string City, int Days)> Connections() => _routes.Direct(CityId, AllowMountain)
-        .Select(leg => (leg.B, leg.Days));
+    public IEnumerable<(string City, int Km)> Connections() => _routes.Direct(CityId, AllowMountain)
+        .Select(leg => (leg.B, leg.Km));
 
     public Journey? FindRoute(string destination) => _routes.Find(CityId, destination, AllowMountain);
 
@@ -169,10 +182,10 @@ public sealed partial class Simulation
         if (ActiveJourney is not { } active) return null;
         var leg = active.Legs[_legIndex];
         // Distance from A in road-days is p × road duration, including any earlier reroute.
-        var fromA = leg.StartOffset + LegDaysElapsed;
+        var fromA = leg.StartOffset + LegKmElapsed;
         var goingForward = Via(new TravelLeg(leg.Road, fromA), city);
-        var goingBack = Via(new TravelLeg(new Route(leg.B, leg.A, leg.Road.Days), leg.Road.Days - fromA), city);
-        return goingForward is not null && (goingBack is null || goingForward.TotalDays <= goingBack.TotalDays)
+        var goingBack = Via(new TravelLeg(new Route(leg.B, leg.A, leg.Road.Km), leg.Road.Km - fromA), city);
+        return goingForward is not null && (goingBack is null || goingForward.TotalKm <= goingBack.TotalKm)
             ? goingForward : goingBack;
     }
 
@@ -197,11 +210,11 @@ public sealed partial class Simulation
         ActiveJourney = journey;
         _journeyPos = 0;
         _legIndex = 0;
-        _legEndOffset = journey.Legs[0].Days;
+        _legEndOffset = journey.Legs[0].Km;
         UpdateTravelDaysLeft();
     }
 
-    /// <summary>Road-days covered per world day on the current leg.</summary>
+    /// <summary>Speed multiplier on the current leg (× base km per day).</summary>
     public double TravelRate => _stallDays > 0 ? 0 : MovingRate;
 
     private double MovingRate
@@ -210,6 +223,7 @@ public sealed partial class Simulation
         {
             var rate = Wagons > 0 ? WagonRule.Speed : 1.0;
             if (Manual) rate *= Rules.ManualTravel.SpeedMult;
+            rate *= SizeMult;
             if (OnDesertRoad) rate *= 1 + DesertBonus;
             if (Wagons > 0 && ActiveJourney is { } j && _routes.IsMountain(j.Legs[_legIndex].Road)) rate *= WagonRule.Mountain;
             if (Hungry) rate *= Rules.Supply.StarveSpeedMult;
@@ -220,7 +234,7 @@ public sealed partial class Simulation
     private void UpdateTravelDaysLeft()
     {
         var rate = MovingRate;
-        TravelDaysLeft = ActiveJourney is null || rate <= 0 ? 0 : (int)Math.Ceiling(RemainingDays / rate - 1e-9) + _stallDays;
+        TravelDaysLeft = ActiveJourney is null || rate <= 0 ? 0 : (int)Math.Ceiling(RemainingKm / (rate * Rules.Travel.BaseKmPerDay) - 1e-9) + _stallDays;
     }
 
     // ── time ───────────────────────────────────────────────────────────────
@@ -241,7 +255,7 @@ public sealed partial class Simulation
             var rate = TravelRate;
             var waypoint = ActiveJourney is null || rate <= 0
                 ? double.PositiveInfinity
-                : _timeDays + Math.Max(0, _legEndOffset - _journeyPos) / rate;
+                : _timeDays + Math.Max(0, _legEndOffset - _journeyPos) / (rate * Rules.Travel.BaseKmPerDay);
             var next = Math.Min(nextDay, waypoint);
             if (next > target)
             {
@@ -269,7 +283,7 @@ public sealed partial class Simulation
                     _stallDays = 0;
                 }
                 else
-                    _legEndOffset += journey.Legs[_legIndex].Days;
+                    _legEndOffset += journey.Legs[_legIndex].Km;
             }
         }
         UpdateTravelDaysLeft();
@@ -278,7 +292,7 @@ public sealed partial class Simulation
 
     private void Move(double dt, double rate)
     {
-        if (ActiveJourney is not null && dt > 0) _journeyPos = Math.Min(_legEndOffset, _journeyPos + dt * rate);
+        if (ActiveJourney is not null && dt > 0) _journeyPos = Math.Min(_legEndOffset, _journeyPos + dt * rate * Rules.Travel.BaseKmPerDay);
     }
 
     private void DayTick(int nextDay)
@@ -319,7 +333,7 @@ public sealed partial class Simulation
             if ((pick -= weight) < 0) break;
         }
         var tier = e.Tiers[tierId];
-        var near = LegDaysElapsed <= leg.Days / 2 ? leg.A : leg.B;
+        var near = LegKmElapsed <= leg.Km / 2 ? leg.A : leg.B;
         if (tier.Avoids && Power >= e.AvoidRatio * tier.Power)
         {
             _events.Add(new SimEvent("monster_avoided", near, 0, 0) { Detail = tier.Name });
@@ -335,7 +349,7 @@ public sealed partial class Simulation
     {
         if (ActiveJourney is null || PendingEncounter is not null || !Rules.Encounters.Tiers.TryGetValue(tierId, out var tier)) return false;
         var leg = ActiveJourney.Legs[_legIndex];
-        PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), LegDaysElapsed <= leg.Days / 2 ? leg.A : leg.B);
+        PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), LegKmElapsed <= leg.Km / 2 ? leg.A : leg.B);
         _events.Add(new SimEvent("encounter", PendingEncounter.NearCity, 0, 0) { Detail = tier.Name });
         return true;
     }
@@ -565,8 +579,8 @@ public sealed partial class Simulation
     private void RecordMerit(Lot lot)
     {
         var m = Rules.Merit;
-        var days = lot.Origin == CityId ? 0 : _routes.Find(lot.Origin, CityId)?.TotalDays ?? 0;
-        var merit = Rules.Goods[lot.Good].Base * Math.Clamp(days / m.RefDays, 0, m.DistCap);
+        var km = lot.Origin == CityId ? 0 : _routes.Find(lot.Origin, CityId)?.TotalKm ?? 0;
+        var merit = Rules.Goods[lot.Good].Base * Math.Clamp(km / m.RefKm, 0, m.DistCap);
         if (merit <= 0) return;
         var cls = Rules.Goods[lot.Good].Class;
         SkillXp[cls] = SkillXp.GetValueOrDefault(cls) + merit;

@@ -11,7 +11,7 @@ if (args.Length != 1)
 var root = args[0];
 var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204d", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204e", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
@@ -110,7 +110,7 @@ var calm = rules with { Encounters = rules.Encounters with { ChancePerDay = new(
 var routeRules = calm with { Supply = rules.Supply with { PerPersonMonth = 0, PerHorseMonth = 0 } };
 var trip = new Simulation(routeRules, "kornfeld");
 var shortest = trip.FindRoute("eisenburg");
-Require(shortest is not null && shortest.TotalDays == 10 &&
+Require(shortest is not null && shortest.TotalKm == 250 &&
     shortest.Legs.Select(leg => leg.B).Prepend("kornfeld").SequenceEqual(new[] { "kornfeld", "tiel", "eisenburg" }),
     "Expected Kornfeld → Tiel → Eisenburg in ten days");
 Require(!trip.Connections().Any(r => r.City == "eisenburg") && !trip.BeginDirectTravel("eisenburg"),
@@ -143,7 +143,7 @@ Console.WriteLine("PASS 06 Shortest route: Kornfeld → Tiel → Eisenburg (10 d
 var forward = new Simulation(routeRules, "kornfeld");
 Require(forward.BeginTravel("eisenburg"), "Forward reroute setup failed");
 forward.AdvanceTime(2);
-Require(forward.PreviewReroute("tiel")?.TotalDays == 2 && forward.ChangeDestination("tiel"), "Remaining leg to Tiel should take two days");
+Require(forward.PreviewReroute("tiel")?.TotalKm == 50 && forward.ChangeDestination("tiel"), "Remaining leg to Tiel should take two days");
 forward.AdvanceTime(1.5);
 Require(forward.Destination == "tiel", "Rerouted trip arrived early");
 forward.AdvanceTime(0.5);
@@ -152,7 +152,7 @@ Require(forward.Day == 4 && forward.CityId == "tiel" && forward.Destination is n
 var reverse = new Simulation(routeRules, "kornfeld");
 Require(reverse.BeginTravel("eisenburg"), "Reverse reroute setup failed");
 reverse.AdvanceTime(6);
-Require(reverse.PreviewReroute("tiel")?.TotalDays is double reverseDays && Math.Abs(reverseDays - 2) < 1e-9 &&
+Require(reverse.PreviewReroute("tiel")?.TotalKm is double reverseKm && Math.Abs(reverseKm - 50) < 1e-9 &&
     reverse.ChangeDestination("tiel"), "Backtracking from the second leg should take two days");
 reverse.AdvanceTime(1.5);
 Require(reverse.Destination == "tiel" && reverse.LastSeen["tiel"].Day == 4, "Backtracking must not teleport or record prices early");
@@ -165,7 +165,7 @@ Require(fractional.BeginTravel("eisenburg"), "Fractional reroute setup failed");
 fractional.AdvanceTime(1.25);
 Require(fractional.ChangeDestination("kornfeld"), "Could not turn back to the origin");
 fractional.AdvanceTime(0.5);
-Require(fractional.PreviewReroute("eisenburg")?.TotalDays == 9.25 && fractional.ChangeDestination("eisenburg"),
+Require(fractional.PreviewReroute("eisenburg")?.TotalKm == 231.25 && fractional.ChangeDestination("eisenburg"),
     "A second reroute must preserve the fractional position after reversing");
 fractional.AdvanceTime(9.25);
 Require(fractional.Day == 11 && fractional.CityId == "eisenburg", "Repeated fractional reroute arrival is incorrect");
@@ -297,12 +297,14 @@ Require(manual.CityId == "tiel" && manual.Destination is null && manual.Day == 2
 Require(!manual.SetManual(true), "Manual needs an active journey");
 
 // Desert: camels speed up the Tiel–Tamast road by +1% each, capped at 50.
-var camelRules = routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("camel", 60).ToArray(), 0) } };
+// The desert-cap check isolates the size penalty (checked separately below).
+var noSize = routeRules with { Travel = routeRules.Travel with { SizePenalty = routeRules.Travel.SizePenalty with { PenaltyPerExtra = 0 } } };
+var camelRules = noSize with { Player = noSize.Player with { StartParty = new StartParty(Enumerable.Repeat("camel", 60).ToArray(), 0) } };
 var caravan = new Simulation(camelRules, "tiel");
 Require(Math.Abs(caravan.DesertBonus - 0.5) < 1e-12, "60 camels must cap the desert bonus at +50%");
 caravan.BeginTravel("tamast");
 Require(caravan.TravelDaysLeft == 4 && Math.Abs(caravan.TravelRate - 1.5) < 1e-12, "6-day desert road at ×1.5 must take 4 days");
-var tenCamels = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("camel", 10).ToArray(), 0) } }, "tiel");
+var tenCamels = new Simulation(noSize with { Player = noSize.Player with { StartParty = new StartParty(Enumerable.Repeat("camel", 10).ToArray(), 0) } }, "tiel");
 tenCamels.BeginTravel("kornfeld");
 Require(Math.Abs(tenCamels.DesertBonus - 0.1) < 1e-12 && tenCamels.TravelRate == 1.0, "Camel bonus applies only on desert roads");
 
@@ -310,7 +312,7 @@ Require(Math.Abs(tenCamels.DesertBonus - 0.1) < 1e-12 && tenCamels.TravelRate ==
 var foreign = new Simulation(routeRules, "tamast");
 var spiceQuote = foreign.Quote("spice", true, 1);
 var spiceRaw = (decimal)foreign.Market.PriceAt("tamast", "spice", foreign.Market.Stock("tamast", "spice") - 1);
-Require(Math.Abs(spiceQuote.Total - spiceRaw * 1.15m) < 0.0001m, "Buying in a foreign city must add 15% customs");
+Require(Math.Abs(spiceQuote.Total - spiceRaw * (1 + rules.ForeignTrade.Tariff)) < 0.0001m, "Buying in a foreign city must add customs");
 Require(foreign.Offers().Any(o => o.Id == "camel" && o.Price == 3000m), "Tamast must sell camels at 3000");
 
 // Encounters: deterministic RNG, waiting for the player's choice, avoidance by size.
@@ -373,7 +375,24 @@ var longReport = richAway.CatchUp(21_600);
 perf.Stop();
 Require(!longReport.Bankrupt && richAway.Day == 21_600 && perf.Elapsed.TotalSeconds < 30,
     $"Solvent offline month must simulate all 21,600 days (day {richAway.Day}, {perf.Elapsed.TotalSeconds:F1}s)");
-Console.WriteLine($"PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs 15%, encounters wait/avoid/fight ({rate:P0} of {fights} small fights won, formula 43%), save round-trip, offline month: idle 300-cash company bankrupt={report.Bankrupt} (cash {report.CashBefore:F0} → {report.CashAfter:F0}); solvent company 21,600 days in {perf.Elapsed.TotalSeconds:F2}s.");
+Console.WriteLine($"PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs, encounters wait/avoid/fight ({rate:P0} of {fights} small fights won, formula 43%), save round-trip, offline month: idle 300-cash company bankrupt={report.Bankrupt} (cash {report.CashBefore:F0} → {report.CashAfter:F0}); solvent company 21,600 days in {perf.Elapsed.TotalSeconds:F2}s.");
+
+// ── 14 P1c: distance in km, size penalty, customs 30% ─────────────────────────────────
+Require(rules.Routes.Single(r => r.A == "tiel" && r.B == "kornfeld").Km == 100 && rules.Travel.BaseKmPerDay == 25,
+    "Tiel–Kornfeld must be 100 km at 25 km/day (same 4 days as before)");
+var sizeRules = routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 14).ToArray(), 0) } };
+var herd = new Simulation(sizeRules, "kornfeld");
+herd.BeginTravel("tiel");
+Require(Math.Abs(herd.SizeMult - 0.9) < 1e-12 && herd.TravelDaysLeft == 5, "14 animals: 10 over the free 4 → ×0.90, 100 km takes 5 days");
+var huge = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 200).ToArray(), 0) } }, "kornfeld");
+Require(huge.SizeMult == 0.5, "Size penalty floors at ×0.5");
+var four = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 4).ToArray(), 0) } }, "kornfeld");
+Require(four.SizeMult == 1.0, "Up to 4 animals has no penalty");
+var customs = new Simulation(routeRules, "tamast");
+var cq = customs.Quote("spice", true, 1);
+var craw = (decimal)customs.Market.PriceAt("tamast", "spice", customs.Market.Stock("tamast", "spice") - 1);
+Require(Math.Abs(cq.Total - craw * 1.30m) < 0.0001m, "Customs must be 30%");
+Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), size penalty 14 animals ×0.90 (100 km → 5 days), floor ×0.5, customs 30%.");
 return 0;
 
 static void Require(bool condition, string message)

@@ -2,7 +2,7 @@ namespace Muyeok.Core;
 
 public sealed record Journey(IReadOnlyList<Route> Legs)
 {
-    public int TotalDays => Legs.Sum(leg => leg.Days);
+    public int TotalKm => Legs.Sum(leg => leg.Km);
     public string Destination => Legs[^1].B;
 }
 
@@ -10,13 +10,13 @@ public sealed record TravelLeg(Route Road, double StartOffset = 0)
 {
     public string A => Road.A;
     public string B => Road.B;
-    public double Days => Road.Days - StartOffset;
-    public double StartFraction => StartOffset / Road.Days;
+    public double Km => Road.Km - StartOffset;
+    public double StartFraction => StartOffset / Road.Km;
 }
 
 public sealed record TravelPlan(IReadOnlyList<TravelLeg> Legs)
 {
-    public double TotalDays { get; } = Legs.Sum(leg => leg.Days);
+    public double TotalKm { get; } = Legs.Sum(leg => leg.Km);
     public string Destination => Legs[^1].B;
 }
 
@@ -32,9 +32,9 @@ internal sealed class RoutePlanner
         _outgoing = rules.Cities.Keys.ToDictionary(id => id, _ => new List<Route>());
         foreach (var route in rules.Routes)
         {
-            if (route.Days <= 0) throw new InvalidDataException("Route duration must be positive");
+            if (route.Km <= 0) throw new InvalidDataException("Route distance must be positive");
             _outgoing[route.A].Add(route);
-            _outgoing[route.B].Add(new Route(route.B, route.A, route.Days));
+            _outgoing[route.B].Add(new Route(route.B, route.A, route.Km));
         }
     }
 
@@ -63,7 +63,7 @@ internal sealed class RoutePlanner
             if (priority.Days != distance[city]) continue;
             foreach (var road in Direct(city, allowMountain))
             {
-                var days = checked(priority.Days + road.Days);
+                var days = checked(priority.Days + road.Km);
                 if (distance.TryGetValue(road.B, out var oldDays) && oldDays <= days) continue;
                 distance[road.B] = days;
                 previous[road.B] = road;

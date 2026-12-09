@@ -98,7 +98,7 @@ func _build() -> void:
 	_buff = _label(title, "", 16, Color("f2d27a"))
 	_buff.tooltip_text = "사막에서 빠르다"
 	_buff.mouse_filter = Control.MOUSE_FILTER_STOP
-	_label(title, "MUYEOK  /  P1b 이동·마물·사막·오프라인", 16, ACCENT)
+	_label(title, "MUYEOK  /  P1c 거리·상단 크기·관세 30%", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 30)
 	_tag = _label(top, "", 16, Color("f2d27a"))
@@ -276,9 +276,11 @@ func _refresh() -> void:
 		var id: String = route.id
 		route_ids.append(id)
 		if not _move_buttons.has(id):
-			var button := _button(_routes, "%s · %d일" % [route.name, route.days], 147, 36)
+			var button := _button(_routes, "", 196, 36)
+			button.add_theme_font_size_override("font_size", 14)
 			button.pressed.connect(_travel_to.bind(id, true))
 			_move_buttons[id] = button
+		_move_buttons[id].text = "%s · %dkm · 약 %d일" % [route.name, route.km, route.days]
 	for id in _move_buttons.keys():
 		if id not in route_ids:
 			_move_buttons[id].queue_free()

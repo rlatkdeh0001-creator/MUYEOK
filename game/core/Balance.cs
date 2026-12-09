@@ -16,7 +16,7 @@ public sealed record Good([property: JsonPropertyName("ko")] string Name, int Ca
     [property: JsonPropertyName("class")] string Class, double Base, int? ShelfLifeDays);
 public sealed record City([property: JsonPropertyName("ko")] string Name,
     Dictionary<string, int> Prod, Dictionary<string, int> Cons, int Size = 0, bool Foreign = false, string? Language = null);
-public sealed record Route(string A, string B, int Days);
+public sealed record Route(string A, string B, int Km);
 public sealed record FoodRule(string[] Classes);
 
 public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double StarveSpeedMult, string ForcedFoodGood, decimal InnMultiplier);
@@ -35,7 +35,7 @@ public sealed record MarketScale(double Global, double[] CitySizeMult)
 }
 public sealed record BackgroundTrade(Dictionary<string, double> RoadOpenness, Dictionary<string, double> WarFactor);
 public sealed record InvestSplit(double SellCity, double OriginCity);
-public sealed record MeritRules(double RefDays, double DistCap, InvestSplit InvestSplit);
+public sealed record MeritRules(double RefKm, double DistCap, InvestSplit InvestSplit);
 
 public sealed record MonsterTier([property: JsonPropertyName("ko")] string Name, double Power, int Loot, double LoseCargo,
     int FleeDays, double FleeCargo, bool Avoids);
@@ -50,13 +50,15 @@ public sealed record EncounterRules(Dictionary<string, string> RoadRisk, Diction
 public sealed record ForeignTrade(decimal Tariff);
 public sealed record ManualTravel(double SpeedMult);
 public sealed record OfflineRules(bool PauseOnCloseDefault);
+public sealed record SizePenalty(int FreeAnimals, double PenaltyPerExtra, double MinMult);
+public sealed record TravelRules(double BaseKmPerDay, SizePenalty SizePenalty);
 
 public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules PriceModel,
     Dictionary<string, Good> Goods, Dictionary<string, City> Cities, FoodRule FoodRule,
     Route[] Routes, SupplyRules Supply, FinanceRules Finance, TransportRules Transport,
     Dictionary<string, string[]> Facilities, string[][] MountainRoutes, MarketScale MarketScale,
     BackgroundTrade BackgroundTrade, MeritRules Merit, string[][] DesertRoutes, ForeignTrade ForeignTrade,
-    ManualTravel ManualTravel, EncounterRules Encounters, OfflineRules Offline)
+    ManualTravel ManualTravel, EncounterRules Encounters, OfflineRules Offline, TravelRules Travel)
 {
     public static Balance Load(string path)
     {
@@ -70,7 +72,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("goods").Deserialize<Dictionary<string, Good>>(options)!,
             root.GetProperty("cities").Deserialize<Dictionary<string, City>>(options)!,
             root.GetProperty("food_rule").Deserialize<FoodRule>(options)!,
-            root.GetProperty("routes_game_days").EnumerateArray()
+            root.GetProperty("routes_km").EnumerateArray()
                 .Select(r => new Route(r[0].GetString()!, r[1].GetString()!, r[2].GetInt32())).ToArray(),
             root.GetProperty("supply").Deserialize<SupplyRules>(options)!,
             root.GetProperty("finance").Deserialize<FinanceRules>(options)!,
@@ -86,7 +88,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("foreign_trade").Deserialize<ForeignTrade>(options)!,
             root.GetProperty("manual_travel").Deserialize<ManualTravel>(options)!,
             root.GetProperty("encounters").Deserialize<EncounterRules>(options)!,
-            root.GetProperty("offline").Deserialize<OfflineRules>(options)!);
+            root.GetProperty("offline").Deserialize<OfflineRules>(options)!,
+            root.GetProperty("travel").Deserialize<TravelRules>(options)!);
         return balance;
     }
 
