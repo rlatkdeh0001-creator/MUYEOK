@@ -15,7 +15,7 @@ public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRa
 public sealed record Good([property: JsonPropertyName("ko")] string Name, int Category,
     [property: JsonPropertyName("class")] string Class, double Base, int? ShelfLifeDays);
 public sealed record City([property: JsonPropertyName("ko")] string Name,
-    Dictionary<string, int> Prod, Dictionary<string, int> Cons, int Size = 0, bool Foreign = false, string? Language = null);
+    Dictionary<string, double> Prod, Dictionary<string, double> Cons, int Pop = 100, bool Foreign = false, string? Language = null);
 public sealed record Route(string A, string B, int Km);
 public sealed record FoodRule(string[] Classes);
 
@@ -29,11 +29,14 @@ public sealed record Wagon([property: JsonPropertyName("ko")] string Name, int H
 public sealed record HorseStock(int Stock, int RestockDays);
 public sealed record TransportRules(Dictionary<string, Breed> Breeds, Wagon Wagon,
     Dictionary<string, Dictionary<string, HorseStock>> HorseStock);
-public sealed record MarketScale(double Global, double[] CitySizeMult)
+public sealed record Unrequested(double PriceMult, double LatentWeight);
+public sealed record PopulationRules(double SqrtCoef, double PerCapita, Dictionary<string, double> BaseDemand,
+    double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested)
 {
-    public double For(int size) => Global * CitySizeMult[Math.Clamp(size, 0, CitySizeMult.Length - 1)];
-}
-public sealed record BackgroundTrade(Dictionary<string, double> RoadOpenness, Dictionary<string, double> WarFactor);
+    /// <summary>Market population: linear up to 10,000, then 100 × √P (user decision 2026-12-04).</summary>
+    public double MarketPop(int pop) => Math.Min(pop, SqrtCoef * Math.Sqrt(pop));
+    public double Scale(int pop) => MarketPop(pop) * PerCapita;
+}public sealed record BackgroundTrade(Dictionary<string, double> RoadOpenness, Dictionary<string, double> WarFactor);
 public sealed record InvestSplit(double SellCity, double OriginCity);
 public sealed record MeritRules(double RefKm, double DistCap, InvestSplit InvestSplit);
 
@@ -57,7 +60,7 @@ public sealed record TradeLevelRules(double XpBase, double Growth, int MaxLevel,
 public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules PriceModel,
     Dictionary<string, Good> Goods, Dictionary<string, City> Cities, FoodRule FoodRule,
     Route[] Routes, SupplyRules Supply, FinanceRules Finance, TransportRules Transport,
-    Dictionary<string, string[]> Facilities, string[][] MountainRoutes, MarketScale MarketScale,
+    Dictionary<string, string[]> Facilities, string[][] MountainRoutes, PopulationRules Population,
     BackgroundTrade BackgroundTrade, MeritRules Merit, string[][] DesertRoutes, ForeignTrade ForeignTrade,
     ManualTravel ManualTravel, EncounterRules Encounters, OfflineRules Offline, TravelRules Travel, TradeLevelRules TradeLevel)
 {
@@ -82,7 +85,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
                 .Where(p => p.Value.ValueKind == JsonValueKind.Array)
                 .ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(x => x.GetString()!).ToArray()),
             root.GetProperty("mountain_routes").Deserialize<string[][]>(options)!,
-            root.GetProperty("market_scale").Deserialize<MarketScale>(options)!,
+            root.GetProperty("population").Deserialize<PopulationRules>(options)!,
             root.GetProperty("background_trade").Deserialize<BackgroundTrade>(options)!,
             root.GetProperty("merit").Deserialize<MeritRules>(options)!,
             root.GetProperty("desert_routes").Deserialize<string[][]>(options)!,

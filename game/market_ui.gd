@@ -98,7 +98,7 @@ func _build() -> void:
 	_buff = _label(title, "", 16, Color("f2d27a"))
 	_buff.tooltip_text = "사막에서 빠르다"
 	_buff.mouse_filter = Control.MOUSE_FILTER_STOP
-	_label(title, "MUYEOK  /  P1c 거리·상단 크기·관세 30%", 16, ACCENT)
+	_label(title, "MUYEOK  /  P1d 도시 인구·충족률", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 30)
 	_tag = _label(top, "", 16, Color("f2d27a"))
@@ -261,7 +261,7 @@ func _refresh() -> void:
 		if shown:
 			available.append(id)
 		var price: String = good.price
-		if not good.listed and good.quantity > 0 and not _state.traveling:
+		if not good.listed and not good.sell_only and good.quantity > 0 and not _state.traveling:
 			price = "이 도시에서는 거래 불가"
 		var values := [good["class"], good.stock, price, str(good.quantity), good.cost, good.expiry]
 		for i in values.size():

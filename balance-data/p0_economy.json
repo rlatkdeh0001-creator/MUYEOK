@@ -89,17 +89,17 @@
       "ko": "티엘",
       "de": "Tiel",
       "prod": {
-        "cloth": 14
+        "cloth": 4.4
       },
       "cons": {
-        "grain": 10,
-        "salt": 4,
-        "beer": 8,
-        "cloth": 4,
-        "monster": 2,
-        "spice": 3
+        "grain": 4,
+        "salt": 2,
+        "beer": 2,
+        "cloth": 1,
+        "monster": 0.5,
+        "spice": 0.25
       },
-      "size": 2
+      "pop": 100000
     },
     "kornfeld": {
       "ko": "코른펠트",
@@ -114,7 +114,7 @@
         "salt": 3,
         "iron": 3
       },
-      "size": 1
+      "pop": 1000
     },
     "eisenburg": {
       "ko": "아이젠부르크",
@@ -128,7 +128,7 @@
         "cloth": 3,
         "iron": 1
       },
-      "size": 1
+      "pop": 1000
     },
     "salzbrueck": {
       "ko": "잘츠브뤼크",
@@ -141,7 +141,7 @@
         "cloth": 2,
         "salt": 1
       },
-      "size": 0
+      "pop": 1000
     },
     "grenzstadt": {
       "ko": "그렌츠슈타트",
@@ -153,7 +153,7 @@
         "beer": 3,
         "iron": 4
       },
-      "size": 0
+      "pop": 100
     },
     "tamast": {
       "ko": "타마스트",
@@ -166,9 +166,9 @@
         "cloth": 2,
         "iron": 2
       },
-      "size": 0,
       "foreign": true,
-      "language": "베르베르어"
+      "language": "베르베르어",
+      "pop": 1000
     }
   },
   "food_rule": {
@@ -306,17 +306,6 @@
       "grenzstadt"
     ]
   ],
-  "market_scale": {
-    "_comment": "Fable 해결안 A(3) 채택 2026-12-04. 생산, 소비, 목표 재고를 같은 비율로 키우므로 안정 가격은 그대로이고 시장 깊이만 커진다. global 2.5 → 5.0 (×2, 사용자 확정 2026-12-04). 도시 인구 단계로 바꾸는 설계를 검토 중이다",
-    "global": 5.0,
-    "city_size_mult": [
-      1.0,
-      1.6,
-      2.5,
-      4.0,
-      6.0
-    ]
-  },
   "background_trade": {
     "_comment": "Fable 해결안 A(4) 채택. 도시별 NPC 유통률 = price_model.background_trade_rate × 열린 길 비율 × 전쟁 계수. NPC 유통은 식료품 게이지를 채우지 않는다",
     "road_openness": {
@@ -492,6 +481,29 @@
     "peddler_merit_split": {
       "peddler": 0.5,
       "owner": 0.5
+    }
+  },
+  "population": {
+    "_comment": "사용자 확정 2026-12-04 (Fable 설계안 기반). 도시 시장 크기 = 시장 인구 E × per_capita. E = min(인구, sqrt_coef × √인구): 1만 명까지는 인구 그대로, 그 위는 제곱근으로 완만하게. prod/cons 숫자는 '인구 1인당 가중치'다(하루 = E × 0.05 × 가중치). 모든 도시는 곡물을 기본으로 요구한다(base_demand, 곡물이 나지 않아도). 요구하지 않는 품목도 팔 수 있지만 더 싸게 팔린다(unrequested). 충족률 70% 이상이면 성장, 40% 미만이면 쇠퇴(성장 로직은 P2). 단계: 100 / 1,000 / 1만 / 10만 / 50만(수도급)",
+    "sqrt_coef": 100,
+    "per_capita": 0.05,
+    "base_demand": {
+      "grain": 4
+    },
+    "grow_at": 0.7,
+    "shrink_below": 0.4,
+    "fulfillment_ema_days": 30,
+    "tiers": [
+      100,
+      1000,
+      10000,
+      100000,
+      500000
+    ],
+    "unrequested": {
+      "_comment": "요구하지 않는 품목: 팔기만 가능(사기 불가). 가격 = 공식 가격 × price_mult. 시장 깊이는 요구 가중치 latent_weight 정도 (초안)",
+      "price_mult": 0.7,
+      "latent_weight": 0.5
     }
   }
 }

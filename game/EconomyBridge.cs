@@ -280,6 +280,7 @@ public partial class EconomyBridge : Node
         foreach (var (id, good) in rules.Goods)
         {
             var listing = local && _sim.Market.HasListing(_sim.CityId, id);
+            var sellOnly = local && _sim.Market.IsSellOnly(_sim.CityId, id);
             var quantity = _sim.Quantity(id);
             var expires = _sim.DaysLeft(id);
             var expired = _sim.ExpiredCount(id);
@@ -287,7 +288,9 @@ public partial class EconomyBridge : Node
             if (expired > 0) expiry = _sim.FreshDaysLeft(id) is int fresh ? $"{fresh}일 / 만료 {expired}" : $"만료 {expired}개";
             goods.Add(new GDict { ["id"] = id, ["name"] = good.Name, ["listed"] = listing, ["class"] = $"{good.Category} · {good.Class}",
                 ["stock"] = listing ? $"{_sim.Market.Stock(_sim.CityId, id):F1}" : "—",
-                ["price"] = listing ? $"{_sim.Market.Price(_sim.CityId, id):F2}" : "—",
+                ["price"] = listing ? $"{_sim.Market.Price(_sim.CityId, id):F2}"
+                    : sellOnly ? $"{_sim.Market.Price(_sim.CityId, id):F2} (요구 없음 · 판매만)" : "—",
+                ["sell_only"] = sellOnly,
                 ["quantity"] = quantity, ["cost"] = quantity > 0 ? $"{_sim.AverageCost(id):F2}" : "—",
                 ["expiry"] = expiry });
         }
@@ -330,10 +333,19 @@ public partial class EconomyBridge : Node
             ["log"] = string.Join("\n", _notes), ["party"] = PartyText(), ["finance"] = FinanceText(),
             ["finance_alert"] = _sim.Cash < 0 || _sim.Hungry || _sim.Bankrupt, ["offers"] = OffersArray(local),
             ["manual"] = _sim.Manual, ["encounter"] = EncounterDict(), ["buff"] = BuffText(), ["report"] = _report,
-            ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityTag(_sim.CityId) : "", ["stall_days"] = _sim.StallDays };
+            ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityInfo(_sim.CityId) : "", ["stall_days"] = _sim.StallDays };
     }
 
     private string CityName(string id) => _sim.Rules.Cities.TryGetValue(id, out var c) ? c.Name : id;
+
+    /// <summary>Population and requested-goods fulfillment (shown for playtesting; growth itself comes in P2).</summary>
+    private string CityInfo(string id)
+    {
+        var city = _sim.Rules.Cities[id];
+        var info = $"인구 {city.Pop:N0} · 충족률 {_sim.Market.Fulfillment(id):P0}";
+        var tag = CityTag(id);
+        return tag.Length > 0 ? $"{info}  ·  {tag}" : info;
+    }
 
     private string CityTag(string id)
     {

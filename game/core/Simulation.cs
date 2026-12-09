@@ -619,7 +619,8 @@ public sealed partial class Simulation
         fills = new();
         if (Bankrupt) return new(0, 0, TradeFailure.Bankrupt);
         if (Destination is not null) return new(0, 0, TradeFailure.InTransit);
-        if (!Market.HasListing(CityId, good)) return new(0, 0, TradeFailure.NoListing);
+        // Cities buy goods they do not request too, only cheaper; those cannot be bought there (user decision 2026-12-04).
+        if (!Market.HasListing(CityId, good) && (buy || !Market.IsSellOnly(CityId, good))) return new(0, 0, TradeFailure.NoListing);
 
         var stock = Market.Stock(CityId, good);
         var remainingLots = buy ? null : _cargo.Where(lot => lot.Good == good).ToList();

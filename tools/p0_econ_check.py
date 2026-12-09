@@ -25,13 +25,18 @@ def elasticity_of(g):
     return EBC.get(goods[g].get("class"), E)
 
 
-MS = data.get("market_scale", {"global": 1.0, "city_size_mult": [1.0]})
+POP = data["population"]
 
 
 def scale_of(c):
-    # 시장 규모 (Fable 해결안 A(3)): 생산, 소비, 목표 재고를 같은 비율로 키운다
-    mult = MS["city_size_mult"]
-    return MS["global"] * mult[max(0, min(c.get("size", 0), len(mult) - 1))]
+    # 도시 시장 크기 = 시장 인구 × 1인당 계수. 시장 인구 = min(인구, 100 × √인구) (사용자 확정 2026-12-04)
+    p = c["pop"]
+    return min(p, POP["sqrt_coef"] * p ** 0.5) * POP["per_capita"]
+
+
+def cons_of(c, g):
+    # 모든 도시는 곡물을 기본으로 요구한다 (base_demand)
+    return c["cons"].get(g, POP["base_demand"].get(g, 0))
 
 
 def price(base, target, stock, e=None):
@@ -42,8 +47,8 @@ def price(base, target, stock, e=None):
 # 1) 전체 균형
 print("[1] 품목별 균형 (하루 기준)")
 for g, info in goods.items():
-    p = sum(c["prod"].get(g, 0) for c in cities.values())
-    q = sum(c["cons"].get(g, 0) for c in cities.values())
+    p = sum(c["prod"].get(g, 0) * scale_of(c) for c in cities.values())
+    q = sum(cons_of(c, g) * scale_of(c) for c in cities.values())
     print(f"  {info['ko']:6} 생산 {p:3} 소비 {q:3} 차이 {p - q:+}")
 
 # 2) 매일 반복 계산으로 안정 상태 구하기
@@ -51,7 +56,7 @@ market = {}
 for cid, c in cities.items():
     for g in goods:
         sc = scale_of(c)
-        pr, cs = c["prod"].get(g, 0) * sc, c["cons"].get(g, 0) * sc
+        pr, cs = c["prod"].get(g, 0) * sc, cons_of(c, g) * sc
         if pr or cs:
             target = TD * max(pr, cs)
             market[(cid, g)] = {"target": target, "stock": float(target), "prod": pr, "cons": cs}

@@ -1,0 +1,15 @@
+PASS 01 Stable prices: 25 listings within ±0.2 of reference [2].
+PASS 02 Market impact: buying 200 Kornfeld grain changes price by +0.13% (+0% rounded, reference [4]).
+PASS 03 Food loss: away sale blocked per lot; same-city exception and eligible-lot selection verified.
+PASS 04 Expiration: day 59 tradable; day 60 blocked; fresh mixed cargo tradable.
+PASS 05 City listings: requested pairs match JSON + base grain; unrequested goods sell only (19.20 vs requested 27.70); buying unlisted and price memory excluded.
+PASS 06 Shortest route: Kornfeld → Tiel → Eisenburg (10 days); Tiel prices recorded on day 4 without stopping.
+PASS 07 Mid-route reroute: forward to Tiel on day 4, turn back on day 6 and arrive day 8; repeated fractional rerouting preserves position.
+PASS 08 Finance: credit trade only, purchases locked while negative, interest 3%→4%, bankruptcy on day 360, reset after 30 positive days.
+PASS 09 Supply: carried food eaten first, forced grain at any price, hungry 4-day road takes 7 days, no grain market → inn meal at 3× grain base (30).
+PASS 10 Transport: breeds bought by tier (20/30/40), 4 horses + wagon = 150, 5th horse 170, 2nd wagon needs 8 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days, camel = normal horse at 2× price (3000).
+PASS 11 Merit: same-city resale 0; 5 grain carried 4 days → skill 40, invest Tiel 28 / Kornfeld 12, food gauge +5.
+PASS 12 Market depth & flow: 20 hides in Tiel −0.1% (reference −0%); Tiel flow 0.08 → 0.016 with 4/5 roads blocked → 0.0048 at war front.
+PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs, encounters wait/avoid/fight (39% of 315 small fights won, formula 43%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 208 → -1056); solvent company 21,600 days in 0.96s.
+PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), no penalty up to 100, 101st → ×0.99, 110 → ×0.90 (5 days), 199 = 1% and no more buying, trade Lv 13 (+5 each) → free 165 / max 264, customs 30%, food loss judged before customs.
+PASS 15 Population: market pop √ above 10,000, Kornfeld grain 1,100/day, every city ≥ 40% on NPC trade (Grenzstadt 58%), full supply for 60 days → 89%.
