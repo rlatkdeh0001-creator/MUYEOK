@@ -103,6 +103,11 @@ func _build() -> void:
 	_heading = _label(top, "", 30)
 	_tag = _label(top, "", 16, Color("f2d27a"))
 	_tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Big cities list many need tabs: trim the line and show the whole text on hover.
+	_tag.clip_text = true
+	_tag.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_tag.custom_minimum_size.x = 200
+	_tag.mouse_filter = Control.MOUSE_FILTER_STOP
 	for speed in [0, 1, 3, 5]:
 		var text := "일시정지" if speed == 0 else "×%d" % speed
 		var button := _button(top, text, 66, 38)
@@ -220,6 +225,7 @@ func _refresh() -> void:
 	_state = bridge.call("Snapshot")
 	_heading.text = _state.place
 	_tag.text = _state.city_tag
+	_tag.tooltip_text = _state.city_tag
 	_buff.text = _state.buff
 	_pause_close.text = "끌 때: 일시정지" if _state.pause_on_close else "끌 때: 시간 흐름"
 	_manual.visible = _state.traveling
@@ -241,6 +247,10 @@ func _refresh() -> void:
 		child.queue_free()
 	if _state.offers.is_empty():
 		_label(_facilities, "이 도시에는 마구간·공방이 없습니다." if not _state.traveling else "이동 중", 14, MUTED)
+	if not _state.traveling:
+		var inn := _button(_facilities, "여관에서 소문 듣기 (%s)" % _state.rumor_fee, 0, 32)
+		inn.add_theme_font_size_override("font_size", 13)
+		inn.pressed.connect(func() -> void: bridge.call("HearRumors"))
 	for offer: Dictionary in _state.offers:
 		var b := _button(_facilities, offer.label, 0, 32)
 		b.add_theme_font_size_override("font_size", 13)

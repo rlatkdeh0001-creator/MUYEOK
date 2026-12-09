@@ -13,7 +13,13 @@ func _play() -> void:
 	bridge.call("TravelTo", "tiel", true)
 	bridge.call("DebugOffline", 0.25)
 	bridge.call("DismissReport")
+	# Inn rumours (user decision 2026-12-04): pay for a drink, hear what is going on.
+	bridge.call("HearRumors")
 	var s: Dictionary = bridge.call("Snapshot")
+	if not String(s.log).contains("여관: 술 한 잔"):
+		push_error("Inn rumours must be heard in Tiel")
+		quit(1)
+		return
 	if s.city_id != "tiel" or s.traveling:
 		push_error("Expected to be in Tiel")
 		quit(1)

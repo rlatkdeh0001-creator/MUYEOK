@@ -18,6 +18,7 @@ public sealed class Market
         public readonly string Class = cls;
         public readonly string Realm = realm;
         public double Noise;                            // log price factor, random but mean-reverting
+        public double Usual = 1;                        // the city's usual price for this listing (supply alone, after warm-up)
         public double Stock = target;
         public readonly double Target = target;
         public readonly double Net = net;
@@ -37,6 +38,9 @@ public sealed class Market
     private readonly Dictionary<string, double> _fulfillment = new();
     private readonly Dictionary<(string Realm, string Event), int> _activeEvents = new();
     private readonly List<(string Realm, string Event)> _startedToday = new();
+    private readonly HashSet<string> _warThisYear = new();
+    private HashSet<string> _warLastYear = new();
+    private int _dayOfYear;
     private ulong _rng;
 
     /// <param name="seed">Random seed for daily price noise and national events (both only when the data enables them).</param>
@@ -82,6 +86,11 @@ public sealed class Market
         }
         for (var day = 0; day < _rules.WarmupDays; day++)
             AdvanceDay();
+        foreach (var s in _producers.Values.Concat(_pools.Values).Concat(_side.Values))
+        {
+            var (lo, hi) = _rules.Band(s.Producer);
+            s.Usual = s.BasePrice * Math.Clamp(Math.Pow(s.Target / Math.Max(s.Stock, 1.0), s.Elasticity), lo, hi);
+        }
     }
 
     // ── what can be traded ─────────────────────────────────────────────────
@@ -166,6 +175,16 @@ public sealed class Market
     }
 
     public IReadOnlyDictionary<(string Realm, string Event), int> ActiveEvents => _activeEvents;
+    public bool WarLastYear(string realm) => _warLastYear.Contains(realm);
+
+    /// <summary>Current price ÷ this city's usual price for the listing (1 = as usual). Rumours report more than ±30%
+    /// (user decision 2026-12-04). The usual price is the supply-only price after warm-up, so a city that always
+    /// pays well for something is not news.</summary>
+    public double Deviation(string city, string good)
+    {
+        var s = CanBuy(city, good) ? _producers[(city, good)] : SellTarget(city, good);
+        return PriceOf(s, s.Stock) / s.Usual;
+    }
 
     /// <summary>Events that started on the last AdvanceDay (for the log).</summary>
     public IReadOnlyList<(string Realm, string Event)> StartedToday => _startedToday;
@@ -183,11 +202,21 @@ public sealed class Market
         foreach (var key in _activeEvents.Keys.ToList())
             if (--_activeEvents[key] <= 0) _activeEvents.Remove(key);
         if (_rules.NationalEvents is not { Count: > 0 } events) return;
-        var year = _balance.Time.GameDaysPerMonth * 12.0;
+        var year = _balance.Time.GameDaysPerMonth * 12;
+        // A country at war this year gets the "after war" chance next year (user decision 2026-12-04: famine 10% → 50%).
+        // At war = a city of the country is a war front (tension and postwar do not count).
+        foreach (var (city, _) in _warState.Where(w => w.Value == "war_front")) _warThisYear.Add(_balance.Cities[city].Realm);
+        if (++_dayOfYear >= year)
+        {
+            _dayOfYear = 0;
+            _warLastYear = new HashSet<string>(_warThisYear);
+            _warThisYear.Clear();
+        }
         foreach (var realm in _balance.Cities.Values.Select(c => c.Realm).Distinct().OrderBy(x => x, StringComparer.Ordinal))
             foreach (var (id, e) in events.OrderBy(x => x.Key, StringComparer.Ordinal))
             {
-                if (_activeEvents.ContainsKey((realm, id)) || NextRandom() >= e.ChancePerYear / year) continue;
+                var chance = _warLastYear.Contains(realm) && e.ChanceAfterWar is { } w ? w : e.ChancePerYear;
+                if (_activeEvents.ContainsKey((realm, id)) || NextRandom() >= chance / year) continue;
                 _activeEvents[(realm, id)] = e.MinDays + (int)(NextRandom() * (e.MaxDays - e.MinDays + 1));
                 _startedToday.Add((realm, id));
             }
@@ -265,6 +294,9 @@ public sealed class Market
         var d = all.ToDictionary(p => p.Key, p => p.Value.Stock);
         foreach (var (k, s) in all.Where(p => p.Value.Noise != 0)) d["X|" + k] = s.Noise;
         foreach (var ((realm, id), days) in _activeEvents) d[$"E|{realm}|{id}"] = days;
+        foreach (var realm in _warThisYear) d[$"W|now|{realm}"] = 1;
+        foreach (var realm in _warLastYear) d[$"W|last|{realm}"] = 1;
+        d["Y|day"] = _dayOfYear;
         return d;
     }
 
@@ -272,10 +304,15 @@ public sealed class Market
     {
         var all = All().ToDictionary(p => p.Key, p => p.Value);
         _activeEvents.Clear();
+        _warThisYear.Clear();
+        _warLastYear.Clear();
         foreach (var s in all.Values) s.Noise = 0;
         foreach (var (key, value) in stock)
         {
-            if (key.StartsWith("E|", StringComparison.Ordinal))
+            if (key == "Y|day") _dayOfYear = (int)value;
+            else if (key.StartsWith("W|now|", StringComparison.Ordinal)) _warThisYear.Add(key[6..]);
+            else if (key.StartsWith("W|last|", StringComparison.Ordinal)) _warLastYear.Add(key[7..]);
+            else if (key.StartsWith("E|", StringComparison.Ordinal))
             {
                 var parts = key.Split('|');
                 _activeEvents[(parts[1], parts[2])] = (int)value;
@@ -305,7 +342,7 @@ public sealed class Market
         {
             s.Stock = Math.Max(1.0, s.Stock + s.Net + (s.Target - s.Stock) * rates[s.City]);
             if (noise is { DailySd: > 0 })
-                s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), -cap, cap);
+                s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), Math.Log(1 - noise.Max), cap);
         }
         RollEvents();
         var days = _balance.Population.FulfillmentEmaDays;

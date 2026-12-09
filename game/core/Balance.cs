@@ -9,7 +9,8 @@ public sealed record StartParty(string[] Horses, int Wagons);
 public sealed record PlayerRules(decimal StartingCash, int? CargoCapacity = null, StartParty? StartParty = null);
 public sealed record PriceNoise(double DailySd, double Revert, double Max);
 public sealed record NationalEvent([property: JsonPropertyName("ko")] string Name, string[] Classes, double ChancePerYear,
-    int MinDays, int MaxDays, double ProducerMult, double ConsumerMult);
+    int MinDays, int MaxDays, double ProducerMult, double ConsumerMult, double? ChanceAfterWar = null);
+public sealed record RumorRules(decimal Fee, double Threshold, int MaxPriceRumors);
 public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRatio, int TargetDays,
     double BackgroundTradeRate, int WarmupDays, Dictionary<string, double>? ElasticityByClass = null,
     double[]? ProducerBand = null, double[]? ConsumerBand = null, PriceNoise? Noise = null,
@@ -100,6 +101,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
 {
     /// <summary>Country names (realm id → Korean name).</summary>
     public Dictionary<string, string> Realms { get; init; } = new();
+    public RumorRules Rumors { get; init; } = new(5m, 0.3, 3);
 
     public static Balance Load(string path)
     {
@@ -132,8 +134,11 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("offline").Deserialize<OfflineRules>(options)!,
             root.GetProperty("travel").Deserialize<TravelRules>(options)!,
             root.GetProperty("trade_level").Deserialize<TradeLevelRules>(options)!);
-        return root.TryGetProperty("realms", out var realms)
-            ? balance with { Realms = realms.Deserialize<Dictionary<string, string>>(options)! } : balance;
+        if (root.TryGetProperty("realms", out var realms))
+            balance = balance with { Realms = realms.Deserialize<Dictionary<string, string>>(options)! };
+        if (root.TryGetProperty("rumors", out var rumors))
+            balance = balance with { Rumors = rumors.Deserialize<RumorRules>(options)! };
+        return balance;
     }
 
     private static PriceRules LoadPrices(JsonElement e, JsonSerializerOptions options)

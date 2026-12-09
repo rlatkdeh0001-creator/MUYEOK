@@ -13,6 +13,10 @@ public sealed record Encounter(string Tier, string Name, double EnemyPower, doub
 public sealed record OfflineReport(double Days, decimal CashBefore, decimal CashAfter, string CityBefore, string Place,
     IReadOnlyDictionary<string, int> EventCounts, bool Bankrupt);
 
+public enum RumorFailure { None, InTransit, NoCash, Bankrupt }
+/// <summary>Kind: event (Place = realm, Subject = event id, Days left), shortage or glut (Place = city, Subject = good).</summary>
+public sealed record Rumor(string Kind, string Place, string Subject, double Deviation, int Days);
+public sealed record RumorResult(RumorFailure Failure, IReadOnlyList<Rumor> Rumors);
 public sealed record MarketMemory(int Day, IReadOnlyDictionary<string, double> Prices);
 public sealed record SimEvent(string Kind, string City, int Units, decimal Amount)
 {
@@ -323,9 +327,8 @@ public sealed partial class Simulation
 
     private void DayTick(int nextDay)
     {
+        // National events are not written to the company log (user decision 2026-12-04): learn them at the inn or by visiting.
         Market.AdvanceDay();
-        foreach (var (realm, id) in Market.StartedToday)
-            _events.Add(new SimEvent("national_event", CityId, Market.ActiveEvents[(realm, id)], 0) { Detail = $"{realm}|{id}" });
         Stables.AdvanceDay();
         Day = nextDay;
         if (_stallDays > 0) _stallDays--;
@@ -334,6 +337,30 @@ public sealed partial class Simulation
         ApplyFinance();
         if (ActiveJourney is null) RememberCity();
         else if (!Bankrupt && _stallDays == 0) RollEncounter();
+    }
+
+    // ── inn rumours (user decision 2026-12-04) ────────────────────────────
+    /// <summary>Pay for a drink at the inn and hear what is going on: national events and prices more than ±30% off.</summary>
+    public RumorResult HearRumors()
+    {
+        var r = Rules.Rumors;
+        if (ActiveJourney is not null) return new(RumorFailure.InTransit, Array.Empty<Rumor>());
+        if (Bankrupt) return new(RumorFailure.Bankrupt, Array.Empty<Rumor>());
+        if (Cash < r.Fee) return new(RumorFailure.NoCash, Array.Empty<Rumor>());
+        Cash -= r.Fee;
+        var list = new List<Rumor>();
+        foreach (var ((realm, id), days) in Market.ActiveEvents.OrderBy(e => e.Key.Realm, StringComparer.Ordinal))
+            list.Add(new Rumor("event", realm, id, 0, days));
+        var prices = new List<Rumor>();
+        foreach (var city in Rules.Cities.Keys)
+            foreach (var good in Rules.Goods.Keys.Where(g => Market.HasListing(city, g)))
+            {
+                var dev = Market.Deviation(city, good) - 1;
+                if (Math.Abs(dev) > r.Threshold) prices.Add(new Rumor(dev > 0 ? "shortage" : "glut", city, good, dev, 0));
+            }
+        list.AddRange(prices.OrderByDescending(p => Math.Abs(p.Deviation)).ThenBy(p => p.Place, StringComparer.Ordinal)
+            .ThenBy(p => p.Subject, StringComparer.Ordinal).Take(r.MaxPriceRumors));
+        return new(RumorFailure.None, list);
     }
 
     // ── encounters ─────────────────────────────────────────────────────────
