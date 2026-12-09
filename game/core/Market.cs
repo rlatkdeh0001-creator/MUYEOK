@@ -41,10 +41,10 @@ public sealed class Market
             var scale = pop.Scale(city.Pop);
             var needs = pop.Needs(city);
             var localUse = new Dictionary<string, double>();
-            foreach (var (groupId, weight) in needs)
+            foreach (var (groupId, opensAt) in needs)
             {
                 var group = pop.NeedGroups[groupId];
-                var need = weight * pop.GroupNeed(city.Pop);
+                var need = pop.GroupNeed(city.Pop, (int)opensAt);
                 // Local production feeds the city's own need first, split by output (food towns feed themselves).
                 var local = group.Goods.ToDictionary(g => g, g => city.Prod.GetValueOrDefault(g) * scale);
                 var totalLocal = local.Values.Sum();

@@ -11,7 +11,7 @@ if (args.Length != 1)
 var root = args[0];
 var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204k", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204l", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
@@ -58,7 +58,9 @@ Require(localBuy.Total == (decimal)local.Market.Price("tiel", "grain"), "One uni
 var localSale = local.Trade("grain", false, 1);
 Require(Math.Abs(localSale.Total - (decimal)local.Market.SellPrice("tiel", "grain")) < 0.0001m, "Sale must fill at the sell price of the resulting stock");
 Require(localSale.Units == 1 && localSale.Total < localBuy.Total, "Same-city food resale at a loss should succeed");
-var food = new Simulation(rules, "tiel");
+// One-horse party: this check is about exact orders, not about how much a 5-horse start party eats on the road.
+var oneHorse = rules with { Player = rules.Player with { StartParty = new StartParty(new[] { "normal" }, 0) } };
+var food = new Simulation(oneHorse, "tiel");
 Require(food.Trade("grain", true, 1).Units == 1, "Food test setup failed");
 food.AdvanceTime(0.5);
 Require(food.BeginTravel("kornfeld"), "Travel setup failed");
@@ -216,8 +218,9 @@ Console.WriteLine("PASS 08 Finance: credit trade only, purchases locked while ne
 
 // ── 09 supply: eat carried food, forced purchase, hunger slows travel ─────────────────
 var eater = new Simulation(rules, "kornfeld");
-Require(eater.FoodPerMonth == 3, "Start party must eat 3 food per month");
-eater.Trade("grain", true, 3);
+// Start party since 2026-12-04: 1 person + 5 horses = 1 + 5 × 2 = 11 food per month.
+Require(eater.FoodPerMonth == 11, "Start party must eat 11 food per month");
+eater.Trade("grain", true, 11);
 var eaterCash = eater.Cash;
 for (var i = 0; i < 30; i++) eater.AdvanceDay();
 Require(eater.Quantity("grain") == 0 && !eater.DrainEvents().Any(e => e.Kind == "forced_food"), "Carried food must be eaten first");
@@ -244,17 +247,18 @@ Console.WriteLine("PASS 09 Supply: carried food eaten first, forced grain at any
 // ── 10 transport: buy breeds by tier, one wagon per 4 horses, shared finite stock ─────
 var rich = rules with { Player = rules.Player with { StartingCash = 200_000m } };
 var stable = new Simulation(rich, "tiel");
-Require(stable.Capacity == 20, "Start capacity must be 20");
-Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 40 &&
-    stable.FoodPerMonth == 5 && stable.UpkeepPerMonth == 20, "Second normal horse must give 40 capacity");
-Require(stable.Purchase("horse", "bred") == PurchaseFailure.None && stable.Capacity == 70, "Bred horse is bought directly and carries 30");
-Require(stable.Purchase("horse", "purebred") == PurchaseFailure.None && stable.Capacity == 110, "Purebred is bought directly and carries 40");
-Require(new Simulation(rich, "tiel").Purchase("wagon", "wagon") == PurchaseFailure.NoHorses, "A wagon needs 4 horses (start party has 1)");
-Require(stable.Horses.Count == 4 && stable.Purchase("wagon", "wagon") == PurchaseFailure.None &&
-    stable.Wagons == 1 && stable.Capacity == 150 && stable.TravelRate == 0.9,
-    "Start horse + 3 bought = 4 horses → 1 wagon: 40 + (20+20+30+40) = 150, wagon speed ×0.9");
-Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 170 &&
-    stable.Purchase("wagon", "wagon") == PurchaseFailure.NoHorses, "5 horses: +20 capacity, the second wagon needs 8 horses");
+// Capacity plan B (user decision 2026-12-04): normal 4, bred 7, purebred 10, wagon 10; start with 5 normal horses.
+Require(stable.Horses.Count == 5 && stable.Capacity == 20 && stable.FoodPerMonth == 11 && stable.UpkeepPerMonth == 50,
+    "Start party: 5 normal horses × 4 = 20, food 1 + 5 × 2, upkeep 5 × 10");
+Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 24, "Sixth normal horse carries 4");
+Require(stable.Purchase("horse", "bred") == PurchaseFailure.None && stable.Capacity == 31, "Bred horse is bought directly and carries 7");
+Require(stable.Purchase("horse", "purebred") == PurchaseFailure.None && stable.Capacity == 41, "Purebred is bought directly and carries 10");
+var lone = new Simulation(rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "normal" }, 0) } }, "tiel");
+Require(lone.Purchase("wagon", "wagon") == PurchaseFailure.NoHorses, "A wagon needs 4 horses");
+Require(stable.Horses.Count == 8 && stable.Purchase("wagon", "wagon") == PurchaseFailure.None &&
+    stable.Wagons == 1 && stable.Capacity == 51 && stable.TravelRate == 0.9, "8 horses + 1 wagon: 10 + 41 = 51, wagon speed ×0.9");
+Require(stable.Purchase("wagon", "wagon") == PurchaseFailure.None && stable.Capacity == 61 &&
+    stable.Purchase("wagon", "wagon") == PurchaseFailure.NoHorses, "8 horses pull 2 wagons; the third needs 12 horses");
 Require(stable.Purchase("horse", "purebred") == PurchaseFailure.SoldOut, "Tiel has only one purebred in stock");
 var rival = new Simulation(rich, "tiel");
 while (rival.Stables.Take("tiel", "bred")) { }
@@ -271,9 +275,9 @@ var camel = rich.Transport.Breeds["camel"]; var normalHorse = rich.Transport.Bre
 Require(camel.Pack == normalHorse.Pack && camel.UpkeepMonth == normalHorse.UpkeepMonth && camel.Price == normalHorse.Price * 2,
     "Camel must equal a normal horse except for double price");
 var camelParty = new Simulation(rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "camel", "camel", "camel", "normal" }, 0) } }, "tiel");
-Require(camelParty.Capacity == 80 && camelParty.FoodPerMonth == 9 && camelParty.Purchase("wagon", "wagon") == PurchaseFailure.None && camelParty.Capacity == 120,
-    "Camels carry 20, eat 2 and pull wagons like normal horses");
-Console.WriteLine("PASS 10 Transport: breeds bought by tier (20/30/40), 4 horses + wagon = 150, 5th horse 170, 2nd wagon needs 8 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days, camel = normal horse at 2× price (3000).");
+Require(camelParty.Capacity == 16 && camelParty.FoodPerMonth == 9 && camelParty.Purchase("wagon", "wagon") == PurchaseFailure.None && camelParty.Capacity == 26,
+    "Camels carry 4, eat 2 and pull wagons like normal horses");
+Console.WriteLine("PASS 10 Transport: plan B breeds 4/7/10, start 5 normal horses = 20, 8 horses + 2 wagons = 61, 3rd wagon needs 12 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days, camel = normal horse at 2× price (3000).");
 
 // ── 11 merit: only carried goods count, by distance ───────────────────────────────────
 var merit = new Simulation(routeRules, "kornfeld");
@@ -355,7 +359,8 @@ var avoided = big.DrainEvents().Count(e => e.Kind == "monster_avoided");
 Require(big.Power == 42 && (avoided == 1 || big.PendingEncounter?.Tier == "large"),
     "Power 42 ≥ 3 × medium (36): small and medium monsters must avoid the company");
 var odds = new Simulation(rules, "kornfeld");
-Require(Math.Abs(odds.Power - 3) < 1e-12 && Math.Abs(odds.WinChance("small") - 3.0 / 7) < 1e-12, "Start power 3 vs small 4 → 3/7");
+// Start party since 2026-12-04 (5 horses): power = 1 × 2 + 5 × 1 = 7.
+Require(Math.Abs(odds.Power - 7) < 1e-12 && Math.Abs(odds.WinChance("small") - 7.0 / 11) < 1e-12, "Start power 7 vs small 4 → 7/11");
 
 // Fight outcomes over many seeds: win rate tracks the formula.
 var wins = 0; var fights = 0;
@@ -370,7 +375,7 @@ for (ulong seed = 1; seed <= 400; seed++)
     if (s.DrainEvents().Any(e => e.Kind == "fight_won")) wins++;
 }
 var rate = (double)wins / fights;
-Require(fights > 100 && Math.Abs(rate - 3.0 / 7) < 0.1, $"Small-monster win rate {rate:P0} over {fights} fights should be near 43%");
+Require(fights > 100 && Math.Abs(rate - 7.0 / 11) < 0.1, $"Small-monster win rate {rate:P0} over {fights} fights should be near 64%");
 
 // Offline: save, reload and catch up a whole real month (21,600 game days) with auto rules.
 var saver = new Simulation(rules, "kornfeld", 77);
@@ -397,7 +402,7 @@ var longReport = richAway.CatchUp(21_600);
 perf.Stop();
 Require(!longReport.Bankrupt && richAway.Day == 21_600 && perf.Elapsed.TotalSeconds < 30,
     $"Solvent offline month must simulate all 21,600 days (day {richAway.Day}, {perf.Elapsed.TotalSeconds:F1}s)");
-Console.WriteLine($"PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs, encounters wait/avoid/fight ({rate:P0} of {fights} small fights won, formula 43%), save round-trip, offline month: idle 300-cash company bankrupt={report.Bankrupt} (cash {report.CashBefore:F0} → {report.CashAfter:F0}); solvent company 21,600 days in {perf.Elapsed.TotalSeconds:F2}s.");
+Console.WriteLine($"PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs, encounters wait/avoid/fight ({rate:P0} of {fights} small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt={report.Bankrupt} (cash {report.CashBefore:F0} → {report.CashAfter:F0}); solvent company 21,600 days in {perf.Elapsed.TotalSeconds:F2}s.");
 
 // ── 14 P1c: distance in km, size penalty, customs 30% ─────────────────────────────────
 Require(rules.Routes.Single(r => r.A == "tiel" && r.B == "kornfeld").Km == 100 && rules.Travel.BaseKmPerDay == 25,
@@ -442,8 +447,11 @@ Require(Math.Abs(rules.Population.MarketPop(10_000) - 10_000) < 1e-9 && Math.Abs
     Math.Abs(rules.Population.MarketPop(500_000) - 70_710.678) < 0.001, "Market population: linear to 10,000, then 100 × √P");
 // One group's daily need: 100 at 100 people, 200 at 1,000, 300 at 10,000, smooth in between (user decision 2026-12-04).
 Require(Math.Abs(popMarket.DailyNeed("grenzstadt", "식료품") - 100) < 1e-9 && Math.Abs(popMarket.DailyNeed("kornfeld", "식료품") - 200) < 1e-9 &&
-    Math.Abs(rules.Population.GroupNeed(10_000) - 300) < 1e-9 && rules.Population.GroupNeed(3_000) > 200 && rules.Population.GroupNeed(3_000) < 300,
-    "Group need must be 100 / 200 / 300 at 100 / 1,000 / 10,000 people and rise smoothly");
+    Math.Abs(popMarket.DailyNeed("kornfeld", "주류") - 100) < 1e-9 &&
+    Math.Abs(rules.Population.GroupNeed(10_000, 100) - 300) < 1e-9 && Math.Abs(rules.Population.GroupNeed(10_000, 1_000) - 200) < 1e-9 &&
+    Math.Abs(rules.Population.GroupNeed(10_000, 10_000) - 100) < 1e-9 &&
+    rules.Population.GroupNeed(3_000, 100) > 200 && rules.Population.GroupNeed(3_000, 100) < 300,
+    "Tab need: 100 when the category opens, +100 per tenfold population (10,000 city: 300 / 200 / 100), smooth in between");
 Require(Math.Abs(popMarket.DailyProduction("kornfeld", "grain") - 1_100) < 1e-9, "Kornfeld (1,000) grain 1,100/day");
 // Categories add up by population: 100 → category 1, 1,000 → 2, 10,000 → 3, 100,000 → 4 (luxury), 500,000 → nothing new.
 string[] ClassesOf(params int[] cats) => rules.Goods.Values.Where(g => cats.Contains(g.Category)).Select(g => g.Class).Distinct().OrderBy(x => x).ToArray();
@@ -452,7 +460,8 @@ Require(popMarket.Needs("grenzstadt").OrderBy(x => x).SequenceEqual(ClassesOf(1)
     popMarket.Needs("tiel").OrderBy(x => x).SequenceEqual(ClassesOf(1, 2, 3, 4)), "Need groups must follow GOODS categories by population");
 var capital = new Market(rules with { Cities = new(rules.Cities) { ["tiel"] = rules.Cities["tiel"] with { Pop = 500_000 } } });
 Require(capital.Needs("tiel").Count() == ClassesOf(1, 2, 3, 4).Length, "500,000 adds no new need group");
-Require(rules.Population.GroupOf("cloth") == "직물", "Cloth belongs to the 직물 tab");
+Require(rules.Population.GroupOf("cloth") == "직물" && rules.Goods["cloth"].Category == 2 && rules.Goods["monster"].Category == 2 &&
+    popMarket.Needs("kornfeld").Contains("직물") && popMarket.Needs("kornfeld").Contains("섬유"), "섬유 and 직물 are category 2: needed from 1,000 people");
 // Any good of a class fills the need: grain and sausage both feed Grenzstadt; they share one price pool.
 var subst = new Market(rules);
 var sausage0 = subst.SellPrice("grenzstadt", "sausage");
@@ -474,7 +483,7 @@ for (var day = 0; day < 60; day++)
 }
 Require(feed.Fulfillment("grenzstadt") > rules.Population.GrowAt, $"Supplying all of Grenzstadt's needs for 60 days must lift fulfillment above 70% (got {feed.Fulfillment("grenzstadt"):P0})");
 Require(popMarket.CanBuy("tiel", "grain") && popMarket.BuyPrice("tiel", "grain") > popMarket.BuyPrice("kornfeld", "grain"), "Tiel sells grain at a higher price than Kornfeld");
-Console.WriteLine($"PASS 15 Population: group need 100/200/300 at 100/1,000/10,000 people, needs = GOODS tabs by category (100 → 1, 1,000 → 2, 10,000 → 3, 100,000 → 4), grain and sausage share 식료품, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), all needs supplied 60 days → {feed.Fulfillment("grenzstadt"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
+Console.WriteLine($"PASS 15 Population: tab need 100 when opened +100 per tenfold (10,000 city 300/200/100), 섬유·직물 from 1,000, needs = GOODS tabs by category (100 → 1, 1,000 → 2, 10,000 → 3, 100,000 → 4), grain and sausage share 식료품, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), all needs supplied 60 days → {feed.Fulfillment("grenzstadt"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
 return 0;
 
 static void Require(bool condition, string message)

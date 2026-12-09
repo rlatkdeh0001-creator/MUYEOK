@@ -37,8 +37,9 @@ public sealed record NeedPerGroup(double PerDecade);
 public sealed record PopulationRules(double SqrtCoef, double PerCapita,
     double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested, NeedPerGroup NeedPerGroup, double ResaleCap = 0.9)
 {
-    /// <summary>Daily need of one group: 100 at 100 people, 200 at 1,000, 300 at 10,000, rising smoothly (user decision 2026-12-04).</summary>
-    public double GroupNeed(int pop) => NeedPerGroup.PerDecade * Math.Log10(Math.Max(pop, 10) / 10.0);
+    /// <summary>Daily need of one group: 100 when its category opens, +100 each time the population grows tenfold,
+    /// smooth in between (user decision 2026-12-04). A 10,000 city: category 1 → 300, 2 → 200, 3 → 100 per tab.</summary>
+    public double GroupNeed(int pop, int opensAt) => NeedPerGroup.PerDecade * (1 + Math.Log10((double)pop / opensAt));
 
     /// <summary>Need groups = GOODS.md classes (tabs) that have goods; filled by any good of the class (user decision 2026-12-04).</summary>
     public Dictionary<string, NeedGroup> NeedGroups { get; init; } = new();
@@ -49,7 +50,7 @@ public sealed record PopulationRules(double SqrtCoef, double PerCapita,
     {
         var needs = new Dictionary<string, double>();
         foreach (var tier in NeedTiers.Where(t => city.Pop >= t.Pop))
-            foreach (var (group, w) in tier.Needs) needs[group] = Math.Max(needs.GetValueOrDefault(group), w);
+            foreach (var (group, opensAt) in tier.Needs) needs.TryAdd(group, opensAt);
         return needs;
     }
 
@@ -133,7 +134,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
         var groups = goods.GroupBy(g => g.Value.Class).ToDictionary(c => c.Key, c => new NeedGroup(c.Key,
             c.Select(g => g.Key).ToArray(), prices.ForClass(c.Key)));
         var tiers = byCategory.OrderBy(c => c.Value.Pop).Select(c => new NeedTier(c.Value.Pop, goods.Values
-            .Where(g => g.Category == c.Key).Select(g => g.Class).Distinct().ToDictionary(cls => cls, _ => 1.0))).ToArray();
+            .Where(g => g.Category == c.Key).Select(g => g.Class).Distinct().ToDictionary(cls => cls, _ => (double)c.Value.Pop))).ToArray();
         return pop with { NeedGroups = groups, NeedTiers = tiers };
     }
 
