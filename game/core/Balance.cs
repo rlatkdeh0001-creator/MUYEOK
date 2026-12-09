@@ -23,7 +23,7 @@ public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double S
 public sealed record FinanceRules(decimal InterestMonthlyBase, decimal InterestStep, decimal InterestMax,
     int BankruptcyNegativeDays, int ResetPositiveDays);
 public sealed record Breed([property: JsonPropertyName("ko")] string Name, int Pack, decimal? Price,
-    decimal? UpgradePrice, decimal UpkeepMonth, string? Next, double? DesertSpeed);
+    decimal? UpgradePrice, decimal UpkeepMonth, string? Next, double? DesertSpeedPerHead = null, int? DesertSpeedCapHeads = null);
 public sealed record Vehicle([property: JsonPropertyName("ko")] string Name, int Horses, int Cargo, double Speed,
     double Mountain, decimal Price, decimal UpkeepMonth, int Drivers);
 public sealed record TransportRules(Dictionary<string, Breed> Breeds, Dictionary<string, Vehicle> Vehicles, decimal VehicleResale, int MaxHorses);
