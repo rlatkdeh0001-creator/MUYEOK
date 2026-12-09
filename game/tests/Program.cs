@@ -11,7 +11,7 @@ if (args.Length != 1)
 var root = args[0];
 var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204e", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204f", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
@@ -274,7 +274,9 @@ var depth = new Market(rules);
 var hide0 = depth.Price("tiel", "monster");
 depth.AddStock("tiel", "monster", 20);
 var drop = 1 - depth.Price("tiel", "monster") / hide0;
-Require(drop > 0.06 && drop < 0.08, $"Selling 20 hides in Tiel should drop ~7% (reference [6]), got {drop:P1}");
+// Market depth follows market_scale; the expected drop is read from reference [6] (×2 scale on 2026-12-04: ~7% → ~4%).
+var refDrop = int.Parse(Regex.Match(benchmark, @"티엘\s+마물 가죽\s+[\d.]+ ->\s+[\d.]+\s+-(?<p>\d+)%").Groups["p"].Value) / 100.0;
+Require(Math.Abs(drop - refDrop) < 0.01, $"Selling 20 hides in Tiel should drop ~{refDrop:P0} (reference [6]), got {drop:P1}");
 var flow = new Market(rules);
 Require(Math.Abs(flow.FlowRate("tiel") - 0.08) < 1e-12, "Default flow must be the base rate");
 flow.SetRoadState("tiel", "kornfeld", "blocked");
@@ -285,7 +287,7 @@ flow.SetRoadState("tiel", "tamast", "blocked");
 Require(Math.Abs(flow.FlowRate("tiel") - 0.016) < 1e-12, "Four of five roads blocked must give 0.016");
 flow.SetWarState("tiel", "war_front");
 Require(Math.Abs(flow.FlowRate("tiel") - 0.0048) < 1e-12, "War front multiplies the flow by 0.3");
-Console.WriteLine($"PASS 12 Market depth & flow: 20 hides in Tiel −{drop:P1}; Tiel flow 0.08 → 0.016 with 4/5 roads blocked → 0.0048 at war front.");
+Console.WriteLine($"PASS 12 Market depth & flow: 20 hides in Tiel −{drop:P1} (reference −{refDrop:P0}); Tiel flow 0.08 → 0.016 with 4/5 roads blocked → 0.0048 at war front.");
 // ── 13 P1b: manual travel, encounters, desert, foreign trade, offline ──────────────────
 // Manual driving doubles the distance per world day.
 var manual = new Simulation(routeRules, "kornfeld");
@@ -397,8 +399,8 @@ Require(edge.Purchase("horse", "normal") == PurchaseFailure.HerdLimit && edge.An
 edge.SkillXp["식료품"] = 1500 * (Math.Pow(2, 3) - 1);     // Lv3
 edge.SkillXp["섬유"] = 1500 * (Math.Pow(2, 10) - 1) + 1e9; // capped at Lv10
 Require(edge.TradeLevel("식료품") == 3 && edge.TradeLevel("섬유") == 10 && edge.TotalTradeLevel == 13 &&
-    edge.FreeAnimals == 113 && edge.MaxAnimals == 212 && Math.Abs(edge.SizeMult - 0.14) < 1e-12,
-    "Trade levels: Lv3 + Lv10 = 13 → free 113, max 212, 199 animals ×0.14");
+    edge.FreeAnimals == 165 && edge.MaxAnimals == 264 && Math.Abs(edge.SizeMult - 0.66) < 1e-12,
+    "Trade levels: Lv3 + Lv10 = 13 → +5 each → free 165, max 264, 199 animals ×0.66");
 Require(edge.Purchase("horse", "normal") == PurchaseFailure.None, "Higher trade level allows more animals");
 var customs = new Simulation(routeRules, "tamast");
 var cq = customs.Quote("spice", true, 1);
@@ -422,7 +424,7 @@ var tamRaw = (decimal)exporter.Market.PriceAt("tamast", "grain", exporter.Market
 Require(exporter.CityId == "tamast" && (tamRaw >= exporter.AverageCost("grain")) == exporter.Quote("grain", false, 1).Allowed &&
     tamRaw * 0.7m < exporter.AverageCost("grain"),
     "Selling Kornfeld grain in Tamast: customs push it below cost, but the loss rule ignores customs");
-Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), no penalty up to 100, 101st → ×0.99, 110 → ×0.90 (5 days), 199 = 1% and no more buying, trade Lv 13 → free 113 / max 212, customs 30%, food loss judged before customs.");
+Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), no penalty up to 100, 101st → ×0.99, 110 → ×0.90 (5 days), 199 = 1% and no more buying, trade Lv 13 (+5 each) → free 165 / max 264, customs 30%, food loss judged before customs.");
 return 0;
 
 static void Require(bool condition, string message)
