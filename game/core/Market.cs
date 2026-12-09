@@ -49,40 +49,10 @@ public sealed partial class Market
         _balance = balance;
         _rules = balance.PriceModel;
         _rng = seed == 0 ? 1 : seed;
-        var pop = balance.Population;
         foreach (var (cityId, city) in balance.Cities)
         {
-            var scale = pop.Scale(city.Pop);
-            var needs = pop.Needs(city);
-            var localUse = new Dictionary<string, double>();
-            foreach (var (groupId, opensAt) in needs)
-            {
-                var group = pop.NeedGroups[groupId];
-                var need = pop.GroupNeed(city.Pop, (int)opensAt);
-                // Local production feeds the city's own need first, split by output (food towns feed themselves).
-                var local = group.Goods.ToDictionary(g => g, g => city.Prod.GetValueOrDefault(g) * scale);
-                var totalLocal = local.Values.Sum();
-                var supplied = Math.Min(need, totalLocal);
-                foreach (var (g, p) in local.Where(x => x.Value > 0))
-                    localUse[g] = supplied * p / totalLocal;
-                _pools.Add((cityId, groupId), new Stockpile(cityId, supplied - need, _rules.TargetDays * need, 1.0,
-                    group.Elasticity, need, true, false, groupId, city.Realm));
-            }
-            foreach (var (goodId, good) in balance.Goods)
-            {
-                var prod = city.Prod.GetValueOrDefault(goodId) * scale;
-                if (prod > 0)
-                    _producers.Add((cityId, goodId), new Stockpile(cityId, prod - localUse.GetValueOrDefault(goodId),
-                        _rules.TargetDays * prod, good.Base * (city.PriceLevel?.GetValueOrDefault(goodId, 1.0) ?? 1.0),
-                        _rules.ForClass(good.Class), prod, false, true, good.Class, city.Realm, goodId));
-                else if (pop.GroupOf(goodId) is not { } g || !needs.ContainsKey(g))
-                {
-                    var latent = pop.Unrequested.LatentWeight * scale;
-                    // No standing shortage: the usual price is base × price_mult; dumping lowers it and it recovers slowly.
-                    _side.Add((cityId, goodId), new Stockpile(cityId, 0, _rules.TargetDays * latent,
-                        good.Base * pop.Unrequested.PriceMult, _rules.ForClass(good.Class), latent, false, false, good.Class, city.Realm, goodId));
-                }
-            }
+            _pop[cityId] = city.Pop;
+            BuildCity(cityId);
         }
         // Warm-up settles the stocks only: no noise, no events (the game starts on day 0 of year 1).
         _warming = true;
@@ -254,16 +224,19 @@ public sealed partial class Market
             d["RD|" + k] = s.RecoverDays;
         }
         ExportEvents(d);
+        ExportGrowth(d);
         return d;
     }
 
     public void ImportStock(Dictionary<string, double> stock)
     {
+        ImportPopulation(stock);
         var all = All().ToDictionary(p => p.Key, p => p.Value);
         foreach (var s in all.Values) { s.Noise = 0; s.RecoverDays = 0; s.RecoverMult = 1; }
         ResetEvents();
         foreach (var (key, value) in stock)
         {
+            if (key.StartsWith("POP|", StringComparison.Ordinal) || key.StartsWith("FG|", StringComparison.Ordinal) || key == "G|clock") continue;
             if (ImportEvent(key, value)) continue;
             if (key.StartsWith("RD|", StringComparison.Ordinal))
             {
@@ -313,7 +286,7 @@ public sealed partial class Market
             if (noise is { DailySd: > 0 })
                 s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), Math.Log(1 - noise.Max), cap);
         }
-        if (!_warming) RollEvents();
+        if (!_warming) { RollEvents(); GrowCities(); }
         var days = _balance.Population.FulfillmentEmaDays;
         foreach (var city in _balance.Cities.Keys)
         {

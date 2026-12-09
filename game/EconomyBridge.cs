@@ -396,7 +396,7 @@ public partial class EconomyBridge : Node
     {
         var city = _sim.Rules.Cities[id];
         var needs = string.Join(" ", _sim.Market.Needs(id).Select(n => $"{_sim.Rules.Population.NeedGroups[n].Name} {_sim.Market.NeedFulfillment(id, n):P0}"));
-        var info = $"인구 {city.Pop:N0} · 충족률 {_sim.Market.Fulfillment(id):P0} ({needs})";
+        var info = $"인구 {_sim.Market.Population(id):N0} · 충족률 {_sim.Market.Fulfillment(id):P0} ({needs})";
         var tag = CityTag(id);
         return tag.Length > 0 ? $"{info}  ·  {tag}" : info;
     }

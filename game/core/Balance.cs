@@ -65,9 +65,13 @@ public sealed record Unrequested(double PriceMult, double LatentWeight);
 public sealed record NeedGroup([property: JsonPropertyName("ko")] string Name, string[] Goods, double Elasticity);
 public sealed record NeedTier(int Pop, Dictionary<string, double> Needs);
 public sealed record CategoryNeed(int Pop);
+/// <summary>City growth (P2): checked every CheckDays from the 30-day fulfillment. Crossing a population tier needs
+/// GateFoodDays of food need delivered by merchants (the food gauge, user decision 2026-12-04).</summary>
+public sealed record GrowthRules(int CheckDays, double GrowMin, double GrowMax, double ShrinkMin, double ShrinkMax, int MinPop, double GateFoodDays);
 public sealed record NeedPerGroup(double PerDecade);
 public sealed record PopulationRules(double SqrtCoef, double PerCapita,
-    double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested, NeedPerGroup NeedPerGroup, double ResaleCap = 0.9)
+    double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested, NeedPerGroup NeedPerGroup, double ResaleCap = 0.9,
+    GrowthRules? Growth = null)
 {
     /// <summary>Daily need of one group: 100 when its category opens, +100 each time the population grows tenfold,
     /// smooth in between (user decision 2026-12-04). A 10,000 city: category 1 → 300, 2 → 200, 3 → 100 per tab.</summary>
@@ -78,10 +82,12 @@ public sealed record PopulationRules(double SqrtCoef, double PerCapita,
     public NeedTier[] NeedTiers { get; init; } = Array.Empty<NeedTier>();
 
     /// <summary>Need groups a city asks for: tiers add up as the population grows (user decision 2026-12-04).</summary>
-    public Dictionary<string, double> Needs(City city)
+    public Dictionary<string, double> Needs(City city) => Needs(city.Pop);
+
+    public Dictionary<string, double> Needs(int pop)
     {
         var needs = new Dictionary<string, double>();
-        foreach (var tier in NeedTiers.Where(t => city.Pop >= t.Pop))
+        foreach (var tier in NeedTiers.Where(t => pop >= t.Pop))
             foreach (var (group, opensAt) in tier.Needs) needs.TryAdd(group, opensAt);
         return needs;
     }

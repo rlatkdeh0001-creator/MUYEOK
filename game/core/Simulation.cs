@@ -694,7 +694,11 @@ public sealed partial class Simulation
         SkillXp[cls] = SkillXp.GetValueOrDefault(cls) + merit;
         Invest[CityId] = Invest.GetValueOrDefault(CityId) + merit * m.InvestSplit.SellCity;
         Invest[lot.Origin] = Invest.GetValueOrDefault(lot.Origin) + merit * m.InvestSplit.OriginCity;
-        if (IsFood(lot.Good)) FoodGauge[CityId] = FoodGauge.GetValueOrDefault(CityId) + 1;
+        if (IsFood(lot.Good))
+        {
+            FoodGauge[CityId] = FoodGauge.GetValueOrDefault(CityId) + 1;
+            Market.DeliverFood(CityId, 1);   // the city's food gauge (tier growth, P2)
+        }
     }
 
     private TradeQuote Plan(string good, bool buy, int units, out List<Lot> fills)

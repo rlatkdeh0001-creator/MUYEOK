@@ -12,7 +12,8 @@ var root = args[0];
 var live = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 // Tests 01–15 check the supply model against the hand-calculated reference, so daily price noise and national
 // events are switched off there. Test 16 checks noise and events with the live data.
-var rules = live with { PriceModel = live.PriceModel with { Noise = null, Events = null } };
+var rules = live with { PriceModel = live.PriceModel with { Noise = null, Events = null },
+    Population = live.Population with { Growth = null } };
 var market = new Market(rules);
 var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204m", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
@@ -693,6 +694,57 @@ Require(load17.Save() == json17, "Save keeps events and recovery");
 save17.AdvanceTime(20); load17.AdvanceTime(20);
 Require(load17.Save() == save17.Save(), "Loaded events continue the same way");
 Console.WriteLine($"PASS 17 Events: famine climbs over ~15 days (×{day15:F2} on day 15, ×{day40:F2} on day 40, Eisenburg ×{eisenFamine:F2}), 30 days of food → ×{afterPour:F2}, recovery {recoveries.Min()}–{recoveries.Max()} days (avg {recoveries.Average():F0}), {years17} harvest years: famine {famines}, bumper {bumpers}, after famine bumper {bumperAfterFamine}/{afterFamine}, after war famine {warFamine}/{warYearsN}, all {evData.Events.Count} events seen, migration/winter/dispute reach encounters/speed/customs, food sells at a loss only around events or from the capital (famine, bumper) and never in ordinary times, inn one rumour per drink within one road and own country (border and capital exceptions), save round-trip.");
+
+// ── 18 City growth (P2; user decisions 2026-12-04 + drafts) ─────────────────────────────
+var growRules = rules with { Population = rules.Population with { Growth = live.Population.Growth } };
+var g18 = live.Population.Growth!;
+// Nobody brings anything: NPC trade alone keeps cities between 40% and 70%, so nobody grows or shrinks.
+var idle18 = new Market(growRules, 3);
+var pops0 = growRules.Cities.Keys.ToDictionary(c => c, idle18.Population);
+for (var day = 0; day < 720; day++) idle18.AdvanceDay();
+var idleChanged = growRules.Cities.Keys.Where(c => idle18.Population(c) != pops0[c]).ToList();
+// Feeding Grenzstadt everything it asks for: it grows, but stops below 1,000 until merchants brought 30 days of food.
+var fed = new Market(growRules, 3);
+for (var day = 0; day < 360 * 40; day++)
+{
+    foreach (var need in fed.Needs("grenzstadt").ToList())
+        fed.AddStock("grenzstadt", growRules.Population.NeedGroups[need].Goods[0], (int)Math.Ceiling(fed.DailyNeed("grenzstadt", need)));
+    fed.AdvanceDay();
+}
+var capped = fed.Population("grenzstadt");
+Require(capped == 999, $"Without the food gauge Grenzstadt must stop at 999 (got {capped})");
+fed.DeliverFood("grenzstadt", (int)Math.Ceiling(fed.FoodGaugeGoal("grenzstadt")));
+for (var day = 0; day < 60; day++)
+{
+    foreach (var need in fed.Needs("grenzstadt").ToList())
+        fed.AddStock("grenzstadt", growRules.Population.NeedGroups[need].Goods[0], (int)Math.Ceiling(fed.DailyNeed("grenzstadt", need)));
+    fed.AdvanceDay();
+}
+Require(fed.Population("grenzstadt") >= 1_000 && fed.Needs("grenzstadt").Count() > 4 && fed.FoodGauge("grenzstadt") < 1,
+    $"With the food gauge full it crosses 1,000, opens category 2 and spends the gauge (pop {fed.Population("grenzstadt")})");
+var firstMonths = fed.GrowthLog.Where(x => x.City == "grenzstadt").Take(3).Select(x => (double)x.To / x.From - 1).ToList();
+Require(firstMonths.All(x => x is > 0.004 and < 0.021), $"Growth must be +0.5%~+2% a month (got {string.Join(", ", firstMonths.Select(x => x.ToString("P1")))})");
+// Starved: block every road of Salzbrueck and dump nothing → fulfillment falls under 40% → it shrinks, never below 100.
+var starve = new Market(growRules, 3);
+foreach (var route in growRules.Routes.Where(x => x.A == "grenzstadt" || x.B == "grenzstadt")) starve.SetRoadState(route.A, route.B, "blocked");
+for (var day = 0; day < 360 * 3; day++) starve.AdvanceDay();
+Require(starve.Fulfillment("grenzstadt") < growRules.Population.ShrinkBelow && starve.Population("grenzstadt") == g18.MinPop,
+    $"A cut-off town shrinks to the floor (fulfillment {starve.Fulfillment("grenzstadt"):P0}, pop {starve.Population("grenzstadt")})");
+// A city that grows keeps its prices continuous and its market keeps working; the player's food sales fill the gauge.
+var gaugeSim = new Simulation(routeRules with { Population = growRules.Population }, "kornfeld");   // no encounters, no eating
+gaugeSim.Trade("grain", true, 20);
+gaugeSim.BeginTravel("grenzstadt"); gaugeSim.AdvanceTime(6);
+gaugeSim.Trade("grain", false, 20);
+Require(gaugeSim.Market.FoodGauge("grenzstadt") == 20, "Food a merchant brings fills the city's food gauge");
+var saveGrow = new Simulation(growRules, "kornfeld", 4);
+saveGrow.Market.SetPopulation("salzbrueck", 12_000);
+saveGrow.Market.DeliverFood("salzbrueck", 77);
+var growJson = saveGrow.Save();
+var growLoaded = Simulation.Load(growRules, growJson);
+Require(growLoaded.Market.Population("salzbrueck") == 12_000 && growLoaded.Market.FoodGauge("salzbrueck") == 77 && growLoaded.Save() == growJson,
+    "Save keeps population and food gauges");
+var idleText = string.Join(", ", growRules.Cities.Keys.Select(c => $"{c} {pops0[c]}→{idle18.Population(c)} ({idle18.Fulfillment(c):P0})"));
+Console.WriteLine($"PASS 18 Growth: 2 years of NPC trade only: {idleText}; fully supplied Grenzstadt grows {string.Join("/", firstMonths.Select(x => x.ToString("P1")))} a month and stops at 999 until 30 days of food came in, then crosses 1,000 and opens category 2, a cut-off town shrinks to 100, merchants' food fills the gauge, save keeps it.");
 
 return 0;
 
