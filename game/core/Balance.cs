@@ -129,6 +129,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     /// <summary>Country names (realm id → Korean name).</summary>
     public Dictionary<string, string> Realms { get; init; } = new();
     public RumorRules Rumors { get; init; } = new(5m, 0.3);
+    /// <summary>AI companies (P2 draft).</summary>
+    public RivalRules[] Rivals { get; init; } = Array.Empty<RivalRules>();
 
     public static Balance Load(string path)
     {
@@ -163,6 +165,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("trade_level").Deserialize<TradeLevelRules>(options)!);
         if (root.TryGetProperty("realms", out var realms))
             balance = balance with { Realms = realms.Deserialize<Dictionary<string, string>>(options)! };
+        if (root.TryGetProperty("rivals", out var rivals))
+            balance = balance with { Rivals = rivals.GetProperty("companies").Deserialize<RivalRules[]>(options)! };
         if (root.TryGetProperty("rumors", out var rumors))
             balance = balance with { Rumors = rumors.Deserialize<RumorRules>(options)! };
         return balance;

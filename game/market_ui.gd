@@ -13,6 +13,7 @@ var _state: Dictionary
 var _heading: Label
 var _summary: Label
 var _party: Label
+var _rivals: Label
 var _facilities: HBoxContainer
 var _detail: Label
 var _reason: Label
@@ -98,7 +99,7 @@ func _build() -> void:
 	_buff = _label(title, "", 16, Color("f2d27a"))
 	_buff.tooltip_text = "사막에서 빠르다"
 	_buff.mouse_filter = Control.MOUSE_FILTER_STOP
-	_label(title, "MUYEOK  /  P1d 도시 인구·충족률", 16, ACCENT)
+	_label(title, "MUYEOK  /  P2 라이벌 상단·도시 성장", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 30)
 	_tag = _label(top, "", 16, Color("f2d27a"))
@@ -122,6 +123,7 @@ func _build() -> void:
 	fresh.pressed.connect(func() -> void: bridge.call("NewGame"))
 	_summary = _label(body, "", 19, MUTED)
 	_party = _label(body, "", 15, MUTED)
+	_rivals = _label(body, "", 15, Color("e39a8f"))
 
 	var main := _row(body, 14)
 	var market := _panel(main, 740)
@@ -241,6 +243,7 @@ func _refresh() -> void:
 	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s" % [
 		_state.date, _state.cash_text, _state.cargo, _state.capacity, _state.finance]
 	_party.text = _state.party
+	_rivals.text = _state.rivals
 	_party.add_theme_color_override("font_color", Color("f0b37e") if _state.finance_alert else MUTED)
 	for child in _facilities.get_children():
 		_facilities.remove_child(child)

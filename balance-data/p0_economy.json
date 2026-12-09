@@ -940,5 +940,19 @@
     "fee": 5,
     "threshold": 0.3,
     "capital_world_chance": 0.5
+  },
+  "rivals": {
+    "_comment": "P2 라이벌 상단(RIVALS.md: 같은 규칙, 같은 시장). 이름·시작 도시·자금·판단 오차·여유 자금·확장 성향은 모두 초안. 시작 일행은 플레이어와 같다(일반마 5). price_error = 시세를 읽을 때의 오차(정규분포 표준편차), reserve = 남겨 두는 돈, ambition = 남는 돈 중 말·마차에 쓰는 비율",
+    "companies": [
+      {
+        "id": "hartmann",
+        "ko": "하르트만 상단",
+        "start_city": "eisenburg",
+        "starting_cash": 800,
+        "price_error": 0.1,
+        "reserve": 150,
+        "ambition": 0.5
+      }
+    ]
   }
 }

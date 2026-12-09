@@ -49,21 +49,49 @@ public sealed partial class Simulation
     private int _stallDays;
 
     public Simulation(Balance rules, string startCity, ulong seed = 0x9E3779B97F4A7C15UL)
+        : this(rules, startCity, seed, null, null, rules.Player.StartingCash)
+    {
+        // Rival companies share this market and these stables (P2, RIVALS.md: same rules, same market).
+        var i = 0UL;
+        foreach (var rival in rules.Rivals)
+        {
+            i++;
+            var rivalSim = new Simulation(rules, rival.StartCity, seed ^ (0xA24BAED4963EE407UL * i), Market, Stables, rival.StartingCash);
+            _rivals.Add(new RivalCompany(rival, rivalSim, seed ^ (0x9FB21C651E98DF25UL * i)));
+        }
+    }
+
+    private Simulation(Balance rules, string startCity, ulong seed, Market? market, Stables? stables, decimal cash)
     {
         if (!rules.Cities.ContainsKey(startCity)) throw new ArgumentException("Unknown starting city", nameof(startCity));
         Rules = rules;
         _routes = new RoutePlanner(rules);
         _foodClasses = new(rules.FoodRule.Classes, StringComparer.Ordinal);
-        Market = new Market(rules, seed ^ 0xD1B54A32D192ED03UL);
+        _owner = market is null;
+        Market = market ?? new Market(rules, seed ^ 0xD1B54A32D192ED03UL);
         CityId = startCity;
-        Cash = rules.Player.StartingCash;
+        Cash = cash;
         var party = rules.Player.StartParty ?? new StartParty(new[] { "normal" }, 0);
         _horses.AddRange(party.Horses);
         Wagons = party.Wagons;
-        Stables = new Stables(rules.Transport);
+        Stables = stables ?? new Stables(rules.Transport);
         _rng = seed == 0 ? 1 : seed;
+        if (!_owner) AutoResolve = true;
         RememberCity();
     }
+
+    private readonly bool _owner;
+    private readonly List<RivalCompany> _rivals = new();
+    /// <summary>AI companies on the same market (P2).</summary>
+    public IReadOnlyList<RivalCompany> Rivals => _rivals;
+    /// <summary>Every rival is bankrupt: the player has won (RIVALS.md 2).</summary>
+    public bool Victory { get; private set; }
+
+    /// <summary>Route between any two cities for this caravan (mountain roads only without wagons that cannot climb).</summary>
+    public Journey? RouteBetween(string a, string b) => _routes.Find(a, b, AllowMountain);
+
+    /// <summary>Days since the oldest lot of this good was bought.</summary>
+    public int OldestLotAge(string good) => _cargo.Where(l => l.Good == good).Select(l => Day - l.Day).DefaultIfEmpty(0).Max();
 
     public Balance Rules { get; }
     public Market Market { get; }
@@ -334,8 +362,11 @@ public sealed partial class Simulation
     private void DayTick(int nextDay)
     {
         // National events are not written to the company log (user decision 2026-12-04): learn them at the inn or by visiting.
-        Market.AdvanceDay();
-        Stables.AdvanceDay();
+        if (_owner)
+        {
+            Market.AdvanceDay();
+            Stables.AdvanceDay();
+        }
         Day = nextDay;
         if (_stallDays > 0) _stallDays--;
         Cash -= UpkeepPerMonth / Rules.Time.GameDaysPerMonth;
@@ -343,6 +374,23 @@ public sealed partial class Simulation
         ApplyFinance();
         if (ActiveJourney is null) RememberCity();
         else if (!Bankrupt && _stallDays == 0) RollEncounter();
+        if (_owner) TickRivals();
+    }
+
+    /// <summary>Rivals live the same day on the shared market, then decide (P2).</summary>
+    private void TickRivals()
+    {
+        foreach (var rival in _rivals.Where(r => !r.Bankrupt))
+        {
+            rival.Sim.AdvanceTime(1);
+            rival.Act();
+            if (rival.Bankrupt) _events.Add(new SimEvent("rival_bankrupt", rival.Sim.CityId, 0, rival.Sim.Cash) { Detail = rival.Name });
+        }
+        if (!Victory && _rivals.Count > 0 && _rivals.All(r => r.Bankrupt))
+        {
+            Victory = true;
+            _events.Add(new SimEvent("victory", CityId, 0, Cash));
+        }
     }
 
     // ── inn rumours (user decision 2026-12-04) ────────────────────────────

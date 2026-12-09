@@ -225,6 +225,8 @@ public partial class EconomyBridge : Node
             case "fight_won": Note($"{e.Detail}를 물리쳤습니다. 마물 가죽 {e.Units}개를 얻었습니다."); break;
             case "fight_lost": Note($"{e.Detail}에게 졌습니다. 짐 {e.Units}개를 잃고 하루가 늦어집니다."); break;
             case "fled": Note($"{e.Detail}를 피해 돌아갑니다. {e.Amount:F0}일이 늦어지고 짐 {e.Units}개를 잃었습니다."); break;
+            case "rival_bankrupt": Note($"{e.Detail}이 파산했습니다."); break;
+            case "victory": Note("라이벌 상단이 모두 무너졌습니다. 승리!"); break;
             case "bankrupt": Note($"파산했습니다. 현금 마이너스가 {_sim.Rules.Finance.BankruptcyNegativeDays}일 이어졌습니다."); break;
         }
     }
@@ -386,7 +388,7 @@ public partial class EconomyBridge : Node
             ["log"] = string.Join("\n", _notes), ["party"] = PartyText(), ["finance"] = FinanceText(),
             ["finance_alert"] = _sim.Cash < 0 || _sim.Hungry || _sim.Bankrupt, ["offers"] = OffersArray(local),
             ["manual"] = _sim.Manual, ["encounter"] = EncounterDict(), ["buff"] = BuffText(), ["report"] = _report,
-            ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityInfo(_sim.CityId) : "", ["rumor_fee"] = $"{_sim.Rules.Rumors.Fee:F0}", ["stall_days"] = _sim.StallDays };
+            ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityInfo(_sim.CityId) : "", ["rumor_fee"] = $"{_sim.Rules.Rumors.Fee:F0}", ["rivals"] = RivalText(), ["stall_days"] = _sim.StallDays };
     }
 
     private string CityName(string id) => _sim.Rules.Cities.TryGetValue(id, out var c) ? c.Name : id;
@@ -399,6 +401,16 @@ public partial class EconomyBridge : Node
         var info = $"인구 {_sim.Market.Population(id):N0} · 충족률 {_sim.Market.Fulfillment(id):P0} ({needs})";
         var tag = CityTag(id);
         return tag.Length > 0 ? $"{info}  ·  {tag}" : info;
+    }
+
+    /// <summary>Rival companies at a glance (P2): size and where they are; worth is only rough.</summary>
+    private string RivalText()
+    {
+        if (_sim.Rivals.Count == 0) return "";
+        var parts = _sim.Rivals.Select(r => r.Bankrupt ? $"{r.Name}: 파산"
+            : $"{r.Name}: 말 {r.Sim.Animals} · 마차 {r.Sim.Wagons} · 자산 약 {Math.Round(r.Worth / 1000m) * 1000m:N0} · " +
+              (r.Sim.Destination is { } d ? $"{CityName(r.Sim.CityId)} → {CityName(d)}" : CityName(r.Sim.CityId)));
+        return (_sim.Victory ? "승리! 라이벌 상단이 모두 무너졌습니다.  |  " : "라이벌  |  ") + string.Join("   ", parts);
     }
 
     private string CityTag(string id)

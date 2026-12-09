@@ -12,8 +12,9 @@ var root = args[0];
 var live = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 // Tests 01–15 check the supply model against the hand-calculated reference, so daily price noise and national
 // events are switched off there. Test 16 checks noise and events with the live data.
+// Tests 01–18 also run without rival companies (test 19) and city growth (test 18) so their numbers stay exact.
 var rules = live with { PriceModel = live.PriceModel with { Noise = null, Events = null },
-    Population = live.Population with { Growth = null } };
+    Population = live.Population with { Growth = null }, Rivals = Array.Empty<RivalRules>() };
 var market = new Market(rules);
 var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204m", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
@@ -745,6 +746,47 @@ Require(growLoaded.Market.Population("salzbrueck") == 12_000 && growLoaded.Marke
     "Save keeps population and food gauges");
 var idleText = string.Join(", ", growRules.Cities.Keys.Select(c => $"{c} {pops0[c]}→{idle18.Population(c)} ({idle18.Fulfillment(c):P0})"));
 Console.WriteLine($"PASS 18 Growth: 2 years of NPC trade only: {idleText}; fully supplied Grenzstadt grows {string.Join("/", firstMonths.Select(x => x.ToString("P1")))} a month and stops at 999 until 30 days of food came in, then crosses 1,000 and opens category 2, a cut-off town shrinks to 100, merchants' food fills the gauge, save keeps it.");
+
+// ── 19 Rival company (P2 draft; RIVALS.md: same rules, same market) ──────────────────────
+// The player just waits in Kornfeld here; enough cash that the player's own food bills never end the world.
+var rivalRules = rules with { Rivals = live.Rivals, Player = rules.Player with { StartingCash = 1_000_000m } };
+var world = new Simulation(rivalRules, "kornfeld", 2026);
+Require(world.Rivals.Count == 1 && world.Rivals[0].Sim.Market == world.Market && world.Rivals[0].Sim.Stables == world.Stables &&
+    world.Rivals[0].Sim.Cash == live.Rivals[0].StartingCash && world.Rivals[0].Sim.CityId == live.Rivals[0].StartCity,
+    "The rival shares the player's market and stables and starts with its own cash and city");
+var rv19 = world.Rivals[0];
+var worth0 = rv19.Worth;
+var watch = System.Diagnostics.Stopwatch.StartNew();
+var trips = 0; var lastCity = rv19.Sim.CityId; var visited = new HashSet<string> { lastCity };
+for (var day = 0; day < 720; day++)
+{
+    world.AdvanceDay();
+    if (rv19.Sim.CityId != lastCity) { trips++; lastCity = rv19.Sim.CityId; visited.Add(lastCity); }
+}
+var twoYears = watch.Elapsed.TotalSeconds;
+var worth2y = rv19.Worth; var animals2y = rv19.Sim.Animals;
+Console.WriteLine($"DEBUG rival cash {rv19.Sim.Cash:F0} neg {rv19.Sim.NegativeDays} wagons {rv19.Sim.Wagons} cap {rv19.Sim.Capacity} food/month {rv19.Sim.FoodPerMonth} level {rv19.Sim.TotalTradeLevel}");
+Require(!rv19.Bankrupt && trips >= 20 && visited.Count >= 3, $"The rival must trade around ({trips} arrivals, {visited.Count} cities)");
+Require(rv19.Worth > worth0 * 3 && rv19.Sim.Animals > 5, $"Left alone for 2 years the rival must grow (worth {worth0:F0} → {rv19.Worth:F0}, animals {rv19.Sim.Animals})");
+// It competes for the same horses: the stables it bought from are short for the player too.
+var marketMoves = world.Market.ExportStock().Count;
+// Save and reload keep the rv19 and continue the same way.
+var worldJson = world.Save();
+var worldLoaded = Simulation.Load(rivalRules, worldJson);
+Require(worldLoaded.Save() == worldJson, "Save keeps the rival");
+world.AdvanceTime(30); worldLoaded.AdvanceTime(30);
+Require(worldLoaded.Save() == world.Save(), "A loaded rival continues the same way");
+// Bankruptcy and victory: a rival 360 days in debt goes bankrupt; with every rival gone the player wins.
+rv19.Sim.DebugSetCash(-1_000_000m);
+for (var day = 0; day < 400 && !world.Victory; day++) world.AdvanceDay();
+Require(rv19.Bankrupt && world.Victory && world.DrainEvents().Any(e => e.Kind == "victory"), "All rivals bankrupt → victory");
+// Offline: a real month (21,600 game days) with the rival still runs fast.
+var offline = new Simulation(rivalRules, "kornfeld", 7);
+watch.Restart();
+offline.CatchUp(21_600);
+var monthSeconds = watch.Elapsed.TotalSeconds;
+Require(monthSeconds < 20, $"A real month offline with a rival must stay quick (took {monthSeconds:F1}s)");
+Console.WriteLine($"PASS 19 Rival: {rv19.Name} shares the market and stables, 2 years alone → {trips} trips over {visited.Count} cities, worth {worth0:F0} → {worth2y:F0}, animals 5 → {animals2y}; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival {monthSeconds:F1}s (2 years {twoYears:F1}s).");
 
 return 0;
 

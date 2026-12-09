@@ -5,59 +5,85 @@ namespace Muyeok.Core;
 /// <summary>Save data for offline progress. Plain records so System.Text.Json can round-trip them.</summary>
 public sealed record SaveLot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0, bool LossOk = false);
 public sealed record SaveLeg(string A, string B, int Km, double StartOffset);
+/// <summary>A rival company: its caravan state (the market and stables are shared and saved with the player).</summary>
+public sealed record RivalSave(string Id, SaveData State, ulong Rng, RivalMind? Mind = null);
+/// <summary>The rival brain's memory between trips.</summary>
+public sealed record RivalMind(decimal TripStartCash, int TripStartDay, bool LastTripFull, double ProfitPerDay);
 public sealed record SaveData(int Version, string CityId, int Day, double TimeDays, decimal Cash, ulong Rng,
     List<SaveLot> Cargo, List<string> Horses, int Wagons, int FoodPortion, bool Hungry, int HungerDebt,
     int NegativeDays, int PositiveStreak, bool Bankrupt, int StallDays, Encounter? Pending,
     List<SaveLeg>? Legs, double JourneyPos, int LegIndex, double LegEndOffset,
     Dictionary<string, double> SkillXp, Dictionary<string, double> Invest, Dictionary<string, double> FoodGauge,
     Dictionary<string, MarketMemory> Memory, Dictionary<string, double> MarketStock, Dictionary<string, int[]> Stables,
-    Dictionary<string, double>? Fulfillment = null, ulong? MarketRng = null, int RumorDay = -1, string? RumorCity = null, int RumorIndex = 0);
+    Dictionary<string, double>? Fulfillment = null, ulong? MarketRng = null, int RumorDay = -1, string? RumorCity = null, int RumorIndex = 0,
+    List<RivalSave>? Rivals = null, bool Victory = false);
 
 public sealed partial class Simulation
 {
-    public string Save() => JsonSerializer.Serialize(new SaveData(2, CityId, Day, _timeDays, Cash, _rng,
+    public string Save() => JsonSerializer.Serialize(BuildSave(shared: false));
+
+    /// <summary>shared = a rival's caravan only (no market, stables or rivals).</summary>
+    private SaveData BuildSave(bool shared) => new(2, CityId, Day, _timeDays, Cash, _rng,
         _cargo.Select(l => new SaveLot(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk)).ToList(), _horses.ToList(), Wagons,
         _foodPortion, Hungry, HungerDebt, NegativeDays, _positiveStreak, Bankrupt, _stallDays, PendingEncounter,
         ActiveJourney?.Legs.Select(l => new SaveLeg(l.A, l.B, l.Road.Km, l.StartOffset)).ToList(),
         _journeyPos, _legIndex, _legEndOffset, new(SkillXp), new(Invest), new(FoodGauge),
-        new(_memory), Market.ExportStock(), Stables.Export(), Market.ExportFulfillment(), Market.RngState,
-        _rumorDay, _rumorCity, _rumorIndex));
+        new(_memory), shared ? new() : Market.ExportStock(), shared ? new() : Stables.Export(),
+        shared ? null : Market.ExportFulfillment(), shared ? null : Market.RngState,
+        _rumorDay, _rumorCity, _rumorIndex,
+        shared ? null : _rivals.Select(r => new RivalSave(r.Id, r.Sim.BuildSave(shared: true), r.RngState, r.Mind)).ToList(),
+        Victory);
 
     public static Simulation Load(Balance rules, string json)
     {
         var s = JsonSerializer.Deserialize<SaveData>(json) ?? throw new InvalidDataException("Empty save");
         if (s.Version != 2) throw new InvalidDataException($"Unsupported save version {s.Version} (P1c switched roads to km)");
-        var sim = new Simulation(rules, s.CityId)
-        {
-            Day = s.Day, Cash = s.Cash, Wagons = s.Wagons, Hungry = s.Hungry, HungerDebt = s.HungerDebt,
-            NegativeDays = s.NegativeDays, Bankrupt = s.Bankrupt, PendingEncounter = s.Pending
-        };
-        sim._timeDays = s.TimeDays;
-        sim._rng = s.Rng;
-        sim._cargo.AddRange(s.Cargo.Select(l => new Lot(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk)));
-        sim._horses.Clear();
-        sim._horses.AddRange(s.Horses);
-        sim._foodPortion = s.FoodPortion;
-        sim._positiveStreak = s.PositiveStreak;
-        sim._stallDays = s.StallDays;
-        foreach (var (k, v) in s.SkillXp) sim.SkillXp[k] = v;
-        foreach (var (k, v) in s.Invest) sim.Invest[k] = v;
-        foreach (var (k, v) in s.FoodGauge) sim.FoodGauge[k] = v;
-        sim._memory.Clear();
-        foreach (var (k, v) in s.Memory) sim._memory[k] = v;
-        sim.Market.ImportStock(s.MarketStock);
-        sim.Market.ImportFulfillment(s.Fulfillment);
-        if (s.MarketRng is { } mr) sim.Market.RngState = mr;
-        sim._rumorDay = s.RumorDay; sim._rumorCity = s.RumorCity ?? ""; sim._rumorIndex = s.RumorIndex;
-        sim.Stables.Import(s.Stables);
-        if (s.Legs is { Count: > 0 } legs)
-        {
-            sim.ActiveJourney = new TravelPlan(legs.Select(l => new TravelLeg(new Route(l.A, l.B, l.Km), l.StartOffset)).ToArray());
-            sim._journeyPos = s.JourneyPos;
-            sim._legIndex = s.LegIndex;
-            sim._legEndOffset = s.LegEndOffset;
-        }
-        sim.UpdateTravelDaysLeft();
+        var sim = new Simulation(rules, s.CityId);
+        sim.Apply(s, shared: false);
+        foreach (var saved in s.Rivals ?? new List<RivalSave>())
+            if (sim._rivals.FirstOrDefault(r => r.Id == saved.Id) is { } rival)
+            {
+                rival.Sim.Apply(saved.State, shared: true);
+                rival.RngState = saved.Rng;
+                if (saved.Mind is { } mind) rival.Mind = mind;
+            }
         return sim;
+    }
+
+    private void Apply(SaveData s, bool shared)
+    {
+        CityId = s.CityId;
+        Day = s.Day; Cash = s.Cash; Wagons = s.Wagons; Hungry = s.Hungry; HungerDebt = s.HungerDebt;
+        NegativeDays = s.NegativeDays; Bankrupt = s.Bankrupt; PendingEncounter = s.Pending;
+        Victory = s.Victory;
+        _timeDays = s.TimeDays;
+        _rng = s.Rng;
+        _cargo.Clear();
+        _cargo.AddRange(s.Cargo.Select(l => new Lot(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk)));
+        _horses.Clear();
+        _horses.AddRange(s.Horses);
+        _foodPortion = s.FoodPortion;
+        _positiveStreak = s.PositiveStreak;
+        _stallDays = s.StallDays;
+        foreach (var (k, v) in s.SkillXp) SkillXp[k] = v;
+        foreach (var (k, v) in s.Invest) Invest[k] = v;
+        foreach (var (k, v) in s.FoodGauge) FoodGauge[k] = v;
+        _memory.Clear();
+        foreach (var (k, v) in s.Memory) _memory[k] = v;
+        if (!shared)
+        {
+            Market.ImportStock(s.MarketStock);
+            Market.ImportFulfillment(s.Fulfillment);
+            if (s.MarketRng is { } mr) Market.RngState = mr;
+            Stables.Import(s.Stables);
+        }
+        _rumorDay = s.RumorDay; _rumorCity = s.RumorCity ?? ""; _rumorIndex = s.RumorIndex;
+        ActiveJourney = s.Legs is { Count: > 0 } legs
+            ? new TravelPlan(legs.Select(l => new TravelLeg(new Route(l.A, l.B, l.Km), l.StartOffset)).ToArray())
+            : null;
+        _journeyPos = s.JourneyPos;
+        _legIndex = s.LegIndex;
+        _legEndOffset = s.LegEndOffset;
+        UpdateTravelDaysLeft();
     }
 }
