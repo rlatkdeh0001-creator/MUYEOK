@@ -620,7 +620,7 @@ var disputed = new Simulation(evRules, "tamast");
 var tariffNormal = disputed.Quote("spice", true, 1).Total;
 disputed.Market.StartEvent("south_desert", "trade_dispute", 90);
 Require(disputed.Quote("spice", true, 1).Total > tariffNormal * 1.2m, "A trade dispute doubles customs");
-// Food loss: normally blocked; allowed when bought in the capital or during a famine (user decision 2026-12-04).
+// Food loss: blocked only in ordinary times; allowed when bought in the capital or around any event (user decision 2026-12-04).
 // The party does not eat here, so the lots stay whole (this checks the loss rule, not supply).
 var noEating = famineOnly with { Supply = famineOnly.Supply with { PerPersonMonth = 0, PerHorseMonth = 0 } };
 var capitalGrain = new Simulation(noEating, "tiel");
@@ -638,6 +638,22 @@ famineGrain.BeginTravel("salzbrueck"); famineGrain.AdvanceTime(5);
 for (var day = 0; day < 80; day++) famineGrain.AdvanceDay();
 var famineSale = famineGrain.Trade("grain", false, 20);
 Require(famineSale.Units == 20 && famineSale.Average < famineBuy.Average, "Grain bought during a famine may be sold at a loss after it");
+// Bought in ordinary times, then a bumper harvest: while it lasts the grain may be sold at a loss too.
+var bumperRules = Only("bumper_harvest") with { Supply = famineOnly.Supply with { PerPersonMonth = 0, PerHorseMonth = 0 } };
+var bumperGrain = new Simulation(bumperRules, "kornfeld");
+for (var day = 0; day < 10; day++) bumperGrain.AdvanceDay();
+var bumperBuy = bumperGrain.Trade("grain", true, 20);
+bumperGrain.Market.StartEvent("tiel_empire", "bumper_harvest", 90);
+bumperGrain.BeginTravel("salzbrueck"); bumperGrain.AdvanceTime(5);
+for (var day = 0; day < 40; day++) bumperGrain.AdvanceDay();
+bumperGrain.Market.AddStock("salzbrueck", "grain", 50_000);   // the same glut as the ordinary case below
+var bumperSale = bumperGrain.Quote("grain", false, 20);
+Require(bumperSale.Allowed && bumperSale.Average < bumperBuy.Average, $"During a bumper harvest food may be sold at a loss ({bumperBuy.Average:F2} → {bumperSale.Average:F2})");
+var ordinary = new Simulation(Only("bumper_harvest") with { Supply = bumperRules.Supply }, "kornfeld");
+ordinary.Trade("grain", true, 20);
+ordinary.BeginTravel("salzbrueck"); ordinary.AdvanceTime(5);
+ordinary.Market.AddStock("salzbrueck", "grain", 50_000);   // a glut, but no event: ordinary times
+Require(ordinary.Quote("grain", false, 20).Failure == TradeFailure.Loss, "In ordinary times food is still never sold at a loss");
 // Inn: one drink, one rumour; prices one road away by class; events of this country only (border17 and capital exceptions).
 var inn17 = new Simulation(evRules with { Rumors = live.Rumors }, "kornfeld", 5);
 inn17.Market.StartEvent("tiel_empire", "harvest_failure", 90);
@@ -676,7 +692,7 @@ var load17 = Simulation.Load(evRules, json17);
 Require(load17.Save() == json17, "Save keeps events and recovery");
 save17.AdvanceTime(20); load17.AdvanceTime(20);
 Require(load17.Save() == save17.Save(), "Loaded events continue the same way");
-Console.WriteLine($"PASS 17 Events: famine climbs over ~15 days (×{day15:F2} on day 15, ×{day40:F2} on day 40, Eisenburg ×{eisenFamine:F2}), 30 days of food → ×{afterPour:F2}, recovery {recoveries.Min()}–{recoveries.Max()} days (avg {recoveries.Average():F0}), {years17} harvest years: famine {famines}, bumper {bumpers}, after famine bumper {bumperAfterFamine}/{afterFamine}, after war famine {warFamine}/{warYearsN}, all {evData.Events.Count} events seen, migration/winter/dispute reach encounters/speed/customs, capital and famine grain sell at a loss, inn one rumour per drink within one road and own country (border and capital exceptions), save round-trip.");
+Console.WriteLine($"PASS 17 Events: famine climbs over ~15 days (×{day15:F2} on day 15, ×{day40:F2} on day 40, Eisenburg ×{eisenFamine:F2}), 30 days of food → ×{afterPour:F2}, recovery {recoveries.Min()}–{recoveries.Max()} days (avg {recoveries.Average():F0}), {years17} harvest years: famine {famines}, bumper {bumpers}, after famine bumper {bumperAfterFamine}/{afterFamine}, after war famine {warFamine}/{warYearsN}, all {evData.Events.Count} events seen, migration/winter/dispute reach encounters/speed/customs, food sells at a loss only around events or from the capital (famine, bumper) and never in ordinary times, inn one rumour per drink within one road and own country (border and capital exceptions), save round-trip.");
 
 return 0;
 

@@ -30,7 +30,8 @@ public sealed record Offer(string Kind, string Id, string Label, decimal Price, 
 
 public sealed partial class Simulation
 {
-    /// <summary>LossOk: food that may be sold at a loss — bought in the capital or during a famine (user decision 2026-12-04).</summary>
+    /// <summary>LossOk: food that may be sold at a loss — bought in the capital or while an event was on in that country
+    /// (user decision 2026-12-04: the no-loss rule holds only in ordinary times).</summary>
     private sealed record Lot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0, bool LossOk = false);
     private readonly List<Lot> _cargo = new();
     private double _timeDays;
@@ -178,6 +179,8 @@ public sealed partial class Simulation
     public decimal MonthlyInterestRate => Math.Min(Rules.Finance.InterestMonthlyBase
         + Rules.Finance.InterestStep * (NegativeDays / Rules.Time.GameDaysPerMonth), Rules.Finance.InterestMax);
     private bool AllowMountain => Wagons == 0 || WagonRule.Mountain > 0;
+    private bool EventIn(string realm) => Market.ActiveEvents.Keys.Any(k => k.Realm == realm);
+
     private bool IsFood(string good) => _foodClasses.Contains(Rules.Goods[good].Class);
 
     public IReadOnlyList<SimEvent> DrainEvents()
@@ -727,18 +730,19 @@ public sealed partial class Simulation
                 if (nextStock < 0) { failure = TradeFailure.NoStock; break; }
                 if (CargoCount + fills.Count >= Capacity) { failure = TradeFailure.NoSpace; break; }
                 var city = Rules.Cities[CityId];
-                lot = new Lot(good, CityId, Day, price, price - raw,
-                    city.Capital || Market.ActiveEvents.ContainsKey((city.Realm, "harvest_failure")));
+                lot = new Lot(good, CityId, Day, price, price - raw, city.Capital || EventIn(city.Realm));
             }
             else
             {
                 if (remainingLots!.Count == 0) { failure = TradeFailure.NoCargo; break; }
                 // Lots are appended in purchase order. Skip expired or loss-making lots.
                 // Loss is judged before taxes: customs on either side do not count (user decision 2026-12-04).
-                // Food is normally never sold at a loss, except: resale where it was bought, bought in the capital,
-                // bought during a famine (user decision 2026-12-04).
+                // Food is never sold at a loss in ordinary times (user decision 2026-12-04). Exceptions: resale where it
+                // was bought, bought in the capital, and any national event — one on now where it is sold or where it
+                // was bought, or one that was on when it was bought.
+                var eventNow = EventIn(Rules.Cities[CityId].Realm);
                 var index = remainingLots.FindIndex(l => Remaining(l) != 0 &&
-                    (!food || l.Origin == CityId || l.LossOk || raw >= l.Cost - l.Tax));
+                    (!food || l.Origin == CityId || l.LossOk || eventNow || EventIn(Rules.Cities[l.Origin].Realm) || raw >= l.Cost - l.Tax));
                 if (index < 0)
                 {
                     failure = remainingLots.Any(l => Remaining(l) != 0) ? TradeFailure.Loss : TradeFailure.Expired;
