@@ -33,11 +33,11 @@ public sealed class Market
             // Market size follows population (user decision 2026-12-04): per-capita weights × market population.
             // Production, consumption and target scale together, so stable prices do not depend on size.
             var scale = pop.Scale(city.Pop);
+            var demand = pop.DemandWeights(city);
             foreach (var (goodId, good) in balance.Goods)
             {
                 var prod = city.Prod.GetValueOrDefault(goodId) * scale;
-                var weight = city.Cons.TryGetValue(goodId, out var w) ? w : pop.BaseDemand.GetValueOrDefault(goodId);
-                var cons = weight * scale;
+                var cons = demand.GetValueOrDefault(goodId) * scale;
                 if (prod != 0 || cons != 0)
                     _listings.Add((cityId, goodId), new Listing(cityId, prod, cons, _rules.TargetDays * Math.Max(prod, cons),
                         good.Base, _rules.ForClass(good.Class)));
@@ -58,6 +58,10 @@ public sealed class Market
     /// <summary>True when the city does not request the good but will still buy it from traders, cheaper.</summary>
     public bool IsSellOnly(string city, string good) => _side.ContainsKey((city, good));
     public double Stock(string city, string good) => Find(city, good).Stock;
+    /// <summary>A city only sells what it produces; goods brought in are used up by the city (user decision 2026-12-04).</summary>
+    public bool CanBuy(string city, string good) => _listings.TryGetValue((city, good), out var l) && l.Prod > 0;
+    public IEnumerable<string> Requested(string city) =>
+        _listings.Where(p => p.Key.City == city && p.Value.Cons > 0).Select(p => p.Key.Good);
     public double DailyProduction(string city, string good) => _listings.TryGetValue((city, good), out var l) ? l.Prod : 0;
     public double DailyConsumption(string city, string good) => Find(city, good).Cons;
 

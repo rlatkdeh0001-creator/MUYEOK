@@ -1,6 +1,6 @@
 namespace Muyeok.Core;
 
-public enum TradeFailure { None, InTransit, NoListing, NoStock, NoSpace, NoCash, NoCargo, Expired, Loss, Bankrupt }
+public enum TradeFailure { None, InTransit, NoListing, NotSold, NoStock, NoSpace, NoCash, NoCargo, Expired, Loss, Bankrupt }
 public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, SoldOut, HerdLimit, Bankrupt }
 
 public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure Failure)
@@ -456,9 +456,9 @@ public sealed partial class Simulation
     {
         var good = Rules.Supply.ForcedFoodGood;
         if (HungerDebt == 0) return;
-        if (!Market.HasListing(city, good))
+        if (!Market.CanBuy(city, good))
         {
-            // No grain market: eat at the inn for base grain price × inn multiplier (user decision 2026-12-04).
+            // The city does not sell grain (it only consumes what comes in): eat at the inn for base grain price × inn multiplier (user decision 2026-12-04).
             var units = HungerDebt;
             var cost = (decimal)Rules.Goods[good].Base * Rules.Supply.InnMultiplier * units;
             Cash -= cost;
@@ -621,6 +621,7 @@ public sealed partial class Simulation
         if (Destination is not null) return new(0, 0, TradeFailure.InTransit);
         // Cities buy goods they do not request too, only cheaper; those cannot be bought there (user decision 2026-12-04).
         if (!Market.HasListing(CityId, good) && (buy || !Market.IsSellOnly(CityId, good))) return new(0, 0, TradeFailure.NoListing);
+        if (buy && !Market.CanBuy(CityId, good)) return new(0, 0, TradeFailure.NotSold);
 
         var stock = Market.Stock(CityId, good);
         var remainingLots = buy ? null : _cargo.Where(lot => lot.Good == good).ToList();

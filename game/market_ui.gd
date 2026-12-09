@@ -127,7 +127,13 @@ func _build() -> void:
 	_grid.columns = 7
 	_grid.add_theme_constant_override("h_separation", 9)
 	_grid.add_theme_constant_override("v_separation", 4)
-	board.add_child(_grid)
+	# P1d: big cities list many goods, so the board scrolls.
+	var goods_scroll := ScrollContainer.new()
+	goods_scroll.custom_minimum_size.y = 200
+	goods_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	goods_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board.add_child(goods_scroll)
+	goods_scroll.add_child(_grid)
 	var widths := [126, 94, 51, 146, 46, 91, 98]
 	var headers := ["품목", "분류", "재고", "시세", "보유", "평균 매입가", "유통기한"]
 	for i in headers.size():

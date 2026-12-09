@@ -82,6 +82,56 @@
       "category": 4,
       "class": "향신료",
       "base": 60
+    },
+    "wood": {
+      "ko": "목재",
+      "de": "Holz",
+      "category": 1,
+      "class": "잡화",
+      "base": 8
+    },
+    "sausage": {
+      "ko": "소시지",
+      "de": "Wurst",
+      "category": 1,
+      "class": "식료품",
+      "base": 16,
+      "shelf_life_days": 90
+    },
+    "herbs": {
+      "ko": "약초",
+      "de": "Kräuter",
+      "category": 1,
+      "class": "의약품",
+      "base": 25
+    },
+    "monster_drug": {
+      "ko": "마물 약재",
+      "de": "Ungeheuerarznei",
+      "category": 1,
+      "class": "의약품",
+      "base": 70
+    },
+    "sword": {
+      "ko": "장검",
+      "de": "Langschwert",
+      "category": 3,
+      "class": "무기류",
+      "base": 80
+    },
+    "craft": {
+      "ko": "시계·목각 공예",
+      "de": "Uhrwerk",
+      "category": 3,
+      "class": "공예품",
+      "base": 90
+    },
+    "incense": {
+      "ko": "향료",
+      "de": "Weihrauch",
+      "category": 4,
+      "class": "향료",
+      "base": 100
     }
   },
   "cities": {
@@ -89,16 +139,11 @@
       "ko": "티엘",
       "de": "Tiel",
       "prod": {
-        "cloth": 4.4
+        "cloth": 4.4,
+        "grain": 2,
+        "craft": 1
       },
-      "cons": {
-        "grain": 4,
-        "salt": 2,
-        "beer": 2,
-        "cloth": 1,
-        "monster": 0.5,
-        "spice": 0.25
-      },
+      "cons": {},
       "pop": 100000
     },
     "kornfeld": {
@@ -106,7 +151,8 @@
       "de": "Kornfeld",
       "prod": {
         "grain": 22,
-        "beer": 12
+        "beer": 12,
+        "sausage": 6
       },
       "cons": {
         "grain": 3,
@@ -120,7 +166,9 @@
       "ko": "아이젠부르크",
       "de": "Eisenburg",
       "prod": {
-        "iron": 12
+        "iron": 12,
+        "wood": 10,
+        "sword": 2
       },
       "cons": {
         "grain": 5,
@@ -134,7 +182,8 @@
       "ko": "잘츠브뤼크",
       "de": "Salzbrück",
       "prod": {
-        "salt": 12
+        "salt": 12,
+        "herbs": 4
       },
       "cons": {
         "grain": 4,
@@ -147,7 +196,8 @@
       "ko": "그렌츠슈타트",
       "de": "Grenzstadt",
       "prod": {
-        "monster": 3
+        "monster": 3,
+        "monster_drug": 2
       },
       "cons": {
         "beer": 3,
@@ -159,7 +209,8 @@
       "ko": "타마스트",
       "de": "Tamast",
       "prod": {
-        "spice": 4
+        "spice": 4,
+        "incense": 2
       },
       "cons": {
         "grain": 5,
@@ -181,7 +232,7 @@
     "note": "초안. 가치 = 기준 가치 × 신선도 계수. 유통기한이 지나면 팔 수 없거나 헐값이 된다 (docs/design/ECONOMY.md 3.2)",
     "curve": "미정"
   },
-  "cities_note": "도시마다 거래 품목을 다르게 한다 (사용자 피드백 2026-12-04: 모든 도시에 다 있는 건 별로다). prod나 cons에 있는 품목만 그 도시 시장에 나온다",
+  "cities_note": "티엘 곡물 생산 2는 수도 주변 농촌 몫이다(초안, 대륙 곡물 부족 완화)",
   "supply": {
     "_comment": "사용자 확정 2026-12-04: 사람 월 1, 말 월 2. 이동 중이 아니어도 먹는다. 식료품이 떨어지면 이동속도 -50%. 다음 마을에서 부족분을 해결한다: 곡물 시장이 있으면 시세와 상관없이 곡물을 강제로 사고, 없으면 여관에서 곡물 기준가의 3배를 낸다",
     "per_person_month": 1,
@@ -484,12 +535,9 @@
     }
   },
   "population": {
-    "_comment": "사용자 확정 2026-12-04 (Fable 설계안 기반). 도시 시장 크기 = 시장 인구 E × per_capita. E = min(인구, sqrt_coef × √인구): 1만 명까지는 인구 그대로, 그 위는 제곱근으로 완만하게. prod/cons 숫자는 '인구 1인당 가중치'다(하루 = E × 0.05 × 가중치). 모든 도시는 곡물을 기본으로 요구한다(base_demand, 곡물이 나지 않아도). 요구하지 않는 품목도 팔 수 있지만 더 싸게 팔린다(unrequested). 충족률 70% 이상이면 성장, 40% 미만이면 쇠퇴(성장 로직은 P2). 단계: 100 / 1,000 / 1만 / 10만 / 50만(수도급)",
+    "_comment": "사용자 확정 2026-12-04 (Fable 설계안 기반). 도시 시장 크기 = 시장 인구 E × per_capita. E = min(인구, sqrt_coef × √인구). prod/cons 숫자는 1인당 가중치(하루 = E × 0.05 × 가중치). 요구 품목은 인구 단계마다 누적으로 더해진다(demand_tiers, 레일웨이 엠파이어식, 초안). 도시별 cons는 단계 요구에 더해지는 그 도시만의 수요이고, 같은 품목이면 큰 값을 쓴다. 모든 도시는 곡물을 기본으로 요구한다. 도시는 자기가 생산하지 않는 품목을 팔지 않는다: 들어온 물건은 바로 도시 수요로 쓰인다(사용자 확정 2026-12-04). 요구하지 않는 품목도 팔 수 있지만 더 싸다(unrequested). 충족률 70% 이상이면 성장, 40% 미만이면 쇠퇴(성장 로직은 P2). 단계: 100 / 1,000 / 1만 / 10만 / 50만(수도급)",
     "sqrt_coef": 100,
     "per_capita": 0.05,
-    "base_demand": {
-      "grain": 4
-    },
     "grow_at": 0.7,
     "shrink_below": 0.4,
     "fulfillment_ema_days": 30,
@@ -504,6 +552,47 @@
       "_comment": "요구하지 않는 품목: 팔기만 가능(사기 불가). 가격 = 공식 가격 × price_mult. 시장 깊이는 요구 가중치 latent_weight 정도 (초안)",
       "price_mult": 0.7,
       "latent_weight": 0.5
-    }
+    },
+    "demand_tiers": [
+      {
+        "pop": 0,
+        "demand": {
+          "grain": 4,
+          "salt": 2,
+          "wood": 2
+        }
+      },
+      {
+        "pop": 1000,
+        "demand": {
+          "sausage": 4,
+          "beer": 2
+        }
+      },
+      {
+        "pop": 10000,
+        "demand": {
+          "cloth": 1,
+          "iron": 1,
+          "herbs": 1
+        }
+      },
+      {
+        "pop": 100000,
+        "demand": {
+          "craft": 0.5,
+          "sword": 0.5,
+          "monster_drug": 0.5,
+          "monster": 0.5,
+          "spice": 0.25
+        }
+      },
+      {
+        "pop": 500000,
+        "demand": {
+          "incense": 0.25
+        }
+      }
+    ]
   }
 }

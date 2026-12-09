@@ -30,9 +30,20 @@ public sealed record HorseStock(int Stock, int RestockDays);
 public sealed record TransportRules(Dictionary<string, Breed> Breeds, Wagon Wagon,
     Dictionary<string, Dictionary<string, HorseStock>> HorseStock);
 public sealed record Unrequested(double PriceMult, double LatentWeight);
-public sealed record PopulationRules(double SqrtCoef, double PerCapita, Dictionary<string, double> BaseDemand,
+public sealed record DemandTier(int Pop, Dictionary<string, double> Demand);
+public sealed record PopulationRules(double SqrtCoef, double PerCapita, DemandTier[] DemandTiers,
     double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested)
 {
+    /// <summary>Requested goods: tier demands add up as the population grows; the city's own extras take the larger weight.</summary>
+    public Dictionary<string, double> DemandWeights(City city)
+    {
+        var weights = new Dictionary<string, double>();
+        foreach (var tier in DemandTiers.Where(t => city.Pop >= t.Pop))
+            foreach (var (good, w) in tier.Demand) weights[good] = Math.Max(weights.GetValueOrDefault(good), w);
+        foreach (var (good, w) in city.Cons) weights[good] = Math.Max(weights.GetValueOrDefault(good), w);
+        return weights;
+    }
+
     /// <summary>Market population: linear up to 10,000, then 100 × √P (user decision 2026-12-04).</summary>
     public double MarketPop(int pop) => Math.Min(pop, SqrtCoef * Math.Sqrt(pop));
     public double Scale(int pop) => MarketPop(pop) * PerCapita;

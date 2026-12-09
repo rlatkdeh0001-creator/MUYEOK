@@ -35,8 +35,12 @@ def scale_of(c):
 
 
 def cons_of(c, g):
-    # 모든 도시는 곡물을 기본으로 요구한다 (base_demand)
-    return c["cons"].get(g, POP["base_demand"].get(g, 0))
+    # 요구 품목: 인구 단계별 요구(누적) + 도시 고유 수요, 같은 품목이면 큰 값
+    w = c["cons"].get(g, 0)
+    for tier in POP["demand_tiers"]:
+        if c["pop"] >= tier["pop"]:
+            w = max(w, tier["demand"].get(g, 0))
+    return w
 
 
 def price(base, target, stock, e=None):

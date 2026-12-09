@@ -261,6 +261,7 @@ public partial class EconomyBridge : Node
             {
                 TradeFailure.InTransit => "이동 중에는 거래할 수 없습니다.",
                 TradeFailure.NoListing => "이 도시에서 거래하지 않는 품목입니다.",
+                TradeFailure.NotSold => "이 도시는 이 품목을 만들지 않아 팔지 않습니다. 들어오는 즉시 도시에서 씁니다.",
                 TradeFailure.NoStock => "시장 재고가 부족합니다.",
                 TradeFailure.NoSpace => "적재 공간이 부족합니다.",
                 TradeFailure.NoCash => "소지금이 부족합니다.",
