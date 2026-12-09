@@ -26,7 +26,7 @@ public sealed record Breed([property: JsonPropertyName("ko")] string Name, int P
     decimal? UpgradePrice, decimal UpkeepMonth, string? Next, double? DesertSpeedPerHead = null, int? DesertSpeedCapHeads = null);
 public sealed record Vehicle([property: JsonPropertyName("ko")] string Name, int Horses, int Cargo, double Speed,
     double Mountain, decimal Price, decimal UpkeepMonth, int Drivers);
-public sealed record TransportRules(Dictionary<string, Breed> Breeds, Dictionary<string, Vehicle> Vehicles, decimal VehicleResale, int MaxHorses);
+public sealed record TransportRules(Dictionary<string, Breed> Breeds, Dictionary<string, Vehicle> Vehicles, decimal VehicleResale);
 public sealed record MarketScale(double Global, double[] CitySizeMult)
 {
     public double For(int size) => Global * CitySizeMult[Math.Clamp(size, 0, CitySizeMult.Length - 1)];

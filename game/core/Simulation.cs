@@ -342,7 +342,6 @@ public sealed class Simulation
             if (id == VehicleId) return PurchaseFailure.Owned;
             if (_horses.Count < Rules.Transport.Vehicles[id].Horses) return PurchaseFailure.NoHorses;
         }
-        if (kind == "horse" && _horses.Count >= Rules.Transport.MaxHorses) return PurchaseFailure.HorseLimit;
         if (kind == "upgrade" && UpgradeCandidate() is null) return PurchaseFailure.NothingToUpgrade;
         if (Cash - price < 0) return PurchaseFailure.NoCash;
         return PurchaseFailure.None;

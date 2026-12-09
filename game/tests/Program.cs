@@ -235,8 +235,6 @@ Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Cap
 Require(new Simulation(rich, "kornfeld").Offers().All(o => o.Kind != "upgrade"), "Kornfeld has no breeding");
 Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Horses.Count == 4 && stable.Capacity == 210,
     "Fourth horse must be allowed");
-Require(stable.Purchase("horse", "normal") == PurchaseFailure.HorseLimit && stable.Horses.Count == 4,
-    "A fifth horse must be refused (max 4)");
 var fantasy = new Simulation(rich, "grenzstadt");
 Require(fantasy.Offers().All(o => o.Id != "fantasy") && fantasy.Purchase("horse", "fantasy") != PurchaseFailure.None &&
     rich.Cities.Keys.All(c => new Simulation(rich, c).Offers().All(o => o.Id != "fantasy")), "Fantasy horses cannot be bought anywhere");
@@ -245,7 +243,7 @@ var wagon = new Simulation(mountainRules, "eisenburg");
 var pack = new Simulation(rich, "eisenburg");
 Require(pack.FindRoute("grenzstadt")!.TotalDays == 6 && wagon.FindRoute("grenzstadt")!.TotalDays == 13 &&
     !wagon.Connections().Any(c => c.City == "grenzstadt"), "Wagons must avoid the mountain road");
-Console.WriteLine("PASS 10 Transport: horse 20→40, bred 30, purebred 40, wagon 140, +normal horse → draft swaps so purebred packs 40 (180), 4th horse 210 (two normals pull), 5th refused, fantasy horse not for sale, wagon detours the mountain road (6→13 days).");
+Console.WriteLine("PASS 10 Transport: horse 20→40, bred 30, purebred 40, wagon 140, +normal horse → draft swaps so purebred packs 40 (180), 4th horse 210 (two normals pull), fantasy horse not for sale, wagon detours the mountain road (6→13 days).");
 
 // ── 11 merit: only carried goods count, by distance ───────────────────────────────────
 var merit = new Simulation(routeRules, "kornfeld");
