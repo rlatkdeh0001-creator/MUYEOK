@@ -942,7 +942,7 @@
     "capital_world_chance": 0.5
   },
   "rivals": {
-    "_comment": "P2 라이벌 상단(RIVALS.md: 같은 규칙, 같은 시장). 이름·시작 도시·자금·판단 오차·여유 자금·확장 성향은 모두 초안. 시작 일행은 플레이어와 같다(일반마 5). price_error = 시세를 읽을 때의 오차(정규분포 표준편차), reserve = 남겨 두는 돈, ambition = 남는 돈 중 말·마차에 쓰는 비율. 2026-12-10 조정(초안): grow_every_days = 확장 간격(일), max_horses_per_grow = 한 번에 사는 말 수(마차는 1대), payout = 이익 난 여정마다 상단주가 가져가는 몫(게임에서 사라짐), max_animals = 라이벌 말 상한. 목표: 2년 방치 시 말 30~60, 자산 1만~3만(RIVALS.md 6장)",
+    "_comment": "P2 라이벌 상단(RIVALS.md: 같은 규칙, 같은 시장). 이름·시작 도시·자금·판단 오차·여유 자금·확장 성향은 모두 초안. 시작 일행은 플레이어와 같다(일반마 5). price_error = 시세를 읽을 때의 오차(정규분포 표준편차), reserve = 남겨 두는 돈, ambition = 남는 돈 중 말·마차에 쓰는 비율. 2026-12-10 조정(초안): grow_every_days = 확장 간격(일), max_horses_per_grow = 한 번에 사는 말 수(마차는 1대), payout = 이익 난 여정마다 상단주가 가져가는 몫(게임에서 사라짐), max_animals = 라이벌 말 상한. 목표: 2년 방치 시 말 30~60, 자산 1만~3만(RIVALS.md 4장)",
     "companies": [
       {
         "id": "hartmann",
