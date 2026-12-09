@@ -74,8 +74,8 @@ public partial class EconomyBridge : Node
         PurchaseFailure.InTransit => "이동 중에는 살 수 없습니다.",
         PurchaseFailure.NegativeCash => "마이너스(대출) 상태에서는 교역만 할 수 있습니다.",
         PurchaseFailure.NoCash => "사고 나면 소지금이 마이너스가 됩니다.",
-        PurchaseFailure.NoHorses => "끌 말이 부족합니다.",
-        PurchaseFailure.Owned => "이미 가지고 있습니다.",
+        PurchaseFailure.NoHorses => $"마차 1대당 말 {_sim.Rules.Transport.Wagon.HorsesPerWagon}마리가 필요합니다.",
+        PurchaseFailure.SoldOut => "재고가 없습니다. 다른 상단이 사 갔거나 아직 들어오지 않았습니다.",
         PurchaseFailure.Bankrupt => "파산했습니다.",
         _ => ""
     };
@@ -172,7 +172,7 @@ public partial class EconomyBridge : Node
         var t = _sim.Rules.Transport;
         var horses = string.Join(", ", _sim.Horses.GroupBy(h => h).Select(g => $"{t.Breeds[g.Key].Name} {g.Count()}"));
         var hunger = _sim.Hungry ? $"  ·  굶주림(이동 -50%, 부족 {_sim.HungerDebt})" : "";
-        return $"일행: 사람 {_sim.People} · 말 {_sim.Horses.Count}({horses}) · {_sim.CurrentVehicle.Name}  |  " +
+        return $"일행: 사람 {_sim.People} · 말 {_sim.Horses.Count}({horses}) · 마차 {_sim.Wagons}대  |  " +
                $"식량 {_sim.FoodCarried}개 (월 {_sim.FoodPerMonth}개 소비){hunger}";
     }
 

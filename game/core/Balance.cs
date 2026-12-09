@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Muyeok.Core;
 
 public sealed record TimeRules(int GameDaysPerMonth, int RealSecondsPerGameDayAuto);
-public sealed record StartParty(string[] Horses, string Vehicle);
+public sealed record StartParty(string[] Horses, int Wagons);
 // CargoCapacity is an optional override for tests; normally capacity is derived from the party.
 public sealed record PlayerRules(decimal StartingCash, int? CargoCapacity = null, StartParty? StartParty = null);
 public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRatio, int TargetDays,
@@ -23,10 +23,12 @@ public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double S
 public sealed record FinanceRules(decimal InterestMonthlyBase, decimal InterestStep, decimal InterestMax,
     int BankruptcyNegativeDays, int ResetPositiveDays);
 public sealed record Breed([property: JsonPropertyName("ko")] string Name, int Pack, decimal? Price,
-    decimal? UpgradePrice, decimal UpkeepMonth, string? Next, double? DesertSpeedPerHead = null, int? DesertSpeedCapHeads = null);
-public sealed record Vehicle([property: JsonPropertyName("ko")] string Name, int Horses, int Cargo, double Speed,
-    double Mountain, decimal Price, decimal UpkeepMonth, int Drivers);
-public sealed record TransportRules(Dictionary<string, Breed> Breeds, Dictionary<string, Vehicle> Vehicles, decimal VehicleResale);
+    decimal UpkeepMonth, double? DesertSpeedPerHead = null, int? DesertSpeedCapHeads = null);
+public sealed record Wagon([property: JsonPropertyName("ko")] string Name, int HorsesPerWagon, int Cargo, double Speed,
+    double Mountain, decimal Price, decimal UpkeepMonth);
+public sealed record HorseStock(int Stock, int RestockDays);
+public sealed record TransportRules(Dictionary<string, Breed> Breeds, Wagon Wagon,
+    Dictionary<string, Dictionary<string, HorseStock>> HorseStock);
 public sealed record MarketScale(double Global, double[] CitySizeMult)
 {
     public double For(int size) => Global * CitySizeMult[Math.Clamp(size, 0, CitySizeMult.Length - 1)];
@@ -57,7 +59,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
                 .Select(r => new Route(r[0].GetString()!, r[1].GetString()!, r[2].GetInt32())).ToArray(),
             root.GetProperty("supply").Deserialize<SupplyRules>(options)!,
             root.GetProperty("finance").Deserialize<FinanceRules>(options)!,
-            root.GetProperty("transport").Deserialize<TransportRules>(options)!,
+            LoadTransport(root.GetProperty("transport"), options),
             root.GetProperty("facilities").EnumerateObject()
                 .Where(p => p.Value.ValueKind == JsonValueKind.Array)
                 .ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(x => x.GetString()!).ToArray()),
@@ -67,6 +69,12 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("merit").Deserialize<MeritRules>(options)!);
         return balance;
     }
+
+    private static TransportRules LoadTransport(JsonElement t, JsonSerializerOptions options) => new(
+        t.GetProperty("breeds").Deserialize<Dictionary<string, Breed>>(options)!,
+        t.GetProperty("wagon").Deserialize<Wagon>(options)!,
+        t.GetProperty("horse_stock").EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
+            .ToDictionary(p => p.Name, p => p.Value.Deserialize<Dictionary<string, HorseStock>>(options)!));
 
     public bool IsMountain(string a, string b) =>
         MountainRoutes.Any(r => (r[0] == a && r[1] == b) || (r[0] == b && r[1] == a));

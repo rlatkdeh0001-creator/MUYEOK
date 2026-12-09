@@ -219,31 +219,33 @@ Require(!border.Hungry && border.HungerDebt == 0 && inn.Count == 1 && inn[0].Uni
     border.Cash == borderCash - 30m - border.UpkeepPerMonth / 30m, "No grain market: inn meal must cost grain base 10 × 3");
 Console.WriteLine("PASS 09 Supply: carried food eaten first, forced grain at any price, hungry 4-day road takes 7 days, no grain market → inn meal at 3× grain base (30).");
 
-// ── 10 transport: horses, breeds, vehicles, mountain road ─────────────────────────────
+// ── 10 transport: buy breeds by tier, one wagon per 4 horses, shared finite stock ─────
 var rich = rules with { Player = rules.Player with { StartingCash = 200_000m } };
 var stable = new Simulation(rich, "tiel");
 Require(stable.Capacity == 20, "Start capacity must be 20");
 Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 40 &&
-    stable.FoodPerMonth == 5 && stable.UpkeepPerMonth == 20, "Second horse must give 40 capacity");
-Require(stable.Purchase("upgrade", "bred") == PurchaseFailure.None && stable.Capacity == 50, "Bred horse carries 30");
-Require(stable.Purchase("upgrade", "bred") == PurchaseFailure.None && stable.Capacity == 60, "Both bred");
-Require(stable.Purchase("upgrade", "purebred") == PurchaseFailure.None && stable.Capacity == 70, "Purebred carries 40");
-Require(stable.Purchase("vehicle", "wagon") == PurchaseFailure.None && stable.Capacity == 140 && stable.CurrentVehicle.Speed == 0.8,
-    "Wagon (both horses pulling) must carry 140");
-Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 180,
-    "Draft uses the lowest-load horses (normal 20, bred 30); the purebred (40) becomes a pack horse: 140 + 40");
-Require(new Simulation(rich, "kornfeld").Offers().All(o => o.Kind != "upgrade"), "Kornfeld has no breeding");
-Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Horses.Count == 4 && stable.Capacity == 210,
-    "Fourth horse must be allowed");
-var fantasy = new Simulation(rich, "grenzstadt");
-Require(fantasy.Offers().All(o => o.Id != "fantasy") && fantasy.Purchase("horse", "fantasy") != PurchaseFailure.None &&
-    rich.Cities.Keys.All(c => new Simulation(rich, c).Offers().All(o => o.Id != "fantasy")), "Fantasy horses cannot be bought anywhere");
-var mountainRules = rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "normal", "normal" }, "wagon") } };
-var wagon = new Simulation(mountainRules, "eisenburg");
-var pack = new Simulation(rich, "eisenburg");
-Require(pack.FindRoute("grenzstadt")!.TotalDays == 6 && wagon.FindRoute("grenzstadt")!.TotalDays == 13 &&
-    !wagon.Connections().Any(c => c.City == "grenzstadt"), "Wagons must avoid the mountain road");
-Console.WriteLine("PASS 10 Transport: horse 20→40, bred 30, purebred 40, wagon 140, +normal horse → draft swaps so purebred packs 40 (180), 4th horse 210 (two normals pull), fantasy horse not for sale, wagon detours the mountain road (6→13 days).");
+    stable.FoodPerMonth == 5 && stable.UpkeepPerMonth == 20, "Second normal horse must give 40 capacity");
+Require(stable.Purchase("horse", "bred") == PurchaseFailure.None && stable.Capacity == 70, "Bred horse is bought directly and carries 30");
+Require(stable.Purchase("horse", "purebred") == PurchaseFailure.None && stable.Capacity == 110, "Purebred is bought directly and carries 40");
+Require(new Simulation(rich, "tiel").Purchase("wagon", "wagon") == PurchaseFailure.NoHorses, "A wagon needs 4 horses (start party has 1)");
+Require(stable.Horses.Count == 4 && stable.Purchase("wagon", "wagon") == PurchaseFailure.None &&
+    stable.Wagons == 1 && stable.Capacity == 150 && stable.TravelRate == 0.9,
+    "Start horse + 3 bought = 4 horses → 1 wagon: 40 + (20+20+30+40) = 150, wagon speed ×0.9");
+Require(stable.Purchase("horse", "normal") == PurchaseFailure.None && stable.Capacity == 170 &&
+    stable.Purchase("wagon", "wagon") == PurchaseFailure.NoHorses, "5 horses: +20 capacity, the second wagon needs 8 horses");
+Require(stable.Purchase("horse", "purebred") == PurchaseFailure.SoldOut, "Tiel has only one purebred in stock");
+var rival = new Simulation(rich, "tiel");
+while (rival.Stables.Take("tiel", "bred")) { }
+Require(rival.Purchase("horse", "bred") == PurchaseFailure.SoldOut, "Stock taken by another company must be unavailable");
+for (var i = 0; i < 20; i++) rival.AdvanceDay();
+Require(rival.Stables.Stock("tiel", "bred") == 1 && rival.Purchase("horse", "bred") == PurchaseFailure.None,
+    "Bred stock restocks one horse every 20 days");
+Require(new Simulation(rich, "kornfeld").Offers().All(o => o.Id is "normal" or "wagon"), "Kornfeld sells only normal horses");
+Require(rich.Cities.Keys.All(c => new Simulation(rich, c).Offers().All(o => o.Id != "fantasy")), "Fantasy horses cannot be bought anywhere");
+var wagonRules = rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "normal", "normal", "normal", "normal" }, 1) } };
+var wagon = new Simulation(wagonRules, "eisenburg");
+Require(wagon.BeginTravel("grenzstadt") && wagon.TravelDaysLeft == 10, $"Wagon on the 6-day mountain road must take 10 days (×0.9×0.7), got {wagon.TravelDaysLeft}");
+Console.WriteLine("PASS 10 Transport: breeds bought by tier (20/30/40), 4 horses + wagon = 150, 5th horse 170, 2nd wagon needs 8 horses, purebred sold out, rival-taken stock restocks in 20 days, no fantasy horse, wagon mountain road 6→10 days.");
 
 // ── 11 merit: only carried goods count, by distance ───────────────────────────────────
 var merit = new Simulation(routeRules, "kornfeld");

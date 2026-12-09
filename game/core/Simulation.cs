@@ -1,7 +1,7 @@
 namespace Muyeok.Core;
 
 public enum TradeFailure { None, InTransit, NoListing, NoStock, NoSpace, NoCash, NoCargo, Expired, Loss, Bankrupt }
-public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, HorseLimit, NothingToUpgrade, Owned, Bankrupt }
+public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, SoldOut, Bankrupt }
 
 public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure Failure)
 {
@@ -41,9 +41,10 @@ public sealed class Simulation
         Market = new Market(rules);
         CityId = startCity;
         Cash = rules.Player.StartingCash;
-        var party = rules.Player.StartParty ?? new StartParty(new[] { "normal" }, "pack");
+        var party = rules.Player.StartParty ?? new StartParty(new[] { "normal" }, 0);
         _horses.AddRange(party.Horses);
-        VehicleId = party.Vehicle;
+        Wagons = party.Wagons;
+        Stables = new Stables(rules.Transport);
         RememberCity();
     }
 
@@ -64,10 +65,11 @@ public sealed class Simulation
     public IReadOnlyDictionary<string, MarketMemory> LastSeen => _memory;
 
     // ── party, supply, finance ─────────────────────────────────────────────
-    public string VehicleId { get; private set; }
-    public Vehicle CurrentVehicle => Rules.Transport.Vehicles[VehicleId];
+    public Stables Stables { get; }
+    public int Wagons { get; private set; }
+    private Wagon WagonRule => Rules.Transport.Wagon;
     public IReadOnlyList<string> Horses => _horses;
-    public int People => 1 + CurrentVehicle.Drivers;
+    public int People => 1;
     public bool Hungry { get; private set; }
     public int HungerDebt { get; private set; }
     public int NegativeDays { get; private set; }
@@ -76,17 +78,14 @@ public sealed class Simulation
     public Dictionary<string, double> Invest { get; } = new();
     public Dictionary<string, double> FoodGauge { get; } = new();
 
-    private IEnumerable<string> DraftHorses => _horses.OrderBy(h => Rules.Transport.Breeds[h].Pack).Take(CurrentVehicle.Horses);
-    private IEnumerable<string> PackHorses => _horses.OrderBy(h => Rules.Transport.Breeds[h].Pack).Skip(CurrentVehicle.Horses);
-
     public int Capacity => Rules.Player.CargoCapacity
-        ?? CurrentVehicle.Cargo + PackHorses.Sum(h => Rules.Transport.Breeds[h].Pack);
+        ?? Wagons * WagonRule.Cargo + _horses.Sum(h => Rules.Transport.Breeds[h].Pack);
     public int FoodPerMonth => People * Rules.Supply.PerPersonMonth + _horses.Count * Rules.Supply.PerHorseMonth;
-    public decimal UpkeepPerMonth => _horses.Sum(h => Rules.Transport.Breeds[h].UpkeepMonth) + CurrentVehicle.UpkeepMonth;
+    public decimal UpkeepPerMonth => _horses.Sum(h => Rules.Transport.Breeds[h].UpkeepMonth) + Wagons * WagonRule.UpkeepMonth;
     public int FoodCarried => _cargo.Count(lot => IsFood(lot.Good) && Remaining(lot) != 0);
     public decimal MonthlyInterestRate => Math.Min(Rules.Finance.InterestMonthlyBase
         + Rules.Finance.InterestStep * (NegativeDays / Rules.Time.GameDaysPerMonth), Rules.Finance.InterestMax);
-    private bool AllowMountain => CurrentVehicle.Mountain > 0;
+    private bool AllowMountain => Wagons == 0 || WagonRule.Mountain > 0;
     private bool IsFood(string good) => _foodClasses.Contains(Rules.Goods[good].Class);
 
     public IReadOnlyList<SimEvent> DrainEvents()
@@ -160,8 +159,8 @@ public sealed class Simulation
     {
         get
         {
-            var rate = CurrentVehicle.Speed;
-            if (ActiveJourney is { } j && _routes.IsMountain(j.Legs[_legIndex].Road)) rate *= CurrentVehicle.Mountain;
+            var rate = Wagons > 0 ? WagonRule.Speed : 1.0;
+            if (Wagons > 0 && ActiveJourney is { } j && _routes.IsMountain(j.Legs[_legIndex].Road)) rate *= WagonRule.Mountain;
             if (Hungry) rate *= Rules.Supply.StarveSpeedMult;
             return rate;
         }
@@ -231,6 +230,7 @@ public sealed class Simulation
     private void DayTick(int nextDay)
     {
         Market.AdvanceDay();
+        Stables.AdvanceDay();
         Day = nextDay;
         Cash -= UpkeepPerMonth / Rules.Time.GameDaysPerMonth;
         ConsumeFood();
@@ -313,21 +313,16 @@ public sealed class Simulation
     {
         var offers = new List<Offer>();
         var t = Rules.Transport;
-        if (Rules.HasFacility(CityId, "horse"))
-            offers.Add(MakeOffer("horse", "normal", $"{t.Breeds["normal"].Name} 구입", t.Breeds["normal"].Price ?? 0));
-        if (Rules.HasFacility(CityId, "breeding") && UpgradeCandidate() is { } h && t.Breeds[h].Next is { } next)
-            offers.Add(MakeOffer("upgrade", next, $"{t.Breeds[h].Name} → {t.Breeds[next].Name}", t.Breeds[next].UpgradePrice ?? 0));
-        foreach (var (id, v) in t.Vehicles)
-            if (id != "pack" && Rules.HasFacility(CityId, id))
-                offers.Add(MakeOffer("vehicle", id, $"{v.Name} 구입 (적재 {v.Cargo}, 말 {v.Horses})", VehicleCost(id)));
+        foreach (var breed in Stables.BreedsAt(CityId))
+        {
+            var b = t.Breeds[breed];
+            if (b.Price is not { } price) continue;
+            offers.Add(MakeOffer("horse", breed, $"{b.Name} (적재 {b.Pack}, 재고 {Stables.Stock(CityId, breed)})", price));
+        }
+        if (Rules.HasFacility(CityId, "wagon"))
+            offers.Add(MakeOffer("wagon", "wagon", $"{t.Wagon.Name} (적재 {t.Wagon.Cargo}, 말 {t.Wagon.HorsesPerWagon}마리당 1대)", t.Wagon.Price));
         return offers;
     }
-
-    private decimal VehicleCost(string id) =>
-        Rules.Transport.Vehicles[id].Price - CurrentVehicle.Price * Rules.Transport.VehicleResale;
-
-    private string? UpgradeCandidate() => _horses.Where(h => Rules.Transport.Breeds[h].Next is not null)
-        .OrderBy(h => Rules.Transport.Breeds[h].Pack).FirstOrDefault();
 
     private Offer MakeOffer(string kind, string id, string label, decimal price) =>
         new(kind, id, label, price, CheckPurchase(kind, id, price));
@@ -337,12 +332,8 @@ public sealed class Simulation
         if (Bankrupt) return PurchaseFailure.Bankrupt;
         if (ActiveJourney is not null) return PurchaseFailure.InTransit;
         if (Cash < 0) return PurchaseFailure.NegativeCash;
-        if (kind == "vehicle")
-        {
-            if (id == VehicleId) return PurchaseFailure.Owned;
-            if (_horses.Count < Rules.Transport.Vehicles[id].Horses) return PurchaseFailure.NoHorses;
-        }
-        if (kind == "upgrade" && UpgradeCandidate() is null) return PurchaseFailure.NothingToUpgrade;
+        if (kind == "horse" && Stables.Stock(CityId, id) <= 0) return PurchaseFailure.SoldOut;
+        if (kind == "wagon" && (Wagons + 1) * WagonRule.HorsesPerWagon > _horses.Count) return PurchaseFailure.NoHorses;
         if (Cash - price < 0) return PurchaseFailure.NoCash;
         return PurchaseFailure.None;
     }
@@ -352,13 +343,14 @@ public sealed class Simulation
         var offer = Offers().FirstOrDefault(o => o.Kind == kind && o.Id == id);
         if (offer is null) return ActiveJourney is not null ? PurchaseFailure.InTransit : PurchaseFailure.NoFacility;
         if (!offer.Allowed) return offer.Failure;
-        Cash -= offer.Price;
-        switch (kind)
+        if (kind == "horse")
         {
-            case "horse": _horses.Add(id); break;
-            case "upgrade": _horses[_horses.IndexOf(UpgradeCandidate()!)] = id; break;
-            case "vehicle": VehicleId = id; break;
+            if (!Stables.Take(CityId, id)) return PurchaseFailure.SoldOut;
+            _horses.Add(id);
         }
+        else
+            Wagons++;
+        Cash -= offer.Price;
         return PurchaseFailure.None;
     }
 

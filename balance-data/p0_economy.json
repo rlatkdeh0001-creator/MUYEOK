@@ -13,7 +13,7 @@
       "horses": [
         "normal"
       ],
-      "vehicle": "pack"
+      "wagons": 0
     }
   },
   "price_model": {
@@ -213,26 +213,24 @@
     "reset_positive_days": 30
   },
   "transport": {
-    "_comment": "사용자 확정 2026-12-04: 마차 중심 + 말 품종. 일반마만 테크트리(일반마 20 → 품종마 30 → 순혈마 40), 환상마 100과 낙타는 1티어가 최종. 낙타는 사막 이동속도 보너스. 가격, 유지비, 차량 수치는 초안(Fable 제안 기반). 환상마는 살 수 없다(사용자 확정 2026-12-04, 얻는 방법은 미정). 낙타: 사막 길에서 1마리당 이동속도 +1%, 최대 50마리(+50%)까지 (사용자 확정 2026-12-04). UI에는 '사막에서 빠르다'만 설명하고, 왼쪽 위 버프 표시가 +50%에서 멈추게 해서 상한을 보여 준다",
+    "_comment": "사용자 확정 2026-12-04: 마차는 한 종류이고 말 4마리당 1대를 끈다. 적재량 = 마차 대수 × 마차 기본 적재 + 모든 말의 품종 적재 합. 품종은 개량하지 않고 품종별로 산다(일반마 20, 품종마 30, 순혈마 40). 말은 도시마다 품종별 재고가 정해져 있어 다른 상단이 사면 못 산다. 환상마(100)는 팔지 않고 마물 콘텐츠로 얻는다. 낙타는 사막 길에서 1마리당 이동속도 +1%, 최대 50마리(+50%)까지. 가격, 유지비, 재고, 보충 일수, 마차 수치는 초안",
     "breeds": {
       "normal": {
         "ko": "일반마",
         "pack": 20,
         "price": 1500,
-        "upkeep_month": 10,
-        "next": "bred"
+        "upkeep_month": 10
       },
       "bred": {
         "ko": "품종마",
         "pack": 30,
-        "upgrade_price": 4000,
-        "upkeep_month": 12,
-        "next": "purebred"
+        "price": 4000,
+        "upkeep_month": 12
       },
       "purebred": {
         "ko": "순혈마",
         "pack": 40,
-        "upgrade_price": 10000,
+        "price": 10000,
         "upkeep_month": 15
       },
       "fantasy": {
@@ -250,72 +248,62 @@
         "desert_speed_cap_heads": 50
       }
     },
-    "vehicles": {
-      "pack": {
-        "ko": "등짐",
-        "horses": 0,
-        "cargo": 0,
-        "speed": 1.0,
-        "mountain": 1.0,
-        "price": 0,
-        "upkeep_month": 0,
-        "drivers": 0
-      },
-      "cart": {
-        "ko": "수레",
-        "horses": 1,
-        "cargo": 60,
-        "speed": 0.9,
-        "mountain": 0.7,
-        "price": 5000,
-        "upkeep_month": 20,
-        "drivers": 0
-      },
-      "wagon": {
-        "ko": "쌍두 마차",
-        "horses": 2,
-        "cargo": 140,
-        "speed": 0.8,
-        "mountain": 0.0,
-        "price": 15000,
-        "upkeep_month": 60,
-        "drivers": 0
-      },
-      "heavy": {
-        "ko": "대형 포장마차",
-        "horses": 4,
-        "cargo": 320,
-        "speed": 0.7,
-        "mountain": 0.0,
-        "price": 45000,
-        "upkeep_month": 160,
-        "drivers": 1
-      }
+    "wagon": {
+      "ko": "마차",
+      "horses_per_wagon": 4,
+      "cargo": 40,
+      "speed": 0.9,
+      "mountain": 0.7,
+      "price": 3000,
+      "upkeep_month": 20
     },
-    "vehicle_resale": 0.5,
-    "draft_rule": "차량을 끄는 말은 적재량이 가장 낮은 말부터 배정한다. 나머지 말은 품종 적재량만큼 짐을 진다"
+    "horse_stock": {
+      "_comment": "도시별 품종 재고(초안). stock=최대 재고(시작 시 가득), restock_days=1마리 보충에 걸리는 일수",
+      "tiel": {
+        "normal": {
+          "stock": 6,
+          "restock_days": 10
+        },
+        "bred": {
+          "stock": 3,
+          "restock_days": 20
+        },
+        "purebred": {
+          "stock": 1,
+          "restock_days": 45
+        }
+      },
+      "kornfeld": {
+        "normal": {
+          "stock": 8,
+          "restock_days": 8
+        }
+      },
+      "eisenburg": {
+        "normal": {
+          "stock": 5,
+          "restock_days": 10
+        },
+        "bred": {
+          "stock": 2,
+          "restock_days": 25
+        }
+      }
+    }
   },
   "facilities": {
-    "_comment": "도시별 시설(초안). horse=일반마 판매, breeding=품종 개량, cart/wagon/heavy=차량 공방. 환상마는 팔지 않는다. 낙타는 사막 지역에서 판다(제국 안에는 없음)",
+    "_comment": "도시별 시설(초안). wagon=마차 공방. 말 판매는 transport.horse_stock으로 정한다. 환상마는 팔지 않는다. 낙타는 사막 도시에서 판다",
     "tiel": [
-      "horse",
-      "breeding",
-      "cart",
-      "wagon",
-      "heavy"
+      "wagon"
     ],
     "kornfeld": [
-      "horse",
-      "cart"
+      "wagon"
     ],
     "eisenburg": [
-      "horse",
-      "breeding",
-      "cart",
       "wagon"
     ],
     "salzbrueck": [
-      "cart"
+      "wagon"
     ],
     "grenzstadt": []
   },
