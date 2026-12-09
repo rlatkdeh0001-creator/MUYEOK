@@ -240,6 +240,7 @@ public partial class EconomyBridge : Node
         PurchaseFailure.NegativeCash => "마이너스(대출) 상태에서는 교역만 할 수 있습니다.",
         PurchaseFailure.NoCash => "사고 나면 소지금이 마이너스가 됩니다.",
         PurchaseFailure.NoHorses => $"마차 1대당 말 {_sim.Rules.Transport.Wagon.HorsesPerWagon}마리가 필요합니다.",
+        PurchaseFailure.HerdLimit => $"한 상단이 이끌 수 있는 말과 낙타는 최대 {_rules.Travel.MaxAnimals}마리입니다.",
         PurchaseFailure.SoldOut => "재고가 없습니다. 다른 상단이 사 갔거나 아직 들어오지 않았습니다.",
         PurchaseFailure.Bankrupt => "파산했습니다.",
         _ => ""

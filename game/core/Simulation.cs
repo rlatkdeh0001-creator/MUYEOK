@@ -1,7 +1,7 @@
 namespace Muyeok.Core;
 
 public enum TradeFailure { None, InTransit, NoListing, NoStock, NoSpace, NoCash, NoCargo, Expired, Loss, Bankrupt }
-public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, SoldOut, Bankrupt }
+public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, SoldOut, HerdLimit, Bankrupt }
 
 public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure Failure)
 {
@@ -506,6 +506,7 @@ public sealed partial class Simulation
         if (ActiveJourney is not null) return PurchaseFailure.InTransit;
         if (Cash < 0) return PurchaseFailure.NegativeCash;
         if (kind == "horse" && Stables.Stock(CityId, id) <= 0) return PurchaseFailure.SoldOut;
+        if (kind == "horse" && _horses.Count >= Rules.Travel.MaxAnimals) return PurchaseFailure.HerdLimit;
         if (kind == "wagon" && (Wagons + 1) * WagonRule.HorsesPerWagon > _horses.Count) return PurchaseFailure.NoHorses;
         if (Cash - price < 0) return PurchaseFailure.NoCash;
         return PurchaseFailure.None;

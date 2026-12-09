@@ -380,19 +380,22 @@ Console.WriteLine($"PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4
 // ── 14 P1c: distance in km, size penalty, customs 30% ─────────────────────────────────
 Require(rules.Routes.Single(r => r.A == "tiel" && r.B == "kornfeld").Km == 100 && rules.Travel.BaseKmPerDay == 25,
     "Tiel–Kornfeld must be 100 km at 25 km/day (same 4 days as before)");
-var sizeRules = routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 14).ToArray(), 0) } };
-var herd = new Simulation(sizeRules, "kornfeld");
-herd.BeginTravel("tiel");
-Require(Math.Abs(herd.SizeMult - 0.9) < 1e-12 && herd.TravelDaysLeft == 5, "14 animals: 10 over the free 4 → ×0.90, 100 km takes 5 days");
-var huge = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 200).ToArray(), 0) } }, "kornfeld");
+var hundred = new Simulation(rules with { Player = rules.Player with { StartingCash = 1_000_000m,
+    StartParty = new StartParty(Enumerable.Repeat("normal", 99).ToArray(), 0) } }, "tiel");
+Require(hundred.SizeMult == 1.0 && hundred.Purchase("horse", "normal") == PurchaseFailure.None && hundred.Animals == 100 &&
+    hundred.SizeMult == 1.0, "Up to 100 animals: no size penalty");
+Require(hundred.Purchase("horse", "normal") == PurchaseFailure.HerdLimit && hundred.Animals == 100, "A company leads at most 100 animals");
+// The penalty rule stays for a future higher cap: 110 animals (loaded directly) → ×0.90, floor ×0.5.
+var over = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 110).ToArray(), 0) } }, "kornfeld");
+over.BeginTravel("tiel");
+Require(Math.Abs(over.SizeMult - 0.9) < 1e-12 && over.TravelDaysLeft == 5, "110 animals: 10 over 100 → ×0.90, 100 km takes 5 days");
+var huge = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 400).ToArray(), 0) } }, "kornfeld");
 Require(huge.SizeMult == 0.5, "Size penalty floors at ×0.5");
-var four = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 4).ToArray(), 0) } }, "kornfeld");
-Require(four.SizeMult == 1.0, "Up to 4 animals has no penalty");
 var customs = new Simulation(routeRules, "tamast");
 var cq = customs.Quote("spice", true, 1);
 var craw = (decimal)customs.Market.PriceAt("tamast", "spice", customs.Market.Stock("tamast", "spice") - 1);
 Require(Math.Abs(cq.Total - craw * 1.30m) < 0.0001m, "Customs must be 30%");
-Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), size penalty 14 animals ×0.90 (100 km → 5 days), floor ×0.5, customs 30%.");
+Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), max 100 animals with no penalty, penalty rule beyond 100 (110 → ×0.90, 5 days), floor ×0.5, customs 30%.");
 return 0;
 
 static void Require(bool condition, string message)
