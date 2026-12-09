@@ -52,13 +52,14 @@ public sealed record ManualTravel(double SpeedMult);
 public sealed record OfflineRules(bool PauseOnCloseDefault);
 public sealed record SizePenalty(int FreeAnimals, double PenaltyPerExtra, double MinMult);
 public sealed record TravelRules(double BaseKmPerDay, SizePenalty SizePenalty);
+public sealed record TradeLevelRules(double XpBase, double Growth, int MaxLevel, int FreeAnimalsPerTotalLevel);
 
 public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules PriceModel,
     Dictionary<string, Good> Goods, Dictionary<string, City> Cities, FoodRule FoodRule,
     Route[] Routes, SupplyRules Supply, FinanceRules Finance, TransportRules Transport,
     Dictionary<string, string[]> Facilities, string[][] MountainRoutes, MarketScale MarketScale,
     BackgroundTrade BackgroundTrade, MeritRules Merit, string[][] DesertRoutes, ForeignTrade ForeignTrade,
-    ManualTravel ManualTravel, EncounterRules Encounters, OfflineRules Offline, TravelRules Travel)
+    ManualTravel ManualTravel, EncounterRules Encounters, OfflineRules Offline, TravelRules Travel, TradeLevelRules TradeLevel)
 {
     public static Balance Load(string path)
     {
@@ -89,7 +90,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("manual_travel").Deserialize<ManualTravel>(options)!,
             root.GetProperty("encounters").Deserialize<EncounterRules>(options)!,
             root.GetProperty("offline").Deserialize<OfflineRules>(options)!,
-            root.GetProperty("travel").Deserialize<TravelRules>(options)!);
+            root.GetProperty("travel").Deserialize<TravelRules>(options)!,
+            root.GetProperty("trade_level").Deserialize<TradeLevelRules>(options)!);
         return balance;
     }
 

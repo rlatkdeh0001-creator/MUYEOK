@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Muyeok.Core;
 
 /// <summary>Save data for offline progress. Plain records so System.Text.Json can round-trip them.</summary>
-public sealed record SaveLot(string Good, string Origin, int Day, decimal Cost);
+public sealed record SaveLot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0);
 public sealed record SaveLeg(string A, string B, int Km, double StartOffset);
 public sealed record SaveData(int Version, string CityId, int Day, double TimeDays, decimal Cash, ulong Rng,
     List<SaveLot> Cargo, List<string> Horses, int Wagons, int FoodPortion, bool Hungry, int HungerDebt,
@@ -15,7 +15,7 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
 public sealed partial class Simulation
 {
     public string Save() => JsonSerializer.Serialize(new SaveData(2, CityId, Day, _timeDays, Cash, _rng,
-        _cargo.Select(l => new SaveLot(l.Good, l.Origin, l.Day, l.Cost)).ToList(), _horses.ToList(), Wagons,
+        _cargo.Select(l => new SaveLot(l.Good, l.Origin, l.Day, l.Cost, l.Tax)).ToList(), _horses.ToList(), Wagons,
         _foodPortion, Hungry, HungerDebt, NegativeDays, _positiveStreak, Bankrupt, _stallDays, PendingEncounter,
         ActiveJourney?.Legs.Select(l => new SaveLeg(l.A, l.B, l.Road.Km, l.StartOffset)).ToList(),
         _journeyPos, _legIndex, _legEndOffset, new(SkillXp), new(Invest), new(FoodGauge),
@@ -32,7 +32,7 @@ public sealed partial class Simulation
         };
         sim._timeDays = s.TimeDays;
         sim._rng = s.Rng;
-        sim._cargo.AddRange(s.Cargo.Select(l => new Lot(l.Good, l.Origin, l.Day, l.Cost)));
+        sim._cargo.AddRange(s.Cargo.Select(l => new Lot(l.Good, l.Origin, l.Day, l.Cost, l.Tax)));
         sim._horses.Clear();
         sim._horses.AddRange(s.Horses);
         sim._foodPortion = s.FoodPortion;

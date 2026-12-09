@@ -389,13 +389,40 @@ Require(hundred.Purchase("horse", "normal") == PurchaseFailure.None && hundred.A
 var over = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 110).ToArray(), 0) } }, "kornfeld");
 over.BeginTravel("tiel");
 Require(Math.Abs(over.SizeMult - 0.9) < 1e-12 && over.TravelDaysLeft == 5, "110 animals: 10 over 100 → ×0.90, 100 km takes 5 days");
-var huge = new Simulation(routeRules with { Player = routeRules.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", 400).ToArray(), 0) } }, "kornfeld");
-Require(huge.SizeMult == 0.5, "Size penalty floors at ×0.5");
+var edge = new Simulation(rules with { Player = rules.Player with { StartingCash = 1_000_000m,
+    StartParty = new StartParty(Enumerable.Repeat("normal", 198).ToArray(), 0) } }, "tiel");
+Require(edge.MaxAnimals == 199 && edge.Purchase("horse", "normal") == PurchaseFailure.None && Math.Abs(edge.SizeMult - 0.01) < 1e-12,
+    "Free 100 → speed reaches 1% at 199 animals");
+Require(edge.Purchase("horse", "normal") == PurchaseFailure.HerdLimit && edge.Animals == 199, "No animal can be bought past the 1% point");
+edge.SkillXp["식료품"] = 1500 * (Math.Pow(2, 3) - 1);     // Lv3
+edge.SkillXp["섬유"] = 1500 * (Math.Pow(2, 10) - 1) + 1e9; // capped at Lv10
+Require(edge.TradeLevel("식료품") == 3 && edge.TradeLevel("섬유") == 10 && edge.TotalTradeLevel == 13 &&
+    edge.FreeAnimals == 113 && edge.MaxAnimals == 212 && Math.Abs(edge.SizeMult - 0.14) < 1e-12,
+    "Trade levels: Lv3 + Lv10 = 13 → free 113, max 212, 199 animals ×0.14");
+Require(edge.Purchase("horse", "normal") == PurchaseFailure.None, "Higher trade level allows more animals");
 var customs = new Simulation(routeRules, "tamast");
 var cq = customs.Quote("spice", true, 1);
 var craw = (decimal)customs.Market.PriceAt("tamast", "spice", customs.Market.Stock("tamast", "spice") - 1);
 Require(Math.Abs(cq.Total - craw * 1.30m) < 0.0001m, "Customs must be 30%");
-Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), no penalty up to 100 animals, no hard cap (101st → ×0.99), 110 → ×0.90 (5 days), floor ×0.5, customs 30%.");
+// Food loss is judged before customs (user decision 2026-12-04): Tamast grain bought abroad, sold in Tiel.
+var importer = new Simulation(routeRules, "tamast");
+importer.Trade("grain", true, 5);
+var paid = importer.AverageCost("grain");
+importer.BeginTravel("tiel");
+importer.AdvanceTime(6);
+var tielRaw = (decimal)importer.Market.PriceAt("tiel", "grain", importer.Market.Stock("tiel", "grain") + 1);
+var exTax = paid / (1 + rules.ForeignTrade.Tariff);
+var sale = importer.Quote("grain", false, 1);
+Require((tielRaw >= exTax) == sale.Allowed, $"Loss check must use cost before customs (paid {paid:F2}, ex-tax {exTax:F2}, Tiel {tielRaw:F2})");
+var exporter = new Simulation(routeRules, "kornfeld");
+exporter.Trade("grain", true, 5);
+exporter.BeginTravel("tiel"); exporter.AdvanceTime(4);
+exporter.BeginTravel("tamast"); exporter.AdvanceTime(6);
+var tamRaw = (decimal)exporter.Market.PriceAt("tamast", "grain", exporter.Market.Stock("tamast", "grain") + 1);
+Require(exporter.CityId == "tamast" && (tamRaw >= exporter.AverageCost("grain")) == exporter.Quote("grain", false, 1).Allowed &&
+    tamRaw * 0.7m < exporter.AverageCost("grain"),
+    "Selling Kornfeld grain in Tamast: customs push it below cost, but the loss rule ignores customs");
+Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), no penalty up to 100, 101st → ×0.99, 110 → ×0.90 (5 days), 199 = 1% and no more buying, trade Lv 13 → free 113 / max 212, customs 30%, food loss judged before customs.");
 return 0;
 
 static void Require(bool condition, string message)

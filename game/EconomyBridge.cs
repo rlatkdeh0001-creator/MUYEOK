@@ -240,6 +240,7 @@ public partial class EconomyBridge : Node
         PurchaseFailure.NegativeCash => "마이너스(대출) 상태에서는 교역만 할 수 있습니다.",
         PurchaseFailure.NoCash => "사고 나면 소지금이 마이너스가 됩니다.",
         PurchaseFailure.NoHorses => $"마차 1대당 말 {_sim.Rules.Transport.Wagon.HorsesPerWagon}마리가 필요합니다.",
+        PurchaseFailure.HerdLimit => $"더 데려가면 이동속도가 1% 아래로 떨어집니다. 지금 최대 {_sim.MaxAnimals}마리입니다(교역 레벨이 오르면 늘어납니다).",
         PurchaseFailure.SoldOut => "재고가 없습니다. 다른 상단이 사 갔거나 아직 들어오지 않았습니다.",
         PurchaseFailure.Bankrupt => "파산했습니다.",
         _ => ""
@@ -358,7 +359,8 @@ public partial class EconomyBridge : Node
         var t = _sim.Rules.Transport;
         var horses = string.Join(", ", _sim.Horses.GroupBy(h => h).Select(g => $"{t.Breeds[g.Key].Name} {g.Count()}"));
         var hunger = _sim.Hungry ? $"  ·  굶주림(이동 -50%, 부족 {_sim.HungerDebt})" : "";
-        return $"일행: 사람 {_sim.People} · 말 {_sim.Horses.Count}({horses}) · 마차 {_sim.Wagons}대  |  " +
+        var size = _sim.Animals > _sim.FreeAnimals ? $" · 크기 감속 ×{_sim.SizeMult:0.00}" : "";
+        return $"일행: 사람 {_sim.People} · 말 {_sim.Horses.Count}/{_sim.FreeAnimals}({horses}){size} · 마차 {_sim.Wagons}대 · 교역 Lv {_sim.TotalTradeLevel}  |  " +
                $"식량 {_sim.FoodCarried}개 (월 {_sim.FoodPerMonth}개 소비){hunger}";
     }
 

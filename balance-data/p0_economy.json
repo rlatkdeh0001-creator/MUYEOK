@@ -79,8 +79,8 @@
     "spice": {
       "ko": "향신료",
       "de": "Gewürz",
-      "category": 3,
-      "class": "기호품",
+      "category": 4,
+      "class": "향신료",
       "base": 60
     }
   },
@@ -474,12 +474,24 @@
     ]
   ],
   "travel": {
-    "_comment": "사용자 확정 2026-12-04: 도시 사이는 일수가 아니라 거리(km)로 정한다. 기본 이동 속도는 하루 25km라서 지금까지의 일수와 같다(4일 길 = 100km). 말·낙타 수에 상한은 없다. 100마리(free_animals)를 넘으면 1마리당 −1%로 느려진다. 이 기준은 교역 스킬 종합 레벨에 따라 늘어난다(GROWTH 6장, 공식은 미정). 최저 ×0.5는 초안",
+    "_comment": "사용자 확정 2026-12-04: 도시 사이는 거리(km)로 정하고 기본 속도는 하루 25km다. 패널티 없이 끌 수 있는 한도 = 100 + 종합 교역 레벨. 한도를 넘는 1마리마다 이동속도 −1%이고, 속도가 1%가 되는 지점(한도 + 99마리)부터는 말·낙타를 더 살 수 없다",
     "base_km_per_day": 25,
     "size_penalty": {
       "free_animals": 100,
       "penalty_per_extra": 0.01,
-      "min_mult": 0.5
+      "min_mult": 0.01
+    }
+  },
+  "trade_level": {
+    "_comment": "사용자 확정 2026-12-04 (Fable A안): 분류별 하위 교역 레벨 0~10. Lv n 누적 경험치 = xp_base × (growth^n − 1). 경험치는 실적(merit). 종합 레벨 = 하위 레벨 합. 종합 1당 패널티 없는 한도 +1마리. 하위 레벨의 효과는 따로 정한다. 후계자는 모든 레벨 1부터 시작한다. 새끼 행상의 실적은 행상과 상단주에게 5:5로 쌓이고 관리 레벨도 오른다(새끼 행상 구현 때 적용)",
+    "xp_base": 1500,
+    "growth": 2,
+    "max_level": 10,
+    "free_animals_per_total_level": 1,
+    "successor_start_level": 1,
+    "peddler_merit_split": {
+      "peddler": 0.5,
+      "owner": 0.5
     }
   }
 }

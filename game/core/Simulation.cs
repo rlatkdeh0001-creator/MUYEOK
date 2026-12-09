@@ -1,7 +1,7 @@
 namespace Muyeok.Core;
 
 public enum TradeFailure { None, InTransit, NoListing, NoStock, NoSpace, NoCash, NoCargo, Expired, Loss, Bankrupt }
-public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, SoldOut, Bankrupt }
+public enum PurchaseFailure { None, InTransit, NoFacility, NegativeCash, NoCash, NoHorses, SoldOut, HerdLimit, Bankrupt }
 
 public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure Failure)
 {
@@ -25,7 +25,7 @@ public sealed record Offer(string Kind, string Id, string Label, decimal Price, 
 
 public sealed partial class Simulation
 {
-    private sealed record Lot(string Good, string Origin, int Day, decimal Cost);
+    private sealed record Lot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0);
     private readonly List<Lot> _cargo = new();
     private double _timeDays;
     private readonly RoutePlanner _routes;
@@ -109,14 +109,36 @@ public sealed partial class Simulation
     public int Animals => _horses.Count;
     /// <summary>Speed multiplier for route estimates in town (no road-specific effects).</summary>
     public double SpeedForEstimate => (Wagons > 0 ? WagonRule.Speed : 1.0) * SizeMult * (Manual ? Rules.ManualTravel.SpeedMult : 1.0);
-    /// <summary>Big caravans are slower (user decision 2026-12-04): −1% per animal beyond 100, floor ×0.5 (draft).
-    /// No hard cap. The free limit will grow with the total trade-skill level (GROWTH 6, formula TBD).</summary>
+    // ── trade levels (user decision 2026-12-04, Fable plan A) ──────────────
+    /// <summary>Sub level per goods class: Lv n needs xp_base × (growth^n − 1) cumulative merit, capped.</summary>
+    public int TradeLevel(string goodsClass)
+    {
+        var tl = Rules.TradeLevel;
+        var xp = SkillXp.GetValueOrDefault(goodsClass);
+        var level = 0;
+        while (level < tl.MaxLevel && xp >= tl.XpBase * (Math.Pow(tl.Growth, level + 1) - 1)) level++;
+        return level;
+    }
+
+    public int TotalTradeLevel => Rules.Goods.Values.Select(g => g.Class).Distinct().Sum(TradeLevel);
+    /// <summary>Animals that travel without a size penalty: 100 + total trade level.</summary>
+    public int FreeAnimals => Rules.Travel.SizePenalty.FreeAnimals + TotalTradeLevel * Rules.TradeLevel.FreeAnimalsPerTotalLevel;
+    /// <summary>Speed reaches 1% at free + 99; no more animals can be bought beyond that (user decision 2026-12-04).</summary>
+    public int MaxAnimals
+    {
+        get
+        {
+            var s = Rules.Travel.SizePenalty;
+            return FreeAnimals + (int)Math.Round((1 - s.MinMult) / s.PenaltyPerExtra);
+        }
+    }
+    /// <summary>Big caravans are slower: −1% per animal beyond the free limit, down to 1%.</summary>
     public double SizeMult
     {
         get
         {
             var s = Rules.Travel.SizePenalty;
-            return Math.Max(s.MinMult, 1 - s.PenaltyPerExtra * Math.Max(0, Animals - s.FreeAnimals));
+            return Math.Max(s.MinMult, 1 - s.PenaltyPerExtra * Math.Max(0, Animals - FreeAnimals));
         }
     }
     public double Power
@@ -507,6 +529,7 @@ public sealed partial class Simulation
         if (ActiveJourney is not null) return PurchaseFailure.InTransit;
         if (Cash < 0) return PurchaseFailure.NegativeCash;
         if (kind == "horse" && Stables.Stock(CityId, id) <= 0) return PurchaseFailure.SoldOut;
+        if (kind == "horse" && _horses.Count + 1 > MaxAnimals) return PurchaseFailure.HerdLimit;
         if (kind == "wagon" && (Wagons + 1) * WagonRule.HorsesPerWagon > _horses.Count) return PurchaseFailure.NoHorses;
         if (Cash - price < 0) return PurchaseFailure.NoCash;
         return PurchaseFailure.None;
@@ -609,21 +632,23 @@ public sealed partial class Simulation
         {
             // Quote each unit against its resulting stock, including the prior fills.
             var nextStock = stock + (buy ? -1 : 1);
-            var price = (decimal)Market.PriceAt(CityId, good, nextStock) * tariff;
+            var raw = (decimal)Market.PriceAt(CityId, good, nextStock);
+            var price = raw * tariff;
             Lot lot;
             if (buy)
             {
                 // Goods may be bought on credit without limit (cash may go negative).
                 if (nextStock < 0) { failure = TradeFailure.NoStock; break; }
                 if (CargoCount + fills.Count >= Capacity) { failure = TradeFailure.NoSpace; break; }
-                lot = new Lot(good, CityId, Day, price);
+                lot = new Lot(good, CityId, Day, price, price - raw);
             }
             else
             {
                 if (remainingLots!.Count == 0) { failure = TradeFailure.NoCargo; break; }
                 // Lots are appended in purchase order. Skip expired or loss-making lots.
+                // Loss is judged before taxes: customs on either side do not count (user decision 2026-12-04).
                 var index = remainingLots.FindIndex(l => Remaining(l) != 0 &&
-                    (!food || l.Origin == CityId || price >= l.Cost));
+                    (!food || l.Origin == CityId || raw >= l.Cost - l.Tax));
                 if (index < 0)
                 {
                     failure = remainingLots.Any(l => Remaining(l) != 0) ? TradeFailure.Loss : TradeFailure.Expired;
