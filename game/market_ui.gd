@@ -312,9 +312,11 @@ func _select(id: String) -> void:
 	selected = id
 	for key in _good_buttons:
 		_good_buttons[key].disabled = key == selected
+	var buyable := false
 	for good: Dictionary in _state.goods:
 		if good.id == selected:
-			_detail.text = "%s   |   시세 %s   |   보유 %d개" % [good.name, good.price, good.quantity]
+			_detail.text = "%s   |   %s   |   보유 %d개" % [good.name, good.price, good.quantity]
+			buyable = good.buyable
 			break
 	if selected.is_empty():
 		_detail.text = "거래할 시장이 없습니다."
@@ -323,6 +325,10 @@ func _select(id: String) -> void:
 		for qty in [1, 10, 0]:
 			var q: Dictionary = bridge.call("Preview", selected, buy, qty)
 			var button: Button = _order_buttons[_order_key(buy, qty)]
+			# The city does not sell what it does not produce: no buy buttons at all (user feedback 2026-12-04).
+			button.visible = buyable or not buy
+			if buy and not buyable:
+				continue
 			var action := "구매" if buy else "판매"
 			var amount := "%d개" % qty if qty > 0 else "최대"
 			if qty == 0 and q.allowed:

@@ -469,9 +469,9 @@ public sealed partial class Simulation
         }
         var bought = 0;
         var total = 0m;
-        while (HungerDebt > 0 && Market.Stock(city, good) >= 1)
+        while (HungerDebt > 0 && Market.BuyStock(city, good) >= 1)
         {
-            var price = (decimal)Market.PriceAt(city, good, Market.Stock(city, good) - 1);
+            var price = (decimal)Market.BuyPriceAt(city, good, Market.BuyStock(city, good) - 1);
             Market.RemoveStock(city, good, 1);
             Cash -= price;
             total += price;
@@ -620,10 +620,12 @@ public sealed partial class Simulation
         if (Bankrupt) return new(0, 0, TradeFailure.Bankrupt);
         if (Destination is not null) return new(0, 0, TradeFailure.InTransit);
         // Cities buy goods they do not request too, only cheaper; those cannot be bought there (user decision 2026-12-04).
-        if (!Market.HasListing(CityId, good) && (buy || !Market.IsSellOnly(CityId, good))) return new(0, 0, TradeFailure.NoListing);
-        if (buy && !Market.CanBuy(CityId, good)) return new(0, 0, TradeFailure.NotSold);
+        // A city sells only what it produces; it buys anything, asked-for goods dearer (user decisions 2026-12-04).
+        if (buy && !Market.CanBuy(CityId, good))
+            return new(0, 0, Market.HasListing(CityId, good) ? TradeFailure.NotSold : TradeFailure.NoListing);
+        if (!buy && !Market.CanSell(CityId, good)) return new(0, 0, TradeFailure.NoListing);
 
-        var stock = Market.Stock(CityId, good);
+        var stock = buy ? Market.BuyStock(CityId, good) : Market.SellStock(CityId, good);
         var remainingLots = buy ? null : _cargo.Where(lot => lot.Good == good).ToList();
         var food = IsFood(good);
         var t = IsForeign(CityId) ? Rules.ForeignTrade.Tariff : 0m;
@@ -634,7 +636,7 @@ public sealed partial class Simulation
         {
             // Quote each unit against its resulting stock, including the prior fills.
             var nextStock = stock + (buy ? -1 : 1);
-            var raw = (decimal)Market.PriceAt(CityId, good, nextStock);
+            var raw = (decimal)(buy ? Market.BuyPriceAt(CityId, good, nextStock) : Market.SellPriceAt(CityId, good, nextStock));
             var price = raw * tariff;
             Lot lot;
             if (buy)

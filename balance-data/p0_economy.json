@@ -139,11 +139,10 @@
       "ko": "티엘",
       "de": "Tiel",
       "prod": {
-        "cloth": 4.4,
+        "cloth": 1.5,
         "grain": 2,
-        "craft": 1
+        "craft": 0.4
       },
-      "cons": {},
       "pop": 100000
     },
     "kornfeld": {
@@ -153,12 +152,6 @@
         "grain": 22,
         "beer": 12,
         "sausage": 6
-      },
-      "cons": {
-        "grain": 3,
-        "beer": 2,
-        "salt": 3,
-        "iron": 3
       },
       "pop": 1000
     },
@@ -170,12 +163,6 @@
         "wood": 10,
         "sword": 2
       },
-      "cons": {
-        "grain": 5,
-        "beer": 4,
-        "cloth": 3,
-        "iron": 1
-      },
       "pop": 1000
     },
     "salzbrueck": {
@@ -184,11 +171,6 @@
       "prod": {
         "salt": 12,
         "herbs": 4
-      },
-      "cons": {
-        "grain": 4,
-        "cloth": 2,
-        "salt": 1
       },
       "pop": 1000
     },
@@ -199,10 +181,6 @@
         "monster": 3,
         "monster_drug": 2
       },
-      "cons": {
-        "beer": 3,
-        "iron": 4
-      },
       "pop": 100
     },
     "tamast": {
@@ -211,11 +189,6 @@
       "prod": {
         "spice": 4,
         "incense": 2
-      },
-      "cons": {
-        "grain": 5,
-        "cloth": 2,
-        "iron": 2
       },
       "foreign": true,
       "language": "베르베르어",
@@ -232,7 +205,7 @@
     "note": "초안. 가치 = 기준 가치 × 신선도 계수. 유통기한이 지나면 팔 수 없거나 헐값이 된다 (docs/design/ECONOMY.md 3.2)",
     "curve": "미정"
   },
-  "cities_note": "티엘 곡물 생산 2는 수도 주변 농촌 몫이다(초안, 대륙 곡물 부족 완화)",
+  "cities_note": "티엘 곡물 생산 2는 수도 주변 농촌 몫이다(초안). 수도라 곡물을 살 수 있지만 코른펠트보다 비싸다",
   "supply": {
     "_comment": "사용자 확정 2026-12-04: 사람 월 1, 말 월 2. 이동 중이 아니어도 먹는다. 식료품이 떨어지면 이동속도 -50%. 다음 마을에서 부족분을 해결한다: 곡물 시장이 있으면 시세와 상관없이 곡물을 강제로 사고, 없으면 여관에서 곡물 기준가의 3배를 낸다",
     "per_person_month": 1,
@@ -535,7 +508,7 @@
     }
   },
   "population": {
-    "_comment": "사용자 확정 2026-12-04 (Fable 설계안 기반). 도시 시장 크기 = 시장 인구 E × per_capita. E = min(인구, sqrt_coef × √인구). prod/cons 숫자는 1인당 가중치(하루 = E × 0.05 × 가중치). 요구 품목은 인구 단계마다 누적으로 더해진다(demand_tiers, 레일웨이 엠파이어식, 초안). 도시별 cons는 단계 요구에 더해지는 그 도시만의 수요이고, 같은 품목이면 큰 값을 쓴다. 모든 도시는 곡물을 기본으로 요구한다. 도시는 자기가 생산하지 않는 품목을 팔지 않는다: 들어온 물건은 바로 도시 수요로 쓰인다(사용자 확정 2026-12-04). 요구하지 않는 품목도 팔 수 있지만 더 싸다(unrequested). 충족률 70% 이상이면 성장, 40% 미만이면 쇠퇴(성장 로직은 P2). 단계: 100 / 1,000 / 1만 / 10만 / 50만(수도급)",
+    "_comment": "사용자 확정 2026-12-04. 도시 시장 크기 = 시장 인구 E × per_capita, E = min(인구, sqrt_coef × √인구). 도시의 수요는 개별 품목이 아니라 '필요 묶음'(need_groups)이다. 묶음 안의 품목 중 아무거나 채우면 된다(예: 식료품은 곡물이든 소시지든). 인구 단계마다 묶음이 누적으로 더해진다: 100명 식료품, 1,000명 건축자재, 1만 명 생활용품(초안, 확인 필요), 10만 명 사치품, 50만 명은 추가 없음. 하루 묶음 수요 = E × 0.05 × 가중치. 도시는 자기가 생산하는 품목만 판다(prod는 1인당 생산 가중치). 들어온 물건은 바로 도시 수요로 쓰인다. 그 도시가 생산하는 품목은 그 도시 묶음 수요를 먼저 채운다(식량 생산 마을은 자동 수급). 생산 도시에서 되팔 때는 그 도시의 판매가를 넘지 않는다. 어떤 묶음에도 없는 품목은 팔 수만 있고 더 싸다(unrequested). 충족률 70% 이상 성장, 40% 미만 쇠퇴(성장 로직은 P2). 도시는 자기가 파는 품목을 되살 때 자기 판매가의 resale_cap(90%)까지만 낸다(초안)",
     "sqrt_coef": 100,
     "per_capita": 0.05,
     "grow_at": 0.7,
@@ -549,50 +522,75 @@
       500000
     ],
     "unrequested": {
-      "_comment": "요구하지 않는 품목: 팔기만 가능(사기 불가). 가격 = 공식 가격 × price_mult. 시장 깊이는 요구 가중치 latent_weight 정도 (초안)",
+      "_comment": "요구하지 않는 품목: 팔기만 가능(사기 불가). 평소 가격 = 기준가 × price_mult, 많이 팔면 더 내려가고 latent_weight 크기의 시장 깊이로 천천히 회복한다 (초안)",
       "price_mult": 0.7,
       "latent_weight": 0.5
     },
-    "demand_tiers": [
+    "need_groups": {
+      "food": {
+        "ko": "식료품",
+        "goods": [
+          "grain",
+          "sausage"
+        ],
+        "elasticity": 0.3
+      },
+      "building": {
+        "ko": "건축자재",
+        "goods": [
+          "wood",
+          "iron"
+        ],
+        "elasticity": 0.8
+      },
+      "daily": {
+        "ko": "생활용품",
+        "goods": [
+          "salt",
+          "beer",
+          "cloth",
+          "herbs",
+          "monster_drug"
+        ],
+        "elasticity": 0.8
+      },
+      "luxury": {
+        "ko": "사치품",
+        "goods": [
+          "spice",
+          "incense",
+          "craft",
+          "monster"
+        ],
+        "elasticity": 0.8
+      }
+    },
+    "need_tiers": [
       {
         "pop": 0,
-        "demand": {
-          "grain": 4,
-          "salt": 2,
-          "wood": 2
+        "needs": {
+          "food": 4
         }
       },
       {
         "pop": 1000,
-        "demand": {
-          "sausage": 4,
-          "beer": 2
+        "needs": {
+          "building": 2
         }
       },
       {
         "pop": 10000,
-        "demand": {
-          "cloth": 1,
-          "iron": 1,
-          "herbs": 1
+        "needs": {
+          "daily": 2
         }
       },
       {
         "pop": 100000,
-        "demand": {
-          "craft": 0.5,
-          "sword": 0.5,
-          "monster_drug": 0.5,
-          "monster": 0.5,
-          "spice": 0.25
-        }
-      },
-      {
-        "pop": 500000,
-        "demand": {
-          "incense": 0.25
+        "needs": {
+          "luxury": 1
         }
       }
-    ]
+    ],
+    "resale_cap": 0.9
   }
 }

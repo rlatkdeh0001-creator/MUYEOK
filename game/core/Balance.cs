@@ -15,7 +15,7 @@ public sealed record PriceRules(double Elasticity, double MinRatio, double MaxRa
 public sealed record Good([property: JsonPropertyName("ko")] string Name, int Category,
     [property: JsonPropertyName("class")] string Class, double Base, int? ShelfLifeDays);
 public sealed record City([property: JsonPropertyName("ko")] string Name,
-    Dictionary<string, double> Prod, Dictionary<string, double> Cons, int Pop = 100, bool Foreign = false, string? Language = null);
+    Dictionary<string, double> Prod, int Pop = 100, bool Foreign = false, string? Language = null);
 public sealed record Route(string A, string B, int Km);
 public sealed record FoodRule(string[] Classes);
 
@@ -30,24 +30,27 @@ public sealed record HorseStock(int Stock, int RestockDays);
 public sealed record TransportRules(Dictionary<string, Breed> Breeds, Wagon Wagon,
     Dictionary<string, Dictionary<string, HorseStock>> HorseStock);
 public sealed record Unrequested(double PriceMult, double LatentWeight);
-public sealed record DemandTier(int Pop, Dictionary<string, double> Demand);
-public sealed record PopulationRules(double SqrtCoef, double PerCapita, DemandTier[] DemandTiers,
-    double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested)
+public sealed record NeedGroup([property: JsonPropertyName("ko")] string Name, string[] Goods, double Elasticity);
+public sealed record NeedTier(int Pop, Dictionary<string, double> Needs);
+public sealed record PopulationRules(double SqrtCoef, double PerCapita, Dictionary<string, NeedGroup> NeedGroups, NeedTier[] NeedTiers,
+    double GrowAt, double ShrinkBelow, int FulfillmentEmaDays, int[] Tiers, Unrequested Unrequested, double ResaleCap = 0.9)
 {
-    /// <summary>Requested goods: tier demands add up as the population grows; the city's own extras take the larger weight.</summary>
-    public Dictionary<string, double> DemandWeights(City city)
+    /// <summary>Need groups a city asks for: tiers add up as the population grows (user decision 2026-12-04).</summary>
+    public Dictionary<string, double> Needs(City city)
     {
-        var weights = new Dictionary<string, double>();
-        foreach (var tier in DemandTiers.Where(t => city.Pop >= t.Pop))
-            foreach (var (good, w) in tier.Demand) weights[good] = Math.Max(weights.GetValueOrDefault(good), w);
-        foreach (var (good, w) in city.Cons) weights[good] = Math.Max(weights.GetValueOrDefault(good), w);
-        return weights;
+        var needs = new Dictionary<string, double>();
+        foreach (var tier in NeedTiers.Where(t => city.Pop >= t.Pop))
+            foreach (var (group, w) in tier.Needs) needs[group] = Math.Max(needs.GetValueOrDefault(group), w);
+        return needs;
     }
+
+    public string? GroupOf(string good) => NeedGroups.FirstOrDefault(g => g.Value.Goods.Contains(good)).Key;
 
     /// <summary>Market population: linear up to 10,000, then 100 × √P (user decision 2026-12-04).</summary>
     public double MarketPop(int pop) => Math.Min(pop, SqrtCoef * Math.Sqrt(pop));
     public double Scale(int pop) => MarketPop(pop) * PerCapita;
-}public sealed record BackgroundTrade(Dictionary<string, double> RoadOpenness, Dictionary<string, double> WarFactor);
+}
+public sealed record BackgroundTrade(Dictionary<string, double> RoadOpenness, Dictionary<string, double> WarFactor);
 public sealed record InvestSplit(double SellCity, double OriginCity);
 public sealed record MeritRules(double RefKm, double DistCap, InvestSplit InvestSplit);
 

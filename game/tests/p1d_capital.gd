@@ -24,10 +24,15 @@ func _play() -> void:
 		quit(1)
 		return
 	ui.call("_select", "beer")
+	var orders: Dictionary = ui.get("_order_buttons")
+	if orders["true:1"].visible or not orders["false:1"].visible:
+		push_error("Tiel does not sell beer: buy buttons must be hidden, sell buttons shown")
+		quit(1)
+		return
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
 	var output := ProjectSettings.globalize_path("res://").path_join("../artifacts/p1d-population-20261204/tiel.png")
 	root.get_texture().get_image().save_png(output)
-	print("PASS UI P1d | Tiel goods %d | beer buy refused: %s" % [s.goods.filter(func(x): return x.listed).size(), q.reason])
+	print("PASS UI P1d | Tiel goods %d | beer: buy buttons hidden, sell shown | %s" % [s.goods.filter(func(x): return x.listed).size(), s.city_tag])
 	quit()

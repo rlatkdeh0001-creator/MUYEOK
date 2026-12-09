@@ -282,16 +282,21 @@ public partial class EconomyBridge : Node
         {
             var listing = local && _sim.Market.HasListing(_sim.CityId, id);
             var sellOnly = local && _sim.Market.IsSellOnly(_sim.CityId, id);
+            var buyable = local && _sim.Market.CanBuy(_sim.CityId, id);
+            var m = _sim.Market;
             var quantity = _sim.Quantity(id);
             var expires = _sim.DaysLeft(id);
             var expired = _sim.ExpiredCount(id);
             var expiry = expires is int d ? $"{d}일" : "—";
             if (expired > 0) expiry = _sim.FreshDaysLeft(id) is int fresh ? $"{fresh}일 / 만료 {expired}" : $"만료 {expired}개";
-            goods.Add(new GDict { ["id"] = id, ["name"] = good.Name, ["listed"] = listing, ["class"] = $"{good.Category} · {good.Class}",
-                ["stock"] = listing ? $"{_sim.Market.Stock(_sim.CityId, id):F1}" : "—",
-                ["price"] = listing ? $"{_sim.Market.Price(_sim.CityId, id):F2}"
-                    : sellOnly ? $"{_sim.Market.Price(_sim.CityId, id):F2} (요구 없음 · 판매만)" : "—",
-                ["sell_only"] = sellOnly,
+            goods.Add(new GDict { ["id"] = id, ["name"] = good.Name, ["listed"] = listing, ["class"] = rules.Population.GroupOf(id) is { } grp ? rules.Population.NeedGroups[grp].Name : $"{good.Category} · {good.Class}",
+                ["stock"] = buyable ? $"{m.BuyStock(_sim.CityId, id):F0}" : "—",
+                ["price"] = !local ? "—"
+                    : buyable && m.Accepts(_sim.CityId, id) ? $"살 {m.BuyPrice(_sim.CityId, id):F2} · 팔 {m.SellPrice(_sim.CityId, id):F2}"
+                    : buyable ? $"살 {m.BuyPrice(_sim.CityId, id):F2} · 팔 {m.SellPrice(_sim.CityId, id):F2}"
+                    : listing ? $"팔 {m.SellPrice(_sim.CityId, id):F2}"
+                    : sellOnly ? $"팔 {m.SellPrice(_sim.CityId, id):F2} (요구 없음)" : "—",
+                ["sell_only"] = sellOnly, ["buyable"] = buyable,
                 ["quantity"] = quantity, ["cost"] = quantity > 0 ? $"{_sim.AverageCost(id):F2}" : "—",
                 ["expiry"] = expiry });
         }
@@ -343,7 +348,8 @@ public partial class EconomyBridge : Node
     private string CityInfo(string id)
     {
         var city = _sim.Rules.Cities[id];
-        var info = $"인구 {city.Pop:N0} · 충족률 {_sim.Market.Fulfillment(id):P0}";
+        var needs = string.Join(" ", _sim.Market.Needs(id).Select(n => $"{_sim.Rules.Population.NeedGroups[n].Name} {_sim.Market.NeedFulfillment(id, n):P0}"));
+        var info = $"인구 {city.Pop:N0} · 충족률 {_sim.Market.Fulfillment(id):P0} ({needs})";
         var tag = CityTag(id);
         return tag.Length > 0 ? $"{info}  ·  {tag}" : info;
     }

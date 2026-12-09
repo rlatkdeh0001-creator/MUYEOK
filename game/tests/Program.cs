@@ -11,13 +11,14 @@ if (args.Length != 1)
 var root = args[0];
 var rules = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204h", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204i", "output.txt"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
-// Listing count follows the data: produced goods + requested goods (population tiers + city extras), since P1d.
-var dataListings = rules.Cities.Sum(c => rules.Population.DemandWeights(c.Value).Where(w => w.Value > 0).Select(w => w.Key)
-    .Union(c.Value.Prod.Where(p => p.Value > 0).Select(p => p.Key)).Count());
+// Listing count follows the data: goods the city produces + goods of the need groups it asks for (P1d).
+HashSet<string> Listed(City c) => c.Prod.Where(p => p.Value > 0).Select(p => p.Key)
+    .Union(rules.Population.Needs(c).Keys.SelectMany(n => rules.Population.NeedGroups[n].Goods)).ToHashSet();
+var dataListings = rules.Cities.Values.Sum(c => Listed(c).Count);
 if (expected.Count != dataListings || market.Count != expected.Count)
     throw new Exception($"Expected {dataListings} reference listings, got {expected.Count} reference and {market.Count} market listings");
 
@@ -55,7 +56,7 @@ var local = new Simulation(rules, "tiel");
 var localBuy = local.Trade("grain", true, 1);
 Require(localBuy.Total == (decimal)local.Market.Price("tiel", "grain"), "One unit must fill at the price of resulting stock");
 var localSale = local.Trade("grain", false, 1);
-Require(localSale.Total == (decimal)local.Market.Price("tiel", "grain"), "Sale must fill at the price of resulting stock");
+Require(Math.Abs(localSale.Total - (decimal)local.Market.SellPrice("tiel", "grain")) < 0.0001m, "Sale must fill at the sell price of the resulting stock");
 Require(localSale.Units == 1 && localSale.Total < localBuy.Total, "Same-city food resale at a loss should succeed");
 var food = new Simulation(rules, "tiel");
 Require(food.Trade("grain", true, 1).Units == 1, "Food test setup failed");
@@ -91,8 +92,7 @@ Require(expiry.Trade("beer", true, 1).Units == 1 && expiry.Trade("beer", false, 
 Console.WriteLine($"PASS 04 Expiration: day {lifetime - 1} tradable; day {lifetime} blocked; fresh mixed cargo tradable.");
 foreach (var (cityId, city) in rules.Cities)
 {
-    var listed = city.Prod.Where(p => p.Value > 0).Select(p => p.Key)
-        .Union(rules.Population.DemandWeights(city).Where(w => w.Value > 0).Select(w => w.Key)).ToHashSet();
+    var listed = Listed(city);
     var localMarket = new Simulation(rules, cityId);
     foreach (var good in rules.Goods.Keys)
     {
@@ -110,9 +110,9 @@ foreach (var (cityId, city) in rules.Cities)
         }
     }
 }
-Require(!market.HasListing("kornfeld", "herbs"), "Kornfeld (1,000) must not request herbs (10,000 tier)");
-Require(rules.Cities.Keys.All(c => market.HasListing(c, "grain")), "Every city requests grain");
-// Selling herbs in Kornfeld (not requested) is allowed but cheaper than in Tiel, which requests them.
+Require(!market.HasListing("kornfeld", "herbs"), "Kornfeld (1,000) must not ask for daily goods (10,000 tier)");
+Require(rules.Cities.Keys.All(c => market.HasListing(c, "grain")), "Every city asks for food, grain included");
+// Selling herbs in Kornfeld (not asked for) is allowed but cheaper than in Tiel, which asks for daily goods.
 var herbTrader = new Simulation(rules, "salzbrueck");
 herbTrader.Trade("herbs", true, 10);
 herbTrader.BeginTravel("kornfeld");
@@ -121,7 +121,7 @@ var unrequested = herbTrader.Quote("herbs", false, 10);
 var requestedHerbs = (decimal)herbTrader.Market.Price("tiel", "herbs");
 Require(herbTrader.CityId == "kornfeld" && unrequested.Allowed && unrequested.Average < requestedHerbs * 0.75m &&
     herbTrader.Quote("herbs", true, 1).Failure == TradeFailure.NoListing, "Unrequested herbs sell cheaper and cannot be bought");
-Console.WriteLine($"PASS 05 City listings: requested pairs match JSON + base grain; unrequested goods sell only (herbs {unrequested.Average:F2} vs requested {requestedHerbs:F2}); consumer-only goods not sold by the city; buying unlisted and price memory excluded.");
+Console.WriteLine($"PASS 05 City listings: produced goods + asked need groups match JSON; unrequested goods sell only (herbs {unrequested.Average:F2} vs requested {requestedHerbs:F2}); consumer-only goods not sold by the city; buying unlisted and price memory excluded.");
 // Route tests (06, 07) isolate travel timing from food consumption.
 // Encounters are random; tests that only check routes, supply or merit switch them off (P1b, test 13 covers them).
 var calm = rules with { Encounters = rules.Encounters with { ChancePerDay = new() } };
@@ -280,13 +280,14 @@ var merit = new Simulation(routeRules, "kornfeld");
 merit.Trade("grain", true, 10);
 merit.Trade("grain", false, 5);
 Require(merit.SkillXp.Count == 0 && merit.Invest.Count == 0, "Same-city resale must give no merit");
-merit.BeginTravel("tiel");
-merit.AdvanceTime(4);
+// Destination is Salzbrueck (125 km): since P1d Tiel grows grain itself and pays at most 90% of its own price.
+merit.BeginTravel("salzbrueck");
+merit.AdvanceTime(5);
 Require(merit.Trade("grain", false, 5).Units == 5, "Carried grain sale failed");
-Require(Math.Abs(merit.SkillXp["식료품"] - 40) < 1e-9 && Math.Abs(merit.Invest["tiel"] - 28) < 1e-9 &&
-    Math.Abs(merit.Invest["kornfeld"] - 12) < 1e-9 && merit.FoodGauge["tiel"] == 5 && merit.FoodGauge["kornfeld"] == 0,
-    "Merit must be qty × base × days/5 with a 70/30 invest split");
-Console.WriteLine("PASS 11 Merit: same-city resale 0; 5 grain carried 4 days → skill 40, invest Tiel 28 / Kornfeld 12, food gauge +5.");
+Require(Math.Abs(merit.SkillXp["식료품"] - 50) < 1e-9 && Math.Abs(merit.Invest["salzbrueck"] - 35) < 1e-9 &&
+    Math.Abs(merit.Invest["kornfeld"] - 15) < 1e-9 && merit.FoodGauge["salzbrueck"] == 5 && merit.FoodGauge["kornfeld"] == 0,
+    "Merit must be qty × base × km/125 with a 70/30 invest split");
+Console.WriteLine("PASS 11 Merit: same-city resale 0; 5 grain carried 125 km → skill 50, invest Salzbrueck 35 / Kornfeld 15, food gauge +5.");
 
 // ── 12 market depth and NPC flow ──────────────────────────────────────────────────────
 var depth = new Market(rules);
@@ -435,15 +436,25 @@ Require(exporter.CityId == "tamast" && (tamRaw >= exporter.AverageCost("grain"))
     tamRaw * 0.7m < exporter.AverageCost("grain"),
     "Selling Kornfeld grain in Tamast: customs push it below cost, but the loss rule ignores customs");
 Console.WriteLine("PASS 14 P1c: roads in km (Tiel–Kornfeld 100 km, 25 km/day), no penalty up to 100, 101st → ×0.99, 110 → ×0.90 (5 days), 199 = 1% and no more buying, trade Lv 13 (+5 each) → free 165 / max 264, customs 30%, food loss judged before customs.");
-// ── 15 Population market (user decision 2026-12-04) ───────────────────────────────────
+// ── 15 Population market and need groups (user decisions 2026-12-04) ─────────────────
 var popMarket = new Market(rules);
 Require(Math.Abs(rules.Population.MarketPop(10_000) - 10_000) < 1e-9 && Math.Abs(rules.Population.MarketPop(100_000) - 31_622.7766) < 0.001 &&
     Math.Abs(rules.Population.MarketPop(500_000) - 70_710.678) < 0.001, "Market population: linear to 10,000, then 100 × √P");
-Require(Math.Abs(popMarket.DailyProduction("kornfeld", "grain") - 1_100) < 1e-9 && Math.Abs(popMarket.DailyConsumption("grenzstadt", "grain") - 20) < 1e-9,
-    "Kornfeld (1,000) grain 1,100/day; Grenzstadt (100) base grain demand 4 → 20/day");
-var tenK = rules with { Cities = new(rules.Cities) { ["kornfeld"] = rules.Cities["kornfeld"] with { Pop = 10_000 } } };
-var bigTown = new Market(tenK);
-Require(Math.Abs(bigTown.DailyConsumption("kornfeld", "salt") - 3 * 500) < 1e-9, "10,000 people × 0.05 × weight 3 = 1,500 salt/day");
+Require(Math.Abs(popMarket.DailyProduction("kornfeld", "grain") - 1_100) < 1e-9 && Math.Abs(popMarket.DailyNeed("grenzstadt", "food") - 20) < 1e-9,
+    "Kornfeld (1,000) grain 1,100/day; Grenzstadt (100) food need 4 → 20/day");
+// Need groups add up by population: 100 food, 1,000 building, 10,000 daily, 100,000 luxury, nothing new at 500,000.
+Require(popMarket.Needs("grenzstadt").SequenceEqual(new[] { "food" }) &&
+    popMarket.Needs("kornfeld").OrderBy(x => x).SequenceEqual(new[] { "building", "food" }) &&
+    popMarket.Needs("tiel").OrderBy(x => x).SequenceEqual(new[] { "building", "daily", "food", "luxury" }), "Need groups must accumulate by population");
+var capital = new Market(rules with { Cities = new(rules.Cities) { ["tiel"] = rules.Cities["tiel"] with { Pop = 500_000 } } });
+Require(capital.Needs("tiel").Count() == 4, "500,000 adds no new need group");
+// Any good of a group fills the need: grain and sausage both feed Grenzstadt; they share one price pool.
+var subst = new Market(rules);
+var sausage0 = subst.SellPrice("grenzstadt", "sausage");
+subst.AddStock("grenzstadt", "grain", 2_000);
+Require(subst.SellPrice("grenzstadt", "sausage") < sausage0 * 0.9, "Selling grain must also lower what Grenzstadt pays for sausage (same food need)");
+// Food towns feed themselves: Kornfeld's food need is met by its own grain and sausage.
+Require(popMarket.NeedFulfillment("kornfeld", "food") >= 0.999, "Kornfeld feeds itself");
 foreach (var city in rules.Cities.Keys)
 {
     var f = popMarket.Fulfillment(city);
@@ -453,15 +464,13 @@ var pureConsumer = popMarket.Fulfillment("grenzstadt");
 var feed = new Market(rules);
 for (var day = 0; day < 60; day++)
 {
-    foreach (var g in feed.Requested("grenzstadt").ToList()) feed.AddStock("grenzstadt", g, (int)Math.Ceiling(feed.DailyConsumption("grenzstadt", g)));
+    feed.AddStock("grenzstadt", "grain", (int)Math.Ceiling(feed.DailyNeed("grenzstadt", "food")));
     feed.AdvanceDay();
 }
-Require(feed.Fulfillment("grenzstadt") > rules.Population.GrowAt, $"Supplying Grenzstadt's whole demand for 60 days must lift fulfillment above 70% (got {feed.Fulfillment("grenzstadt"):P0})");
-// Demand tiers add up: Kornfeld (1,000) wants the 100 and 1,000 tiers; Tiel (100,000) adds 10,000 and 100,000 tiers.
-Require(new[] { "grain", "salt", "wood", "sausage", "beer" }.All(g => popMarket.HasListing("kornfeld", g)) &&
-    new[] { "cloth", "iron", "herbs", "craft", "sword", "monster_drug", "monster", "spice" }.All(g => popMarket.DailyConsumption("tiel", g) > 0) &&
-    !popMarket.HasListing("grenzstadt", "sausage"), "Demand tiers must accumulate by population");
-Console.WriteLine($"PASS 15 Population: market pop √ above 10,000, Kornfeld grain 1,100/day, demand tiers accumulate, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), full supply for 60 days → {feed.Fulfillment("grenzstadt"):P0}.");
+Require(feed.Fulfillment("grenzstadt") > rules.Population.GrowAt, $"Feeding Grenzstadt's whole food need for 60 days must lift fulfillment above 70% (got {feed.Fulfillment("grenzstadt"):P0})");
+// Tiel (capital) sells grain, dearer than Kornfeld.
+Require(popMarket.CanBuy("tiel", "grain") && popMarket.BuyPrice("tiel", "grain") > popMarket.BuyPrice("kornfeld", "grain"), "Tiel sells grain at a higher price than Kornfeld");
+Console.WriteLine($"PASS 15 Population: market pop √ above 10,000, need groups 100 food / 1,000 building / 10,000 daily / 100,000 luxury, grain and sausage share the food need, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), 60 days of grain → {feed.Fulfillment("grenzstadt"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
 return 0;
 
 static void Require(bool condition, string message)
