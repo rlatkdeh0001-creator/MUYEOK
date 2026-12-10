@@ -857,6 +857,204 @@ Require(byLevel["easy"].Worth < byLevel["normal"].Worth && byLevel["normal"].Wor
 Console.WriteLine("PASS 20 Rival difficulty: same start and growth rules, only judging differs; 2 idle years: " +
     string.Join(", ", byLevel.Select(x => $"{x.Key} worth {x.Value.Worth:F0} (cash {x.Value.Cash:F0}) / horses {x.Value.Pace} → 720d {x.Value.Animals} / trips {x.Value.Trips} / longest {x.Value.MaxLegs} roads")) + ".");
 
+
+// ── 21 Rival caravans on the road and the 3D map (user decisions 2026-12-10) ─────────────────
+// Rival caravans move on the player's clock, so the map shows where they really are. Within contact_km on one road the
+// caravans meet: the rival judges at once (rob / take the player's price news / let pass); unless it robbed, the player
+// picks rob, take its news or let it pass, and no choice until they are out of reach again lets it pass. Robbing is a
+// fight by power as against monsters: the winner takes the loser's dearest goods (as many as fit), the loser loses a day.
+var meetRules21 = rules with { Rivals = live.Rivals, Encounters = calm.Encounters, Player = rules.Player with { StartingCash = 100_000m } };
+var contact21 = meetRules21.RivalMeet!.ContactKm;
+var share21 = meetRules21.RivalMeet.RobShare;
+Require(meetRules21.Map is { } map21 && meetRules21.Cities.Keys.All(c => map21.Cities.ContainsKey(c)) &&
+    meetRules21.Routes.All(r => map21.Roads.ContainsKey($"{r.A}|{r.B}")),
+    "The 3D map places every city and every road of routes_km");
+double Gap21(Simulation w) => w.Spot!.Value.Along - w.Rivals[0].Sim.Spot!.Value.Along;
+List<SimEvent> Step21(Simulation w, Func<Simulation, List<SimEvent>, bool> done, double step = 0.01, int max = 3000)
+{
+    var all = new List<SimEvent>();
+    for (var n = 0; n < max; n++)
+    {
+        w.AdvanceTime(step);
+        var ev = w.DrainEvents().ToList();
+        all.AddRange(ev);
+        if (done(w, ev)) break;
+    }
+    return all;
+}
+Simulation Road21(ulong seed, int grain = 0)
+{
+    var w = new Simulation(meetRules21, "kornfeld", seed);
+    if (grain > 0) Require(w.Trade("grain", true, grain).Units == grain, $"Buy {grain} grain in Kornfeld");
+    Require(w.BeginTravel("tiel") && w.DebugRivalAhead(0, 30), "Set out for Tiel with the rival 30 km ahead, coming the other way");
+    return w;
+}
+// (1) Same clock: a tenth of a day later a travelling rival is a tenth of a day further on (rate × 25 km/day).
+var w21 = new Simulation(meetRules21, "kornfeld", 21);
+for (var n = 0; n < 60 && w21.Rivals[0].Sim.Spot is null; n++) w21.AdvanceDay();
+var clockChecked21 = false;
+for (var n = 0; n < 200 && !clockChecked21; n++)
+{
+    var rv = w21.Rivals[0].Sim;
+    var spot0 = rv.Spot; var rate0 = rv.TravelRate;
+    w21.AdvanceTime(0.1);
+    if (spot0 is { } b && rv.Spot is { } a && a.A == b.A && a.B == b.B && rate0 > 0 && rv.TravelRate == rate0 && w21.Day == rv.Day)
+    {
+        Require(Math.Abs(a.Km - b.Km - 0.1 * rate0 * meetRules21.Travel.BaseKmPerDay) < 1e-6,
+            $"The rival moves with the player's clock ({b.Km:F3} → {a.Km:F3} km in 0.1 day at ×{rate0:F2})");
+        clockChecked21 = true;
+    }
+}
+Require(clockChecked21, "A travelling rival was found to check the clock");
+// (2) Meeting: an empty-handed player is not worth robbing, so the rival takes the player's news (Kornfeld) and the
+// player gets the choice; taking the rival's news copies every city it saw more recently, with its day.
+var a21 = Road21(2101);
+var meetEvents21 = Step21(a21, (w, ev) => ev.Any(e => e.Kind == "meet"));
+var gapAtMeet21 = Math.Abs(Gap21(a21));
+var spied21 = a21.PendingMeet?.Spied ?? 0;
+Require(a21.PendingMeet is { RivalChoice: "info" } && spied21 >= 1 && meetEvents21.Any(e => e.Kind == "meet_spied") &&
+    a21.Rivals[0].Sim.LastSeen.ContainsKey("kornfeld"),
+    $"The rival takes the empty-handed player's news and the player gets to choose ({a21.PendingMeet?.RivalChoice})");
+Require(gapAtMeet21 <= contact21 && gapAtMeet21 > contact21 - 0.01 * 2 * meetRules21.Travel.BaseKmPerDay - 1e-9,
+    $"They meet when {contact21} km apart on one road (gap {gapAtMeet21:F2} km)");
+Require(Math.Abs(a21.PendingMeet!.WinChance - a21.Power / (a21.Power + a21.Rivals[0].Sim.Power)) < 1e-12,
+    "Win chance = my power ÷ (my power + the rival's), as against monsters");
+var rivalSeen21 = a21.Rivals[0].Sim.LastSeen.ToDictionary(x => x.Key, x => x.Value);
+var mineBefore21 = a21.LastSeen.ToDictionary(x => x.Key, x => x.Value);
+var newer21 = rivalSeen21.Count(x => !mineBefore21.TryGetValue(x.Key, out var m) || x.Value.Day > m.Day);
+var cash21 = a21.Cash; var cargo21 = a21.CargoCount;
+Require(a21.ResolveMeet("info") && a21.PendingMeet is null, "The player takes the rival's news");
+var infoEvent21 = a21.DrainEvents().Single(e => e.Kind == "meet_info");
+Require(infoEvent21.Units == newer21 && newer21 >= 1 && rivalSeen21.All(x => a21.LastSeen[x.Key].Day >= x.Value.Day) &&
+    rivalSeen21.Where(x => !mineBefore21.ContainsKey(x.Key)).All(x => ReferenceEquals(a21.LastSeen[x.Key], x.Value)) &&
+    a21.Cash == cash21 && a21.CargoCount == cargo21,
+    $"Taking news copies the {newer21} cities the rival saw more recently, with the day it saw them, and costs nothing");
+var notes21 = a21.Rivals[0].Books.Entries;
+Require(notes21.Any(e => e.Kind == "meet" && e.Subject == "info") && notes21.Any(e => e.Kind == "spied"),
+    "The rival's books record what it chose and that its news was taken");
+// Out of reach again; the next time they meet the player knows nothing newer, so the rival lets the player pass.
+Step21(a21, (w, ev) => w.Rivals[0].Sim.Spot is not { } s || Math.Abs(Gap21(w)) > contact21);
+Require(a21.DebugRivalAhead(0, 20), "Rival ahead again");
+Step21(a21, (w, ev) => ev.Any(e => e.Kind == "meet"));
+Require(a21.PendingMeet is { RivalChoice: "pass" }, $"With nothing new to learn the rival lets the player pass ({a21.PendingMeet?.RivalChoice})");
+// (3) No choice: once out of reach the rival has been let pass; nothing changed hands. A head-on pass lasts
+// 2 × contact ÷ (25 + 25 km/day).
+var b21 = Road21(2101);
+Step21(b21, (w, ev) => ev.Any(e => e.Kind == "meet"));
+var metAt21 = b21.Day + 0.0; var cashB21 = b21.Cash; var cargoB21 = b21.CargoCount; var rivalCargoB21 = b21.Rivals[0].Sim.CargoCount;
+var passSteps21 = 0;
+var passEvents21 = Step21(b21, (w, ev) => { passSteps21++; return w.PendingMeet is null; });
+var passDays21 = passSteps21 * 0.01;
+var headOn21 = 2 * contact21 / (2 * meetRules21.Travel.BaseKmPerDay);
+Require(passEvents21.Any(e => e.Kind == "meet_passed") && Gap21(b21) > contact21 && Math.Abs(passDays21 - headOn21) <= 0.021 &&
+    b21.Cash == cashB21 && b21.CargoCount == cargoB21 && b21.Rivals[0].Sim.CargoCount == rivalCargoB21,
+    $"No choice until out of reach lets the rival pass ({passDays21:F2} days ≈ {headOn21:F2}, gap {Gap21(b21):F1} km)");
+// (4) A strong rival with room robs a loaded player at once: no choice is left, the winner takes the loser's goods
+// (as many as fit, dearest first) and the loser loses a day.
+var c21 = Road21(2102, grain: 20);
+c21.Rivals[0].Sim.DebugHorses(40);
+var rivalCargoC21 = c21.Rivals[0].Sim.CargoCount;
+var ambush21 = Step21(c21, (w, ev) => ev.Any(e => e.Kind == "meet"));
+var fight21 = ambush21.Single(e => e.Kind is "meet_won" or "meet_lost");
+Require(ambush21.Any(e => e.Kind == "meet_ambush") && c21.PendingMeet is null && fight21.Amount == 0,
+    "A strong rival with room robs a loaded player at once (no choice left)");
+if (fight21.Kind == "meet_lost")
+    Require(fight21.Units == 20 && c21.CargoCount == 0 && c21.Rivals[0].Sim.CargoCount == rivalCargoC21 + 20 && c21.StallDays == 1,
+        $"Losing to the rival: all 20 grain go to it (room {c21.Rivals[0].Sim.Capacity - rivalCargoC21}) and the player loses a day");
+else
+    Require(fight21.Units == 0 && c21.CargoCount == 20 && c21.Rivals[0].Sim.StallDays == 1,
+        "The rival lost: the full player has no room to take anything, the rival loses a day");
+Require(c21.Rivals[0].Books.Entries.Any(e => e.Kind == "meet" && e.Subject == "rob") &&
+    c21.Rivals[0].Books.Entries.Any(e => e.Kind is "rob_won" or "rob_lost" && e.Subject == "rival"),
+    "The rival's books record the robbery it chose and how it ended");
+// A full rival has no room, so robbing is worth nothing to it.
+var d21 = new Simulation(meetRules21, "kornfeld", 2103);
+Require(d21.Trade("grain", true, 20).Units == 20, "Buy 20 grain in Kornfeld");
+var dRival21 = d21.Rivals[0];
+dRival21.Sim.DebugSetCash(1_000_000m);
+dRival21.Sim.DebugHorses(40);
+foreach (var gd in meetRules21.Goods.Keys.Where(gd => d21.Market.CanBuy(dRival21.Sim.CityId, gd)))
+    dRival21.Sim.Trade(gd, true, dRival21.Sim.Capacity - dRival21.Sim.CargoCount);
+Require(dRival21.Sim.CargoCount == dRival21.Sim.Capacity, $"The rival fills up ({dRival21.Sim.CargoCount}/{dRival21.Sim.Capacity})");
+Require(dRival21.JudgeMeet(d21, 0.99, share21) != "rob", "A full rival does not rob (no room)");
+// The loot: the dearest goods first, at most share × the loser's cargo and only as many as fit.
+var picks21 = Simulation.LootPicks(dRival21.Sim, d21, share21);
+Require(picks21.Count == 0, "A full player can take nothing");
+// (5) The player robs: over many fights the player wins my ÷ (my + rival) power of them (20-horse rival: 7 ÷ 29).
+var e21 = Road21(2104, grain: 8);
+e21.Rivals[0].Sim.DebugHorses(20);
+var wins21 = 0; var fights21 = 0; var moved21 = true;
+for (var n = 0; n < 700; n++)
+{
+    Require(e21.DebugRivalAhead(0, 2), "Rival next to the player");
+    var roomMe = e21.Capacity - e21.CargoCount; var roomThem = e21.Rivals[0].Sim.Capacity - e21.Rivals[0].Sim.CargoCount;
+    var myCargo = e21.CargoCount; var theirCargo = e21.Rivals[0].Sim.CargoCount;
+    e21.AdvanceTime(0.001);
+    if (e21.PendingMeet is not null) e21.ResolveMeet("rob");
+    foreach (var ev in e21.DrainEvents().Where(x => x.Kind is "meet_won" or "meet_lost"))
+    {
+        fights21++;
+        if (ev.Kind == "meet_won") wins21++;
+        var expect = ev.Kind == "meet_won" ? Math.Min(roomMe, (int)Math.Floor(theirCargo * share21)) : Math.Min(roomThem, (int)Math.Floor(myCargo * share21));
+        moved21 &= ev.Units == expect;
+    }
+}
+var odds21 = e21.Power / (e21.Power + e21.Rivals[0].Sim.Power);
+Require(fights21 >= 600 && Math.Abs((double)wins21 / fights21 - odds21) < 0.05 && moved21,
+    $"Robbing is a fight by power: won {wins21}/{fights21} = {(double)wins21 / fights21:P1} vs {odds21:P1}; the winner always took min(room, cargo × {share21})");
+Require(Math.Abs(e21.Rivals[0].Books.Opening + e21.Rivals[0].Books.Booked - e21.Rivals[0].Sim.Cash) < 0.01m,
+    "Fights move goods, not money: the rival's books still balance");
+// (6) Save and load in the middle of a meeting continue the same way.
+var f21 = Road21(2101);
+Step21(f21, (w, ev) => ev.Any(e => e.Kind == "meet"));
+var json21 = f21.Save();
+var g21 = Simulation.Load(meetRules21, json21);
+Require(f21.PendingMeet is not null && g21.PendingMeet == f21.PendingMeet && g21.Save() == json21, "Save keeps the meeting");
+f21.AdvanceTime(0.7); g21.AdvanceTime(0.7);
+Require(f21.Save() == g21.Save() && f21.PendingMeet is null, "A loaded meeting continues the same way (passed after 0.7 day)");
+// (7) Offline: the player makes no choice, so every rival met is let pass; the rival still judges.
+var h21 = Road21(2105);
+var offline21 = h21.CatchUp(1);
+var offEvents21 = h21.DrainEvents();
+Require(offEvents21.Count(e => e.Kind == "meet") == 1 && offEvents21.Any(e => e.Kind == "meet_pass") && h21.PendingMeet is null,
+    "Offline the player lets the rival pass");
+// Measurement for RESULT.md (not a rule): a player shuttling grain Kornfeld → Tiel for a year next to the normal
+// rival, never choosing (so every rival is let pass). How often do they meet and what does the rival choose?
+var shuttle21 = new Simulation(meetRules21 with { Player = meetRules21.Player with { StartingCash = 5_000m } }, "kornfeld", 2106);
+var seen21 = new Dictionary<string, int>();
+var grainLost21 = 0;
+for (var day = 0; day < 360 && !shuttle21.Bankrupt; day++)
+{
+    if (shuttle21.Destination is null)
+    {
+        if (shuttle21.CityId == "kornfeld")
+        {
+            shuttle21.Trade("grain", true, shuttle21.Capacity - shuttle21.CargoCount);
+            shuttle21.BeginTravel("tiel");
+        }
+        else
+        {
+            shuttle21.Trade("grain", false, Math.Max(0, shuttle21.Quantity("grain") - 2));
+            shuttle21.BeginTravel("kornfeld");
+        }
+    }
+    shuttle21.AdvanceDay();
+    foreach (var ev in shuttle21.DrainEvents().Where(x => x.Kind.StartsWith("meet", StringComparison.Ordinal)))
+    {
+        seen21[ev.Kind] = seen21.GetValueOrDefault(ev.Kind) + 1;
+        if (ev.Kind == "meet_lost") grainLost21 += ev.Units;
+    }
+}
+var shuttleRival21 = shuttle21.Rivals[0].Sim;
+var shuttleText21 = $"meetings {seen21.GetValueOrDefault("meet")}: rival robbed {seen21.GetValueOrDefault("meet_ambush")} " +
+    $"(player won {seen21.GetValueOrDefault("meet_won")}, lost {seen21.GetValueOrDefault("meet_lost")} = {grainLost21} goods), " +
+    $"took news {seen21.GetValueOrDefault("meet_spied")}, let pass {seen21.GetValueOrDefault("meet_passed")}; rival after a year {shuttleRival21.Animals} horses, " +
+    $"player cash {shuttle21.Cash:F0}";
+Console.WriteLine($"PASS 21 Rival caravans: same clock as the player, meet within {contact21} km on one road (met at {gapAtMeet21:F1} km), " +
+    $"rival takes the empty player's news ({spied21} city) → player takes {newer21} cities of the rival's news, nothing new → it lets pass, " +
+    $"no choice → passed after {passDays21:F2} days, 40-horse rival robs a loaded player ({fight21.Kind}, {fight21.Units} goods), a full rival does not rob, " +
+    $"player robbing won {wins21}/{fights21} ({(double)wins21 / fights21:P1} vs {odds21:P1}), save/load mid-meeting, offline lets pass. Measured: a grain shuttle Kornfeld ↔ Tiel for a year (no choices) — {shuttleText21}.");
+
 return 0;
 
 static void Require(bool condition, string message)

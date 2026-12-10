@@ -1,0 +1,15 @@
+== p1a_playthrough
+PASS UI P1a | capacity 20 | credit lock | horse unaffordable at 265.42
+exit 0
+== p1b_playthrough
+PASS UI P1b | manual 4→2 days | encounter overlay + flee | offline report (자리를 비운 시간: 현실 1.0시간 → 게임 30일)
+exit 0
+== p1d_capital
+PASS UI P1d | Tiel goods 14 | beer: buy buttons hidden, sell shown | 인구 100,000 · 충족률 66% (식료품 75% 조미료 58% 잡화 58% 의약품 58% 주류 58% 공업품 58% 직물 100% 섬유 58% 무기류 58% 공예품 100% 향신료 58% 향료 58%)
+exit 0
+== p2_rival_book
+PASS UI P2b | rival books open | 21 lines | 하르트만 상단  —  현금 1,150 · 말 12 · 마차 0 · 자산 약 8,000
+exit 0
+== p2c_map3d
+PASS UI p2c 3D map: 6 cities pinned, both caravans shown, click-to-travel, rival met at ×1 with rob/info/pass, news taken, no choice → "하르트만 상단 행상과 그냥 지나쳤습니다 (고르지 않아 보내 줌).", arrival shows the market, rival books record it.
+exit 0

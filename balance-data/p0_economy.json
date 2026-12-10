@@ -984,5 +984,36 @@
         "reserve": 150
       }
     ]
+  },
+  "rival_meet": {
+    "_comment": "라이벌 행상과 길에서 마주치기 (사용자 확정 2026-12-10: 라이벌 행상은 지도에 늘 보인다. 같은 길에서 부딪치면 털기·정보 빼앗기·보내주기 중에서 고르고, 고르지 않고 지나치면 보내주기가 된다. 털기는 전력을 비교하는 싸움(마물 싸움과 같은 방식)으로, 이기면 상대 짐을 빼앗고 지면 내 짐을 잃는다. 정보 빼앗기는 상대가 가서 본 도시 시세를 본 날짜와 함께 내 시세표에 더한다. 지금은 따로 대가가 없고 평판 체계를 만들 때 붙인다. 라이벌도 같은 규칙으로 판단해서 고른다). 아래 수치는 모두 초안: contact_km = 같은 길에서 이 거리 안에 들면 부딪친 것, rob_share = 진 쪽 짐 중 빼앗기는 몫(이긴 쪽이 더 실을 수 있는 만큼만, 기준가가 비싼 것부터 가져가고 못 실은 짐은 진 쪽에 남는다), check_days = 이동 중 부딪침을 살피는 간격(일). 진 쪽은 마물에게 졌을 때처럼 encounters.lose_delay_days만큼 늦어진다",
+    "contact_km": 8,
+    "rob_share": 1.0,
+    "check_days": 0.05
+  },
+  "map": {
+    "_comment": "3D 지도 (사용자 확정 2026-12-10: 점과 선으로 된 가벼운 3D로 만들고 애셋은 나중에 끼워 넣는다). 1 = 1km, +x 동쪽, +z 남쪽(화면 아래쪽). cities = 도시 위치 [x, z], roads = 길의 꺾이는 점(양 끝 도시는 빼고 routes_km의 순서대로), realm_colors = 나라별 바닥 색. 위치와 꺾임점은 초안(예전 2D 지도 배치를 따름). 실제로 걸리는 거리는 routes_km이고 그림의 길이와 달라도 된다",
+    "cities": {
+      "tiel": [0, 0],
+      "eisenburg": [-10, -125],
+      "kornfeld": [-15, 90],
+      "salzbrueck": [95, 40],
+      "grenzstadt": [-105, -15],
+      "tamast": [35, 145]
+    },
+    "roads": {
+      "tiel|kornfeld": [],
+      "tiel|salzbrueck": [[52, 9]],
+      "tiel|eisenburg": [[7, -63.5]],
+      "tiel|grenzstadt": [[-50.4, -22.4]],
+      "kornfeld|salzbrueck": [[44.1, 74.1]],
+      "kornfeld|grenzstadt": [[-70.6, 46.6]],
+      "eisenburg|grenzstadt": [[-45.5, -91.6], [-69.5, -48.4]],
+      "tiel|tamast": [[25.3, 70.6]]
+    },
+    "realm_colors": {
+      "tiel_empire": "#24392f",
+      "south_desert": "#5c4b2e"
+    }
   }
 }

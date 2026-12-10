@@ -5,7 +5,7 @@ const MUTED := Color("a8bcb8")
 const ACCENT := Color("afd7a5")
 const BUY := true
 const SELL := false
-const RouteMap = preload("res://route_map.gd")
+const MapView = preload("res://map3d/map_view.gd")
 
 @onready var bridge: Node = $EconomyBridge
 var selected := "grain"
@@ -27,7 +27,8 @@ var _order_buttons: Dictionary = {}
 var _move_buttons: Dictionary = {}
 var _market_cells: Dictionary = {}
 var _market_layout: MarginContainer
-var _map: RouteMap
+var _map: MapView
+var _was_traveling := false
 var _buff: Label
 var _tag: Label
 var _manual: Button
@@ -41,14 +42,26 @@ var _report_text: Label
 var _rival_book: PanelContainer
 var _rival_book_text: Label
 var _rival_book_button: Button
+var _meet: PanelContainer
+var _meet_title: Label
+var _meet_text: Label
+var _meet_left: Label
+var _meet_buttons: Dictionary = {}
+var _meet_ok: Button
 
 
 func _ready() -> void:
 	_build()
-	_map = RouteMap.new()
+	# 3D map (user decision 2026-12-10): on the road the map is the main screen, in town the market is.
+	_map = MapView.new()
 	_map.preview_route = func(city: String) -> String: return bridge.call("RoutePreview", city)
+	_map.map_data = func() -> Dictionary: return bridge.call("MapData")
+	_map.map_state = func() -> Dictionary: return bridge.call("MapState")
 	add_child(_map)
+	move_child(_map, _market_layout.get_index() + 1) # under the overlays (encounters, meetings, reports)
 	_map.travel_requested.connect(_travel_to)
+	_map.speed_requested.connect(func(speed: int) -> void: bridge.call("SetSpeed", speed))
+	_map.manual_requested.connect(func() -> void: bridge.call("SetManual", not _state.manual))
 	_map.visibility_changed.connect(func() -> void: _market_layout.visible = not _map.visible)
 	bridge.connect("Changed", _refresh)
 	_refresh()
@@ -65,6 +78,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_F10:
 		bridge.call("DebugOffline", 1.0)
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_F7:
+		bridge.call("DebugRivalAhead", 30.0)
 		get_viewport().set_input_as_handled()
 	elif event.keycode == KEY_M:
 		if _map.visible:
@@ -102,7 +118,7 @@ func _build() -> void:
 	_buff = _label(title, "", 16, Color("f2d27a"))
 	_buff.tooltip_text = "사막에서 빠르다"
 	_buff.mouse_filter = Control.MOUSE_FILTER_STOP
-	_label(title, "MUYEOK  /  P2 라이벌 상단·도시 성장", 16, ACCENT)
+	_label(title, "MUYEOK  /  P2c 3D 지도·라이벌 행상", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 30)
 	_tag = _label(top, "", 16, Color("f2d27a"))
@@ -212,6 +228,26 @@ func _build_overlays() -> void:
 	_label(rbox, "부재중 보고서", 24, ACCENT)
 	_report_text = _label(rbox, "", 17)
 	_button(rbox, "확인", 520, 42).pressed.connect(func() -> void: bridge.call("DismissReport"))
+	# Meeting a rival caravan (user decision 2026-12-10): rob, take its news or let it pass; no choice lets it pass.
+	_meet = _overlay()
+	_meet.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_meet.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_meet.offset_right = -24
+	var mbox := _column(_meet, 9)
+	_meet_title = _label(mbox, "", 22, Color("e39a8f"))
+	_meet_text = _label(mbox, "", 15)
+	_meet_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_meet_text.custom_minimum_size.x = 470
+	for choice in ["rob", "info", "pass"]:
+		var b := _button(mbox, "", 470, 40)
+		b.add_theme_font_size_override("font_size", 15)
+		b.pressed.connect(func() -> void: bridge.call("ResolveMeet", choice))
+		_meet_buttons[choice] = b
+	_meet_left = _label(mbox, "", 13, MUTED)
+	_meet_left.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_meet_left.custom_minimum_size.x = 470
+	_meet_ok = _button(mbox, "확인", 470, 38)
+	_meet_ok.pressed.connect(func() -> void: bridge.call("DismissMeet"))
 	_rival_book = _overlay()
 	var bbox := _column(_rival_book, 10)
 	_label(bbox, "라이벌 장부", 22, Color("e39a8f"))
@@ -256,6 +292,29 @@ func _refresh() -> void:
 		_encounter_text.text = "%s 근처에서 %s와 마주쳤습니다.\n전력 %s" % [enc.near, enc.name, enc.power]
 		_fight.text = enc.fight
 		_flee.text = enc.flee
+	var meet: Dictionary = _state.meet
+	var meet_result := String(_state.meet_result)
+	_meet.visible = enc.is_empty() and (not meet.is_empty() or not meet_result.is_empty())
+	if not meet.is_empty():
+		_meet_title.text = "라이벌 행상과 마주쳤습니다!"
+		_meet_text.text = meet.text
+		for choice in _meet_buttons:
+			_meet_buttons[choice].text = meet[choice]
+		_meet_left.text = meet.left
+	elif not meet_result.is_empty():
+		_meet_title.text = "라이벌 행상"
+		_meet_text.text = meet_result
+	for choice in _meet_buttons:
+		_meet_buttons[choice].visible = not meet.is_empty()
+	_meet_left.visible = not meet.is_empty()
+	_meet_ok.visible = meet.is_empty()
+	# On the road the 3D map is the main screen; arriving in town brings the market back (M switches any time).
+	if _state.traveling != _was_traveling:
+		_was_traveling = _state.traveling
+		if _state.traveling:
+			_map.show()
+		else:
+			_map.close_map()
 	_report.visible = enc.is_empty() and not String(_state.report).is_empty()
 	_report_text.text = _state.report
 	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s" % [
@@ -340,6 +399,11 @@ func _refresh() -> void:
 		_label(_memory, line, 14, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ledger.text = _state.log
 	_map.update_state(_state)
+
+
+func _process(_delta: float) -> void:
+	if _meet.visible and _meet_left.visible:
+		_meet_left.text = bridge.call("MeetLeft")
 
 
 func _select(id: String) -> void:

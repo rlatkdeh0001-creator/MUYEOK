@@ -17,6 +17,7 @@ public partial class EconomyBridge : Node
     private double _sinceSave;
     private bool _pauseOnClose;
     private string _report = "";
+    private string _meetResult = "";
     private readonly Queue<string> _notes = new();
 
     public override void _Ready()
@@ -91,6 +92,9 @@ public partial class EconomyBridge : Node
         if (count("monster_avoided") > 0) lines.Add($"상단의 위세에 마물이 {count("monster_avoided")}번 길을 비켰습니다.");
         if (count("forced_food") + count("inn_food") > 0)
             lines.Add($"식량이 떨어져 강제로 산 횟수: 곡물 {count("forced_food")}번, 여관 {count("inn_food")}번");
+        if (count("meet") > 0)
+            lines.Add($"라이벌 행상과 {count("meet")}번 마주침 (싸움 {count("meet_won") + count("meet_lost")}번: 승 {count("meet_won")} · 패 {count("meet_lost")}, " +
+                $"우리 시세를 캐내 감 {count("meet_spied")}번) · 자리를 비운 동안에는 모두 보내 줌");
         if (r.Bankrupt) lines.Add("파산했습니다. 현금 마이너스가 1년 동안 이어졌습니다.");
         return string.Join("\n", lines);
     }
@@ -155,6 +159,7 @@ public partial class EconomyBridge : Node
         if (traveling && _sim.Destination is null) Note($"{CityName(_sim.CityId)} 도착");
         foreach (var e in events) NoteEvent(e);
         if (_sim.PendingEncounter is not null) _speed = 1; // meeting a monster drops the speed to ×1 (TRAVEL.md 2)
+        if (_speed > 1 && events.Any(e => e.Kind == "meet")) _speed = 1; // so does meeting a rival caravan (draft)
         if (_sim.Bankrupt) _speed = 0;
         EmitSignal(SignalName.Changed);
     }
@@ -184,6 +189,28 @@ public partial class EconomyBridge : Node
     public void SetManual(bool on)
     {
         if (_sim.SetManual(on)) Note(on ? "직접 몰기: 같은 시간에 2배 거리를 갑니다." : "자동 이동으로 바꿨습니다.");
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>Debug (F7) and UI tests: put the rival's caravan on the player's road, coming the other way.</summary>
+    public void DebugRivalAhead(double km)
+    {
+        if (!_sim.DebugRivalAhead(0, km)) return;
+        Note($"(디버그) 라이벌 행상을 {km:F0}km 앞에 세웠습니다.");
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>The player's answer to a rival caravan met on the road: rob, info or pass (user decision 2026-12-10).</summary>
+    public void ResolveMeet(string choice)
+    {
+        if (!_sim.ResolveMeet(choice)) return;
+        foreach (var e in _sim.DrainEvents()) NoteEvent(e);
+        EmitSignal(SignalName.Changed);
+    }
+
+    public void DismissMeet()
+    {
+        _meetResult = "";
         EmitSignal(SignalName.Changed);
     }
 
@@ -226,6 +253,27 @@ public partial class EconomyBridge : Node
             case "fight_lost": Note($"{e.Detail}에게 졌습니다. 짐 {e.Units}개를 잃고 하루가 늦어집니다."); break;
             case "fled": Note($"{e.Detail}를 피해 돌아갑니다. {e.Amount:F0}일이 늦어지고 짐 {e.Units}개를 잃었습니다."); break;
             case "rival_bankrupt": Note($"{e.Detail}이 파산했습니다."); break;
+            case "meet":
+                _meetResult = "";
+                Note($"{CityName(e.City)} 근처에서 {Caravan(e.Detail)}{Josa(Caravan(e.Detail), "과", "와")} 마주쳤습니다!");
+                break;
+            case "meet_ambush": MeetNote($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 짐을 노리고 덮쳐 왔습니다!"); break;
+            case "meet_won":
+                MeetNote((e.Amount > 0 ? $"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "을", "를")} 털었습니다! " : "싸움에서 이겼습니다! ") +
+                    (e.Units > 0 ? $"짐 {e.Units}개를 빼앗았습니다." : "실을 자리가 없어 빼앗은 짐은 없습니다.") +
+                    (e.Amount > 0 ? "" : " 상대는 하루 늦어집니다."));
+                break;
+            case "meet_lost":
+                MeetNote((e.Amount > 0 ? $"{Caravan(e.Detail)} 털기에 실패했습니다. " : $"{Caravan(e.Detail)}에게 털렸습니다. ") +
+                    (e.Units > 0 ? $"짐 {e.Units}개를 빼앗기고 하루가 늦어집니다." : "빼앗긴 짐은 없지만 하루가 늦어집니다."));
+                break;
+            case "meet_spied": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 우리가 본 시세 {e.Units}곳을 캐내 갔습니다."); break;
+            case "meet_info":
+                MeetNote(e.Units > 0 ? $"{Caravan(e.Detail)}에게서 시세 {e.Units}곳을 알아냈습니다 (상대가 본 날짜 그대로)."
+                    : $"{Caravan(e.Detail)}에게서 새로 알게 된 시세가 없습니다.");
+                break;
+            case "meet_pass": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "을", "를")} 보내 주었습니다."); break;
+            case "meet_passed": MeetNote($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "과", "와")} 그냥 지나쳤습니다 (고르지 않아 보내 줌)."); break;
             case "victory": Note("라이벌 상단이 모두 무너졌습니다. 승리!"); break;
             case "bankrupt": Note($"파산했습니다. 현금 마이너스가 {_sim.Rules.Finance.BankruptcyNegativeDays}일 이어졌습니다."); break;
         }
@@ -388,7 +436,8 @@ public partial class EconomyBridge : Node
             ["log"] = string.Join("\n", _notes), ["party"] = PartyText(), ["finance"] = FinanceText(),
             ["finance_alert"] = _sim.Cash < 0 || _sim.Hungry || _sim.Bankrupt, ["offers"] = OffersArray(local),
             ["manual"] = _sim.Manual, ["encounter"] = EncounterDict(), ["buff"] = BuffText(), ["report"] = _report,
-            ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityInfo(_sim.CityId) : "", ["rumor_fee"] = $"{_sim.Rules.Rumors.Fee:F0}", ["rivals"] = RivalText(), ["stall_days"] = _sim.StallDays };
+            ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityInfo(_sim.CityId) : "", ["rumor_fee"] = $"{_sim.Rules.Rumors.Fee:F0}", ["rivals"] = RivalText(), ["stall_days"] = _sim.StallDays,
+            ["meet"] = MeetDict(), ["meet_result"] = _meetResult };
     }
 
     private string CityName(string id) => _sim.Rules.Cities.TryGetValue(id, out var c) ? c.Name : id;
@@ -459,6 +508,13 @@ public partial class EconomyBridge : Node
             "fight_lost" => $"{date} {city} 근처: {e.Subject}에게 져서 짐 {e.Units}개를 잃음",
             "fled" => $"{date} {city} 근처: {e.Subject}를 피해 달아남 (짐 {e.Units}개를 잃음)",
             "bankrupt" => $"{date}: 파산",
+            "meet" => $"{date} {city} 근처: 플레이어 상단과 마주침 → " + e.Subject switch
+                { "rob" => "털기로 함", "info" => $"우리 시세를 캐냄 ({e.Units}곳)", _ => "그냥 보내 줌" },
+            "rob_won" => e.Subject == "rival" ? $"{date} {city} 근처: 플레이어 상단을 털어 짐 {e.Units}개를 빼앗음"
+                : $"{date} {city} 근처: 플레이어 상단이 덮쳤지만 이겨서 짐 {e.Units}개를 빼앗음",
+            "rob_lost" => e.Subject == "rival" ? $"{date} {city} 근처: 플레이어 상단을 털려다 져서 짐 {e.Units}개를 빼앗김 (하루 늦어짐)"
+                : $"{date} {city} 근처: 플레이어 상단에게 털려 짐 {e.Units}개를 빼앗김 (하루 늦어짐)",
+            "spied" => $"{date} {city} 근처: 플레이어 상단에게 시세 정보를 빼앗김 ({e.Units}곳)",
             "debug" => $"{date}: (시험용) 현금 조정 {e.Amount:+#,0;-#,0;0}",
             _ => $"{date} {city}: {e.Kind} {e.Subject} {e.Units} {e.Amount:N0}",
         };
@@ -484,6 +540,90 @@ public partial class EconomyBridge : Node
 
     // Shown top-left. Deliberately says only "fast in the desert"; the number stops at +50% (user decision 2026-12-04).
     private string BuffText() => _sim.Camels > 0 ? $"사막 이동 +{_sim.DesertBonus * 100:0}%" : "";
+
+    private static string Caravan(string company) => $"{company} 행상";
+
+    /// <summary>A meeting's outcome: into the log and into the meeting window until the player closes it.</summary>
+    private void MeetNote(string text)
+    {
+        Note(text);
+        _meetResult = _meetResult.Length == 0 ? text : $"{_meetResult}\n{text}";
+    }
+
+    /// <summary>The meeting window (user decision 2026-12-10): who it is, what can be seen of it, the three choices.</summary>
+    private GDict MeetDict()
+    {
+        if (_sim.PendingMeet is not { } m) return new GDict();
+        var who = Caravan(m.Name);
+        var lines = new List<string>
+        {
+            $"{CityName(m.Near)} 근처에서 {who}{Josa(who, "과", "와")} 마주쳤습니다.",
+            $"상대: 말 {m.TheirAnimals}마리 · 마차 {m.TheirWagons}대 · 짐 {m.TheirCargo}개    |    내 빈자리 {m.MyRoom}개",
+            $"전력 {m.MyPower:0} 대 {m.TheirPower:0}",
+        };
+        if (m.RivalChoice == "info") lines.Add($"상대가 우리가 본 시세 {m.Spied}곳을 캐내 갔습니다.");
+        lines.Add("털기: 이기면 상대 짐을 실을 수 있는 만큼 빼앗고,\n         지면 내 짐을 빼앗기고 하루 늦어집니다.");
+        lines.Add("정보 빼앗기: 상대가 본 도시 시세를 본 날짜와 함께 알아냅니다.");
+        return new GDict { ["name"] = m.Name, ["text"] = string.Join("\n", lines),
+            ["rob"] = $"털기  ·  이길 확률 {m.WinChance:P0}", ["info"] = "정보 빼앗기", ["pass"] = "보내주기", ["left"] = MeetLeft() };
+    }
+
+    /// <summary>How long until the two caravans are out of reach (then the rival is let pass), in real seconds.</summary>
+    public string MeetLeft()
+    {
+        if (_sim.PendingMeet is null) return "";
+        var days = _sim.MeetDaysLeft;
+        if (double.IsInfinity(days)) return "같은 길을 나란히 가는 중 · 고르지 않으면 멀어질 때 보내 줍니다";
+        if (_speed == 0) return "일시정지 중 · 고르지 않고 지나치면 보내 줍니다";
+        return $"고르지 않으면 약 {Math.Ceiling(days * _rules.Time.RealSecondsPerGameDayAuto / _speed):0}초 뒤 지나칩니다 (보내 줌)";
+    }
+
+    /// <summary>The 3D map's fixed layout (user decision 2026-12-10): city positions in km and the roads' bends.</summary>
+    public GDict MapData()
+    {
+        var cities = new GArray();
+        var roads = new GArray();
+        if (_rules.Map is not { } map) return new GDict { ["cities"] = cities, ["roads"] = roads };
+        foreach (var (id, city) in _rules.Cities)
+            if (map.Cities.TryGetValue(id, out var p))
+                cities.Add(new GDict { ["id"] = id, ["name"] = city.Name, ["x"] = p[0], ["z"] = p[1], ["capital"] = city.Capital,
+                    ["color"] = map.RealmColors.GetValueOrDefault(city.Realm, "#24392f") });
+        foreach (var route in _rules.Routes)
+        {
+            var points = new Godot.Collections.Array { new Vector2((float)map.Cities[route.A][0], (float)map.Cities[route.A][1]) };
+            foreach (var bend in map.Roads.GetValueOrDefault($"{route.A}|{route.B}") ?? Array.Empty<double[]>())
+                points.Add(new Vector2((float)bend[0], (float)bend[1]));
+            points.Add(new Vector2((float)map.Cities[route.B][0], (float)map.Cities[route.B][1]));
+            var kind = _rules.IsDesert(route.A, route.B) ? "desert" : _rules.IsMountain(route.A, route.B) ? "mountain" : "normal";
+            roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["km"] = route.Km, ["kind"] = kind, ["points"] = points });
+        }
+        return new GDict { ["cities"] = cities, ["roads"] = roads };
+    }
+
+    /// <summary>Where every caravan is right now (read by the map each frame): on a road (a, b, km from a) or in a city.</summary>
+    public GDict MapState()
+    {
+        var rivals = new GArray();
+        foreach (var r in _sim.Rivals)
+            rivals.Add(SpotDict(r.Sim, new GDict { ["id"] = r.Id, ["name"] = r.Name, ["animals"] = r.Sim.Animals,
+                ["bankrupt"] = r.Bankrupt, ["meeting"] = _sim.PendingMeet?.RivalId == r.Id }));
+        var legs = new GArray();
+        if (_sim.ActiveJourney is { } active)
+            foreach (var leg in active.Legs)
+                legs.Add(new GDict { ["a"] = leg.A, ["b"] = leg.B, ["start"] = leg.StartOffset, ["road_km"] = leg.Road.Km });
+        return new GDict { ["me"] = SpotDict(_sim, new GDict { ["animals"] = _sim.Animals }), ["rivals"] = rivals, ["legs"] = legs,
+            ["leg_index"] = _sim.LegIndex };
+    }
+
+    private static GDict SpotDict(Simulation s, GDict d)
+    {
+        if (s.Spot is { } p)
+        {
+            d["a"] = p.A; d["b"] = p.B; d["km"] = p.Km; d["road_km"] = p.RoadKm;
+        }
+        else d["city"] = s.CityId;
+        return d;
+    }
 
     private GDict EncounterDict()
     {

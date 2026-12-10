@@ -124,6 +124,15 @@ public sealed record EncounterRules(Dictionary<string, string> RoadRisk, Diction
         RoadRisk.GetValueOrDefault($"{a}|{b}") ?? RoadRisk.GetValueOrDefault($"{b}|{a}") ?? "low";
 }
 public sealed record ForeignTrade(decimal Tariff);
+/// <summary>Meeting a rival caravan on the road (user decision 2026-12-10: rob, take its price news or let it pass; the
+/// numbers are drafts): within <see cref="ContactKm"/> on one road the caravans meet, the winner of a fight takes up to
+/// <see cref="RobShare"/> of the loser's goods (as many as it has room for), and roads are watched every
+/// <see cref="CheckDays"/> while the player travels.</summary>
+public sealed record RivalMeetRules(double ContactKm, double RobShare, double CheckDays);
+/// <summary>The 3D map (user decision 2026-12-10: a light map of dots and lines; models come later). 1 = 1 km, +x east,
+/// +z south. Roads list only their bends, in the order of <c>routes_km</c>.</summary>
+public sealed record MapLayout(Dictionary<string, double[]> Cities, Dictionary<string, double[][]> Roads,
+    Dictionary<string, string> RealmColors);
 public sealed record ManualTravel(double SpeedMult);
 public sealed record OfflineRules(bool PauseOnCloseDefault);
 public sealed record SizePenalty(int FreeAnimals, double PenaltyPerExtra, double MinMult);
@@ -148,6 +157,10 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     /// <summary>Rivals: days after which an old price is taken as half way back to usual, and ledger lines kept (drafts).</summary>
     public double RivalMemoryFadeDays { get; init; } = 30;
     public int RivalLedgerKeep { get; init; } = 1000;
+    /// <summary>Meeting rival caravans on the road; null switches meetings off.</summary>
+    public RivalMeetRules? RivalMeet { get; init; }
+    /// <summary>Where the cities and roads are drawn on the 3D map (the view only).</summary>
+    public MapLayout? Map { get; init; }
 
     /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master). Every level starts like the
     /// player and grows by the player's rules; the level only changes how well the rival judges (user decision 2026-12-10).</summary>
@@ -203,6 +216,10 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
         }
         if (root.TryGetProperty("rumors", out var rumors))
             balance = balance with { Rumors = rumors.Deserialize<RumorRules>(options)! };
+        if (root.TryGetProperty("rival_meet", out var meet))
+            balance = balance with { RivalMeet = meet.Deserialize<RivalMeetRules>(options)! };
+        if (root.TryGetProperty("map", out var map))
+            balance = balance with { Map = map.Deserialize<MapLayout>(options)! };
         return balance;
     }
 

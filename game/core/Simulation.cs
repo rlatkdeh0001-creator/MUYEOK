@@ -315,14 +315,18 @@ public sealed partial class Simulation
     // ── time ───────────────────────────────────────────────────────────────
     public void AdvanceDay() => AdvanceTime(1);
 
-    public bool AdvanceTime(double days)
+    public bool AdvanceTime(double days) => AdvanceTo(_timeDays + days);
+
+    /// <summary>Runs the clock up to the given world time (rivals are kept at the same moment as the player).</summary>
+    internal bool AdvanceTo(double target)
     {
         if (Bankrupt) return false;
-        var target = _timeDays + days;
+        target = Math.Max(target, _timeDays);
         var previousDay = Day;
         var previousTravelDays = TravelDaysLeft;
         var passedCity = false;
-        // Interleave market ticks and waypoints; an exact tie runs the day tick first.
+        var meetBefore = PendingMeet;
+        // Interleave market ticks, waypoints and road watches (rival meetings); an exact tie runs the day tick first.
         while (!Bankrupt)
         {
             if (PendingEncounter is not null) break; // the world waits for the player's choice
@@ -331,18 +335,20 @@ public sealed partial class Simulation
             var waypoint = ActiveJourney is null || rate <= 0
                 ? double.PositiveInfinity
                 : _timeDays + Math.Max(0, _legEndOffset - _journeyPos) / (rate * Rules.Travel.BaseKmPerDay);
-            var next = Math.Min(nextDay, waypoint);
+            var watch = WatchingRoads ? _timeDays + Rules.RivalMeet!.CheckDays : double.PositiveInfinity;
+            var next = Math.Min(Math.Min(nextDay, waypoint), watch);
             if (next > target)
             {
                 Move(target - _timeDays, rate);
                 _timeDays = target;
+                AfterStep();
                 break;
             }
             Move(next - _timeDays, rate);
             _timeDays = next;
-            if (nextDay <= waypoint)
+            if (nextDay <= waypoint && nextDay <= watch)
                 DayTick(nextDay);
-            else if (ActiveJourney is { } journey)
+            else if (waypoint <= watch && ActiveJourney is { } journey)
             {
                 _journeyPos = _legEndOffset;
                 var city = journey.Legs[_legIndex].B;
@@ -360,9 +366,10 @@ public sealed partial class Simulation
                 else
                     _legEndOffset += journey.Legs[_legIndex].Km;
             }
+            AfterStep();
         }
         UpdateTravelDaysLeft();
-        return passedCity || previousDay != Day || previousTravelDays != TravelDaysLeft;
+        return passedCity || previousDay != Day || previousTravelDays != TravelDaysLeft || !ReferenceEquals(meetBefore, PendingMeet);
     }
 
     private void Move(double dt, double rate)
@@ -398,7 +405,7 @@ public sealed partial class Simulation
     {
         foreach (var rival in _rivals.Where(r => !r.Bankrupt))
         {
-            rival.Sim.AdvanceTime(1);
+            rival.Sim.AdvanceTo(_timeDays); // the rest of its day: it moved along with the player during the day
             rival.Act();
             if (rival.Bankrupt) _events.Add(new SimEvent("rival_bankrupt", rival.Sim.CityId, 0, rival.Sim.Cash) { Detail = rival.Name });
         }
@@ -576,6 +583,7 @@ public sealed partial class Simulation
         AutoResolve = true;
         Manual = false;
         if (PendingEncounter is { } pending) ResolveEncounter(pending.WinChance >= 0.5);
+        if (PendingMeet is not null) ResolveMeet("pass"); // no choice made lets the rival pass (user decision 2026-12-10)
         AdvanceTime(days);
         AutoResolve = wasAuto;
         var counts = _events.GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());

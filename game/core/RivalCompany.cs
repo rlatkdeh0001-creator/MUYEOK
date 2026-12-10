@@ -116,6 +116,30 @@ public sealed class RivalCompany
         NoteEvents();
     }
 
+    /// <summary>
+    /// Meeting a caravan on the road (user decision 2026-12-10: rob, take its price news or let it pass — the rival
+    /// judges too). Draft judgement, like a person: rob when the goods it expects to take, times its chance to win,
+    /// outweigh what it expects to lose in a lost fight (its own goods and a lost day of trading); otherwise take the news
+    /// when the other caravan saw some city more recently; otherwise let it pass. Goods are valued at the best price it
+    /// expects anywhere, read with the level's price error.
+    /// </summary>
+    internal string JudgeMeet(Simulation other, double winChance, double share)
+    {
+        var seen = 1 + Data.PriceError * Gaussian();
+        var values = new Dictionary<string, double>(StringComparer.Ordinal);
+        double Value(string good)
+        {
+            if (!values.TryGetValue(good, out var v))
+                values[good] = v = Sim.Rules.Cities.Keys.Where(c => Sim.Market.Accepts(c, good))
+                    .Select(c => ExpectSell(c, good)).DefaultIfEmpty(0).Max() * seen;
+            return v;
+        }
+        var gain = Simulation.LootValue(other, Sim, share, Value);
+        var loss = Simulation.LootValue(Sim, other, share, Value) + Sim.Rules.Encounters.LoseDelayDays * Math.Max(0, ProfitPerDay);
+        if (gain > 0 && winChance * gain > (1 - winChance) * loss) return "rob";
+        return Sim.NewsFrom(other) > 0 ? "info" : "pass";
+    }
+
     /// <summary>Fights and bankruptcy go into the books (money lines are booked by the simulation itself).</summary>
     private void NoteEvents()
     {

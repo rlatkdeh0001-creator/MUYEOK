@@ -16,7 +16,8 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     Dictionary<string, double> SkillXp, Dictionary<string, double> Invest, Dictionary<string, double> FoodGauge,
     Dictionary<string, MarketMemory> Memory, Dictionary<string, double> MarketStock, Dictionary<string, int[]> Stables,
     Dictionary<string, double>? Fulfillment = null, ulong? MarketRng = null, int RumorDay = -1, string? RumorCity = null, int RumorIndex = 0,
-    List<RivalSave>? Rivals = null, bool Victory = false);
+    List<RivalSave>? Rivals = null, bool Victory = false,
+    RivalMeet? Meet = null, List<string>? MeetContacts = null, Dictionary<string, double>? MeetGaps = null);
 
 public sealed partial class Simulation
 {
@@ -32,7 +33,8 @@ public sealed partial class Simulation
         shared ? null : Market.ExportFulfillment(), shared ? null : Market.RngState,
         _rumorDay, _rumorCity, _rumorIndex,
         shared ? null : _rivals.Select(r => new RivalSave(r.Id, r.Sim.BuildSave(shared: true), r.RngState, r.Mind, r.BooksSave)).ToList(),
-        Victory);
+        Victory, PendingMeet, shared ? null : _meetContacts.OrderBy(x => x, StringComparer.Ordinal).ToList(),
+        shared ? null : new(_meetGaps));
 
     public static Simulation Load(Balance rules, string json)
     {
@@ -57,6 +59,11 @@ public sealed partial class Simulation
         Day = s.Day; Cash = s.Cash; Wagons = s.Wagons; Hungry = s.Hungry; HungerDebt = s.HungerDebt;
         NegativeDays = s.NegativeDays; Bankrupt = s.Bankrupt; PendingEncounter = s.Pending;
         Victory = s.Victory;
+        PendingMeet = s.Meet;
+        _meetContacts.Clear();
+        foreach (var id in s.MeetContacts ?? new()) _meetContacts.Add(id);
+        _meetGaps.Clear();
+        foreach (var (id, gap) in s.MeetGaps ?? new()) _meetGaps[id] = gap;
         _timeDays = s.TimeDays;
         _rng = s.Rng;
         _cargo.Clear();

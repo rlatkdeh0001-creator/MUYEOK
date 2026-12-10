@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_caravan"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 20
+
+[node name="CaravanMarker" type="Node3D"]
+
+[node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(4, 0, 0, 0, 6, 0, 0, 0, 4, 0, 3, 0)
+mesh = SubResource("CylinderMesh_caravan")
