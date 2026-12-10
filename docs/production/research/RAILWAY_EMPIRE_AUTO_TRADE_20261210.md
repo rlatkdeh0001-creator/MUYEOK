@@ -95,12 +95,20 @@
 
 ## Sources
 
-- [1] https://www.gamepressure.com/railway-empire-guide/building-tracks-and-creating-lines/zeaa84 — Railway Empire: Building tracks and creating lines — gamepressure (1편 공략, 2018)
-- [2] https://www.gamepressure.com/railway-empire-guide/express-and-cargo-trains/z7aa1d — Railway Empire: Express and Cargo Trains — gamepressure (1편 공략, 2018, 검색 요약만 확인)
-- [3] https://www.gamepressure.com/newsroom/manual-loading-in-railway-empire-2-explained/z857e7 — Manual Loading in Railway Empire 2 Explained — gamepressure (2023)
-- [4] https://steamcommunity.com/sharedfiles/filedetails/?id=1293183195 — Basic Game Mechanics and Undocumented Features — Steam 가이드 (chaney, 1편)
-- [5] https://steamcommunity.com/app/1644320/discussions/1/3842179871516978670 — Express VS Freight — Railway Empire 2 Steam 토론 (2023)
-- [6] https://www.magicgameworld.com/railway-empire-2-choosing-freight-and-setting-minimum-loads — Railway Empire 2: Choosing Freight and Setting Minimum Loads — Magic Game World (2023)
-- [7] https://pinter.org/archives/14579 — Getting started with Railway Empire 2 — Pinter Computing (2023, 검색 요약만 확인)
-- [8] https://kalypsomedia.co.jp/news/2023-0622-2 — レイルウェイ エンパイア 2 レイルウェイアカデミー — Kalypso Media Japan (2023, 검색 요약만 확인)
-- [9] https://steamcommunity.com/app/1644320/discussions/1/4297070247695642948 — Easy to use guide for the game? — Railway Empire 2 Steam 토론 (검색 요약만 확인)
+[1] https://www.gamepressure.com/railway-empire-guide/building-tracks-and-creating-lines/zeaa84 — Railway Empire: Building tracks and creating lines — gamepressure (1편 공략, 2018)
+
+[2] https://www.gamepressure.com/railway-empire-guide/express-and-cargo-trains/z7aa1d — Railway Empire: Express and Cargo Trains — gamepressure (1편 공략, 2018, 검색 요약만 확인)
+
+[3] https://www.gamepressure.com/newsroom/manual-loading-in-railway-empire-2-explained/z857e7 — Manual Loading in Railway Empire 2 Explained — gamepressure (2023)
+
+[4] https://steamcommunity.com/sharedfiles/filedetails/?id=1293183195 — Basic Game Mechanics and Undocumented Features — Steam 가이드 (chaney, 1편)
+
+[5] https://steamcommunity.com/app/1644320/discussions/1/3842179871516978670 — Express VS Freight — Railway Empire 2 Steam 토론 (2023)
+
+[6] https://www.magicgameworld.com/railway-empire-2-choosing-freight-and-setting-minimum-loads — Railway Empire 2: Choosing Freight and Setting Minimum Loads — Magic Game World (2023)
+
+[7] https://pinter.org/archives/14579 — Getting started with Railway Empire 2 — Pinter Computing (2023, 검색 요약만 확인)
+
+[8] https://kalypsomedia.co.jp/news/2023-0622-2 — レイルウェイ エンパイア 2 レイルウェイアカデミー — Kalypso Media Japan (2023, 검색 요약만 확인)
+
+[9] https://steamcommunity.com/app/1644320/discussions/1/4297070247695642948 — Easy to use guide for the game? — Railway Empire 2 Steam 토론 (검색 요약만 확인)
