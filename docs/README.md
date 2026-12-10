@@ -9,6 +9,7 @@
   - [성장 (행상인 → 거물, 후계, 스킬)](design/GROWTH.md) · [거물과 정치](design/TYCOON.md) · [라이벌과 엔딩](design/RIVALS.md) · [해외 교역](design/FOREIGN.md) · [기술](design/TECH.md)
 - **[개발 순서 및 QA](production/ROADMAP_QA.md)** · **[의사결정](production/DECISIONS.md)** · [백로그](BACKLOG.md)
 - **[AI 협업과 GitHub 사용 지침](../AGENTS.md)** · [실수 기록](../mistake.md) · [문서 양식](templates/)
+- [조사 자료 (참고 게임·실제 사례)](production/research/) · [작업 지시서](production/instructions/) · [검수 기록](production/reviews/)
 
 - **[P0 경제 시뮬레이터 실행 및 검증 결과](../artifacts/p0-econ-sim-20261204/RESULT.md)**
 
