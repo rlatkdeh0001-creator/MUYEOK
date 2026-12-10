@@ -583,7 +583,7 @@ public sealed partial class Simulation
         AutoResolve = true;
         Manual = false;
         if (PendingEncounter is { } pending) ResolveEncounter(pending.WinChance >= 0.5);
-        if (PendingMeet is not null) ResolveMeet("pass"); // no choice made lets the rival pass (user decision 2026-12-10)
+        LetPass(); // an open meeting: no choice made lets the rival pass (user decision 2026-12-10)
         AdvanceTime(days);
         AutoResolve = wasAuto;
         var counts = _events.GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());

@@ -24,6 +24,13 @@ func _shot(file: String) -> void:
 		_fail("Could not save %s (%s)" % [file, image.get_size()])
 
 
+func _choice(buttons: Array, id: String) -> Button:
+	for b: Button in buttons:
+		if b.visible and String(b.get_meta("choice", "")) == id:
+			return b
+	return null
+
+
 func _wait_for(bridge: Node, key: String, want_empty: bool, frames: int) -> Dictionary:
 	var s: Dictionary = bridge.call("Snapshot")
 	for i in frames:
@@ -76,9 +83,14 @@ func _play() -> void:
 	if s.speed != 1:
 		return _fail("Meeting a rival should drop the speed to ×1 (got ×%d)" % s.speed)
 	var popup: PanelContainer = ui.get("_meet")
-	var buttons: Dictionary = ui.get("_meet_buttons")
-	if not popup.visible or not String(buttons.rob.text).begins_with("털기") or not buttons.info.visible or not buttons.pass.visible:
-		return _fail("The meeting window should offer rob, info and pass")
+	var buttons: Array = ui.get("_meet_buttons")
+	var rob := _choice(buttons, "rob")
+	var share := _choice(buttons, "share")
+	if not popup.visible or rob == null or not rob.text.begins_with("털기") or share == null or _choice(buttons, "pass") == null:
+		return _fail("The meeting window should offer rob, share and pass")
+	# Fresh start: the rival would learn Kornfeld and give Eisenburg, so it offers to share (user decision 2026-12-10).
+	if not String(s.meet.text).contains("나누자고") or not share.text.contains("받아들이기"):
+		return _fail("The rival should offer to share news: %s / %s" % [s.meet.text, share.text])
 	bridge.call("SetSpeed", 0)
 	await process_frame
 	await process_frame
@@ -87,12 +99,12 @@ func _play() -> void:
 		return _fail("The rival met should be marked on the map: %s" % tags.hartmann.text)
 	await _shot("meet.png")
 
-	# Take its news: the window reports what was learned; closing it goes back to the road.
-	buttons.info.pressed.emit()
+	# Take up the offer: both learn what the other saw; the window reports it; closing it goes back to the road.
+	share.pressed.emit()
 	await process_frame
 	s = bridge.call("Snapshot")
-	if not s.meet.is_empty() or not String(s.meet_result).contains("시세"):
-		return _fail("Taking the rival's news should close the choice and report it: %s" % s.meet_result)
+	if not s.meet.is_empty() or not String(s.meet_result).contains("시세를 나눴습니다"):
+		return _fail("Sharing news should close the choice and report it: %s" % s.meet_result)
 	await _shot("meet_info.png")
 	ui.get("_meet_ok").pressed.emit()
 	await process_frame
@@ -123,7 +135,7 @@ func _play() -> void:
 		return _fail("Arriving should close the map and show the market (traveling=%s, map=%s)" % [s.traveling, map.visible])
 	await _shot("arrived_market.png")
 	var book: String = bridge.call("RivalBook")
-	if not book.contains("플레이어 상단과 마주침") or not book.contains("시세 정보를 빼앗김"):
+	if not book.contains("플레이어 상단과 마주침") or not book.contains("시세를 나눔"):
 		return _fail("The rival's books should record the meetings")
-	print("PASS UI p2c 3D map: 6 cities pinned, both caravans shown, click-to-travel, rival met at ×1 with rob/info/pass, news taken, no choice → \"%s\", arrival shows the market, rival books record it." % passed_text)
+	print("PASS UI p2c 3D map: 6 cities pinned, both caravans shown, click-to-travel, rival met at ×1 with rob/share/pass, rival's offer taken up → news shared, no choice → \"%s\", arrival shows the market, rival books record it." % passed_text)
 	quit()

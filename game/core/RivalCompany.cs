@@ -8,13 +8,17 @@ public sealed record RivalBase(string Id, [property: JsonPropertyName("ko")] str
 /// <summary>A difficulty level (user decision 2026-12-10: every level grows by the player's rules; the level only
 /// changes how well the rival judges). Draft knobs: <see cref="PriceError"/> = how wrong it reads a price,
 /// <see cref="ReachLegs"/> = how many roads away it looks for buyers (0 = everywhere), <see cref="Depth"/> = whether
-/// it counts on its own lot moving prices, <see cref="Ambition"/> = share of spare cash it puts into the caravan.</summary>
+/// it counts on its own lot moving prices, <see cref="Ambition"/> = share of spare cash it puts into the caravan,
+/// <see cref="Rob"/> = when it robs a caravan met on the road (user decision 2026-12-10): "never" (easy), "weak_rich" (normal:
+/// only a much weaker caravan carrying dear goods) or "calc" (hard: reckons like the player and robs when it is likely
+/// to win and it pays).</summary>
 public sealed record RivalLevel([property: JsonPropertyName("ko")] string Name, double PriceError, int ReachLegs, bool Depth,
-    double Ambition);
+    double Ambition, string Rob = "calc");
 
 /// <summary>One AI company at the chosen difficulty.</summary>
 public sealed record RivalRules(string Id, string Name, string StartCity, decimal StartingCash, double PriceError,
-    decimal Reserve, double Ambition, int ReachLegs = 0, bool Depth = true, double MemoryFadeDays = 30, int LedgerKeep = 1000);
+    decimal Reserve, double Ambition, int ReachLegs = 0, bool Depth = true, double MemoryFadeDays = 30, int LedgerKeep = 1000,
+    string Rob = "calc");
 
 /// <summary>
 /// A rival company (P2). It is a full <see cref="Simulation"/> on the same market, stables and rules as the player
@@ -116,15 +120,34 @@ public sealed class RivalCompany
         NoteEvents();
     }
 
-    /// <summary>
-    /// Meeting a caravan on the road (user decision 2026-12-10: rob, take its price news or let it pass — the rival
-    /// judges too). Draft judgement, like a person: rob when the goods it expects to take, times its chance to win,
-    /// outweigh what it expects to lose in a lost fight (its own goods and a lost day of trading); otherwise take the news
-    /// when the other caravan saw some city more recently; otherwise let it pass. Goods are valued at the best price it
-    /// expects anywhere, read with the level's price error.
-    /// </summary>
+    /// <summary>Meeting a caravan on the road (user decisions 2026-12-10): rob it, offer to share price news, or let it
+    /// pass. It robs by its level's rule (<see cref="WouldRob"/>); otherwise it offers to share when it would learn
+    /// something and not give more than it learns (draft); otherwise it lets the caravan pass.</summary>
     internal string JudgeMeet(Simulation other, double winChance, double share)
     {
+        if (WouldRob(other, winChance, share)) return "rob";
+        var learns = Sim.NewsFrom(other);
+        return learns > 0 && learns >= other.NewsFrom(Sim) ? "share" : "pass";
+    }
+
+    /// <summary>Takes up an offer to share price news when it learns at least as many cities as it gives (draft).</summary>
+    internal bool AcceptsShare(Simulation other) => Sim.NewsFrom(other) >= other.NewsFrom(Sim);
+
+    /// <summary>
+    /// Whether it robs the other caravan; the level decides (user decision 2026-12-10). Easy never robs. Normal robs only
+    /// a caravan that carries dear goods (base price ≥ <see cref="RivalMeetRules.DearBase"/>) and is much weaker (its own
+    /// win chance ≥ <see cref="RivalMeetRules.WeakWin"/>). Hard reckons like the player: it must be likely to win
+    /// (≥ <see cref="RivalMeetRules.CalcWin"/>) and the goods it expects to take, times its chance to win, must outweigh
+    /// what it expects to lose in a lost fight (its own goods and a lost day of trading). Goods are valued at the best
+    /// price it expects anywhere, read with the level's price error. It never robs without room to take something.
+    /// </summary>
+    internal bool WouldRob(Simulation other, double winChance, double share)
+    {
+        var rules = Sim.Rules.RivalMeet!;
+        var picks = Simulation.LootPicks(other, Sim, share);
+        if (picks.Count == 0 || Data.Rob == "never") return false;
+        if (Data.Rob == "weak_rich") return winChance >= rules.WeakWin && Simulation.DearestBase(other, picks) >= rules.DearBase;
+        if (winChance < rules.CalcWin) return false;
         var seen = 1 + Data.PriceError * Gaussian();
         var values = new Dictionary<string, double>(StringComparer.Ordinal);
         double Value(string good)
@@ -136,8 +159,7 @@ public sealed class RivalCompany
         }
         var gain = Simulation.LootValue(other, Sim, share, Value);
         var loss = Simulation.LootValue(Sim, other, share, Value) + Sim.Rules.Encounters.LoseDelayDays * Math.Max(0, ProfitPerDay);
-        if (gain > 0 && winChance * gain > (1 - winChance) * loss) return "rob";
-        return Sim.NewsFrom(other) > 0 ? "info" : "pass";
+        return gain > 0 && winChance * gain > (1 - winChance) * loss;
     }
 
     /// <summary>Fights and bankruptcy go into the books (money lines are booked by the simulation itself).</summary>

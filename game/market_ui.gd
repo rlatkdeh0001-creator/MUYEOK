@@ -46,7 +46,7 @@ var _meet: PanelContainer
 var _meet_title: Label
 var _meet_text: Label
 var _meet_left: Label
-var _meet_buttons: Dictionary = {}
+var _meet_buttons: Array[Button] = []
 var _meet_ok: Button
 
 
@@ -238,11 +238,11 @@ func _build_overlays() -> void:
 	_meet_text = _label(mbox, "", 15)
 	_meet_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_meet_text.custom_minimum_size.x = 470
-	for choice in ["rob", "info", "pass"]:
+	for i in 3:
 		var b := _button(mbox, "", 470, 40)
 		b.add_theme_font_size_override("font_size", 15)
-		b.pressed.connect(func() -> void: bridge.call("ResolveMeet", choice))
-		_meet_buttons[choice] = b
+		b.pressed.connect(func() -> void: bridge.call("ResolveMeet", String(b.get_meta("choice", "pass"))))
+		_meet_buttons.append(b)
 	_meet_left = _label(mbox, "", 13, MUTED)
 	_meet_left.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_meet_left.custom_minimum_size.x = 470
@@ -298,14 +298,17 @@ func _refresh() -> void:
 	if not meet.is_empty():
 		_meet_title.text = "라이벌 행상과 마주쳤습니다!"
 		_meet_text.text = meet.text
-		for choice in _meet_buttons:
-			_meet_buttons[choice].text = meet[choice]
 		_meet_left.text = meet.left
 	elif not meet_result.is_empty():
 		_meet_title.text = "라이벌 행상"
 		_meet_text.text = meet_result
-	for choice in _meet_buttons:
-		_meet_buttons[choice].visible = not meet.is_empty()
+	var choices: Array = meet.get("choices", [])
+	for i in _meet_buttons.size():
+		var b := _meet_buttons[i]
+		b.visible = i < choices.size()
+		if b.visible:
+			b.text = choices[i].text
+			b.set_meta("choice", choices[i].id)
 	_meet_left.visible = not meet.is_empty()
 	_meet_ok.visible = meet.is_empty()
 	# On the road the 3D map is the main screen; arriving in town brings the market back (M switches any time).

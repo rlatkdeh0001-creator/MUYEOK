@@ -128,7 +128,8 @@ public sealed record ForeignTrade(decimal Tariff);
 /// numbers are drafts): within <see cref="ContactKm"/> on one road the caravans meet, the winner of a fight takes up to
 /// <see cref="RobShare"/> of the loser's goods (as many as it has room for), and roads are watched every
 /// <see cref="CheckDays"/> while the player travels.</summary>
-public sealed record RivalMeetRules(double ContactKm, double RobShare, double CheckDays);
+public sealed record RivalMeetRules(double ContactKm, double RobShare, double CheckDays, double DearBase = 60, double WeakWin = 0.8,
+    double CalcWin = 0.5);
 /// <summary>The 3D map (user decision 2026-12-10: a light map of dots and lines; models come later). 1 = 1 km, +x east,
 /// +z south. Roads list only their bends, in the order of <c>routes_km</c>.</summary>
 public sealed record MapLayout(Dictionary<string, double[]> Cities, Dictionary<string, double[][]> Roads,
@@ -168,7 +169,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     {
         if (!RivalLevels.TryGetValue(level, out var l)) throw new ArgumentException("Unknown difficulty", nameof(level));
         return this with { RivalDifficulty = level, Rivals = RivalCompanies.Select(b => new RivalRules(b.Id, b.Name, b.StartCity,
-            Player.StartingCash, l.PriceError, b.Reserve, l.Ambition, l.ReachLegs, l.Depth, RivalMemoryFadeDays, RivalLedgerKeep)).ToArray() };
+            Player.StartingCash, l.PriceError, b.Reserve, l.Ambition, l.ReachLegs, l.Depth, RivalMemoryFadeDays, RivalLedgerKeep, l.Rob)).ToArray() };
     }
 
     public static Balance Load(string path)

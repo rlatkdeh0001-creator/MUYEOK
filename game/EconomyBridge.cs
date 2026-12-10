@@ -93,8 +93,8 @@ public partial class EconomyBridge : Node
         if (count("forced_food") + count("inn_food") > 0)
             lines.Add($"식량이 떨어져 강제로 산 횟수: 곡물 {count("forced_food")}번, 여관 {count("inn_food")}번");
         if (count("meet") > 0)
-            lines.Add($"라이벌 행상과 {count("meet")}번 마주침 (싸움 {count("meet_won") + count("meet_lost")}번: 승 {count("meet_won")} · 패 {count("meet_lost")}, " +
-                $"우리 시세를 캐내 감 {count("meet_spied")}번) · 자리를 비운 동안에는 모두 보내 줌");
+            lines.Add($"라이벌 행상과 {count("meet")}번 마주침 (털려서 싸움 {count("meet_won") + count("meet_lost")}번: 승 {count("meet_won")} · 패 {count("meet_lost")}, " +
+                $"정보 공유 제안 {count("meet_offer")}번) · 자리를 비운 동안에는 고르지 않으므로 모두 보내 줌");
         if (r.Bankrupt) lines.Add("파산했습니다. 현금 마이너스가 1년 동안 이어졌습니다.");
         return string.Join("\n", lines);
     }
@@ -267,10 +267,14 @@ public partial class EconomyBridge : Node
                 MeetNote((e.Amount > 0 ? $"{Caravan(e.Detail)} 털기에 실패했습니다. " : $"{Caravan(e.Detail)}에게 털렸습니다. ") +
                     (e.Units > 0 ? $"짐 {e.Units}개를 빼앗기고 하루가 늦어집니다." : "빼앗긴 짐은 없지만 하루가 늦어집니다."));
                 break;
-            case "meet_spied": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 우리가 본 시세 {e.Units}곳을 캐내 갔습니다."); break;
-            case "meet_info":
-                MeetNote(e.Units > 0 ? $"{Caravan(e.Detail)}에게서 시세 {e.Units}곳을 알아냈습니다 (상대가 본 날짜 그대로)."
-                    : $"{Caravan(e.Detail)}에게서 새로 알게 된 시세가 없습니다.");
+            case "meet_offer": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 서로 본 시세를 나누자고 합니다."); break;
+            case "meet_shared":
+                MeetNote($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "과", "와")} 시세를 나눴습니다. 우리가 {e.Units}곳을 새로 알았고, 상대가 {e.Amount:0}곳을 알아 갔습니다 (본 날짜 그대로).");
+                break;
+            case "meet_refused": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 정보 공유를 거절했습니다."); break;
+            case "meet_declined": Note($"{Caravan(e.Detail)}의 정보 공유 제안을 거절했습니다."); break;
+            case "meet_news":
+                MeetNote(e.Amount > 0 ? $"상대가 본 시세 {e.Units}곳도 빼앗았습니다." : $"우리가 본 시세 {e.Units}곳도 빼앗겼습니다.");
                 break;
             case "meet_pass": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "을", "를")} 보내 주었습니다."); break;
             case "meet_passed": MeetNote($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "과", "와")} 그냥 지나쳤습니다 (고르지 않아 보내 줌)."); break;
@@ -509,12 +513,16 @@ public partial class EconomyBridge : Node
             "fled" => $"{date} {city} 근처: {e.Subject}를 피해 달아남 (짐 {e.Units}개를 잃음)",
             "bankrupt" => $"{date}: 파산",
             "meet" => $"{date} {city} 근처: 플레이어 상단과 마주침 → " + e.Subject switch
-                { "rob" => "털기로 함", "info" => $"우리 시세를 캐냄 ({e.Units}곳)", _ => "그냥 보내 줌" },
+                { "rob" => "털기로 함", "share" => "정보 공유를 제안함", _ => "그냥 보내 주기로 함" },
+            "shared" => $"{date} {city} 근처: 플레이어 상단과 시세를 나눔 (새로 안 곳 {e.Units}곳)",
+            "refused" => $"{date} {city} 근처: 플레이어 상단의 정보 공유 제안을 거절함",
+            "declined" => $"{date} {city} 근처: 플레이어 상단이 정보 공유 제안을 거절함",
+            "news_won" => $"{date} {city} 근처: 싸움에 이겨 플레이어 상단의 시세 {e.Units}곳도 빼앗음",
+            "news_lost" => $"{date} {city} 근처: 싸움에 져서 시세 {e.Units}곳도 빼앗김",
             "rob_won" => e.Subject == "rival" ? $"{date} {city} 근처: 플레이어 상단을 털어 짐 {e.Units}개를 빼앗음"
                 : $"{date} {city} 근처: 플레이어 상단이 덮쳤지만 이겨서 짐 {e.Units}개를 빼앗음",
             "rob_lost" => e.Subject == "rival" ? $"{date} {city} 근처: 플레이어 상단을 털려다 져서 짐 {e.Units}개를 빼앗김 (하루 늦어짐)"
                 : $"{date} {city} 근처: 플레이어 상단에게 털려 짐 {e.Units}개를 빼앗김 (하루 늦어짐)",
-            "spied" => $"{date} {city} 근처: 플레이어 상단에게 시세 정보를 빼앗김 ({e.Units}곳)",
             "debug" => $"{date}: (시험용) 현금 조정 {e.Amount:+#,0;-#,0;0}",
             _ => $"{date} {city}: {e.Kind} {e.Subject} {e.Units} {e.Amount:N0}",
         };
@@ -561,11 +569,26 @@ public partial class EconomyBridge : Node
             $"상대: 말 {m.TheirAnimals}마리 · 마차 {m.TheirWagons}대 · 짐 {m.TheirCargo}개    |    내 빈자리 {m.MyRoom}개",
             $"전력 {m.MyPower:0} 대 {m.TheirPower:0}",
         };
-        if (m.RivalChoice == "info") lines.Add($"상대가 우리가 본 시세 {m.Spied}곳을 캐내 갔습니다.");
-        lines.Add("털기: 이기면 상대 짐을 실을 수 있는 만큼 빼앗고,\n         지면 내 짐을 빼앗기고 하루 늦어집니다.");
-        lines.Add("정보 빼앗기: 상대가 본 도시 시세를 본 날짜와 함께 알아냅니다.");
-        return new GDict { ["name"] = m.Name, ["text"] = string.Join("\n", lines),
-            ["rob"] = $"털기  ·  이길 확률 {m.WinChance:P0}", ["info"] = "정보 빼앗기", ["pass"] = "보내주기", ["left"] = MeetLeft() };
+        var choices = new GArray();
+        GDict Choice(string id, string text) => new() { ["id"] = id, ["text"] = text };
+        if (m.Stage == "refused")
+        {
+            lines.Add("상대가 정보 공유를 거절했습니다.");
+            lines.Add("싸워서 빼앗기: 이기면 상대가 본 시세와 짐(실을 수 있는 만큼)을 빼앗고,\n         지면 우리 시세와 짐을 빼앗기고 하루 늦어집니다.");
+            choices.Add(Choice("fight", $"싸워서 빼앗기  ·  이길 확률 {m.WinChance:P0}"));
+            choices.Add(Choice("pass", "보내주기"));
+        }
+        else
+        {
+            if (m.RivalChoice == "share") lines.Add("상대가 서로 본 시세를 나누자고 합니다.");
+            lines.Add("털기: 이기면 상대 짐을 실을 수 있는 만큼 빼앗고,\n         지면 내 짐을 빼앗기고 하루 늦어집니다.");
+            lines.Add(m.RivalChoice == "share" ? "정보 공유: 서로 본 도시 시세를 본 날짜와 함께 나눕니다."
+                : "정보 공유: 서로 본 시세를 나누자고 합니다. 상대가 거절하면 싸워서 빼앗을 수 있습니다(이때는 짐도).");
+            choices.Add(Choice("rob", $"털기  ·  이길 확률 {m.WinChance:P0}"));
+            choices.Add(Choice("share", m.RivalChoice == "share" ? "정보 공유 (받아들이기)" : "정보 공유 제안"));
+            choices.Add(Choice("pass", m.RivalChoice == "share" ? "보내주기 (거절)" : "보내주기"));
+        }
+        return new GDict { ["name"] = m.Name, ["text"] = string.Join("\n", lines), ["choices"] = choices, ["left"] = MeetLeft() };
     }
 
     /// <summary>How long until the two caravans are out of reach (then the rival is let pass), in real seconds.</summary>

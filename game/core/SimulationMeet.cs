@@ -12,20 +12,22 @@ public readonly record struct RoadSpot(string A, string B, double Km, int RoadKm
     public int Heading => Forward ? 1 : -1;
 }
 
-/// <summary>A rival caravan met on the road, waiting for the player's choice (user decision 2026-12-10).
-/// <see cref="RivalChoice"/> is what the rival chose when they met: "info" (it took the player's price news;
-/// <see cref="Spied"/> cities) or "pass". A rival that chose to rob has already fought, so no choice is left.</summary>
+/// <summary>A rival caravan met on the road, waiting for the player's choice (user decisions 2026-12-10).
+/// <see cref="RivalChoice"/> is what the rival chose when they met: "share" (it offers to share price news) or "pass".
+/// A rival that chose to rob has already fought, so no choice is left. <see cref="Stage"/> is "open", or "refused" after
+/// the rival turned the player's offer to share down (then the player may fight for its news and goods, or let it pass).</summary>
 public sealed record RivalMeet(string RivalId, string Name, string Near, double MyPower, double TheirPower, double WinChance,
-    int MyRoom, int TheirCargo, int TheirAnimals, int TheirWagons, string RivalChoice, int Spied);
+    int MyRoom, int TheirCargo, int TheirAnimals, int TheirWagons, string RivalChoice, string Stage = "open");
 
 /// <summary>
-/// Meeting rival caravans on the road (user decision 2026-12-10). Rival caravans travel the same roads at the same
+/// Meeting rival caravans on the road (user decisions 2026-12-10). Rival caravans travel the same roads at the same
 /// moment as the player and are always shown on the map. When the player and a rival come within
-/// <see cref="RivalMeetRules.ContactKm"/> on one road, they meet: the rival judges at once (rob, take the player's price
-/// news, or let the player pass); unless it robbed, the player then picks rob, take its news or let it pass. Making no
-/// choice until the two are out of reach again lets it pass. Robbing is a fight by power like a monster fight: the
-/// winner takes the loser's goods, the loser loses a day. There is no other price for robbing for now (reputation
-/// comes later).
+/// <see cref="RivalMeetRules.ContactKm"/> on one road, they meet: the rival judges at once (rob by its level's rule, offer
+/// to share price news, or let the player pass); unless it robbed, the player picks rob, share news or let it pass. An
+/// offer to share can be refused; the one refused may then fight for the other's news and goods. Making no choice until
+/// the two are out of reach again lets the rival pass. A fight is decided by power as against monsters: the winner takes
+/// the loser's goods (and, after a refused offer, its news too), the loser loses a day. Robbing has no other price for
+/// now (reputation comes later).
 /// </summary>
 public sealed partial class Simulation
 {
@@ -88,9 +90,7 @@ public sealed partial class Simulation
     private void EndContact(RivalCompany rival)
     {
         _meetContacts.Remove(rival.Id);
-        if (PendingMeet is not { } meet || meet.RivalId != rival.Id) return;
-        PendingMeet = null;
-        _events.Add(new SimEvent("meet_passed", meet.Near, 0, 0) { Detail = rival.Name });
+        if (PendingMeet is { } meet && meet.RivalId == rival.Id) LetPass();
     }
 
     private void StartMeet(RivalCompany rival, RoadSpot me)
@@ -101,57 +101,99 @@ public sealed partial class Simulation
         var win = Power / (Power + them.Power);
         _events.Add(new SimEvent("meet", near, 0, 0) { Detail = rival.Name });
         var choice = rival.JudgeMeet(this, 1 - win, Rules.RivalMeet!.RobShare);
-        var spied = choice == "info" ? them.LearnFrom(this) : 0;
-        rival.Books.Note(them.Day, "meet", near, choice, spied, 0, them.Cash);
+        rival.Books.Note(them.Day, "meet", near, choice, 0, 0, them.Cash);
         if (choice == "rob")
         {
             _events.Add(new SimEvent("meet_ambush", near, 0, 0) { Detail = rival.Name });
-            MeetFight(rival, near, playerAttacks: false);
+            MeetFight(rival, near, playerAttacks: false, withNews: false);
             return;
         }
-        if (choice == "info") _events.Add(new SimEvent("meet_spied", near, spied, 0) { Detail = rival.Name });
+        if (choice == "share") _events.Add(new SimEvent("meet_offer", near, 0, 0) { Detail = rival.Name });
         PendingMeet = new RivalMeet(rival.Id, rival.Name, near, Power, them.Power, win, Math.Max(0, Capacity - CargoCount),
-            them.CargoCount, them.Animals, them.Wagons, choice, spied);
-        if (AutoResolve) ResolveMeet("pass"); // offline: no choice made lets it pass
+            them.CargoCount, them.Animals, them.Wagons, choice);
+        if (AutoResolve) LetPass(); // offline: no choice is made, so the rival is let pass
     }
 
-    /// <summary>The player's answer to a meeting: "rob" (fight; the winner takes the loser's goods), "info" (learn the
-    /// prices the rival saw, with the day it saw them) or anything else to let it pass.</summary>
+    /// <summary>No choice was made: the rival is let pass (its offer, if any, stays unanswered).</summary>
+    internal void LetPass()
+    {
+        if (PendingMeet is not { } meet) return;
+        PendingMeet = null;
+        _events.Add(new SimEvent("meet_passed", meet.Near, 0, 0) { Detail = meet.Name });
+    }
+
+    /// <summary>The player's answer to a meeting (user decisions 2026-12-10): "rob" (fight; the winner takes the loser's
+    /// goods), "share" (share price news; the rival may turn an offer down), "fight" (after a refused offer: fight for the
+    /// rival's news and goods) or anything else to let it pass. Turning the rival's own offer down lets it judge again
+    /// whether to take by force what it was refused.</summary>
     public bool ResolveMeet(string choice)
     {
         if (PendingMeet is not { } meet) return false;
         PendingMeet = null;
         if (_rivals.FirstOrDefault(r => r.Id == meet.RivalId) is not { Bankrupt: false } rival) return true;
+        var near = meet.Near;
+        if (meet.Stage == "refused")
+        {
+            if (choice is "fight" or "rob") MeetFight(rival, near, playerAttacks: true, withNews: true);
+            else _events.Add(new SimEvent("meet_pass", near, 0, 0) { Detail = rival.Name });
+            return true;
+        }
         switch (choice)
         {
             case "rob":
-                MeetFight(rival, meet.Near, playerAttacks: true);
+                MeetFight(rival, near, playerAttacks: true, withNews: false);
                 break;
-            case "info":
-                var learned = LearnFrom(rival.Sim);
-                _events.Add(new SimEvent("meet_info", meet.Near, learned, 0) { Detail = rival.Name });
-                rival.Books.Note(rival.Sim.Day, "spied", meet.Near, "player", learned, 0, rival.Sim.Cash);
+            case "share" when meet.RivalChoice == "share" || rival.AcceptsShare(this):
+                Share(rival, near);
+                break;
+            case "share":
+                PendingMeet = meet with { Stage = "refused" };
+                _events.Add(new SimEvent("meet_refused", near, 0, 0) { Detail = rival.Name });
+                rival.Books.Note(rival.Sim.Day, "refused", near, "player", 0, 0, rival.Sim.Cash);
                 break;
             default:
-                _events.Add(new SimEvent("meet_pass", meet.Near, 0, 0) { Detail = rival.Name });
+                if (meet.RivalChoice == "share")
+                {
+                    _events.Add(new SimEvent("meet_declined", near, 0, 0) { Detail = rival.Name });
+                    rival.Books.Note(rival.Sim.Day, "declined", near, "player", 0, 0, rival.Sim.Cash);
+                    if (rival.WouldRob(this, rival.Sim.Power / (Power + rival.Sim.Power), Rules.RivalMeet!.RobShare))
+                    {
+                        _events.Add(new SimEvent("meet_ambush", near, 0, 0) { Detail = rival.Name });
+                        MeetFight(rival, near, playerAttacks: false, withNews: true);
+                        break;
+                    }
+                }
+                _events.Add(new SimEvent("meet_pass", near, 0, 0) { Detail = rival.Name });
                 break;
         }
         return true;
     }
 
-    /// <summary>Win chance = power / (power + rival's power), as against monsters. The winner takes the loser's goods,
-    /// the loser loses a day like a lost monster fight.</summary>
-    private void MeetFight(RivalCompany rival, string near, bool playerAttacks)
+    /// <summary>Both caravans learn every city the other saw more recently, with the day it saw it.</summary>
+    private void Share(RivalCompany rival, string near)
+    {
+        var learned = LearnFrom(rival.Sim);
+        var taught = rival.Sim.LearnFrom(this);
+        _events.Add(new SimEvent("meet_shared", near, learned, taught) { Detail = rival.Name });
+        rival.Books.Note(rival.Sim.Day, "shared", near, "player", taught, 0, rival.Sim.Cash);
+    }
+
+    /// <summary>Win chance = power / (power + rival's power), as against monsters. The winner takes the loser's goods (and,
+    /// in a fight over a refused offer, its price news); the loser loses a day like a lost monster fight.</summary>
+    private void MeetFight(RivalCompany rival, string near, bool playerAttacks, bool withNews)
     {
         var them = rival.Sim;
         var playerWins = NextRandom() < Power / (Power + them.Power);
         var (winner, loser) = playerWins ? (this, them) : (them, this);
         var units = winner.TakeLoot(loser, Rules.RivalMeet!.RobShare);
+        var news = withNews ? winner.LearnFrom(loser) : 0;
         loser._stallDays += Rules.Encounters.LoseDelayDays;
         loser.UpdateTravelDaysLeft();
         winner.UpdateTravelDaysLeft();
         _events.Add(new SimEvent(playerWins ? "meet_won" : "meet_lost", near, units, playerAttacks ? 1 : 0) { Detail = rival.Name });
+        if (withNews) _events.Add(new SimEvent("meet_news", near, news, playerWins ? 1 : 0) { Detail = rival.Name });
         rival.Books.Note(them.Day, playerWins ? "rob_lost" : "rob_won", near, playerAttacks ? "player" : "rival", units, 0, them.Cash);
+        if (withNews) rival.Books.Note(them.Day, playerWins ? "news_lost" : "news_won", near, "player", news, 0, them.Cash);
     }
 
     /// <summary>The winner takes the loser's dearest goods (by base price, older lots first): at most
@@ -185,6 +227,10 @@ public sealed partial class Simulation
             .ThenBy(i => i)
             .Take(count).ToList();
     }
+
+    /// <summary>Base price of the dearest good the winner would take.</summary>
+    internal static double DearestBase(Simulation loser, List<int> picks) =>
+        picks.Count == 0 ? 0 : loser.Rules.Goods[loser._cargo[picks[0]].Good].Base;
 
     /// <summary>What the goods that would change hands are worth, by the judge's own reckoning.</summary>
     internal static double LootValue(Simulation loser, Simulation winner, double share, Func<string, double> value) =>
@@ -240,6 +286,15 @@ public sealed partial class Simulation
         if (PendingMeet?.RivalId == id) PendingMeet = null;
         return true;
     }
+
+    /// <summary>Tests: carry goods picked up here at no cost.</summary>
+    internal void DebugCargo(string good, int units)
+    {
+        for (var i = 0; i < units; i++) _cargo.Add(new Lot(good, CityId, Day, 0m));
+    }
+
+    /// <summary>Tests: see a city's prices today (as if passing through).</summary>
+    internal void DebugRemember(string city) => Remember(city);
 
     /// <summary>Tests: a party of this many horses of one breed.</summary>
     internal void DebugHorses(int count, string breed = "normal")
