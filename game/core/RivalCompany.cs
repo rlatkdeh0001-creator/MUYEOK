@@ -122,7 +122,7 @@ public sealed class RivalCompany
 
     /// <summary>Meeting a caravan on the road (user decisions 2026-12-10): rob it, offer to share price news, or let it
     /// pass. It robs by its level's rule (<see cref="WouldRob"/>); otherwise it offers to share when it would learn
-    /// something and not give more than it learns (draft); otherwise it lets the caravan pass.</summary>
+    /// something and not give more than it learns; otherwise it lets the caravan pass.</summary>
     internal string JudgeMeet(Simulation other, double winChance, double share)
     {
         if (WouldRob(other, winChance, share)) return "rob";
@@ -130,7 +130,8 @@ public sealed class RivalCompany
         return learns > 0 && learns >= other.NewsFrom(Sim) ? "share" : "pass";
     }
 
-    /// <summary>Takes up an offer to share price news when it learns at least as many cities as it gives (draft).</summary>
+    /// <summary>Takes up an offer to share price news when it learns at least as many cities as it gives
+    /// (user decision 2026-12-10).</summary>
     internal bool AcceptsShare(Simulation other) => Sim.NewsFrom(other) >= other.NewsFrom(Sim);
 
     /// <summary>
