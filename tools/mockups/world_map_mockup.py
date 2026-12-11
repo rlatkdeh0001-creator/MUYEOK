@@ -15,6 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+sys.dont_write_bytecode = True                 # 저장소에 __pycache__ 를 만들지 않는다
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import terrain_mockups as tm  # noqa: E402
 
