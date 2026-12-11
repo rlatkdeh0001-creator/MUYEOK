@@ -119,3 +119,14 @@ timeout 590 D:/tools/dotnet/dotnet.exe run --project game/tests/Economy.Tests.cs
 - [25~29 단독 로그와 측정](test_p2d2_check.log), [기준 사본 01~24](test_p2d2_compare_baseline.log), [작업 사본 01~29](test_p2d2_compare_working.log).
 - 같은 시간대 연속 비교: 2026-12-11 15:32:00 기준 `0f39001` **16.496초**, 15:32:41 작업본 **17.929초**. 전 구간 평균 CPU 42.0% / 37.0%, 두 실행의 시작·종료에 LOSTARK는 꺼져 있었다. 한 쌍 측정으로 작은 성능 차이의 원인은 판정하지 않는다. [측정 환경·결과](p2d2_compare_summary.log).
 - 앞선 부하 재현: 변경 전 41.0초(LOSTARK 실행 확인), 이후 53.8초([순정 명령 로그](test_p2d2_partial.log), [CPU 표본](p2d2_cpu.log), 평균 88.2%, 범위 53.8~100.0%, 시작·종료 LOSTARK 미실행). 위 비교와 별도다.
+
+### UI와 캡처
+
+- **신규 `p2d_route` PASS** → [ui_p2d2_route.log](ui_p2d2_route.log). 마구간 맞춤 구매로 잠금 해제, 정류지 3곳 추가, 우선순위 올림·내림, 자동 운행 지도, 오프라인 뒤 장부, 노선 멈춤을 실제 씬에서 확인했다.
+- **기존 UI 6종 PASS** → [ui_p2d2_regression.log](ui_p2d2_regression.log): `p1a_playthrough`, `p1b_playthrough`, `p1d_capital`, `p2_rival_book`, `p2c_map3d`, `p2d_policy_store`. 다시 생성된 이전 캡처는 원래 파일로 복구했다.
+- 1280×720: [열림](route_unlock.png) · [노선 창](route_editor.png) · [운행 중 지도](route_running.png) · [노선 장부](route_ledger.png).
+- 재현: 저장소 루트에서 .NET 빌드 후 Godot console exe에 `--path game --script res://tests/p2d_route.gd --resolution 1280x720 --max-fps 60`을 준다. 시험은 `UseSave=false`로 플레이용 창이나 유저 세이브를 사용하지 않았다.
+
+### 남은 확인
+
+구현 완료 기준에서 막힌 항목은 없다. 30/90일 표는 고정 노선과 씨앗의 밸런스 관찰값이며, 일반 플레이의 수익을 보장하지 않는다. PC 부하에 따른 19번 시간 변동은 별도 기록했다. main 병합과 push는 하지 않았다.
