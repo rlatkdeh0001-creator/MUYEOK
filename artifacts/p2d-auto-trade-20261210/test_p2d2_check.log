@@ -1,0 +1,9 @@
+PASS 25 Auto trade unlock: 19 locked, horse raises power to 20, single event and permanent unlock.
+PASS 26 Manual route: offline laps, manual sale, balanced books, stop and no automatic transport buying.
+PASS 27 Auto/profit decisions: priority under capacity limits, forbidden goods, on-route trade and loss policy for food/non-food.
+PASS 28 Transport batches: exact target, no sales, partial cash-limited purchase, unchanged wagon requirements.
+PASS 29 Auto trade save: byte-identical round trip and continued simulation.
+MEASURE auto 30d cash=14152.07 cargo=72 laps=1 power=20
+MEASURE auto 90d cash=23994.71 cargo=72 laps=5 power=20
+MEASURE profit 30d cash=10688.15 cargo=71 laps=1 power=20
+MEASURE profit 90d cash=14106.12 cargo=72 laps=5 power=20

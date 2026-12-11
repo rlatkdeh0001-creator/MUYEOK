@@ -85,6 +85,7 @@ public sealed partial class Simulation
         if (!_owner) AutoResolve = true;
         Policy = rules.PolicyRules?.Start ?? BeforePolicy;
         RememberCity();
+        CheckAutoTradeUnlock();
     }
 
     private readonly bool _owner;
@@ -209,7 +210,7 @@ public sealed partial class Simulation
 
     public bool SetManual(bool on)
     {
-        if (on && (ActiveJourney is null || AutoResolve || Bankrupt)) return false;
+        if (on && (ActiveJourney is null || AutoResolve || Bankrupt || AutoTradeRunning)) return false;
         Manual = on;
         UpdateTravelDaysLeft();
         return true;
@@ -240,12 +241,12 @@ public sealed partial class Simulation
 
     public Journey? FindRoute(string destination) => _routes.Find(CityId, destination, AllowMountain);
 
-    public bool BeginTravel(string city) => StartJourney(FindRoute(city));
+    public bool BeginTravel(string city) => !AutoTradeRunning && StartJourney(FindRoute(city));
 
     public bool BeginDirectTravel(string city)
     {
         var leg = _routes.Direct(CityId, AllowMountain).FirstOrDefault(r => r.B == city);
-        return leg is not null && StartJourney(new Journey(Array.AsReadOnly(new[] { leg })));
+        return !AutoTradeRunning && leg is not null && StartJourney(new Journey(Array.AsReadOnly(new[] { leg })));
     }
 
     private bool StartJourney(Journey? journey)
@@ -278,7 +279,7 @@ public sealed partial class Simulation
 
     public bool ChangeDestination(string city)
     {
-        if (Bankrupt || city == Destination || PreviewReroute(city) is not { } plan) return false;
+        if (AutoTradeRunning || Bankrupt || city == Destination || PreviewReroute(city) is not { } plan) return false;
         SetPlan(plan);
         AdvanceTime(0); // If the traveler is already at the new endpoint, arrive now.
         return true;
@@ -367,6 +368,7 @@ public sealed partial class Simulation
                     ActiveJourney = null;
                     Manual = false;
                     _stallDays = 0;
+                    if (AutoTradeRunning) DriveAutoRoute();
                 }
                 else
                     _legEndOffset += journey.Legs[_legIndex].Km;
@@ -678,6 +680,7 @@ public sealed partial class Simulation
             var cost = (decimal)Rules.Goods[good].Base * Rules.Supply.InnMultiplier * units;
             Cash -= cost;
             CashBook?.Invoke("inn_food", city, good, units, -cost);
+            if (AutoTradeRunning) RecordAutoMoney(city, new RouteMoney(Food: cost));
             HungerDebt = 0;
             Hungry = false;
             _events.Add(new SimEvent("inn_food", city, units, cost));
@@ -698,6 +701,7 @@ public sealed partial class Simulation
         if (bought > 0)
         {
             CashBook?.Invoke("forced_food", city, good, bought, -total);
+            if (AutoTradeRunning) RecordAutoMoney(city, new RouteMoney(Food: total));
             _events.Add(new SimEvent("forced_food", city, bought, total));
         }
     }
@@ -716,6 +720,7 @@ public sealed partial class Simulation
             if (NegativeDays >= f.BankruptcyNegativeDays)
             {
                 Bankrupt = true;
+                StopAutoTrade();
                 _events.Add(new SimEvent("bankrupt", CityId, 0, Cash));
             }
         }
@@ -872,8 +877,25 @@ public sealed partial class Simulation
             Wagons++;
         Cash -= offer.Price;
         CashBook?.Invoke(kind, CityId, id, 1, -offer.Price);
+        CheckAutoTradeUnlock();
         return PurchaseFailure.None;
     }
+
+    /// <summary>Buy the requested amount (or only the shortfall to a target); each purchase uses the usual limits.</summary>
+    public (int Bought, PurchaseFailure Failure) PurchaseBatch(string kind, string id, int amount, bool matchTarget)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        if (kind != "horse" && (kind != "wagon" || id != "wagon")) return (0, PurchaseFailure.NoFacility);
+        var wanted = matchTarget ? Math.Max(0, amount - OwnedTransport(kind, id)) : amount;
+        for (var bought = 0; bought < wanted; bought++)
+        {
+            var failure = Purchase(kind, id);
+            if (failure != PurchaseFailure.None) return (bought, failure);
+        }
+        return (wanted, PurchaseFailure.None);
+    }
+
+    public int OwnedTransport(string kind, string id) => kind == "wagon" ? Wagons : _horses.Count(h => h == id);
 
     // ── market memory and cargo ────────────────────────────────────────────
     private void RememberCity() => Remember(CityId);
@@ -909,11 +931,12 @@ public sealed partial class Simulation
     // Zero requests the maximum executable amount. Positive quantities are all-or-nothing.
     // allowLoss: food may be sold below what it cost (user decision 2026-12-10: under the 손실 허용 policy, a manual route's
     // sale order and a sale in the market). Off by default: then food is never sold at a loss in ordinary times.
-    public TradeQuote Quote(string good, bool buy, int units, bool allowLoss = false) => Plan(good, buy, units, allowLoss, out _);
+    public TradeQuote Quote(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false) =>
+        Plan(good, buy, units, allowLoss, protectOtherGoods, out _);
 
-    public TradeQuote Trade(string good, bool buy, int units, bool allowLoss = false)
+    public TradeQuote Trade(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false)
     {
-        var quote = Plan(good, buy, units, allowLoss, out var fills);
+        var quote = Plan(good, buy, units, allowLoss, protectOtherGoods, out var fills);
         if (!quote.Allowed) return quote;
         if (buy)
         {
@@ -956,7 +979,7 @@ public sealed partial class Simulation
         }
     }
 
-    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, out List<Lot> fills)
+    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, bool protectOtherGoods, out List<Lot> fills)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(units);
         fills = new();
@@ -1019,7 +1042,9 @@ public sealed partial class Simulation
                 {
                     var l = remainingLots[i];
                     if (Left(l) != 0 &&
-                        (!food || allowLoss || l.Origin == CityId || l.LossOk || eventNow || EventFrom(l.Origin) || raw >= l.Cost - l.Tax))
+                        (allowLoss || (food
+                            ? l.Origin == CityId || l.LossOk || eventNow || EventFrom(l.Origin) || raw >= l.Cost - l.Tax
+                            : !protectOtherGoods || raw >= l.Cost - l.Tax)))
                     {
                         index = i;
                         break;

@@ -6,6 +6,7 @@ const ACCENT := Color("afd7a5")
 const BUY := true
 const SELL := false
 const MapView = preload("res://map3d/map_view.gd")
+const AutoRoutePanel = preload("res://auto_route_panel.gd")
 
 @onready var bridge: Node = $EconomyBridge
 var selected := "grain"
@@ -15,6 +16,14 @@ var _summary: Label
 var _party: Label
 var _rivals: Label
 var _facilities: HBoxContainer
+var _auto_panel: AutoRoutePanel
+var _auto_button: Button
+var _auto_book_button: Button
+var _auto_notice: PanelContainer
+var _stable: PanelContainer
+var _stable_rows: VBoxContainer
+var _stable_result: Label
+var _stable_controls: Dictionary = {}
 var _detail: Label
 var _reason: Label
 var _ledger: Label
@@ -79,6 +88,7 @@ func _ready() -> void:
 	_map.speed_requested.connect(func(speed: int) -> void: bridge.call("SetSpeed", speed))
 	_map.manual_requested.connect(func() -> void: bridge.call("SetManual", not _state.manual))
 	_map.policy_requested.connect(_toggle_policy)
+	_map.auto_route_requested.connect(_open_auto_route.bind(false))
 	_map.visibility_changed.connect(func() -> void: _market_layout.visible = not _map.visible)
 	bridge.connect("Changed", _refresh)
 	_refresh()
@@ -135,7 +145,7 @@ func _build() -> void:
 	_buff = _label(title, "", 16, Color("f2d27a"))
 	_buff.tooltip_text = "사막에서 빠르다"
 	_buff.mouse_filter = Control.MOUSE_FILTER_STOP
-	_label(title, "MUYEOK  /  P2d-1 상행 원칙·잡화점", 16, ACCENT)
+	_label(title, "MUYEOK  /  P2d 자동 교역", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 30)
 	_tag = _label(top, "", 16, Color("f2d27a"))
@@ -173,6 +183,10 @@ func _build() -> void:
 	_rival_book_button = _button(rival_row, "라이벌 장부", 96, 26)
 	_rival_book_button.add_theme_font_size_override("font_size", 12)
 	_rival_book_button.pressed.connect(_toggle_rival_book)
+	_auto_button = _button(rival_row, "교역 노선", 84, 26)
+	_auto_button.pressed.connect(_open_auto_route.bind(false))
+	_auto_book_button = _button(rival_row, "노선 장부", 84, 26)
+	_auto_book_button.pressed.connect(_open_auto_route.bind(true))
 
 	var main := _row(body, 14)
 	var market := _panel(main, 740)
@@ -262,6 +276,21 @@ func _build_overlays() -> void:
 	snote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	snote.custom_minimum_size.x = 700
 	_button(sbox, "닫기", 700, 40).pressed.connect(_toggle_store)
+	_stable = _overlay()
+	var stable_box := _column(_stable, 10)
+	_label(stable_box, "마구간·마차 공방", 24, ACCENT)
+	_stable_rows = _column(stable_box, 8)
+	_stable_result = _label(stable_box, "", 15, MUTED)
+	_stable_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_button(stable_box, "닫기", 650, 40).pressed.connect(func() -> void: _stable.hide())
+	_auto_panel = AutoRoutePanel.new()
+	_auto_panel.bridge = bridge
+	add_child(_auto_panel)
+	_auto_notice = _overlay()
+	var notify := _column(_auto_notice, 12)
+	_label(notify, "자동 교역이 열렸어요", 23, ACCENT)
+	_label(notify, "교역 노선에서 정류지와 교역 방식을 설정할 수 있습니다.", 16)
+	_button(notify, "확인", 450, 38).pressed.connect(_dismiss_auto_notice)
 	# Food sold below what it cost (user decision 2026-12-10): the market asks once (draft).
 	_loss = _overlay()
 	var lbox := _column(_loss, 12)
@@ -328,6 +357,65 @@ func _toggle_policy() -> void:
 func _toggle_store() -> void:
 	_store.visible = not _store.visible
 	_refresh()
+
+
+func _open_auto_route(book: bool) -> void:
+	if not _state.auto_unlocked:
+		return
+	_policy.hide()
+	_store.hide()
+	_stable.hide()
+	_auto_panel.open_panel(book)
+
+
+func _dismiss_auto_notice() -> void:
+	bridge.call("DismissAutoTradeNotice")
+	_auto_notice.hide()
+
+
+func _open_stable() -> void:
+	_store.hide()
+	_stable_result.text = "일괄 구매는 입력한 수만큼, 맞춤은 보유 수가 목표보다 적을 때만 삽니다."
+	_refresh_stable()
+	_stable.show()
+
+
+func _refresh_stable() -> void:
+	var keys: Array[String] = []
+	for offer: Dictionary in _state.offers:
+		keys.append(offer.id)
+	if keys != _stable_controls.keys():
+		for child in _stable_rows.get_children():
+			_stable_rows.remove_child(child)
+			child.queue_free()
+		_stable_controls.clear()
+		for offer: Dictionary in _state.offers:
+			var row := _row(_stable_rows, 8)
+			var caption := _label(row, "", 14)
+			caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			caption.custom_minimum_size.x = 322
+			var amount := SpinBox.new()
+			amount.custom_minimum_size.x = 80
+			amount.min_value = 0
+			amount.max_value = 2147483647 # Signed integer argument accepted by the bridge.
+			amount.value = 1
+			row.add_child(amount)
+			var buy := _button(row, "입력 수량 구매", 116, 36)
+			var target := _button(row, "입력 수량까지 맞춤", 150, 36)
+			buy.pressed.connect(_purchase_batch.bind(offer.kind, offer.id, amount, false))
+			target.pressed.connect(_purchase_batch.bind(offer.kind, offer.id, amount, true))
+			_stable_controls[offer.id] = {"caption": caption, "amount": amount, "buy": buy, "target": target}
+	for offer: Dictionary in _state.offers:
+		var controls: Dictionary = _stable_controls[offer.id]
+		controls.caption.text = "%s  ·  보유 %d%s" % [offer.label, offer.owned, "대" if offer.kind == "wagon" else "마리"]
+		for button: Button in [controls.buy, controls.target]:
+			button.disabled = not offer.allowed
+			button.tooltip_text = offer.reason
+
+
+func _purchase_batch(kind: String, id: String, amount: SpinBox, match_target: bool) -> void:
+	amount.apply()
+	_stable_result.text = bridge.call("PurchaseBatch", kind, id, int(amount.value), match_target)
 
 
 func _build_policy_rows() -> void:
@@ -408,6 +496,13 @@ func _overlay() -> PanelContainer:
 
 func _refresh() -> void:
 	_state = bridge.call("Snapshot")
+	_auto_button.visible = _state.auto_unlocked
+	_auto_book_button.visible = _state.auto_unlocked
+	_auto_notice.visible = _state.auto_notice
+	if _state.auto_unlocked:
+		_auto_panel.refresh_route()
+	else:
+		_auto_panel.hide()
 	_heading.text = _state.place
 	_tag.text = _state.city_tag
 	_tag.tooltip_text = _state.city_tag
@@ -487,14 +582,14 @@ func _refresh() -> void:
 		var inn := _button(_facilities, "여관에서 소문 듣기 (%s)" % _state.rumor_fee, 0, 32)
 		inn.add_theme_font_size_override("font_size", 13)
 		inn.pressed.connect(func() -> void: bridge.call("HearRumors"))
-	for offer: Dictionary in _state.offers:
-		var b := _button(_facilities, offer.label, 0, 32)
-		b.add_theme_font_size_override("font_size", 13)
-		b.disabled = not offer.allowed
-		b.tooltip_text = offer.reason
-		var kind: String = offer.kind
-		var oid: String = offer.id
-		b.pressed.connect(func() -> void: bridge.call("Purchase", kind, oid))
+	if not _state.offers.is_empty():
+		var stable_button := _button(_facilities, "마구간·마차 공방", 0, 32)
+		stable_button.add_theme_font_size_override("font_size", 13)
+		stable_button.pressed.connect(_open_stable)
+	elif _stable.visible:
+		_stable.hide()
+	if _stable.visible:
+		_refresh_stable()
 	for speed in _time_buttons:
 		_time_buttons[speed].disabled = speed == _state.speed
 	var available: Array[String] = []

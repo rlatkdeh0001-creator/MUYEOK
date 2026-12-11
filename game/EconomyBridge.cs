@@ -35,7 +35,9 @@ public partial class EconomyBridge : Node
     {
         _sim = new Simulation(_rules, "kornfeld", (ulong)Time.GetTicksUsec() | 1);
         _notes.Clear();
+        _autoTradeNotice = false;
         Note("코른펠트 시장에서 시작했습니다.");
+        foreach (var ev in _sim.DrainEvents()) NoteEvent(ev);
     }
 
     public void NewGame()
@@ -61,10 +63,11 @@ public partial class EconomyBridge : Node
             // Clock moved backwards → treat as no time passed (TECH.md 3).
             var elapsed = Math.Max(0, Time.GetUnixTimeFromSystem() - savedAt);
             Note("저장된 게임을 불러왔습니다.");
+            foreach (var ev in _sim.DrainEvents()) HandleAutoTradeEvent(ev);
             if (!paused && elapsed >= 1)
             {
                 var report = _sim.CatchUp(elapsed / _rules.Time.RealSecondsPerGameDayAuto);
-                _sim.DrainEvents();
+                foreach (var ev in _sim.DrainEvents()) HandleAutoTradeEvent(ev);
                 _report = ReportText(report, elapsed);
                 Note($"부재중 {report.Days:F1}일이 흘렀습니다.");
             }
@@ -327,6 +330,7 @@ public partial class EconomyBridge : Node
                 Note($"{potion}{Josa(potion, "을", "를")} 써서 {e.Detail}{Josa(e.Detail, "을", "를")} 피했습니다. 짐과 날짜는 그대로입니다 (남은 {e.Units}개).");
                 break;
             }
+            case "auto_trade_unlocked": HandleAutoTradeEvent(e); break;
             case "rival_bankrupt": Note($"{e.Detail}이 파산했습니다."); break;
             case "meet":
                 _meetResult = "";
@@ -428,7 +432,23 @@ public partial class EconomyBridge : Node
         var offer = _sim.Offers().FirstOrDefault(o => o.Kind == kind && o.Id == id);
         var result = _sim.Purchase(kind, id);
         if (result == PurchaseFailure.None && offer is not null) Note($"{offer.Label} · {offer.Price:F0}");
+        foreach (var ev in _sim.DrainEvents()) NoteEvent(ev);
         EmitSignal(SignalName.Changed);
+    }
+
+    public string PurchaseBatch(string kind, string id, int amount, bool matchTarget)
+    {
+        if (amount < 0) return "수량은 0 이상이어야 합니다.";
+        var offer = _sim.Offers().FirstOrDefault(o => o.Kind == kind && o.Id == id);
+        var (bought, failure) = _sim.PurchaseBatch(kind, id, amount, matchTarget);
+        var unit = kind == "wagon" ? "대" : "마리";
+        var reason = PurchaseReason(failure);
+        var result = $"{bought}{unit} 구매 · 보유 {_sim.OwnedTransport(kind, id)}{unit}";
+        if (reason.Length > 0) result += $" — {reason}";
+        if (bought > 0 && offer is not null) Note($"{offer.Label} · {result} · {bought * offer.Price:F0}원");
+        foreach (var ev in _sim.DrainEvents()) NoteEvent(ev);
+        EmitSignal(SignalName.Changed);
+        return result;
     }
 
     private string PurchaseReason(PurchaseFailure f) => f switch
@@ -440,6 +460,7 @@ public partial class EconomyBridge : Node
         PurchaseFailure.HerdLimit => $"더 데려가면 이동속도가 1% 아래로 떨어집니다. 지금 최대 {_sim.MaxAnimals}마리입니다(교역 레벨이 오르면 늘어납니다).",
         PurchaseFailure.SoldOut => "재고가 없습니다. 다른 상단이 사 갔거나 아직 들어오지 않았습니다.",
         PurchaseFailure.Bankrupt => "파산했습니다.",
+        PurchaseFailure.NoFacility => "판매 시설이 없습니다.",
         _ => ""
     };
 
@@ -560,6 +581,7 @@ public partial class EconomyBridge : Node
             ["leg_index"] = _sim.LegIndex, ["leg_days_elapsed"] = (int)Math.Floor(_sim.LegKmElapsed / _rules.Travel.BaseKmPerDay),
             ["leg_progress"] = active is null || active.Legs[_sim.LegIndex].Km <= 0 ? 0 : _sim.LegKmElapsed / active.Legs[_sim.LegIndex].Km,
             ["log"] = string.Join("\n", _notes), ["party"] = PartyText(), ["finance"] = FinanceText(),
+            ["auto_unlocked"] = _sim.AutoTradeUnlocked, ["auto_running"] = _sim.AutoTradeRunning, ["auto_notice"] = _autoTradeNotice,
             ["finance_alert"] = _sim.Cash < 0 || _sim.Hungry || _sim.Bankrupt, ["offers"] = OffersArray(local),
             ["manual"] = _sim.Manual, ["encounter"] = EncounterDict(), ["buff"] = BuffText(), ["report"] = _report,
             ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityInfo(_sim.CityId) : "", ["rumor_fee"] = $"{_sim.Rules.Rumors.Fee:F0}", ["rivals"] = RivalText(), ["stall_days"] = _sim.StallDays,
@@ -854,6 +876,7 @@ public partial class EconomyBridge : Node
         if (!local) return list;
         foreach (var o in _sim.Offers())
             list.Add(new GDict { ["kind"] = o.Kind, ["id"] = o.Id, ["label"] = $"{o.Label} · {o.Price:F0}",
+                ["owned"] = _sim.OwnedTransport(o.Kind, o.Id),
                 ["allowed"] = o.Allowed, ["reason"] = PurchaseReason(o.Failure) });
         return list;
     }

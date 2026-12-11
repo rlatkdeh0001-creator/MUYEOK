@@ -1,0 +1,5 @@
+=== p2d_route ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI p2d_route: batch unlock, three stops, both priority clicks, route map, offline lap book, stop

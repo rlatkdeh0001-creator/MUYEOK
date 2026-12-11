@@ -8,6 +8,7 @@ signal travel_requested(city: String)
 signal speed_requested(speed: int)
 signal manual_requested
 signal policy_requested
+signal auto_route_requested
 
 const CityScene := preload("res://map3d/city_marker.tscn")
 const CaravanScene := preload("res://map3d/caravan_marker.tscn")
@@ -22,6 +23,7 @@ const ROAD_COLORS := {"normal": Color("7f9786"), "mountain": Color("a3846a"), "d
 const ROAD_WIDTH := 2.4
 const PITCH_DEG := 52.0
 
+var _auto_button: Button
 var preview_route: Callable
 var map_data: Callable
 var map_state: Callable
@@ -118,6 +120,8 @@ func _build_hud() -> void:
 	_manual.pressed.connect(func() -> void: manual_requested.emit())
 	# 상행 원칙 (user decision 2026-12-10): reachable on the road too.
 	_button(bar, "상행 원칙", 96).pressed.connect(func() -> void: policy_requested.emit())
+	_auto_button = _button(bar, "교역 노선", 96)
+	_auto_button.pressed.connect(func() -> void: auto_route_requested.emit())
 	var close := _button(bar, "시장 화면  [ M ]", 150)
 	close.pressed.connect(close_map)
 	# Date, cash, cargo and potions get a line of their own (P2d-1: the buttons left too little room beside them).
@@ -144,6 +148,10 @@ func close_map() -> void:
 
 func update_state(state: Dictionary) -> void:
 	_state = state
+	_manual.disabled = _state.auto_running
+	_manual.tooltip_text = "직접 몰려면 먼저 교역 노선을 멈추세요." if _state.auto_running else ""
+	_auto_button.visible = _state.auto_unlocked
+	_auto_button.text = "노선 운행 중" if _state.auto_running else "교역 노선"
 	_build_world()
 	for city: Dictionary in _state.memory:
 		if not _cities.has(city.id):
@@ -483,7 +491,9 @@ func _refresh_hover(button: Button, id: String) -> void:
 
 
 func _choose(city: String) -> void:
-	if _state.traveling and city == _state.destination:
+	if _state.auto_running:
+		_feedback = "목적지를 바꾸려면 먼저 교역 노선을 멈추세요."
+	elif _state.traveling and city == _state.destination:
 		_feedback = "현재 목적지입니다."
 	elif not _state.traveling and city == _state.city_id:
 		_feedback = "이미 이 도시에 있습니다."
