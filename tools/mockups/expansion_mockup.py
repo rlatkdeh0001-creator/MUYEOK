@@ -130,14 +130,14 @@ def make():
         d.rectangle((px - 13, py - 13, px + 13, py + 13), outline=(255, 214, 120), width=3)
     for cid in GOODS:
         goods_box(d, cid)
-    wm.spaced(d, "서부 왕국 (가칭)", (-175, -10), 22, fill=(206, 222, 250), gap=3)
+    wm.spaced(d, "아퀴타니아", (-175, -10), 24, fill=(206, 222, 250), gap=5)
     wm.spaced(d, "티엘 제국", (30, -40), 22, gap=4)
     wm.spaced(d, "미지의 땅", (-262, -60), 24)
     wm.spaced(d, "모르키아", (-120, 190), 24, fill=(250, 214, 170), gap=5)
     wm.spaced(d, "아부스", (105, 175), 24, fill=(244, 228, 170), gap=6)
     wm.spaced(d, "동호", (146, 10), 22)
     d.rounded_rectangle((16, 14, 760, 96), 8, fill=(16, 22, 26, 238), outline=(70, 86, 92))
-    d.text((30, 22), "확장 1단계 · 도시 12곳 (서부 왕국 독립, 타마스트는 모르키아로)", font=tm.font(24, True), fill=(205, 222, 190))
+    d.text((30, 22), "확장 1단계 · 도시 12곳 (아퀴타니아 독립, 타마스트는 모르키아로)", font=tm.font(24, True), fill=(205, 222, 190))
     d.text((30, 62), "나옴 = 생산 타일의 1차 자원 · 만듦 = 도시에서 원료로 만드는 가공품 · 숫자 = 교역품 수/한도", font=tm.font(15), fill=(176, 192, 186))
     note = "새 도시·프랑스식 이름·왕국 경계·타마스트 자리는 초안 · 마물 소재는 3단계까지 뺌 · 점선 = 산길"
     nw = d.textlength(note, font=tm.font(14))
