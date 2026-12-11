@@ -1104,6 +1104,313 @@ Console.WriteLine($"PASS 21 Rival caravans: same clock as the player, meet withi
     $"normal rival robs a weak player with swords ({fight21.Kind}, {fight21.Units} goods), a full rival does not rob, " +
     $"player robbing won {wins21}/{fights21} ({(double)wins21 / fights21:P1} vs {odds21:P1}), save/load mid-meeting, offline lets pass. Measured, a year of shuttling with no choices — {shuttleText21}.");
 
+// ── 22 상행 원칙 (user decisions 2026-12-10, GROWTH.md 1.1) ────────────────────────────────────────
+// One default policy for the player's own caravan: loss (avoid / allow), monsters (always_flee / fight_if_likely /
+// always_fight) and rival caravans (ignore / share_ok / attack). Offline (nobody choosing) monsters and rival meetings
+// nobody answered follow it; a button pressed on screen comes first; rival companies keep their own rules.
+var pr22 = live.PolicyRules!;
+var startPolicy22 = new Simulation(live, "kornfeld", 2201).Policy;
+Require(startPolicy22 == new TradePolicy("avoid", "always_flee", "ignore") && pr22.Start == startPolicy22,
+    $"Start values 손실 회피 · 무조건 회피 · 무시 (got {startPolicy22})");
+string[] Ids22(string row) => pr22.Rows.Single(r => r.Id == row).Values.Select(v => v.Id).ToArray();
+string[] Names22(string row) => pr22.Rows.Single(r => r.Id == row).Values.Select(v => v.Name).ToArray();
+Require(pr22.Rows.Select(r => r.Id).SequenceEqual(new[] { "loss", "monster", "rival" }) &&
+    Ids22("loss").SequenceEqual(new[] { "avoid", "allow" }) && Names22("loss").SequenceEqual(new[] { "손실 회피", "손실 허용" }) &&
+    Ids22("monster").SequenceEqual(new[] { "always_flee", "fight_if_likely", "always_fight" }) &&
+    Names22("monster").SequenceEqual(new[] { "무조건 회피", "가능하다면 공격", "무조건 공격" }) &&
+    Ids22("rival").SequenceEqual(new[] { "ignore", "share_ok", "attack" }) && Names22("rival").SequenceEqual(new[] { "무시", "정보 공유는 허락", "공격" }) &&
+    pr22.Rows[1].Name == "적 조우 시 대응" && pr22.Rows[2].Name == "라이벌 상단 조우 시 대응" && pr22.FightMinWin == 0.5,
+    "Rows, values and names as in GROWTH 1.1; fight if likely and attack at a win chance of 50%");
+// The window's arrows step through a row; at either end they wrap round when the data says so (draft).
+var arrows22 = new Simulation(live, "kornfeld", 2202);
+var left22 = arrows22.CyclePolicy("loss", -1);
+var monsterSteps22 = new[] { arrows22.CyclePolicy("monster", 1), arrows22.CyclePolicy("monster", 1), arrows22.CyclePolicy("monster", 1) };
+Require(left22 == (pr22.Wrap ? "allow" : "avoid") && arrows22.Policy.Loss == left22 &&
+    monsterSteps22.SequenceEqual(new[] { "fight_if_likely", "always_fight", pr22.Wrap ? "always_flee" : "always_fight" }) &&
+    !arrows22.SetPolicy("monster", "run_away") && !arrows22.SetPolicy("weather", "sunny") && arrows22.Policy.Monster == monsterSteps22[2],
+    $"Arrows step through the values (wrap {pr22.Wrap}): loss ← {left22}, monster → {string.Join(" → ", monsterSteps22)}; unknown values are refused");
+// Monsters offline: with an encounter every day (chance 1.0) the first day on the dangerous Grenzstadt road meets a small,
+// medium or large monster. Start power 7: win chance small 7/11 = 64%, medium 7/19 = 37%, large 7/37 = 19%.
+var tierOf22 = rules.Encounters.Tiers.ToDictionary(t => t.Value.Name, t => t.Key);
+bool Fought(string kind) => kind is "fight_won" or "fight_lost";
+(string Tier, string Outcome, Simulation World) Auto22(string monster, ulong seed, int horses = 5, string potion = "")
+{
+    var w = new Simulation(risky, "kornfeld", seed);
+    Require(w.SetPolicy("monster", monster), "Set the monster row");
+    if (horses != 5) w.DebugHorses(horses);
+    if (potion.Length > 0) Require(w.BuyPotion(potion) == PurchaseFailure.None, $"Buy a {potion} potion");
+    Require(w.BeginTravel("grenzstadt"), "Set out on the dangerous road");
+    w.CatchUp(1);    // offline: nobody chooses
+    var ev = w.DrainEvents();
+    var met = ev.FirstOrDefault(e => e.Kind is "encounter" or "monster_avoided");
+    var done = ev.FirstOrDefault(e => Fought(e.Kind) || e.Kind is "fled" or "potion_used" or "monster_avoided");
+    Require(met is not null && done is not null && w.PendingEncounter is null, $"Day 1 offline meets a monster and settles it (seed {seed})");
+    return (tierOf22[met!.Detail], done!.Kind, w);
+}
+var met22 = new Dictionary<string, Dictionary<string, int>>();
+foreach (var monster in Ids22("monster"))
+{
+    met22[monster] = new();
+    for (ulong seed = 1; seed <= 40; seed++)
+    {
+        var (tier, outcome, w) = Auto22(monster, seed);
+        met22[monster][tier] = met22[monster].GetValueOrDefault(tier) + 1;
+        var win = w.WinChance(tier);
+        var fight = monster == "always_fight" || (monster == "fight_if_likely" && win >= pr22.FightMinWin);
+        Require(fight ? Fought(outcome) : outcome == "fled",
+            $"{monster}: a {tier} monster (win {win:P0}) must be {(fight ? "fought" : "fled from")}, got {outcome} (seed {seed})");
+    }
+}
+Require(met22.Values.All(m => m.Count == 3), "Every policy met all three tiers (both branches of fight_if_likely)");
+// The size rule stays: at power 42 (40 horses) small and medium monsters step aside even under 무조건 공격.
+var aside22 = 0; var large22 = 0;
+for (ulong seed = 1; seed <= 20; seed++)
+{
+    var (tier, outcome, _) = Auto22("always_fight", seed, horses: 40);
+    if (tier == "large") { large22++; Require(Fought(outcome), $"Power 42: the large monster is fought (got {outcome})"); }
+    else { aside22++; Require(outcome == "monster_avoided", $"Power 42: a {tier} monster steps aside (got {outcome})"); }
+}
+Require(aside22 > 0 && large22 > 0, "Power 42 met monsters that step aside and large ones");
+// On screen the policy does not choose: the encounter waits for the player.
+var screen22 = new Simulation(risky, "kornfeld", 2203);
+Require(screen22.SetPolicy("monster", "always_fight") && screen22.BeginTravel("tiel"), "Set out on screen");
+screen22.AdvanceTime(1);
+Require(screen22.PendingEncounter is not null && !screen22.DrainEvents().Any(e => Fought(e.Kind) || e.Kind is "fled" or "potion_used"),
+    "On screen the encounter waits for the player's choice whatever the policy");
+// Rival caravans (RIVALS 3.6). Road21: the player sets out for Tiel and the rival comes the other way 30 km ahead. With
+// nothing worth robbing, the rival offers to share news (it learns Kornfeld and gives Eisenburg).
+List<SimEvent> Meet22(Simulation w, bool offline)
+{
+    w.AutoResolve = offline;
+    var all = Step21(w, (x, ev) => ev.Any(e => e.Kind == "meet"));
+    if (!offline) all.AddRange(Step21(w, (x, ev) => x.PendingMeet is null));   // no button pressed until out of reach
+    return all;
+}
+string[] Kinds22(List<SimEvent> ev) => ev.Where(e => e.Kind.StartsWith("meet", StringComparison.Ordinal)).Select(e => e.Kind).ToArray();
+var ig22 = Road21(2101);
+var igNews22 = ig22.LastSeen.Count;
+var igEv22 = Meet22(ig22, offline: true);
+Require(Kinds22(igEv22).SequenceEqual(new[] { "meet", "meet_offer", "meet_passed" }) && igEv22.Single(e => e.Kind == "meet_passed").Item == "ignore" &&
+    ig22.PendingMeet is null && ig22.LastSeen.Count == igNews22,
+    $"ignore: the rival is let pass and its offer stays unanswered ({string.Join(", ", Kinds22(igEv22))})");
+var so22 = Road21(2101);
+Require(so22.SetPolicy("rival", "share_ok"), "share_ok");
+var soEv22 = Meet22(so22, offline: true);
+Require(Kinds22(soEv22).SequenceEqual(new[] { "meet", "meet_offer", "meet_policy", "meet_shared" }) && soEv22.Single(e => e.Kind == "meet_policy").Units == 1 &&
+    so22.LastSeen.ContainsKey("eisenburg") && so22.Rivals[0].Sim.LastSeen.ContainsKey("kornfeld"),
+    $"share_ok: the rival's offer is taken up ({string.Join(", ", Kinds22(soEv22))})");
+// The rival saw two more cities: it would give 3 and learn 1, so it makes no offer and turns ours down.
+var sr22 = Road21(2101);
+Require(sr22.SetPolicy("rival", "share_ok"), "share_ok");
+sr22.Rivals[0].Sim.DebugRemember("tiel");
+sr22.Rivals[0].Sim.DebugRemember("salzbrueck");
+var srNews22 = sr22.LastSeen.Count;
+var srEv22 = Meet22(sr22, offline: true);
+Require(Kinds22(srEv22).SequenceEqual(new[] { "meet", "meet_policy", "meet_refused", "meet_pass" }) && srEv22.Single(e => e.Kind == "meet_policy").Units == 0 &&
+    sr22.LastSeen.Count == srNews22 && !sr22.Rivals[0].Sim.LastSeen.ContainsKey("kornfeld") && sr22.PendingMeet is null,
+    $"share_ok: we offer first; refused → let pass, nothing shared ({string.Join(", ", Kinds22(srEv22))})");
+var at22 = Road21(2101);
+Require(at22.SetPolicy("rival", "attack"), "attack");
+at22.DebugHorses(20);   // power 22 against the rival's 7: win 22/29 = 76%
+var atWin22 = at22.Power / (at22.Power + at22.Rivals[0].Sim.Power);
+var atEv22 = Meet22(at22, offline: true);
+var atFight22 = atEv22.Single(e => e.Kind is "meet_won" or "meet_lost");
+Require(Kinds22(atEv22).Take(3).SequenceEqual(new[] { "meet", "meet_offer", "meet_policy" }) && atFight22.Amount == 1 && at22.PendingMeet is null &&
+    atWin22 >= pr22.FightMinWin, $"attack: rob when the win chance is at least 50% ({atWin22:P0} → {atFight22.Kind})");
+var aw22 = Road21(2101);
+Require(aw22.SetPolicy("rival", "attack"), "attack");
+aw22.Rivals[0].Sim.DebugHorses(20);   // the player's 7 against 22: win 7/29 = 24%
+var awWin22 = aw22.Power / (aw22.Power + aw22.Rivals[0].Sim.Power);
+var awEv22 = Meet22(aw22, offline: true);
+Require(!awEv22.Any(e => e.Kind is "meet_won" or "meet_lost" or "meet_policy") && awEv22.Single(e => e.Kind == "meet_passed").Item == "attack" &&
+    awWin22 < pr22.FightMinWin, $"attack: below 50% ({awWin22:P0}) the rival is let pass (draft)");
+// A rival that chooses to rob fights at once, whatever the policy (as in test 21: normal rival, 40 horses, 20 swords).
+foreach (var policy in Ids22("rival"))
+{
+    var rb = Road21(2102, swords: 20);
+    Require(rb.SetPolicy("rival", policy), policy);
+    rb.Rivals[0].Sim.DebugHorses(40);
+    var rbEv = Meet22(rb, offline: true);
+    Require(rbEv.Any(e => e.Kind == "meet_ambush") && rbEv.Single(e => e.Kind is "meet_won" or "meet_lost").Amount == 0 &&
+        !rbEv.Any(e => e.Kind == "meet_policy") && rb.PendingMeet is null, $"{policy}: the rival robs first and the fight happens");
+}
+// On screen with no button pressed until out of reach the policy acts; a button pressed comes first.
+var on22 = Road21(2101);
+Require(on22.SetPolicy("rival", "share_ok"), "share_ok");
+var onEv22 = Meet22(on22, offline: false);
+Require(Kinds22(onEv22).SequenceEqual(new[] { "meet", "meet_offer", "meet_policy", "meet_shared" }) && on22.LastSeen.ContainsKey("eisenburg"),
+    $"On screen, no choice until out of reach: the policy acts ({string.Join(", ", Kinds22(onEv22))})");
+var bt22 = Road21(2101);
+Require(bt22.SetPolicy("rival", "attack"), "attack");
+bt22.DebugHorses(20);
+Step21(bt22, (w, ev) => ev.Any(e => e.Kind == "meet"));
+Require(bt22.PendingMeet is { Stage: "open" } && bt22.ResolveMeet("pass"), "The player answers on screen: let it pass");
+var btEv22 = bt22.DrainEvents().ToList();
+btEv22.AddRange(Step21(bt22, (w, ev) => w.Rivals[0].Sim.Spot is null || Math.Abs(Gap21(w)) > contact21));
+Require(!btEv22.Any(e => e.Kind is "meet_policy" or "meet_won" or "meet_lost") && btEv22.Any(e => e.Kind == "meet_pass"),
+    "A button pressed on screen comes first: no fight although the policy says attack and the win chance is 76%");
+// Rival companies have no 상행 원칙 and keep their rule against monsters (fight at a win chance of 50% or more): two
+// worlds that differ only in the player's monster row give the rival the same four months, fights and flights alike.
+Require(!ig22.Rivals[0].Sim.SetPolicy("monster", "always_fight") && ig22.Rivals[0].Sim.CyclePolicy("rival", 1) is null,
+    "A rival has no 상행 원칙 to set");
+string RivalMonths22(string monster)
+{
+    var w = new Simulation(risky with { Rivals = live.Rivals, Player = risky.Player with { StartingCash = 1_000_000m } }, "kornfeld", 2204);
+    Require(w.SetPolicy("monster", monster), "Set the player's monster row");
+    for (var day = 0; day < 120; day++) w.AdvanceDay();
+    return string.Join(";", w.Rivals[0].Books.Entries.Select(e => $"{e.Day}|{e.Kind}|{e.Subject}|{e.Units}|{e.Amount}"));
+}
+var rivalFlee22 = RivalMonths22("always_flee");
+var rivalFight22 = RivalMonths22("always_fight");
+var rivalFights22 = Regex.Matches(rivalFlee22, @"\|fight_(won|lost)\|").Count;
+var rivalFled22 = Regex.Matches(rivalFlee22, @"\|fled\|").Count;
+Require(rivalFlee22 == rivalFight22 && rivalFights22 > 0 && rivalFled22 > 0,
+    $"The rival fights and flees by its own rule whatever the player's policy ({rivalFights22} fights, {rivalFled22} flights in 120 days)");
+Console.WriteLine($"PASS 22 상행 원칙: start {startPolicy22.Loss}/{startPolicy22.Monster}/{startPolicy22.Rival}, rows and names as GROWTH 1.1, arrows wrap (loss ← {left22}); " +
+    $"offline monsters by policy over 40 seeds each (always_flee flees, fight_if_likely fights only at ≥ 50% = small 64%, always_fight fights; tiers met " +
+    $"{string.Join("/", met22["always_flee"].OrderBy(x => x.Key).Select(x => $"{x.Key} {x.Value}"))}), power 42: {aside22} stepped aside, {large22} large fought; on screen the encounter waits; " +
+    $"rivals offline: ignore → passed unanswered, share_ok → offer taken up / ours refused → let pass, attack → robbed at {atWin22:P0} ({atFight22.Kind}), passed at {awWin22:P0}; " +
+    $"a robbing rival fights under every policy; on screen no choice → policy, a pressed button comes first; rival unaffected ({rivalFights22} fights, {rivalFled22} flights, same in both worlds).");
+
+// ── 23 마물 퇴치 포션 (user decisions 2026-12-10, MONSTERS.md 4) ───────────────────────────────────
+// The general store is the player's own: small, medium and large potions. Spend one to flee from a monster it covers
+// without losing goods or days; offline it is spent only when the policy flees. Prices and covers are drafts (data).
+var store23 = live.Store!;
+Require(store23.Potions.Select(p => p.Id).SequenceEqual(new[] { "small", "medium", "large" }), "Three potions: for small, medium and large monsters");
+decimal Price23(string id) => store23.Potions.Single(p => p.Id == id).Price;
+var shop23 = new Simulation(rules with { Rivals = live.Rivals, Encounters = calm.Encounters }, "kornfeld", 2301);
+var cash23 = shop23.Cash; var cargo23 = shop23.CargoCount; var room23 = shop23.Capacity;
+foreach (var p in store23.Potions) Require(shop23.BuyPotion(p.Id) == PurchaseFailure.None, $"Buy a {p.Id} potion in Kornfeld");
+var allPrices23 = store23.Potions.Sum(p => p.Price);
+Require(shop23.Cash == cash23 - allPrices23 && shop23.CargoCount == cargo23 && shop23.Capacity == room23 &&
+    store23.Potions.All(p => shop23.PotionCount(p.Id) == 1) && shop23.PotionOffers().Count == store23.Potions.Length,
+    $"Buying costs only money ({string.Join(" + ", store23.Potions.Select(p => p.Price.ToString("F0")))}) and takes no cargo space");
+Require(shop23.BeginTravel("tiel") && shop23.BuyPotion("small") == PurchaseFailure.InTransit && shop23.PotionCount("small") == 1 &&
+    shop23.Cash == cash23 - allPrices23, "No store on the road");
+var rivalSim23 = shop23.Rivals[0].Sim;
+Require(rivalSim23.BuyPotion("small") == PurchaseFailure.NoFacility && rivalSim23.PotionOffers().Count == 0 && rivalSim23.Potions.Count == 0 &&
+    !rivalSim23.DebugSetPotions("large", 1) && rivalSim23.CoveringPotion("small") is null && rivalSim23.Cash == live.Player.StartingCash,
+    "The general store is the player's own: a rival can neither buy nor carry nor use potions");
+Require(shop23.BuyPotion("dragon") == PurchaseFailure.NoFacility, "Only the store's potions");
+var broke23 = new Simulation(rules, "kornfeld", 2302);
+broke23.DebugSetCash(-1m);
+var negative23 = broke23.BuyPotion("small");
+broke23.DebugSetCash(Price23("small") - 1);
+var short23 = broke23.BuyPotion("small");
+Require(negative23 == PurchaseFailure.NegativeCash && short23 == PurchaseFailure.NoCash && broke23.PotionCount("small") == 0 &&
+    debtor.Bankrupt && debtor.BuyPotion("small") == PurchaseFailure.Bankrupt,
+    "Like any purchase but trading: not in debt, not below zero after buying, not when bankrupt (GROWTH 3.2)");
+// On screen: the cheapest potion that covers the monster. Carrying a small and a large one, a medium monster takes the
+// large potion and a small monster the small one. No eating and no random encounters: goods and days are the potion's.
+var cover23 = new Simulation(routeRules, "kornfeld", 2303);
+var twin23 = new Simulation(routeRules, "kornfeld", 2303);
+foreach (var w in new[] { cover23, twin23 }) Require(w.Trade("grain", true, 20).Units == 20, "Fill up with 20 grain");
+Require(cover23.BuyPotion("small") == PurchaseFailure.None && cover23.BuyPotion("large") == PurchaseFailure.None, "Buy a small and a large potion");
+foreach (var w in new[] { cover23, twin23 })
+{
+    Require(w.BeginTravel("tiel"), "Set out for Tiel (4 days)");
+    w.AdvanceTime(1);
+}
+Require(cover23.TriggerEncounter("medium") && cover23.CoveringPotion("medium")?.Id == "large", "A medium monster: the large potion is the cheapest that covers it");
+var daysLeft23 = cover23.TravelDaysLeft;
+Require(cover23.FleeWithPotion() && cover23.PendingEncounter is null && cover23.PotionCount("large") == 0 && cover23.PotionCount("small") == 1 &&
+    cover23.CargoCount == 20 && cover23.StallDays == 0 && cover23.TravelDaysLeft == daysLeft23, "The large potion goes; no goods and no day lost");
+var used23 = cover23.DrainEvents().Where(e => e.Kind != "encounter").ToList();
+Require(used23.Count == 1 && used23[0].Kind == "potion_used" && used23[0].Item == "large" && used23[0].Units == 0 && used23[0].Detail == rules.Encounters.Tiers["medium"].Name,
+    "One potion_used event: the large potion, none left");
+Require(cover23.TriggerEncounter("small") && cover23.CoveringPotion("small")?.Id == "small" && cover23.FleeWithPotion() &&
+    cover23.PotionCount("small") == 0 && cover23.CargoCount == 20 && cover23.StallDays == 0, "A small monster: the small potion");
+foreach (var w in new[] { cover23, twin23 }) w.AdvanceTime(3);
+Require(cover23.CityId == "tiel" && twin23.CityId == "tiel" && cover23.Day == 4 && twin23.Day == 4 && cover23.Quantity("grain") == 20,
+    "Two potion flights cost no day: it arrives on day 4 like a twin that met nothing, with all 20 grain");
+var bare23 = new Simulation(routeRules, "kornfeld", 2304);
+Require(bare23.BuyPotion("small") == PurchaseFailure.None && bare23.BeginTravel("tiel"), "Carry only a small potion");
+bare23.AdvanceTime(1);
+Require(bare23.TriggerEncounter("medium") && bare23.CoveringPotion("medium") is null && !bare23.FleeWithPotion() &&
+    bare23.PendingEncounter is not null && bare23.PotionCount("small") == 1, "No potion covers a medium monster: no potion choice");
+// Offline a potion is spent only when the policy flees; with none that covers the monster it flees the ordinary way.
+var offline23 = new Dictionary<string, int>();
+foreach (var monster in Ids22("monster"))
+    foreach (var potion in new[] { "small", "large" })
+        for (ulong seed = 1; seed <= 30; seed++)
+        {
+            var (tier, outcome, w) = Auto22(monster, seed, potion: potion);
+            var flees = monster == "always_flee" || (monster == "fight_if_likely" && w.WinChance(tier) < pr22.FightMinWin);
+            var covers = store23.Potions.Single(p => p.Id == potion).Covers.Contains(tier);
+            var expect = !flees ? "fight" : covers ? "potion_used" : "fled";
+            Require(expect == "fight" ? Fought(outcome) : outcome == expect,
+                $"{monster} carrying a {potion} potion: a {tier} monster → {expect}, got {outcome} (seed {seed})");
+            Require(w.PotionCount(potion) == (outcome == "potion_used" ? 0 : 1) && (outcome != "potion_used" || w.StallDays == 0),
+                $"The potion is spent only when used, and then no day is lost ({monster}, {potion}, {tier})");
+            offline23[$"{monster}/{potion}/{expect}"] = offline23.GetValueOrDefault($"{monster}/{potion}/{expect}") + 1;
+        }
+Require(offline23.Keys.Count(k => k.EndsWith("/potion_used", StringComparison.Ordinal)) == 3 && offline23.ContainsKey("always_flee/small/fled") &&
+    !offline23.Keys.Any(k => k.StartsWith("always_fight/", StringComparison.Ordinal) && !k.EndsWith("/fight", StringComparison.Ordinal)),
+    "Offline cases covered: potion used (always_flee small/large, fight_if_likely large), ordinary flight without a covering potion, never under always_fight");
+// Save → load → save keeps the policy and the potions byte for byte, and both continue the same way offline.
+var keep23 = new Simulation(risky, "kornfeld", 2305);
+Require(keep23.SetPolicy("loss", "allow") && keep23.SetPolicy("monster", "fight_if_likely") && keep23.SetPolicy("rival", "share_ok"), "Set every row");
+foreach (var id in new[] { "small", "small", "medium", "large" }) Require(keep23.BuyPotion(id) == PurchaseFailure.None, $"Buy a {id} potion");
+Require(keep23.BeginTravel("grenzstadt"), "Set out");
+keep23.AdvanceTime(0.5);
+var json23 = keep23.Save();
+var load23 = Simulation.Load(risky, json23);
+Require(load23.Save() == json23 && load23.Policy == keep23.Policy && load23.Policy == new TradePolicy("allow", "fight_if_likely", "share_ok") &&
+    load23.PotionCount("small") == 2 && load23.PotionCount("medium") == 1 && load23.PotionCount("large") == 1,
+    "Save → load → save is byte-equal and keeps the policy and the potions");
+var carried23 = keep23.Potions.Values.Sum();
+keep23.CatchUp(20); load23.CatchUp(20);
+var spent23 = carried23 - keep23.Potions.Values.Sum();
+Require(keep23.Save() == load23.Save() && spent23 > 0, $"Both continue the same way for 20 offline days ({spent23} potions spent)");
+var oldSave23 = System.Text.Json.Nodes.JsonNode.Parse(json23)!.AsObject();
+Require(oldSave23.Remove("Policy") && oldSave23.Remove("Potions"), "Strip the new fields");
+var old23 = Simulation.Load(risky, oldSave23.ToJsonString());
+Require(old23.Policy == risky.PolicyRules!.Start && old23.Potions.Count == 0, "A save from before P2d-1 loads with the start policy and no potions");
+Console.WriteLine($"PASS 23 Potions: three kinds, buying costs only money ({allPrices23:F0} for one of each), no cargo space, not on the road, not in debt or bankrupt, never for a rival; " +
+    $"on screen the cheapest covering potion (medium → large, small → small), no goods or day lost (arrived day 4 like the twin), no choice without a covering potion; " +
+    $"offline only when the policy flees ({string.Join(", ", offline23.OrderBy(x => x.Key).Select(x => $"{x.Key} {x.Value}"))}); save round-trip with policy and potions, " +
+    $"20 offline days identical ({spent23} potions spent), an older save loads with the start values.");
+
+// ── 24 식료품 손해 판매 (user decisions 2026-12-10, ECONOMY.md 3.2) ─────────────────────────────────
+// Food may be sold below its cost when the seller allows it (the 손실 허용 policy, a manual sale order, a sale in the
+// market the player confirmed). By default the old rule holds. No eating and no encounters, so the lots stay whole.
+var seller24 = new Simulation(routeRules, "kornfeld", 2401);
+var firstUnit24 = seller24.Quote("grain", true, 1).Total;   // the cheapest lot (each later unit costs a little more)
+var bought24 = seller24.Trade("grain", true, 20);
+Require(bought24.Units == 20 && bought24.Cost == bought24.Total && seller24.BeginTravel("salzbrueck"), "Buy 20 Kornfeld grain and set out for Salzbrueck");
+seller24.AdvanceTime(5);
+var m24 = seller24.Market;
+Require(seller24.CityId == "salzbrueck" && seller24.Quantity("grain") == 20, "Arrive in Salzbrueck with all 20");
+// Other merchants flood Salzbrueck with grain until even the first unit would sell below the cheapest lot.
+while (m24.SellPriceAt("salzbrueck", "grain", m24.SellStock("salzbrueck", "grain") + 1) >= (double)firstUnit24 * 0.97)
+    m24.AddStock("salzbrueck", "grain", 100);
+var stock24 = m24.SellStock("salzbrueck", "grain");
+Require(m24.SellPriceAt("salzbrueck", "grain", stock24 + 1) > m24.SellPriceAt("salzbrueck", "grain", stock24 + 20),
+    "The price still moves with each unit sold (not on the band floor)");
+var cash24 = seller24.Cash;
+var blocked24 = seller24.Trade("grain", false, 20);
+Require(blocked24.Failure == TradeFailure.Loss && seller24.Quote("grain", false, 0).Failure == TradeFailure.Loss &&
+    seller24.Quote("grain", false, 1).Failure == TradeFailure.Loss && seller24.Cash == cash24 && seller24.Quantity("grain") == 20 &&
+    m24.SellStock("salzbrueck", "grain") == stock24, "By default food is not sold at a loss (TradeFailure.Loss, nothing changes)");
+var allowQ24 = seller24.Quote("grain", false, 20, allowLoss: true);
+var proceeds24 = Enumerable.Range(1, 20).Sum(k => (decimal)m24.SellPriceAt("salzbrueck", "grain", stock24 + k));
+Require(allowQ24.Allowed && allowQ24.Units == 20 && allowQ24.Total == proceeds24 && allowQ24.Cost == bought24.Total && seller24.Cash == cash24,
+    $"Allowed: the quote is the market price unit by unit ({allowQ24.Total:F2} = Σ 20 units) against the lots' cost ({allowQ24.Cost:F2})");
+var sold24 = seller24.Trade("grain", false, 20, allowLoss: true);
+var loss24 = bought24.Total - sold24.Total;
+Require(sold24 == allowQ24 && seller24.Cash == cash24 + proceeds24 && seller24.Quantity("grain") == 0 &&
+    m24.SellStock("salzbrueck", "grain") == stock24 + 20 && loss24 > 0 && loss24 == sold24.Cost - sold24.Total,
+    $"Sold at a loss: cash +{proceeds24:F2}, loss {loss24:F2} = cost {bought24.Total:F2} − proceeds {proceeds24:F2}");
+// Allowing a loss does not sell spoiled food.
+var stale24 = new Simulation(routeRules, "kornfeld", 2402);
+Require(stale24.Trade("sausage", true, 2).Units == 2, "Buy 2 sausages");
+var life24 = routeRules.Goods["sausage"].ShelfLifeDays!.Value;
+for (var day = 0; day < life24; day++) stale24.AdvanceDay();
+Require(stale24.Trade("sausage", false, 1, allowLoss: true).Failure == TradeFailure.Expired && stale24.Quantity("sausage") == 2,
+    "Allowing a loss does not sell expired food");
+Console.WriteLine($"PASS 24 Food at a loss: 20 Kornfeld grain (cost {bought24.Total:F2}) in a glutted Salzbrueck — by default refused as Loss with nothing changed; " +
+    $"allowed → sold for {sold24.Total:F2} (Σ of the 20 unit prices, avg {sold24.Average:F2}), loss {loss24:F2}; expired food stays unsellable.");
+
 return 0;
 
 static void Require(bool condition, string message)

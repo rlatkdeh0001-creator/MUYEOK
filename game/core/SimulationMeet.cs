@@ -25,7 +25,8 @@ public sealed record RivalMeet(string RivalId, string Name, string Near, double 
 /// <see cref="RivalMeetRules.ContactKm"/> on one road, they meet: the rival judges at once (rob by its level's rule, offer
 /// to share price news, or let the player pass); unless it robbed, the player picks rob, share news or let it pass. An
 /// offer to share can be refused; the one refused may then fight for the other's news and goods. Making no choice until
-/// the two are out of reach again lets the rival pass. A fight is decided by power as against monsters: the winner takes
+/// the two are out of reach again, or being offline, leaves it to the player's 상행 원칙 (user decision 2026-12-10; with the
+/// start value "ignore" the rival is let pass). A fight is decided by power as against monsters: the winner takes
 /// the loser's goods (and, after a refused offer, its news too), the loser loses a day. Robbing has no other price for
 /// now (reputation comes later).
 /// </summary>
@@ -86,11 +87,12 @@ public sealed partial class Simulation
         }
     }
 
-    /// <summary>The two are out of reach again (or one left the road): a choice not made lets the rival pass.</summary>
+    /// <summary>The two are out of reach again (or one left the road): a choice not made is left to the 상행 원칙
+    /// (user decision 2026-12-10, "원칙정한대로해").</summary>
     private void EndContact(RivalCompany rival)
     {
         _meetContacts.Remove(rival.Id);
-        if (PendingMeet is { } meet && meet.RivalId == rival.Id) LetPass();
+        if (PendingMeet is { } meet && meet.RivalId == rival.Id) ResolveMeetByPolicy();
     }
 
     private void StartMeet(RivalCompany rival, RoadSpot me)
@@ -111,15 +113,45 @@ public sealed partial class Simulation
         if (choice == "share") _events.Add(new SimEvent("meet_offer", near, 0, 0) { Detail = rival.Name });
         PendingMeet = new RivalMeet(rival.Id, rival.Name, near, Power, them.Power, win, Math.Max(0, Capacity - CargoCount),
             them.CargoCount, them.Animals, them.Wagons, choice);
-        if (AutoResolve) LetPass(); // offline: no choice is made, so the rival is let pass
+        if (AutoResolve) ResolveMeetByPolicy(); // offline: nobody chooses, so the 상행 원칙 does
     }
 
-    /// <summary>No choice was made: the rival is let pass (its offer, if any, stays unanswered).</summary>
-    internal void LetPass()
+    /// <summary>
+    /// Nobody answered the meeting (offline, or no button pressed before the two were out of reach): the player's 상행 원칙
+    /// decides (user decision 2026-12-10, GROWTH.md 1.1). A button pressed on screen always came first, and a rival that
+    /// chose to rob has already fought. ignore = let the rival pass, its offer unanswered; share_ok = take up its offer,
+    /// or offer to share first (the rival judges by <see cref="RivalCompany.AcceptsShare"/>) and let it pass if refused
+    /// (draft); attack = rob it when the win chance is at least fight_min_win (50%), otherwise let it pass (draft). After an
+    /// offer the player made on screen was refused, attack fights for the rival's news and goods and the rest let it pass.
+    /// </summary>
+    internal void ResolveMeetByPolicy()
+    {
+        if (PendingMeet is not { } meet) return;
+        switch (Policy.Rival)
+        {
+            case "attack" when meet.WinChance >= FightMinWin:
+                _events.Add(new SimEvent("meet_policy", meet.Near, 0, (decimal)meet.WinChance) { Detail = meet.Name, Item = Policy.Rival });
+                ResolveMeet(meet.Stage == "refused" ? "fight" : "rob");
+                break;
+            case "share_ok" when meet.Stage == "open":
+                _events.Add(new SimEvent("meet_policy", meet.Near, meet.RivalChoice == "share" ? 1 : 0, (decimal)meet.WinChance)
+                    { Detail = meet.Name, Item = Policy.Rival });
+                ResolveMeet("share");
+                if (PendingMeet is { Stage: "refused" }) ResolveMeet("pass"); // refused: let it pass
+                break;
+            default:
+                LetPass(Policy.Rival);
+                break;
+        }
+    }
+
+    /// <summary>No choice: the rival is let pass (its offer, if any, stays unanswered). <paramref name="policy"/> is the
+    /// 상행 원칙 value that let it pass.</summary>
+    private void LetPass(string policy)
     {
         if (PendingMeet is not { } meet) return;
         PendingMeet = null;
-        _events.Add(new SimEvent("meet_passed", meet.Near, 0, 0) { Detail = meet.Name });
+        _events.Add(new SimEvent("meet_passed", meet.Near, 0, 0) { Detail = meet.Name, Item = policy });
     }
 
     /// <summary>The player's answer to a meeting (user decisions 2026-12-10): "rob" (fight; the winner takes the loser's

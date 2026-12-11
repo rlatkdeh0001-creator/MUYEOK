@@ -48,6 +48,22 @@ var _meet_text: Label
 var _meet_left: Label
 var _meet_buttons: Array[Button] = []
 var _meet_ok: Button
+# P2d-1: 상행 원칙 window, general store, potion choice, food sold at a loss (user decisions 2026-12-10)
+var _policy: PanelContainer
+var _policy_button: Button
+var _policy_rows_box: VBoxContainer
+var _policy_rows: Dictionary = {}   # row id -> {"prev", "value", "next"}
+var _store: PanelContainer
+var _store_button: Button
+var _store_rows_box: VBoxContainer
+var _store_rows: Dictionary = {}    # potion id -> {"owned", "buy"}
+var _potion: Button
+var _loss: PanelContainer
+var _loss_text: Label
+var _loss_yes: Button
+var _loss_no: Button
+var _loss_good := ""
+var _loss_units := 0
 
 
 func _ready() -> void:
@@ -62,6 +78,7 @@ func _ready() -> void:
 	_map.travel_requested.connect(_travel_to)
 	_map.speed_requested.connect(func(speed: int) -> void: bridge.call("SetSpeed", speed))
 	_map.manual_requested.connect(func() -> void: bridge.call("SetManual", not _state.manual))
+	_map.policy_requested.connect(_toggle_policy)
 	_map.visibility_changed.connect(func() -> void: _market_layout.visible = not _map.visible)
 	bridge.connect("Changed", _refresh)
 	_refresh()
@@ -118,7 +135,7 @@ func _build() -> void:
 	_buff = _label(title, "", 16, Color("f2d27a"))
 	_buff.tooltip_text = "사막에서 빠르다"
 	_buff.mouse_filter = Control.MOUSE_FILTER_STOP
-	_label(title, "MUYEOK  /  P2c 3D 지도·라이벌 행상", 16, ACCENT)
+	_label(title, "MUYEOK  /  P2d-1 상행 원칙·잡화점", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 30)
 	_tag = _label(top, "", 16, Color("f2d27a"))
@@ -133,6 +150,10 @@ func _build() -> void:
 		var button := _button(top, text, 66, 38)
 		button.pressed.connect(func() -> void: bridge.call("SetSpeed", speed))
 		_time_buttons[speed] = button
+	# 상행 원칙 (user decision 2026-12-10, GROWTH 1.1): one default policy, opened by a button.
+	_policy_button = _button(top, "상행 원칙", 92, 38)
+	_policy_button.add_theme_font_size_override("font_size", 14)
+	_policy_button.pressed.connect(_toggle_policy)
 	_button(top, "지도 [M]", 84, 38).pressed.connect(_map_show)
 	_pause_close = _button(top, "", 124, 38)
 	_pause_close.add_theme_font_size_override("font_size", 13)
@@ -141,6 +162,10 @@ func _build() -> void:
 	fresh.add_theme_font_size_override("font_size", 13)
 	fresh.pressed.connect(func() -> void: bridge.call("NewGame"))
 	_summary = _label(body, "", 19, MUTED)
+	# The potions carried are shown here too; a long line (debt) is trimmed instead of widening the screen.
+	_summary.clip_text = true
+	_summary.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_summary.mouse_filter = Control.MOUSE_FILTER_STOP
 	_party = _label(body, "", 15, MUTED)
 	var rival_row := _row(body, 10)
 	_rivals = _label(rival_row, "", 15, Color("e39a8f"))
@@ -178,7 +203,7 @@ func _build() -> void:
 		for qty in [1, 10, 0]:
 			var button := _button(choices, "", 130, 52)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			button.pressed.connect(func() -> void: bridge.call("ExecuteTrade", selected, buy, qty))
+			button.pressed.connect(func() -> void: _order(buy, qty))
 			_order_buttons[_order_key(buy, qty)] = button
 	_label(orders, "예상 총액 · 개당 평균 체결가", 14, MUTED)
 	_reason = _label(orders, "", 14, MUTED)
@@ -192,6 +217,10 @@ func _build() -> void:
 	_manual.pressed.connect(func() -> void: bridge.call("SetManual", not _state.manual))
 	var shop := _row(body, 8)
 	_label(shop, "시설", 18, ACCENT)
+	# General store (user decision 2026-12-10, MONSTERS 4): the player's own; potions against monsters.
+	_store_button = _button(shop, "잡화점 (마물 퇴치 포션)", 0, 32)
+	_store_button.add_theme_font_size_override("font_size", 13)
+	_store_button.pressed.connect(_toggle_store)
 	_facilities = _row(shop, 8)
 	_facilities.custom_minimum_size.y = 32
 
@@ -215,6 +244,34 @@ func _build() -> void:
 
 
 func _build_overlays() -> void:
+	# Built first so the encounter, report and meeting windows draw above them.
+	_policy = _overlay()
+	var pbox := _column(_policy, 12)
+	_label(pbox, "상행 원칙", 24, ACCENT)
+	_label(pbox, "기본 원칙  ·  좌우 화살표로 바꿉니다", 14, MUTED)
+	_policy_rows_box = _column(pbox, 10)
+	var pnote := _label(pbox, "오프라인일 때 마물을 만나면 이 원칙대로 합니다. 피하게 되면 덮는 포션 중 가장 싼 것을 씁니다. 라이벌 행상은 오프라인이거나 선택창에서 고르지 않고 지나치면 이 원칙대로 합니다. 화면을 보고 있으면 마물은 지금처럼 직접 고르고, 누른 버튼이 원칙보다 먼저입니다.", 14, MUTED)
+	pnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pnote.custom_minimum_size.x = 600
+	_button(pbox, "닫기", 600, 40).pressed.connect(_toggle_policy)
+	_store = _overlay()
+	var sbox := _column(_store, 12)
+	_label(sbox, "잡화점  ·  마물 퇴치 포션", 24, ACCENT)
+	_store_rows_box = _column(sbox, 8)
+	var snote := _label(sbox, "마물을 만났을 때 1개를 내고 피합니다. 짐도 날짜도 잃지 않습니다. 센 포션은 약한 마물에도 씁니다. 우리 상단만 쓰고, 오프라인에서도 상행 원칙대로 피하게 될 때 씁니다. 짐칸을 차지하지 않고 되팔 수 없습니다.", 14, MUTED)
+	snote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	snote.custom_minimum_size.x = 700
+	_button(sbox, "닫기", 700, 40).pressed.connect(_toggle_store)
+	# Food sold below what it cost (user decision 2026-12-10): the market asks once (draft).
+	_loss = _overlay()
+	var lbox := _column(_loss, 12)
+	_label(lbox, "손해를 보고 팔까요?", 24, Color("f0b37e"))
+	_loss_text = _label(lbox, "", 17)
+	var answers := _row(lbox, 10)
+	_loss_yes = _button(answers, "예, 손해를 보고 팝니다", 255, 44)
+	_loss_yes.pressed.connect(_confirm_loss.bind(true))
+	_loss_no = _button(answers, "아니오", 255, 44)
+	_loss_no.pressed.connect(_confirm_loss.bind(false))
 	_encounter = _overlay()
 	var box := _column(_encounter, 12)
 	_label(box, "마물 조우", 24, Color("f0b37e"))
@@ -223,6 +280,9 @@ func _build_overlays() -> void:
 	_fight.pressed.connect(func() -> void: bridge.call("ResolveEncounter", true))
 	_flee = _button(box, "", 520, 46)
 	_flee.pressed.connect(func() -> void: bridge.call("ResolveEncounter", false))
+	# Shown only when a potion covers this monster (user decision 2026-12-10, MONSTERS 4).
+	_potion = _button(box, "", 520, 46)
+	_potion.pressed.connect(func() -> void: bridge.call("FleeWithPotion"))
 	_report = _overlay()
 	var rbox := _column(_report, 12)
 	_label(rbox, "부재중 보고서", 24, ACCENT)
@@ -260,6 +320,75 @@ func _toggle_rival_book() -> void:
 	_refresh()
 
 
+func _toggle_policy() -> void:
+	_policy.visible = not _policy.visible
+	_refresh()
+
+
+func _toggle_store() -> void:
+	_store.visible = not _store.visible
+	_refresh()
+
+
+func _build_policy_rows() -> void:
+	for row: Dictionary in _state.policy:
+		var id: String = row.id
+		var line := _row(_policy_rows_box, 8)
+		_label(line, row.name, 17).custom_minimum_size.x = 230
+		var prev := _button(line, "<", 46, 40)
+		prev.pressed.connect(func() -> void: bridge.call("CyclePolicy", id, -1))
+		var value := _label(line, "", 18, Color("f2d27a"))
+		value.custom_minimum_size.x = 220
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var next := _button(line, ">", 46, 40)
+		next.pressed.connect(func() -> void: bridge.call("CyclePolicy", id, 1))
+		_policy_rows[id] = {"prev": prev, "value": value, "next": next}
+
+
+func _build_store_rows() -> void:
+	for potion: Dictionary in _state.potions:
+		var id: String = potion.id
+		var line := _row(_store_rows_box, 10)
+		_label(line, potion.name, 17).custom_minimum_size.x = 200
+		_label(line, "피하는 마물: " + String(potion.covers), 14, MUTED).custom_minimum_size.x = 290
+		_label(line, "%s원" % potion.price, 17).custom_minimum_size.x = 60
+		var owned := _label(line, "", 17, Color("f2d27a"))
+		owned.custom_minimum_size.x = 80
+		var buy := _button(line, "사기", 70, 36)
+		buy.pressed.connect(func() -> void: bridge.call("BuyPotion", id))
+		_store_rows[id] = {"owned": owned, "buy": buy}
+
+
+# Selling food below what it cost asks once before selling (user decision 2026-12-10; the question is a draft).
+func _order(buy: bool, qty: int) -> void:
+	if not buy:
+		var q: Dictionary = bridge.call("Preview", selected, buy, qty)
+		if q.get("loss", false):
+			_ask_loss(selected, qty, q)
+			return
+	bridge.call("ExecuteTrade", selected, buy, qty)
+
+
+func _ask_loss(good: String, qty: int, q: Dictionary) -> void:
+	_loss_good = good
+	_loss_units = qty
+	var good_name := good
+	for item: Dictionary in _state.goods:
+		if item.id == good:
+			good_name = item.name
+	_loss_text.text = "%s %d개를 산 값보다 싸게 팝니다.\n받을 돈 %s (평균 %s)\n산 값 %s (평균 %s)  →  손해 %s" % [
+		good_name, q.units, q.total, q.average, q.cost, q.cost_average, q.loss_amount]
+	_loss.visible = true
+
+
+func _confirm_loss(yes: bool) -> void:
+	_loss.visible = false
+	if yes:
+		bridge.call("ExecuteLossSale", _loss_good, _loss_units)
+	else:
+		_refresh()
+
+
 func _overlay() -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -292,6 +421,26 @@ func _refresh() -> void:
 		_encounter_text.text = "%s 근처에서 %s와 마주쳤습니다.\n전력 %s" % [enc.near, enc.name, enc.power]
 		_fight.text = enc.fight
 		_flee.text = enc.flee
+		_policy.visible = false
+	_potion.visible = not String(enc.get("potion", "")).is_empty()
+	_potion.text = enc.get("potion", "")
+	if _policy_rows.is_empty() and not _state.policy.is_empty():
+		_build_policy_rows()
+	for row: Dictionary in _state.policy:
+		if _policy_rows.has(row.id):
+			_policy_rows[row.id].value.text = row.value_name
+	_policy_button.tooltip_text = "상행 원칙: " + String(_state.policy_text)
+	if _store_rows.is_empty() and not _state.potions.is_empty():
+		_build_store_rows()
+	for potion: Dictionary in _state.potions:
+		if _store_rows.has(potion.id):
+			_store_rows[potion.id].owned.text = "가진 수 %d" % potion.owned
+			_store_rows[potion.id].buy.disabled = not potion.allowed
+			_store_rows[potion.id].buy.tooltip_text = potion.reason
+	_store_button.visible = not _state.traveling and not _state.potions.is_empty()
+	if _state.traveling:
+		_store.visible = false
+		_loss.visible = false
 	var meet: Dictionary = _state.meet
 	var meet_result := String(_state.meet_result)
 	_meet.visible = enc.is_empty() and (not meet.is_empty() or not meet_result.is_empty())
@@ -320,8 +469,9 @@ func _refresh() -> void:
 			_map.close_map()
 	_report.visible = enc.is_empty() and not String(_state.report).is_empty()
 	_report_text.text = _state.report
-	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s" % [
-		_state.date, _state.cash_text, _state.cargo, _state.capacity, _state.finance]
+	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s    |    %s" % [
+		_state.date, _state.cash_text, _state.cargo, _state.capacity, _state.finance, _state.potions_text]
+	_summary.tooltip_text = _summary.text
 	_party.text = _state.party
 	_rivals.text = _state.rivals
 	_rival_book_button.visible = not String(_state.rivals).is_empty()
@@ -434,10 +584,15 @@ func _select(id: String) -> void:
 			var amount := "%d개" % qty if qty > 0 else "최대"
 			if qty == 0 and q.allowed:
 				amount = "최대 %d개" % q.units
+			var loss: bool = q.get("loss", false)
+			if loss:
+				action = "손해 판매"
 			button.text = "%s %s\n%s" % [action, amount, "%s · %s" % [q.total, q.average] if q.allowed else "—"]
 			button.disabled = not q.allowed
 			button.tooltip_text = "예상 총액 %s / 평균 단가 %s" % [q.total, q.average] if q.allowed else q.reason
-			if not q.allowed and q.reason not in reasons:
+			if loss:
+				button.tooltip_text = q.reason
+			if (not q.allowed or loss) and q.reason not in reasons:
 				reasons.append(q.reason)
 	_reason.text = "\n".join(reasons)
 

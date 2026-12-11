@@ -134,6 +134,22 @@ public sealed record RivalMeetRules(double ContactKm, double RobShare, double Ch
 /// +z south. Roads list only their bends, in the order of <c>routes_km</c>.</summary>
 public sealed record MapLayout(Dictionary<string, double[]> Cities, Dictionary<string, double[][]> Roads,
     Dictionary<string, string> RealmColors);
+/// <summary>A 상행 원칙 (user decision 2026-12-10, GROWTH.md 1.1): what the player's own caravan does about a sale at a
+/// loss (avoid / allow), a monster (always_flee / fight_if_likely / always_fight) and a rival caravan (ignore / share_ok /
+/// attack) when nobody chooses on screen.</summary>
+public sealed record TradePolicy(string Loss, string Monster, string Rival);
+/// <summary>One value of a 상행 원칙 row.</summary>
+public sealed record PolicyChoice(string Id, [property: JsonPropertyName("ko")] string Name);
+/// <summary>One row of the 상행 원칙 window, its values from left to right.</summary>
+public sealed record PolicyRow(string Id, [property: JsonPropertyName("ko")] string Name, PolicyChoice[] Values);
+/// <summary>The 상행 원칙 window: start values, rows, the win chance "fight if likely" and "attack" need (50%, user
+/// decision 2026-12-10) and whether the arrows wrap round at either end (draft).</summary>
+public sealed record TradePolicyRules(TradePolicy Start, PolicyRow[] Rows, double FightMinWin = 0.5, bool Wrap = true);
+/// <summary>A monster-repelling potion of the general store (user decision 2026-12-10, MONSTERS.md 4): spend one to flee
+/// from a monster of a covered tier without losing goods or days. Prices and covers are drafts.</summary>
+public sealed record Potion(string Id, [property: JsonPropertyName("ko")] string Name, string Short, decimal Price, string[] Covers);
+/// <summary>The general store: the player's own (user decision 2026-12-10, "잡화점은 유저만의 것"); every city has one (draft).</summary>
+public sealed record GeneralStore(Potion[] Potions);
 public sealed record ManualTravel(double SpeedMult);
 public sealed record OfflineRules(bool PauseOnCloseDefault);
 public sealed record SizePenalty(int FreeAnimals, double PenaltyPerExtra, double MinMult);
@@ -162,6 +178,10 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     public RivalMeetRules? RivalMeet { get; init; }
     /// <summary>Where the cities and roads are drawn on the 3D map (the view only).</summary>
     public MapLayout? Map { get; init; }
+    /// <summary>The 상행 원칙 (P2d-1); null keeps the rules from before it (fight at 50% offline, let rivals pass).</summary>
+    public TradePolicyRules? PolicyRules { get; init; }
+    /// <summary>The general store and its potions (P2d-1); null means no store.</summary>
+    public GeneralStore? Store { get; init; }
 
     /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master). Every level starts like the
     /// player and grows by the player's rules; the level only changes how well the rival judges (user decision 2026-12-10).</summary>
@@ -221,6 +241,10 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             balance = balance with { RivalMeet = meet.Deserialize<RivalMeetRules>(options)! };
         if (root.TryGetProperty("map", out var map))
             balance = balance with { Map = map.Deserialize<MapLayout>(options)! };
+        if (root.TryGetProperty("trade_policy", out var policy))
+            balance = balance with { PolicyRules = policy.Deserialize<TradePolicyRules>(options)! };
+        if (root.TryGetProperty("general_store", out var store))
+            balance = balance with { Store = store.Deserialize<GeneralStore>(options)! };
         return balance;
     }
 

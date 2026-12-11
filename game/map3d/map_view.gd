@@ -7,6 +7,7 @@ extends Control
 signal travel_requested(city: String)
 signal speed_requested(speed: int)
 signal manual_requested
+signal policy_requested
 
 const CityScene := preload("res://map3d/city_marker.tscn")
 const CaravanScene := preload("res://map3d/caravan_marker.tscn")
@@ -99,21 +100,29 @@ func _build_hud() -> void:
 	top.offset_left = 16
 	top.offset_right = -16
 	top.offset_top = 12
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 4)
+	top.add_child(lines)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
-	top.add_child(bar)
+	lines.add_child(bar)
 	_label(bar, "지도  ·  티엘 제국 교역로", 20, ACCENT)
-	_summary = _label(bar, "", 15, MUTED)
-	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_summary.clip_text = true
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(spacer)
 	for speed in [0, 1, 3, 5]:
 		var button := _button(bar, "일시정지" if speed == 0 else "×%d" % speed, 64)
 		button.pressed.connect(func() -> void: speed_requested.emit(speed))
 		_speed_buttons[speed] = button
 	_manual = _button(bar, "", 176)
 	_manual.pressed.connect(func() -> void: manual_requested.emit())
+	# 상행 원칙 (user decision 2026-12-10): reachable on the road too.
+	_button(bar, "상행 원칙", 96).pressed.connect(func() -> void: policy_requested.emit())
 	var close := _button(bar, "시장 화면  [ M ]", 150)
 	close.pressed.connect(close_map)
+	# Date, cash, cargo and potions get a line of their own (P2d-1: the buttons left too little room beside them).
+	_summary = _label(lines, "", 15, MUTED)
+	_summary.clip_text = true
 	var bottom := _panel()
 	add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -159,7 +168,8 @@ func update_state(state: Dictionary) -> void:
 		_speed_buttons[speed].disabled = speed == _state.speed
 	_manual.visible = _state.traveling
 	_manual.text = "직접 몰기 중 (×2) · 끄기" if _state.manual else "직접 몰기 (2배 빠름)"
-	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d" % [_state.date, _state.cash_text, _state.cargo, _state.capacity]
+	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s" % [_state.date, _state.cash_text, _state.cargo, _state.capacity,
+		_state.get("potions_text", "")]
 	_refresh_status()
 
 

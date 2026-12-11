@@ -17,7 +17,8 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     Dictionary<string, MarketMemory> Memory, Dictionary<string, double> MarketStock, Dictionary<string, int[]> Stables,
     Dictionary<string, double>? Fulfillment = null, ulong? MarketRng = null, int RumorDay = -1, string? RumorCity = null, int RumorIndex = 0,
     List<RivalSave>? Rivals = null, bool Victory = false,
-    RivalMeet? Meet = null, List<string>? MeetContacts = null, Dictionary<string, double>? MeetGaps = null);
+    RivalMeet? Meet = null, List<string>? MeetContacts = null, Dictionary<string, double>? MeetGaps = null,
+    TradePolicy? Policy = null, Dictionary<string, int>? Potions = null);
 
 public sealed partial class Simulation
 {
@@ -34,7 +35,10 @@ public sealed partial class Simulation
         _rumorDay, _rumorCity, _rumorIndex,
         shared ? null : _rivals.Select(r => new RivalSave(r.Id, r.Sim.BuildSave(shared: true), r.RngState, r.Mind, r.BooksSave)).ToList(),
         Victory, PendingMeet, shared ? null : _meetContacts.OrderBy(x => x, StringComparer.Ordinal).ToList(),
-        shared ? null : new(_meetGaps));
+        shared ? null : new(_meetGaps),
+        // The 상행 원칙 and the potions are the player's own (P2d-1): a rival's caravan saves neither.
+        shared ? null : Policy,
+        shared || _potions.Count == 0 ? null : _potions.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value));
 
     public static Simulation Load(Balance rules, string json)
     {
@@ -80,6 +84,10 @@ public sealed partial class Simulation
         foreach (var (k, v) in s.Memory) _memory[k] = v;
         if (!shared)
         {
+            // A save from before P2d-1 has neither: the start policy and no potions.
+            Policy = s.Policy ?? Rules.PolicyRules?.Start ?? BeforePolicy;
+            _potions.Clear();
+            foreach (var (k, v) in s.Potions ?? new()) if (v > 0) _potions[k] = v;
             Market.ImportStock(s.MarketStock);
             Market.ImportFulfillment(s.Fulfillment);
             if (s.MarketRng is { } mr) Market.RngState = mr;

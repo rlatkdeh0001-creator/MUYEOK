@@ -7,6 +7,8 @@ public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure 
 {
     public bool Allowed => Units > 0;
     public decimal Average => Units == 0 ? 0 : Total / Units;
+    /// <summary>What the lots cost when they were bought (a sale; customs paid then included). A purchase: the total.</summary>
+    public decimal Cost { get; init; }
 }
 
 public sealed record Encounter(string Tier, string Name, double EnemyPower, double WinChance, string NearCity);
@@ -24,6 +26,8 @@ public readonly record struct CargoLine(int Units, decimal Cost, int FirstDay);
 public sealed record SimEvent(string Kind, string City, int Units, decimal Amount)
 {
     public string Detail { get; init; } = "";
+    /// <summary>A second subject: the potion spent (potion_used) or the 상행 원칙 value acted on (meet_policy, meet_passed).</summary>
+    public string Item { get; init; } = "";
 }
 public sealed record Offer(string Kind, string Id, string Label, decimal Price, PurchaseFailure Failure)
 {
@@ -79,6 +83,7 @@ public sealed partial class Simulation
         Stables = stables ?? new Stables(rules.Transport);
         _rng = seed == 0 ? 1 : seed;
         if (!_owner) AutoResolve = true;
+        Policy = rules.PolicyRules?.Start ?? BeforePolicy;
         RememberCity();
     }
 
@@ -520,7 +525,32 @@ public sealed partial class Simulation
         }
         PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), near);
         _events.Add(new SimEvent("encounter", near, 0, 0) { Detail = tier.Name });
-        if (AutoResolve) ResolveEncounter(WinChance(tierId) >= 0.5);
+        if (AutoResolve) ResolveByRule();
+    }
+
+    /// <summary>
+    /// Nobody chooses (offline, or a rival company's caravan). A rival company fights when its win chance is at least 50%,
+    /// as since P1b: rivals have no 상행 원칙 (user decision 2026-12-10). The player's own caravan follows the monster row of
+    /// its 상행 원칙 (user decision 2026-12-10, GROWTH.md 1.1): always_flee, fight_if_likely (win chance ≥ fight_min_win)
+    /// or always_fight. When that means fleeing it spends the cheapest potion that covers the monster, losing neither goods
+    /// nor days, and flees the ordinary way only without one (MONSTERS.md 4: the player's caravan uses potions offline too).
+    /// </summary>
+    private void ResolveByRule()
+    {
+        if (PendingEncounter is not { } enc) return;
+        if (!_owner)
+        {
+            ResolveEncounter(enc.WinChance >= 0.5);
+            return;
+        }
+        var fight = Policy.Monster switch
+        {
+            "always_fight" => true,
+            "fight_if_likely" => enc.WinChance >= FightMinWin,
+            _ => false,
+        };
+        if (!fight && FleeWithPotion()) return;
+        ResolveEncounter(fight);
     }
 
     /// <summary>Debug/test hook (F8): meet a monster of the given tier now, if travelling.</summary>
@@ -582,8 +612,8 @@ public sealed partial class Simulation
         var wasAuto = AutoResolve;
         AutoResolve = true;
         Manual = false;
-        if (PendingEncounter is { } pending) ResolveEncounter(pending.WinChance >= 0.5);
-        LetPass(); // an open meeting: no choice made lets the rival pass (user decision 2026-12-10)
+        ResolveByRule();          // an open monster encounter: the 상행 원칙 decides (user decision 2026-12-10)
+        ResolveMeetByPolicy();    // an open meeting with a rival caravan: so does the 상행 원칙 ("원칙정한대로해")
         AdvanceTime(days);
         AutoResolve = wasAuto;
         var counts = _events.GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
@@ -727,6 +757,107 @@ public sealed partial class Simulation
         return PurchaseFailure.None;
     }
 
+    // ── P2d-1: the general store (the player's own caravan only) ─────────────
+    private readonly Dictionary<string, int> _potions = new(StringComparer.Ordinal);
+
+    /// <summary>Potions carried, by id (none for a rival company: "잡화점은 유저만의 것", user decision 2026-12-10).</summary>
+    public IReadOnlyDictionary<string, int> Potions => _potions;
+    public int PotionCount(string id) => _potions.GetValueOrDefault(id);
+
+    /// <summary>The general store's shelf here (every city has one, draft): fixed prices, no stock limit. Like any purchase
+    /// other than trading it needs a city, cash that is not negative and stays at 0 or more (GROWTH.md 3.2). A rival
+    /// company is not served at all.</summary>
+    public IReadOnlyList<Offer> PotionOffers() => !_owner || Rules.Store is not { } store ? Array.Empty<Offer>()
+        : store.Potions.Select(p => MakeOffer("potion", p.Id, p.Name, p.Price)).ToList();
+
+    /// <summary>Buys one potion: money only, it takes no cargo space and cannot be sold back (drafts).</summary>
+    public PurchaseFailure BuyPotion(string id)
+    {
+        if (!_owner || Rules.Store?.Potions.FirstOrDefault(p => p.Id == id) is not { } potion) return PurchaseFailure.NoFacility;
+        var failure = CheckPurchase("potion", id, potion.Price);
+        if (failure != PurchaseFailure.None) return failure;
+        Cash -= potion.Price;
+        _potions[id] = _potions.GetValueOrDefault(id) + 1;
+        CashBook?.Invoke("potion", CityId, id, 1, -potion.Price);
+        return PurchaseFailure.None;
+    }
+
+    /// <summary>The cheapest potion carried that covers a monster of this tier (a stronger potion covers weaker monsters
+    /// too, draft); null when none does.</summary>
+    public Potion? CoveringPotion(string tier) => !_owner || Rules.Store is not { } store ? null
+        : store.Potions.Where(p => p.Covers.Contains(tier) && _potions.GetValueOrDefault(p.Id) > 0)
+            .OrderBy(p => p.Price).FirstOrDefault();
+
+    /// <summary>"포션 쓰고 피하기": spend the cheapest potion that covers the monster met and get away losing neither goods
+    /// nor days (user decision 2026-12-10, MONSTERS.md 4; no loss is a draft). False when no potion covers it.</summary>
+    public bool FleeWithPotion()
+    {
+        if (PendingEncounter is not { } enc || CoveringPotion(enc.Tier) is not { } potion) return false;
+        PendingEncounter = null;
+        var left = _potions[potion.Id] - 1;
+        if (left > 0) _potions[potion.Id] = left;
+        else _potions.Remove(potion.Id);
+        _events.Add(new SimEvent("potion_used", enc.NearCity, left, potion.Price)
+            { Detail = Rules.Encounters.Tiers[enc.Tier].Name, Item = potion.Id });
+        UpdateTravelDaysLeft();
+        return true;
+    }
+
+    /// <summary>Debug and UI tests: carry this many potions of one kind (the player's caravan only).</summary>
+    internal bool DebugSetPotions(string id, int count)
+    {
+        if (!_owner || Rules.Store?.Potions.Any(p => p.Id == id) != true) return false;
+        if (count > 0) _potions[id] = count;
+        else _potions.Remove(id);
+        return true;
+    }
+
+    // ── P2d-1: the 상행 원칙 (the player's own caravan only) ─────────────────
+    /// <summary>The rules before the 상행 원칙 (data without trade_policy): fight at 50% offline, let rivals pass.</summary>
+    private static readonly TradePolicy BeforePolicy = new("avoid", "fight_if_likely", "ignore");
+
+    /// <summary>The default 상행 원칙 (user decision 2026-12-10, GROWTH.md 1.1). It starts from the data's start values and
+    /// the player can change it; only the player's own caravan follows it.</summary>
+    public TradePolicy Policy { get; private set; }
+
+    private double FightMinWin => Rules.PolicyRules?.FightMinWin ?? 0.5;
+
+    public string PolicyValue(string row) => row switch
+    {
+        "loss" => Policy.Loss,
+        "monster" => Policy.Monster,
+        "rival" => Policy.Rival,
+        _ => "",
+    };
+
+    /// <summary>Sets one row to one of its values. Rival companies have no 상행 원칙 (false).</summary>
+    public bool SetPolicy(string row, string value)
+    {
+        if (!_owner || Rules.PolicyRules?.Rows.FirstOrDefault(r => r.Id == row) is not { } r || r.Values.All(v => v.Id != value))
+            return false;
+        Policy = row switch
+        {
+            "loss" => Policy with { Loss = value },
+            "monster" => Policy with { Monster = value },
+            "rival" => Policy with { Rival = value },
+            _ => Policy,
+        };
+        return true;
+    }
+
+    /// <summary>The window's arrows: the value right (+1) or left (−1) of the current one. At either end the arrow wraps
+    /// round to the other end when the data says so (draft), else the value stays. Returns the new value (null: no row).</summary>
+    public string? CyclePolicy(string row, int step)
+    {
+        if (!_owner || Rules.PolicyRules is not { } rules || rules.Rows.FirstOrDefault(r => r.Id == row) is not { Values.Length: > 0 } r)
+            return null;
+        var ids = r.Values.Select(v => v.Id).ToList();
+        var next = ids.IndexOf(PolicyValue(row)) + Math.Sign(step);
+        next = rules.Wrap ? (next % ids.Count + ids.Count) % ids.Count : Math.Clamp(next, 0, ids.Count - 1);
+        SetPolicy(row, ids[next]);
+        return ids[next];
+    }
+
     public PurchaseFailure Purchase(string kind, string id)
     {
         var offer = Offers().FirstOrDefault(o => o.Kind == kind && o.Id == id);
@@ -776,11 +907,13 @@ public sealed partial class Simulation
 
     // ── trade ──────────────────────────────────────────────────────────────
     // Zero requests the maximum executable amount. Positive quantities are all-or-nothing.
-    public TradeQuote Quote(string good, bool buy, int units) => Plan(good, buy, units, out _);
+    // allowLoss: food may be sold below what it cost (user decision 2026-12-10: under the 손실 허용 policy, a manual route's
+    // sale order and a sale in the market). Off by default: then food is never sold at a loss in ordinary times.
+    public TradeQuote Quote(string good, bool buy, int units, bool allowLoss = false) => Plan(good, buy, units, allowLoss, out _);
 
-    public TradeQuote Trade(string good, bool buy, int units)
+    public TradeQuote Trade(string good, bool buy, int units, bool allowLoss = false)
     {
-        var quote = Plan(good, buy, units, out var fills);
+        var quote = Plan(good, buy, units, allowLoss, out var fills);
         if (!quote.Allowed) return quote;
         if (buy)
         {
@@ -823,7 +956,7 @@ public sealed partial class Simulation
         }
     }
 
-    private TradeQuote Plan(string good, bool buy, int units, out List<Lot> fills)
+    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, out List<Lot> fills)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(units);
         fills = new();
@@ -877,7 +1010,8 @@ public sealed partial class Simulation
                 // Loss is judged before taxes: customs on either side do not count (user decision 2026-12-04).
                 // Food is never sold at a loss in ordinary times (user decision 2026-12-04). Exceptions: resale where it
                 // was bought, bought in the capital, and any national event — one on now where it is sold or where it
-                // was bought, or one that was on when it was bought.
+                // was bought, or one that was on when it was bought. Since 2026-12-10 the seller may also allow the loss
+                // (allowLoss: the 손실 허용 policy, a manual sale order, a sale in the market the player confirmed).
                 // The scan only moves forward: lots passed over stay unsellable because the price only falls as the
                 // city's stock rises (one pass instead of rescanning and shifting the list for every unit).
                 var index = -1;
@@ -885,7 +1019,7 @@ public sealed partial class Simulation
                 {
                     var l = remainingLots[i];
                     if (Left(l) != 0 &&
-                        (!food || l.Origin == CityId || l.LossOk || eventNow || EventFrom(l.Origin) || raw >= l.Cost - l.Tax))
+                        (!food || allowLoss || l.Origin == CityId || l.LossOk || eventNow || EventFrom(l.Origin) || raw >= l.Cost - l.Tax))
                     {
                         index = i;
                         break;
@@ -905,6 +1039,6 @@ public sealed partial class Simulation
             stock = nextStock;
         }
         if (fills.Count == 0 || (units > 0 && fills.Count != units)) return new(0, 0, failure);
-        return new(fills.Count, total, TradeFailure.None);
+        return new(fills.Count, total, TradeFailure.None) { Cost = buy ? total : fills.Sum(l => l.Cost) };
     }
 }

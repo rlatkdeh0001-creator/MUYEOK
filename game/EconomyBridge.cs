@@ -18,6 +18,7 @@ public partial class EconomyBridge : Node
     private bool _pauseOnClose;
     private string _report = "";
     private string _meetResult = "";
+    private bool _policyMeet;   // the meeting being reported was settled by the 상행 원칙
     private readonly Queue<string> _notes = new();
 
     public override void _Ready()
@@ -88,13 +89,14 @@ public partial class EconomyBridge : Node
         };
         var fights = count("fight_won") + count("fight_lost");
         if (count("encounter") > 0)
-            lines.Add($"마물 조우 {count("encounter")}번 (싸움 {fights}: 승 {count("fight_won")} · 패 {count("fight_lost")}, 회피 {count("fled")})");
+            lines.Add($"마물 조우 {count("encounter")}번 (싸움 {fights}: 승 {count("fight_won")} · 패 {count("fight_lost")}, 회피 {count("fled")}, " +
+                $"포션 쓰고 피함 {count("potion_used")}) · 상행 원칙 '{PolicyName("monster", _sim.Policy.Monster)}'대로 함");
         if (count("monster_avoided") > 0) lines.Add($"상단의 위세에 마물이 {count("monster_avoided")}번 길을 비켰습니다.");
         if (count("forced_food") + count("inn_food") > 0)
             lines.Add($"식량이 떨어져 강제로 산 횟수: 곡물 {count("forced_food")}번, 여관 {count("inn_food")}번");
         if (count("meet") > 0)
-            lines.Add($"라이벌 행상과 {count("meet")}번 마주침 (털려서 싸움 {count("meet_won") + count("meet_lost")}번: 승 {count("meet_won")} · 패 {count("meet_lost")}, " +
-                $"정보 공유 제안 {count("meet_offer")}번) · 자리를 비운 동안에는 고르지 않으므로 모두 보내 줌");
+            lines.Add($"라이벌 행상과 {count("meet")}번 마주침 (싸움 {count("meet_won") + count("meet_lost")}번: 승 {count("meet_won")} · 패 {count("meet_lost")}, " +
+                $"시세를 나눔 {count("meet_shared")}번, 보내 줌 {count("meet_passed") + count("meet_pass")}번) · 상행 원칙 '{PolicyName("rival", _sim.Policy.Rival)}'대로 함");
         if (r.Bankrupt) lines.Add("파산했습니다. 현금 마이너스가 1년 동안 이어졌습니다.");
         return string.Join("\n", lines);
     }
@@ -176,6 +178,39 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
+    /// <summary>UI tests: set one row of the 상행 원칙.</summary>
+    public void DebugPolicy(string row, string value)
+    {
+        if (_sim.SetPolicy(row, value)) EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>UI tests: carry this many potions of one kind.</summary>
+    public void DebugPotions(string id, int count)
+    {
+        if (_sim.DebugSetPotions(id, count)) EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>UI tests: a party of this many normal horses (sets the caravan's power).</summary>
+    public void DebugHorses(int count)
+    {
+        _sim.DebugHorses(count);
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>UI tests: end every national event, so the ordinary food rule applies (the game's events are random).</summary>
+    public void DebugCalm()
+    {
+        foreach (var (realm, ev) in _sim.Market.ActiveEvents.Keys.ToList()) _sim.Market.EndEvent(realm, ev);
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>UI tests: other merchants flood the market here with a good, so its price falls.</summary>
+    public void DebugGlut(string good, int units)
+    {
+        if (_sim.Destination is null && _sim.Market.CanSell(_sim.CityId, good)) _sim.Market.AddStock(_sim.CityId, good, units);
+        EmitSignal(SignalName.Changed);
+    }
+
     /// <summary>Debug (F10): pretend the game was closed for the given real hours.</summary>
     public void DebugOffline(double hours)
     {
@@ -221,6 +256,40 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
+    /// <summary>The encounter window's "포션 쓰고 피하기" (user decision 2026-12-10): the cheapest potion that covers it.</summary>
+    public void FleeWithPotion()
+    {
+        if (!_sim.FleeWithPotion()) return;
+        foreach (var e in _sim.DrainEvents()) NoteEvent(e);
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>The 상행 원칙 window's arrows (user decision 2026-12-10, GROWTH.md 1.1): step one row left (−1) or right (+1).</summary>
+    public void CyclePolicy(string row, int step)
+    {
+        if (_sim.CyclePolicy(row, step) is { } value) Note($"상행 원칙: {RowName(row)} → {PolicyName(row, value)}");
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>The general store (user decision 2026-12-10, MONSTERS.md 4): buy one monster-repelling potion.</summary>
+    public void BuyPotion(string id)
+    {
+        var potion = _sim.Rules.Store?.Potions.FirstOrDefault(p => p.Id == id);
+        var result = _sim.BuyPotion(id);
+        if (result == PurchaseFailure.None && potion is not null)
+            Note($"잡화점: {potion.Name} 1개 · {potion.Price:F0} (가진 수 {_sim.PotionCount(id)}개)");
+        else if (PurchaseReason(result) is { Length: > 0 } reason)
+            Note($"잡화점: {reason}");
+        EmitSignal(SignalName.Changed);
+    }
+
+    private string RowName(string row) => _sim.Rules.PolicyRules?.Rows.FirstOrDefault(r => r.Id == row)?.Name ?? row;
+
+    private string PolicyName(string row, string value) =>
+        _sim.Rules.PolicyRules?.Rows.FirstOrDefault(r => r.Id == row)?.Values.FirstOrDefault(v => v.Id == value)?.Name ?? value;
+
+    private string PotionName(string id) => _sim.Rules.Store?.Potions.FirstOrDefault(p => p.Id == id)?.Name ?? id;
+
     public void SetSpeed(int speed)
     {
         if (speed is not (0 or 1 or 3 or 5 or 60)) return;
@@ -252,9 +321,16 @@ public partial class EconomyBridge : Node
             case "fight_won": Note($"{e.Detail}를 물리쳤습니다. 마물 가죽 {e.Units}개를 얻었습니다."); break;
             case "fight_lost": Note($"{e.Detail}에게 졌습니다. 짐 {e.Units}개를 잃고 하루가 늦어집니다."); break;
             case "fled": Note($"{e.Detail}를 피해 돌아갑니다. {e.Amount:F0}일이 늦어지고 짐 {e.Units}개를 잃었습니다."); break;
+            case "potion_used":
+            {
+                var potion = PotionName(e.Item);
+                Note($"{potion}{Josa(potion, "을", "를")} 써서 {e.Detail}{Josa(e.Detail, "을", "를")} 피했습니다. 짐과 날짜는 그대로입니다 (남은 {e.Units}개).");
+                break;
+            }
             case "rival_bankrupt": Note($"{e.Detail}이 파산했습니다."); break;
             case "meet":
                 _meetResult = "";
+                _policyMeet = false;
                 Note($"{CityName(e.City)} 근처에서 {Caravan(e.Detail)}{Josa(Caravan(e.Detail), "과", "와")} 마주쳤습니다!");
                 break;
             case "meet_ambush": MeetNote($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 짐을 노리고 덮쳐 왔습니다!"); break;
@@ -268,16 +344,36 @@ public partial class EconomyBridge : Node
                     (e.Units > 0 ? $"짐 {e.Units}개를 빼앗기고 하루가 늦어집니다." : "빼앗긴 짐은 없지만 하루가 늦어집니다."));
                 break;
             case "meet_offer": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 서로 본 시세를 나누자고 합니다."); break;
+            case "meet_policy":
+                // Nobody chose: the 상행 원칙 acts (user decision 2026-12-10); its outcome goes into the meeting window.
+                _policyMeet = true;
+                MeetNote(e.Item == "attack"
+                    ? $"상행 원칙 '{PolicyName("rival", e.Item)}'대로 {Caravan(e.Detail)}{Josa(Caravan(e.Detail), "을", "를")} 털러 갑니다 (이길 확률 {e.Amount:P0})."
+                    : e.Units > 0 ? $"상행 원칙 '{PolicyName("rival", e.Item)}'대로 {Caravan(e.Detail)}의 정보 공유 제안을 받아들입니다."
+                    : $"상행 원칙 '{PolicyName("rival", e.Item)}'대로 {Caravan(e.Detail)}에게 정보 공유를 제안합니다.");
+                break;
             case "meet_shared":
                 MeetNote($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "과", "와")} 시세를 나눴습니다. 우리가 {e.Units}곳을 새로 알았고, 상대가 {e.Amount:0}곳을 알아 갔습니다 (본 날짜 그대로).");
                 break;
-            case "meet_refused": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 정보 공유를 거절했습니다."); break;
+            case "meet_refused":
+            {
+                var text = $"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "이", "가")} 정보 공유를 거절했습니다.";
+                if (_policyMeet) MeetNote(text); else Note(text);
+                break;
+            }
             case "meet_declined": Note($"{Caravan(e.Detail)}의 정보 공유 제안을 거절했습니다."); break;
             case "meet_news":
                 MeetNote(e.Amount > 0 ? $"상대가 본 시세 {e.Units}곳도 빼앗았습니다." : $"우리가 본 시세 {e.Units}곳도 빼앗겼습니다.");
                 break;
-            case "meet_pass": Note($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "을", "를")} 보내 주었습니다."); break;
-            case "meet_passed": MeetNote($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "과", "와")} 그냥 지나쳤습니다 (고르지 않아 보내 줌)."); break;
+            case "meet_pass":
+            {
+                var text = $"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "을", "를")} 보내 주었습니다.";
+                if (_policyMeet) MeetNote(text); else Note(text);
+                break;
+            }
+            case "meet_passed":
+                MeetNote($"{Caravan(e.Detail)}{Josa(Caravan(e.Detail), "과", "와")} 그냥 지나쳤습니다 ({PassReason(e.Item)}).");
+                break;
             case "victory": Note("라이벌 상단이 모두 무너졌습니다. 승리!"); break;
             case "bankrupt": Note($"파산했습니다. 현금 마이너스가 {_sim.Rules.Finance.BankruptcyNegativeDays}일 이어졌습니다."); break;
         }
@@ -354,25 +450,51 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
+    /// <summary>"손해를 보고 팔까요?" answered yes (user decision 2026-12-10: in the market food may be sold at a loss too):
+    /// sell below what the goods cost.</summary>
+    public void ExecuteLossSale(string good, int units)
+    {
+        var q = _sim.Trade(good, false, units, allowLoss: true);
+        if (q.Allowed)
+            Note($"{_sim.Rules.Goods[good].Name} {q.Units}개 손해를 보고 판매 · {q.Total:F2} (평균 {q.Average:F2}) · 산 값 {q.Cost:F2}, 손해 {q.Cost - q.Total:F2}");
+        EmitSignal(SignalName.Changed);
+    }
+
+    /// <summary>A trade button's preview. Food that would sell below its cost (refused by the ordinary rule) is offered as a
+    /// sale at a loss: <c>loss</c> = true, the numbers of that sale, and the market asks once before selling (draft).</summary>
     public GDict Preview(string good, bool buy, int units)
     {
         var q = _sim.Quote(good, buy, units);
-        return new GDict { ["allowed"] = q.Allowed, ["units"] = q.Units, ["total"] = $"{q.Total:F2}",
-            ["average"] = $"{q.Average:F2}", ["reason"] = q.Failure switch
+        var d = new GDict { ["allowed"] = q.Allowed, ["units"] = q.Units, ["total"] = $"{q.Total:F2}",
+            ["average"] = $"{q.Average:F2}", ["reason"] = TradeReason(q.Failure), ["loss"] = false };
+        if (!buy && q.Failure == TradeFailure.Loss)
+        {
+            var a = _sim.Quote(good, false, units, allowLoss: true);
+            if (a.Allowed)
             {
-                TradeFailure.InTransit => "이동 중에는 거래할 수 없습니다.",
-                TradeFailure.NoListing => "이 도시에서 거래하지 않는 품목입니다.",
-                TradeFailure.NotSold => "이 도시는 이 품목을 만들지 않아 팔지 않습니다. 들어오는 즉시 도시에서 씁니다.",
-                TradeFailure.NoStock => "시장 재고가 부족합니다.",
-                TradeFailure.NoSpace => "적재 공간이 부족합니다.",
-                TradeFailure.NoCash => "소지금이 부족합니다.",
-                TradeFailure.Bankrupt => "파산했습니다.",
-                TradeFailure.NoCargo => "판매 가능한 보유량이 부족합니다.",
-                TradeFailure.Expired => "유통기한이 지난 짐은 팔 수 없습니다.",
-                TradeFailure.Loss => "매입 도시가 아닌 곳에서는 식료품을 손해 보고 팔 수 없습니다.",
-                _ => ""
-            } };
+                d["allowed"] = true; d["loss"] = true; d["units"] = a.Units; d["total"] = $"{a.Total:F2}"; d["average"] = $"{a.Average:F2}";
+                d["cost"] = $"{a.Cost:F2}"; d["cost_average"] = $"{a.Cost / a.Units:F2}"; d["loss_amount"] = $"{a.Cost - a.Total:F2}";
+                d["reason"] = "산 값보다 싸게 팔게 됩니다. 누르면 \"손해를 보고 팔까요?\"를 한 번 묻습니다.";
+            }
+            else d["reason"] = TradeReason(a.Failure);
+        }
+        return d;
     }
+
+    private static string TradeReason(TradeFailure failure) => failure switch
+    {
+        TradeFailure.InTransit => "이동 중에는 거래할 수 없습니다.",
+        TradeFailure.NoListing => "이 도시에서 거래하지 않는 품목입니다.",
+        TradeFailure.NotSold => "이 도시는 이 품목을 만들지 않아 팔지 않습니다. 들어오는 즉시 도시에서 씁니다.",
+        TradeFailure.NoStock => "시장 재고가 부족합니다.",
+        TradeFailure.NoSpace => "적재 공간이 부족합니다.",
+        TradeFailure.NoCash => "소지금이 부족합니다.",
+        TradeFailure.Bankrupt => "파산했습니다.",
+        TradeFailure.NoCargo => "판매 가능한 보유량이 부족합니다.",
+        TradeFailure.Expired => "유통기한이 지난 짐은 팔 수 없습니다.",
+        TradeFailure.Loss => "매입 도시가 아닌 곳에서는 식료품을 손해 보고 팔 수 없습니다.",
+        _ => ""
+    };
 
     public GDict Snapshot()
     {
@@ -441,8 +563,53 @@ public partial class EconomyBridge : Node
             ["finance_alert"] = _sim.Cash < 0 || _sim.Hungry || _sim.Bankrupt, ["offers"] = OffersArray(local),
             ["manual"] = _sim.Manual, ["encounter"] = EncounterDict(), ["buff"] = BuffText(), ["report"] = _report,
             ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityInfo(_sim.CityId) : "", ["rumor_fee"] = $"{_sim.Rules.Rumors.Fee:F0}", ["rivals"] = RivalText(), ["stall_days"] = _sim.StallDays,
-            ["meet"] = MeetDict(), ["meet_result"] = _meetResult };
+            ["meet"] = MeetDict(), ["meet_result"] = _meetResult,
+            ["policy"] = PolicyArray(), ["policy_text"] = PolicyText(), ["potions"] = PotionArray(), ["potions_text"] = PotionText() };
     }
+
+    /// <summary>The 상행 원칙 window's rows (user decision 2026-12-10): name, current value and its place among the values.</summary>
+    private GArray PolicyArray()
+    {
+        var rows = new GArray();
+        foreach (var r in _sim.Rules.PolicyRules?.Rows ?? Array.Empty<PolicyRow>())
+        {
+            var value = _sim.PolicyValue(r.Id);
+            rows.Add(new GDict { ["id"] = r.Id, ["name"] = r.Name, ["value"] = value, ["value_name"] = PolicyName(r.Id, value),
+                ["index"] = Array.FindIndex(r.Values, v => v.Id == value), ["count"] = r.Values.Length });
+        }
+        return rows;
+    }
+
+    private string PolicyText() =>
+        string.Join(" · ", (_sim.Rules.PolicyRules?.Rows ?? Array.Empty<PolicyRow>()).Select(r => PolicyName(r.Id, _sim.PolicyValue(r.Id))));
+
+    /// <summary>The general store's shelf (user decision 2026-12-10, MONSTERS.md 4): name, price, how many are carried.</summary>
+    private GArray PotionArray()
+    {
+        var list = new GArray();
+        var offers = _sim.PotionOffers();
+        foreach (var p in _sim.Rules.Store?.Potions ?? Array.Empty<Potion>())
+        {
+            var offer = offers.FirstOrDefault(o => o.Id == p.Id);
+            list.Add(new GDict { ["id"] = p.Id, ["name"] = p.Name, ["short"] = p.Short, ["price"] = $"{p.Price:F0}",
+                ["owned"] = _sim.PotionCount(p.Id),
+                ["covers"] = string.Join(" · ", p.Covers.Select(t => _sim.Rules.Encounters.Tiers.TryGetValue(t, out var tier) ? tier.Name : t)),
+                ["allowed"] = offer?.Allowed ?? false, ["reason"] = offer is null ? "" : PurchaseReason(offer.Failure) });
+        }
+        return list;
+    }
+
+    /// <summary>The potions carried, short for the top line: "포션 소0·중1·대0" (the first letter of each potion's short name).</summary>
+    private string PotionText() => _sim.Rules.Store is { } store
+        ? "포션 " + string.Join("·", store.Potions.Select(p => $"{(p.Short.Length > 0 ? p.Short[..1] : p.Id)}{_sim.PotionCount(p.Id)}")) : "";
+
+    /// <summary>Why a rival caravan was let pass without a choice: the 상행 원칙 value (user decision 2026-12-10).</summary>
+    private string PassReason(string policy) => policy switch
+    {
+        "" => "고르지 않아 보내 줌",
+        "attack" => $"고르지 않아 상행 원칙 '{PolicyName("rival", policy)}'대로 했지만 이길 확률이 {(_sim.Rules.PolicyRules?.FightMinWin ?? 0.5):P0} 미만이라 보내 줌",
+        _ => $"고르지 않아 상행 원칙 '{PolicyName("rival", policy)}'대로 보내 줌",
+    };
 
     private string CityName(string id) => _sim.Rules.Cities.TryGetValue(id, out var c) ? c.Name : id;
 
@@ -596,9 +763,10 @@ public partial class EconomyBridge : Node
     {
         if (_sim.PendingMeet is null) return "";
         var days = _sim.MeetDaysLeft;
-        if (double.IsInfinity(days)) return "같은 길을 나란히 가는 중 · 고르지 않으면 멀어질 때 보내 줍니다";
-        if (_speed == 0) return "일시정지 중 · 고르지 않고 지나치면 보내 줍니다";
-        return $"고르지 않으면 약 {Math.Ceiling(days * _rules.Time.RealSecondsPerGameDayAuto / _speed):0}초 뒤 지나칩니다 (보내 줌)";
+        var rule = $"상행 원칙 '{PolicyName("rival", _sim.Policy.Rival)}'대로 합니다";
+        if (double.IsInfinity(days)) return $"같은 길을 나란히 가는 중 · 고르지 않으면 멀어질 때 {rule}";
+        if (_speed == 0) return $"일시정지 중 · 고르지 않고 지나치면 {rule}";
+        return $"고르지 않으면 약 {Math.Ceiling(days * _rules.Time.RealSecondsPerGameDayAuto / _speed):0}초 뒤 지나치며 {rule}";
     }
 
     /// <summary>The 3D map's fixed layout (user decision 2026-12-10): city positions in km and the roads' bends.</summary>
@@ -655,7 +823,10 @@ public partial class EconomyBridge : Node
         return new GDict { ["name"] = e.Name, ["win"] = $"{e.WinChance:P0}", ["near"] = CityName(e.NearCity),
             ["power"] = $"{_sim.Power:0} 대 {e.EnemyPower:0}",
             ["fight"] = $"싸운다 · 승률 {e.WinChance:P0} (이기면 마물 가죽 {tier.Loot}개, 지면 짐 {tier.LoseCargo:P0}와 하루)",
-            ["flee"] = $"피한다 · {tier.FleeDays}일 지연, 짐 {tier.FleeCargo:P0} 손실" };
+            ["flee"] = $"피한다 · {tier.FleeDays}일 지연, 짐 {tier.FleeCargo:P0} 손실",
+            // Only when a potion covers this monster (user decision 2026-12-10, MONSTERS.md 4): the cheapest one is spent.
+            ["potion"] = _sim.CoveringPotion(e.Tier) is { } potion
+                ? $"포션 쓰고 피하기 ({potion.Short} · 남은 {_sim.PotionCount(potion.Id)}개) · 짐·날짜를 잃지 않음" : "" };
     }
 
     private string PartyText()
