@@ -97,7 +97,7 @@ public sealed partial class Simulation
             var next = _autoStops[(_autoCursor + 1) % _autoStops.Count].City;
             var nextPath = next == CityId ? null : FindRoute(next);
             if (next != CityId && nextPath is null) { StopAutoTrade(); return; }
-            SellAtStop(stop);
+            SellAtStop(stop, next, nextPath);
             var food = PlanFood(next, nextPath, stop);
             var quote = food is { } f ? Affordable(f.Good, f.Target - FoodCarried, Cash) : default;
             var reserveSlots = quote.Units;
@@ -118,7 +118,7 @@ public sealed partial class Simulation
         }
     }
 
-    private void SellAtStop(AutoStop stop)
+    private void SellAtStop(AutoStop stop, string next, Journey? nextPath)
     {
         var allowLoss = AutoMode == "manual" || Policy.Loss == "allow";
         if (AutoMode == "manual")
@@ -127,11 +127,13 @@ public sealed partial class Simulation
                 if (order.Sell != 0) SellForRoute(good, order.Sell < 0 ? Quantity(good) : order.Sell, allowLoss, null);
             return;
         }
+        var keepFood = FoodToKeep(next, nextPath);
         var elsewhere = _autoStops.Select(s => s.City).Where(c => c != CityId).Distinct().ToArray();
         foreach (var (good, line) in CargoSummary())
         {
             if (!Market.CanSell(CityId, good)) continue;
             var units = line.Units;
+            if (keepFood > 0 && IsFood(good)) units = Math.Min(units, Math.Max(0, FoodCarried - keepFood));
             double? floor = null;
             if (AutoMode == "auto")
             {
@@ -234,13 +236,31 @@ public sealed partial class Simulation
                 (AutoMode == "manual" || stop.Priority.GetValueOrDefault(g, Rules.AutoTrade!.DefaultPriority) != "forbid"))
             .OrderBy(g => Market.BuyPrice(CityId, g)).FirstOrDefault();
         if (food is null) return null;
-        var sellsFood = Rules.Goods.Keys.Any(g => IsFood(g) && Market.CanBuy(destination, g));
-        var units = ProvisionNeed(EstimateDays(path) * (sellsFood ? 1 : 2));
-        return units > 0 ? (food, units + FoodCarried) : null;
+        var target = RouteFoodTarget(destination, path);
+        return target > FoodCarried ? (food, target) : null;
     }
 
-    internal int ProvisionNeed(double days) =>
-        (int)Math.Ceiling(FoodPerMonth * (days + RivalCompany.ProvisionPaddingDays) / Rules.Time.GameDaysPerMonth) - FoodCarried;
+    private int FoodToKeep(string next, Journey? path)
+    {
+        if (StocksFood(CityId)) return 0;
+        if (next == CityId)
+        {
+            // Repeated stops still sell before the next leg, so all copies must protect that leg's food.
+            next = Enumerable.Range(1, _autoStops.Count - 1).Select(i => _autoStops[(_autoCursor + i) % _autoStops.Count].City)
+                .First(c => c != CityId);
+            path = FindRoute(next);
+        }
+        return path is null ? 0 : RouteFoodTarget(next, path);
+    }
+
+    private bool StocksFood(string city) => Rules.Goods.Keys.Any(g => IsFood(g) && Market.CanBuy(city, g));
+
+    private int RouteFoodTarget(string destination, Journey path) => FoodTarget(EstimateDays(path) * (StocksFood(destination) ? 1 : 2));
+
+    private int FoodTarget(double days) =>
+        (int)Math.Ceiling(FoodPerMonth * (days + RivalCompany.ProvisionPaddingDays) / Rules.Time.GameDaysPerMonth);
+
+    internal int ProvisionNeed(double days) => FoodTarget(days) - FoodCarried;
 
     private void Provision((string Good, int Target)? food, decimal cashLimit)
     {
