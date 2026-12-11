@@ -1411,6 +1411,7 @@ Require(stale24.Trade("sausage", false, 1, allowLoss: true).Failure == TradeFail
 Console.WriteLine($"PASS 24 Food at a loss: 20 Kornfeld grain (cost {bought24.Total:F2}) in a glutted Salzbrueck — by default refused as Loss with nothing changed; " +
     $"allowed → sold for {sold24.Total:F2} (Σ of the 20 unit prices, avg {sold24.Average:F2}), loss {loss24:F2}; expired food stays unsellable.");
 
+TransportBatchTest.Run(live);
 return 0;
 
 static void Require(bool condition, string message)

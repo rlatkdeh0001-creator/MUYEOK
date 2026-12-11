@@ -875,6 +875,22 @@ public sealed partial class Simulation
         return PurchaseFailure.None;
     }
 
+    /// <summary>Buy the requested amount (or only the shortfall to a target); each purchase uses the usual limits.</summary>
+    public (int Bought, PurchaseFailure Failure) PurchaseBatch(string kind, string id, int amount, bool matchTarget)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        if (kind != "horse" && (kind != "wagon" || id != "wagon")) return (0, PurchaseFailure.NoFacility);
+        var wanted = matchTarget ? Math.Max(0, amount - OwnedTransport(kind, id)) : amount;
+        for (var bought = 0; bought < wanted; bought++)
+        {
+            var failure = Purchase(kind, id);
+            if (failure != PurchaseFailure.None) return (bought, failure);
+        }
+        return (wanted, PurchaseFailure.None);
+    }
+
+    public int OwnedTransport(string kind, string id) => kind == "wagon" ? Wagons : _horses.Count(h => h == id);
+
     // ── market memory and cargo ────────────────────────────────────────────
     private void RememberCity() => Remember(CityId);
 

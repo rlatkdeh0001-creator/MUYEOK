@@ -431,6 +431,20 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
+    public string PurchaseBatch(string kind, string id, int amount, bool matchTarget)
+    {
+        if (amount < 0) return "수량은 0 이상이어야 합니다.";
+        var offer = _sim.Offers().FirstOrDefault(o => o.Kind == kind && o.Id == id);
+        var (bought, failure) = _sim.PurchaseBatch(kind, id, amount, matchTarget);
+        var unit = kind == "wagon" ? "대" : "마리";
+        var reason = PurchaseReason(failure);
+        var result = $"{bought}{unit} 구매 · 보유 {_sim.OwnedTransport(kind, id)}{unit}";
+        if (reason.Length > 0) result += $" — {reason}";
+        if (bought > 0 && offer is not null) Note($"{offer.Label} · {result} · {bought * offer.Price:F0}원");
+        EmitSignal(SignalName.Changed);
+        return result;
+    }
+
     private string PurchaseReason(PurchaseFailure f) => f switch
     {
         PurchaseFailure.InTransit => "이동 중에는 살 수 없습니다.",
@@ -440,6 +454,7 @@ public partial class EconomyBridge : Node
         PurchaseFailure.HerdLimit => $"더 데려가면 이동속도가 1% 아래로 떨어집니다. 지금 최대 {_sim.MaxAnimals}마리입니다(교역 레벨이 오르면 늘어납니다).",
         PurchaseFailure.SoldOut => "재고가 없습니다. 다른 상단이 사 갔거나 아직 들어오지 않았습니다.",
         PurchaseFailure.Bankrupt => "파산했습니다.",
+        PurchaseFailure.NoFacility => "판매 시설이 없습니다.",
         _ => ""
     };
 
@@ -854,6 +869,7 @@ public partial class EconomyBridge : Node
         if (!local) return list;
         foreach (var o in _sim.Offers())
             list.Add(new GDict { ["kind"] = o.Kind, ["id"] = o.Id, ["label"] = $"{o.Label} · {o.Price:F0}",
+                ["owned"] = _sim.OwnedTransport(o.Kind, o.Id),
                 ["allowed"] = o.Allowed, ["reason"] = PurchaseReason(o.Failure) });
         return list;
     }
