@@ -1420,6 +1420,7 @@ AutoRouteFixTest.FoodReserve(live);
 AutoRouteFixTest.SellHere(live);
 AutoRouteFixTest.ShortageFirst(live);
 AutoRouteFixMeasure.Run(live);
+ExpansionTest.RejectObsoleteSave(live);
 return 0;
 
 static void Require(bool condition, string message)

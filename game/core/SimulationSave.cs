@@ -22,10 +22,12 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
 
 public sealed partial class Simulation
 {
+    private const int SaveVersion = 3; // Expansion 1 changes city IDs, goods, and production stocks.
+
     public string Save() => JsonSerializer.Serialize(BuildSave(shared: false));
 
     /// <summary>shared = a rival's caravan only (no market, stables or rivals).</summary>
-    private SaveData BuildSave(bool shared) => new(2, CityId, Day, _timeDays, Cash, _rng,
+    private SaveData BuildSave(bool shared) => new(SaveVersion, CityId, Day, _timeDays, Cash, _rng,
         _cargo.Select(l => new SaveLot(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk)).ToList(), _horses.ToList(), Wagons,
         _foodPortion, Hungry, HungerDebt, NegativeDays, _positiveStreak, Bankrupt, _stallDays, PendingEncounter,
         ActiveJourney?.Legs.Select(l => new SaveLeg(l.A, l.B, l.Road.Km, l.StartOffset)).ToList(),
@@ -44,7 +46,7 @@ public sealed partial class Simulation
     public static Simulation Load(Balance rules, string json)
     {
         var s = JsonSerializer.Deserialize<SaveData>(json) ?? throw new InvalidDataException("Empty save");
-        if (s.Version != 2) throw new InvalidDataException($"Unsupported save version {s.Version} (P1c switched roads to km)");
+        if (s.Version != SaveVersion) throw new InvalidDataException($"Unsupported save version {s.Version}; expansion 1 requires a new game");
         var sim = new Simulation(rules, s.CityId);
         sim.Apply(s, shared: false);
         foreach (var saved in s.Rivals ?? new List<RivalSave>())
