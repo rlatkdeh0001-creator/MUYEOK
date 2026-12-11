@@ -135,7 +135,8 @@ timeout 590 D:/tools/dotnet/dotnet.exe run --project game/tests/Economy.Tests.cs
 
 - `feature/p2d3-auto-trade-fix`: `90f38a9` 식량 보존(A), `e20ca82` 판매 보류 제거(B), `94951f2` 자동 구매의 부족 우선(나)과 검증 코드. 가격 기억(C), 수동 모드, 기존 시험 기대값·단언·시간 기준은 바꾸지 않았다. main 병합과 push는 하지 않았다.
 - **헤드리스 01~32 PASS**, 19번 **13.9초 / 기준 20초**. 새 시험은 30 식량 보존·무기아·강제 구매 없음(두 모드, 1/2구간, 연속 중복 정류지), 31 판매 보류 제거와 손실 원칙, 32 최소 충족률·동일 묶음 이익 순·손실 차단·수익 우선과 비교다. [전체 로그 및 변경 후 MEASURE 원자료](test_p2d3.log).
-- **UI `p2d_route`: 미실행.** 공유 Godot 실행 슬롯 반환 확인 대기 중. .NET 게임 빌드는 경고·오류 없이 통과했다.
+- **UI `p2d_route` PASS** → [ui_p2d3_route.log](ui_p2d3_route.log). 마구간 일괄 맞춤으로 해금, 정류지 3곳과 품목 우선순위 조정, 노선 지도, 오프라인 장부 2바퀴, 노선 멈춤을 확인했다. .NET 게임 빌드는 경고·오류 없이 통과했다.
+- 1280×720 캡처 4장: [해금](p2d3_route_unlock.png) · [편집](p2d3_route_editor.png) · [운행](p2d3_route_running.png) · [장부](p2d3_route_ledger.png). 기존 캡처를 덮어쓰지 않도록 별도 사본에서 기존 시험 스크립트를 그대로 실행했다. Godot 콘솔 실행 인수는 `--path game --script res://tests/p2d_route.gd --resolution 1280x720 --max-fps 60`이다. `--headless` 및 별도 플레이 실행 없이 캡처했고, 종료를 확인하고 공유 슬롯을 반환했다. 완료 기준에 막힌 항목은 없다.
 
 ### 90일 측정: 전 → 후
 
