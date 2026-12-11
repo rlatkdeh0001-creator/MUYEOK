@@ -10,7 +10,7 @@ import math
 import sys
 from pathlib import Path
 
-from PIL import ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -34,8 +34,8 @@ NEW = [
     ("holzhafen", "홀츠하펜", "Holzhafen", "목재 항구", (104, -58)),
     ("schneefeld", "슈네펠트", "Schneefeld", "눈 들판", (58, -122)),
     ("sandburg", "잔트부르크", "Sandburg", "모래 성", (88, 90)),
-    ("bergstadt", "베르크슈타트", "Bergstadt", "산의 도시", (-128, -82)),
-    ("marktdorf", "마르크트도르프", "Marktdorf", "장터 마을", (-150, 52)),
+    ("bergstadt", "몽로셰", "Mont-Roché", "바위산", (-128, -82)),
+    ("marktdorf", "보마르셰", "Beaumarché", "좋은 장터", (-150, 52)),
 ]
 # 교역품 (초안): 1차 자원(생산 타일) / 가공품(도시 타일, 원료가 있어야 만듦)
 GOODS = {
@@ -67,6 +67,13 @@ for cid, ko, _, _, pos in NEW:
     tm.MAP["cities"][cid] = list(pos)
     tm.DATA["cities"][cid] = {"ko": ko, "realm": "tiel_empire", "pop": 1000}
 tm.MAP["roads"].update(NEW_ROADS)
+# 2026-12-11 사용자: 산맥 서쪽 세 도시는 프랑스식 이름으로 바꾸고 다른 왕국으로 독립. 이름과 경계는 초안.
+tm.DATA["cities"]["grenzstadt"]["ko"] = "라마르슈"
+WEST_IDS = {"grenzstadt", "bergstadt", "marktdorf"}
+WEST_P = [(-45, -152), (-55, -128), (-68, -98), (-75, -68), (-74, -44), (-72, -31), (-72, -9), (-70, 12), (-73, 40), (-78, 70),
+          (-84, 104), (-110, 110), (-168, 122), (-230, 130), (-240, 40), (-215, 0), (-185, -30), (-170, -70), (-160, -110),
+          (-150, -128), (-95, -140)]
+WEST_COLOR = (120, 150, 210)
 tm.DRAFT_KIND.update({k: "mountain" for k in MOUNTAIN_NEW})
 NEW_IDS = {n[0] for n in NEW}
 
@@ -78,7 +85,7 @@ def goods_box(d, cid):
     lines = [("나옴 " + "·".join(raw), (214, 232, 200))] + ([("만듦 " + "·".join(made), (244, 216, 170))] if made else [])
     w = max(d.textlength(t, font=f) for t, _ in lines)
     y0 = py + 13
-    edge = (255, 214, 120) if cid in NEW_IDS else (150, 166, 160)
+    edge = (150, 186, 240) if cid in WEST_IDS else (255, 214, 120) if cid in NEW_IDS else (150, 166, 160)
     d.rounded_rectangle((px - w / 2 - 7, y0, px + w / 2 + 7, y0 + 6 + 19 * len(lines)), 5, fill=(18, 26, 24, 235), outline=edge, width=2 if cid in NEW_IDS else 1)
     for i, (t, col) in enumerate(lines):
         d.text((px - w / 2, y0 + 3 + 19 * i), t, font=f, fill=col)
@@ -94,6 +101,12 @@ def make():
     for cid, ko, _, _, pos in NEW:
         print(ko, pos, "realm", wm.realm_at(*pos), "empire", wm.EMPIRE, "sea" if wm.is_sea(*pos) else "")
     img = base
+    mask = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mask).polygon([P(*p) for p in tm.wobble(WEST_P, 6.0, 3.0, seed=77)], fill=255)
+    mask = ImageChops.multiply(mask, wm.LAND)
+    img.paste(WEST_COLOR + (255,), mask=mask.point(lambda v: v * 80 // 255))
+    edge = ImageChops.subtract(mask, mask.filter(__import__('PIL.ImageFilter', fromlist=['x']).MinFilter(5)))
+    img.paste((236, 210, 150, 255), mask=edge)
     d = ImageDraw.Draw(img)
     tm.roads(d)
     wm.cities(d)
@@ -102,13 +115,15 @@ def make():
         d.rectangle((px - 13, py - 13, px + 13, py + 13), outline=(255, 214, 120), width=3)
     for cid in GOODS:
         goods_box(d, cid)
+    wm.spaced(d, "서부 왕국 (가칭)", (-175, -10), 22, fill=(206, 222, 250), gap=3)
+    wm.spaced(d, "티엘 제국", (30, -40), 22, gap=4)
     wm.spaced(d, "미지의 땅", (-262, -60), 24)
     wm.spaced(d, "남부 사막", (180, 160), 24)
     wm.spaced(d, "동호", (146, 10), 22)
     d.rounded_rectangle((16, 14, 760, 96), 8, fill=(16, 22, 26, 238), outline=(70, 86, 92))
-    d.text((30, 22), "확장 1단계 · 도시 12곳 (새 도시 6곳은 금색 테두리)", font=tm.font(24, True), fill=(205, 222, 190))
+    d.text((30, 22), "확장 1단계 · 도시 12곳 (산맥 서쪽 3곳은 서부 왕국으로 독립)", font=tm.font(24, True), fill=(205, 222, 190))
     d.text((30, 62), "나옴 = 생산 타일의 1차 자원 · 만듦 = 도시에서 원료로 만드는 가공품 · 숫자 = 교역품 수/한도", font=tm.font(15), fill=(176, 192, 186))
-    note = "새 도시 자리·이름·교역품·길은 초안 · 마물 소재는 3단계까지 뺌 · 점선 = 산길"
+    note = "새 도시·프랑스식 이름·왕국 경계는 초안 · 마물 소재는 3단계까지 뺌 · 점선 = 산길"
     nw = d.textlength(note, font=tm.font(14))
     d.rounded_rectangle((W - nw - 32, H - 36, W - 14, H - 10), 6, fill=(16, 22, 26, 235), outline=(70, 86, 92))
     d.text((W - nw - 23, H - 32), note, font=tm.font(14), fill=(196, 208, 202))
