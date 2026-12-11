@@ -1,0 +1,72 @@
+diff --git a/game/core/SimulationAutoTrade.cs b/C:/Users/wlgml/AppData/Local/hermes/profiles/ubb34-uc5ed-ud074-ub85c-ub4dc/cache/scratch/profit_probe/SimulationAutoTrade.probe.cs
+index 69c2a9c..bb5fc46 100644
+--- a/game/core/SimulationAutoTrade.cs
++++ b/C:/Users/wlgml/AppData/Local/hermes/profiles/ubb34-uc5ed-ud074-ub85c-ub4dc/cache/scratch/profit_probe/SimulationAutoTrade.probe.cs
+@@ -128,18 +128,28 @@ public sealed partial class Simulation
+             return;
+         }
+         var elsewhere = _autoStops.Select(s => s.City).Where(c => c != CityId).Distinct().ToArray();
++        var nextCity = _autoStops[(_autoCursor + 1) % _autoStops.Count].City;
++        var spareFood = int.MaxValue;
++        if (ProbeFlags.KeepFood && !Rules.Goods.Keys.Any(g => IsFood(g) && Market.CanBuy(CityId, g)) && nextCity != CityId && FindRoute(nextCity) is { } nextPath)
++        {
++            var sellsFood = Rules.Goods.Keys.Any(g => IsFood(g) && Market.CanBuy(nextCity, g));
++            var keep = (int)Math.Ceiling(FoodPerMonth * (EstimateDays(nextPath) * (sellsFood ? 1 : 2) + RivalCompany.ProvisionPaddingDays) / Rules.Time.GameDaysPerMonth);
++            spareFood = Math.Max(0, FoodCarried - keep);
++        }
+         foreach (var (good, line) in CargoSummary())
+         {
+             if (!Market.CanSell(CityId, good)) continue;
+             var units = line.Units;
++            if (IsFood(good) && spareFood != int.MaxValue) { units = Math.Min(units, spareFood); spareFood -= units; }
+             double? floor = null;
+             if (AutoMode == "auto")
+             {
+                 if (Rules.Population.GroupOf(good) is not { } group) continue;
+                 units = (int)Math.Min(units, Math.Floor(Market.NeedShortage(CityId, group)));
+             }
+-            else
+-                floor = elsewhere.Where(c => Market.CanSell(c, good)).Select(c => ExpectedSell(c, good) * (1 - TariffAt(c))).DefaultIfEmpty(0).Max();
++            else if (!ProbeFlags.NoFloor)
++                floor = (ProbeFlags.NextOnly ? elsewhere.Where(c => c == nextCity) : elsewhere).Where(c => Market.CanSell(c, good))
++                    .Select(c => ExpectedSell(c, good) * (1 - TariffAt(c)) * (ProbeFlags.DepthFloor ? Market.SellDepth(c, good, units) / (1 + RivalCompany.PlanMargin) : 1)).DefaultIfEmpty(0).Max();
+             SellForRoute(good, units, allowLoss, floor);
+         }
+     }
+@@ -161,7 +171,8 @@ public sealed partial class Simulation
+ 
+     private double EstimateDays(Journey path) => path.TotalKm / (Rules.Travel.BaseKmPerDay * SpeedForEstimate);
+     private double TariffAt(string city) => IsForeign(city) ? (double)Rules.ForeignTrade.Tariff * Market.TariffMult(Rules.Cities[city].Realm) : 0;
+-    private double ExpectedSell(string city, string good) => EstimateMarketPrice(city, good, Market.UsualSellPrice(city, good), Rules.RivalMemoryFadeDays);
++    internal double ExpectedSell(string city, string good) => ProbeFlags.OracleSell ? Market.SellPrice(city, good)
++        : EstimateMarketPrice(city, good, Market.UsualSellPrice(city, good), Rules.RivalMemoryFadeDays) * (ProbeFlags.CapSell && Market.CanBuy(city, good) ? Rules.Population.ResaleCap : 1);
+ 
+     internal double EstimateMarketPrice(string city, string good, double usual, double halfLife)
+     {
+@@ -206,16 +217,17 @@ public sealed partial class Simulation
+                         if (!pays) continue;
+                         var price = ExpectedSell(dest.City, good) * (1 - TariffAt(dest.City));
+                         var units = quote.Units;
++                        var held = AutoMode == "profit" && ProbeFlags.SubtractHeld ? Quantity(good) : 0;
+                         if (AutoMode == "profit")
+                         {
+                             var stock = Market.BuyStock(CityId, good);
+-                            units = MaxMatching(units, n => price * Market.SellDepth(dest.City, good, n) >
++                            units = MaxMatching(units, n => price * Market.SellDepth(dest.City, good, held + n) >
+                                 Market.BuyPriceAt(CityId, good, stock - n) * (1 + TariffAt(CityId)) * (1 + RivalCompany.PlanMargin));
+                             if (units == 0) continue;
+                         }
+                         var local = units == quote.Units ? quote : Quote(good, true, units);
+-                        var profit = price * Market.SellDepth(dest.City, good, units) * units - (double)local.Total;
+-                        var score = AutoMode == "auto" ? profit : profit / (dest.Days + RivalCompany.PlanTimePadding);
++                        var profit = price * Market.SellDepth(dest.City, good, held + units) * units - (double)local.Total;
++                        var score = AutoMode == "auto" ? profit : (ProbeFlags.PerUnit ? profit / units : profit) / (dest.Days + RivalCompany.PlanTimePadding);
+                         if (best is null || score > best.Value.Score) best = (good, units, score);
+                     }
+                 }
+@@ -320,3 +332,5 @@ public sealed partial class Simulation
+         AutoTradeRunning = state.Running && !Bankrupt;
+     }
+ }
++
++public static class ProbeFlags { public static bool NoFloor, SubtractHeld, PerUnit, OracleSell, CapSell, KeepFood, DepthFloor, NextOnly; }

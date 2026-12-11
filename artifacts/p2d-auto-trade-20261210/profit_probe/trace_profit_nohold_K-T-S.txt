@@ -1,0 +1,27 @@
+d  0 kornfeld   buy  beer          64 @  17.35  | expect/actual sell: tiel=33.9/33.9, salzbrueck=33.9/33.9
+d  0 kornfeld   buy  grain          8 @   9.12
+== d0 at kornfeld cash 8817 cargo 72: beer 64, grain 8
+d  4 tiel       sell beer          64 @  34.63  | left 0
+d  4 tiel       sell grain          4 @  10.57  | left 0
+d  4 tiel       buy  cloth         57 @  24.91  | expect/actual sell: kornfeld=53.9/54.4, salzbrueck=53.9/58.8
+d  4 tiel       buy  grain         15 @  20.02
+== d4 at tiel cash 9355 cargo 72: cloth 57, grain 15
+d  9 salzbrueck sell cloth         57 @  60.22  | left 0
+d  9 salzbrueck sell grain          8 @  10.75  | left 0
+d  9 salzbrueck buy  salt          72 @  15.36  | expect/actual sell: kornfeld=27.7/29.3, tiel=27.5/26.7
+== d9 at salzbrueck cash 11767 cargo 72: salt 72
+d 18 kornfeld   forced_food grain 11 -98.9
+d 18 kornfeld   sell salt          72 @  26.00  | left 0
+d 18 kornfeld   buy  beer          64 @  18.19  | expect/actual sell: tiel=34.3/29.7, salzbrueck=33.1/36.8
+d 18 kornfeld   buy  grain          8 @   8.99
+== d18 at kornfeld cash 12305 cargo 72: beer 64, grain 8
+d 22 tiel       sell beer          64 @  30.21  | left 0
+d 22 tiel       sell grain          3 @   9.32  | left 0
+d 22 tiel       buy  cloth         57 @  29.94  | expect/actual sell: kornfeld=52.6/47.7, salzbrueck=58.0/48.4
+d 22 tiel       buy  grain         15 @  24.29
+== d22 at tiel cash 12195 cargo 72: cloth 57, grain 15
+d 27 salzbrueck sell cloth         57 @  55.40  | left 0
+d 27 salzbrueck sell grain          9 @  12.43  | left 0
+d 27 salzbrueck buy  salt          72 @  13.98  | expect/actual sell: kornfeld=26.2/25.6, tiel=24.0/25.9
+== d27 at salzbrueck cash 14459 cargo 72: salt 72
+day 34 cash 14459 cargo 72 laps 1 :: salt 72 (cost 14.0)

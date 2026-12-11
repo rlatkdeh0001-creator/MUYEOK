@@ -25,7 +25,7 @@ S = 1.62                              # 화면 픽셀 / km
 SY = math.sin(math.radians(52.0))     # 지도 카메라 기울기 52도
 CX, CY = 600, 372
 BACKDROP = (16, 28, 26)
-ROAD = {"normal": (127, 151, 134), "mountain": (163, 132, 106), "desert": (217, 191, 134)}
+ROAD = {"normal": (127, 151, 134), "mountain": (163, 132, 106), "desert": (217, 191, 134), "highway": (190, 206, 184)}
 
 # ── 지형 초안 (km, +x 동쪽, +z 남쪽, 티엘이 0,0) ─────────────────────────────
 TERRAIN = {
@@ -37,13 +37,15 @@ TERRAIN = {
     "lake": [(128, -80), (141, -94), (157, -86), (166, -52), (169, -6), (165, 44), (159, 92), (147, 110),
              (133, 104), (125, 70), (121, 30), (126, -10), (122, -46)],
 }
-# 서쪽 산맥의 능선. 그렌츠슈타트(-105,-15) 서쪽에 외길(고개)이 있어 두 토막으로 나눈다.
-# 북쪽 토막은 북동쪽으로 휘어 아이젠부르크 뒤(스카 왕국 쪽)로 이어진다. 아이젠부르크–그렌츠슈타트 길(지금 데이터의 산길)이 그 기슭을 지난다.
+# 서쪽 산맥의 능선 (2026-12-11 고침). 사용자: "서쪽외길은아니고 대로가 1개있고 산길은 여러개가있는식이야".
+# 초안: 산맥이 티엘과 그렌츠슈타트(-105,-15) 사이를 남북으로 지난다. 티엘–그렌츠슈타트 대로가 지나는 자리(z -30~-10)만
+# 끊겨 있고, 코른펠트–그렌츠슈타트(z 약 44)와 아이젠부르크–그렌츠슈타트(z 약 -45)는 산을 넘는 산길이다.
 RIDGES = [
-    [(-137, 128), (-143, 84), (-147, 42), (-144, 4)],
-    [(-142, -36), (-126, -46), (-96, -70), (-76, -108), (-52, -148), (-26, -186)],
+    [(-38, -160), (-55, -128), (-68, -98), (-75, -68), (-74, -44), (-72, -31)],
+    [(-72, -9), (-70, 12), (-73, 40), (-78, 70), (-84, 104)],
 ]
-PASS = [(-105, -15), (-128, -16), (-144, -16), (-205, -13)]   # 그렌츠슈타트에서 서쪽 미지의 땅으로 (아직 없는 길)
+# 길 종류 초안: 데이터에서는 아이젠부르크–그렌츠슈타트만 산길이다. 대로·산길 배정은 질문 중이라 그림에서만 바꾼다.
+DRAFT_KIND = {"tiel|grenzstadt": "highway", "kornfeld|grenzstadt": "mountain"}
 
 
 def P(x, z):
@@ -239,16 +241,19 @@ def roads(d):
         a, b = key.split("|")
         pts = [MAP["cities"][a]] + [tuple(p) for p in bends] + [MAP["cities"][b]]
         kind = "mountain" if tuple(sorted((a, b))) in mountain else "desert" if tuple(sorted((a, b))) in desert else "normal"
-        d.line([P(*p) for p in pts], fill=ROAD[kind], width=4, joint="curve")
-    # 외길: 그렌츠슈타트에서 서쪽 미지의 땅으로 (아직 없는 길, 점선)
-    pts = [P(*p) for p in PASS]
+        kind = DRAFT_KIND.get(key, kind)
+        if kind == "mountain":
+            dashed(d, [P(*p) for p in pts], ROAD[kind], 3)   # 산길은 점선
+        else:
+            d.line([P(*p) for p in pts], fill=ROAD[kind], width=6 if kind == "highway" else 4, joint="curve")
+
+
+def dashed(d, pts, fill, width, dash=9):
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        seg = math.hypot(x1 - x0, y1 - y0)
-        n = int(seg / 9)
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / dash))
         for k in range(0, n, 2):
             t0, t1 = k / n, min(1, (k + 1) / n)
-            d.line(((x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0), (x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1)),
-                   fill=ROAD["mountain"], width=3)
+            d.line(((x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0), (x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1)), fill=fill, width=width)
 
 
 def cities(d):
@@ -278,7 +283,7 @@ def frame(d, title, sub, legend):
     d.text((26, 52), sub, font=font(14), fill=(168, 188, 184))
     d.text((26, H - 30), "지형의 모양과 자리는 초안 · 도시·길·나라 색은 지금 게임 데이터 · 52도 기울인 지도 카메라 흉내",
            font=font(13), fill=(120, 140, 136))
-    x0, y0 = 1010, 430
+    x0, y0 = 1010, min(430, H - 36 - (44 * len(legend) + 20))
     d.rounded_rectangle((x0, y0, 1262, y0 + 44 * len(legend) + 20), 8, fill=(24, 36, 33), outline=(60, 78, 72))
     for i, (draw_fn, text) in enumerate(legend):
         y = y0 + 14 + 44 * i
@@ -347,12 +352,16 @@ def make(variant):
             (lambda d, x, y: tufts(d, [((x - CX) / S, (y - CY) / (S * SY)), ((x + 52 - CX) / S, (y - CY) / (S * SY)), ((x + 52 - CX) / S, (y + 30 - CY) / (S * SY)), ((x - CX) / S, (y + 30 - CY) / (S * SY))], random.Random(2), 9, (200, 216, 222)), "툰드라 — 풀포기"),
             (lambda d, x, y: (d.rectangle((x, y, x + 52, y + 30), fill=(24, 52, 70)), [d.line((x + 4 + k * 3, y + 6 + k * 5, x + 48 - k * 3, y + 6 + k * 5), fill=(143, 179, 199)) for k in range(4)]), "호수 — 물결선 여러 겹"),
         ]
+    legend += [
+        (lambda d, x, y: d.line((x + 2, y + 15, x + 50, y + 15), fill=ROAD["highway"], width=6), "대로 — 굵은 선"),
+        (lambda d, x, y: dashed(d, [(x + 2, y + 15), (x + 50, y + 15)], ROAD["mountain"], 3, dash=6), "산길 — 점선"),
+    ]
     img.alpha_composite(layer)
     d = ImageDraw.Draw(img)
     roads(d)
     cities(d)
-    labels(d, [("툰드라 (북부)", (80, -178)), ("남부 사막", (118, 190)), ("서쪽 산맥", (-185, 66)),
-               ("외길 (미지의 땅으로)", (-205, -34))])
+    labels(d, [("툰드라 (북부)", (80, -178)), ("남부 사막", (118, 190)), ("서쪽 산맥", (-122, 78)),
+               ("대로", (-60, -6)), ("산길", (-98, 40)), ("산길", (-100, -66)), ("← 미지의 땅", (-205, -40))])
     labels(d, [("동호", (146, 4))], color=(200, 222, 232), box=False)
     frame(d, title, sub, legend)
     return img.convert("RGB")
