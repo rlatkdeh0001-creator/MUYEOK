@@ -85,6 +85,8 @@ public sealed partial class Simulation
         if (!_owner) AutoResolve = true;
         Policy = rules.PolicyRules?.Start ?? BeforePolicy;
         RememberCity();
+        if (Power >= (Rules.AutoTrade?.UnlockPower ?? double.PositiveInfinity) && _owner)
+            AutoTradeUnlocked = true;
     }
 
     private readonly bool _owner;
@@ -209,7 +211,7 @@ public sealed partial class Simulation
 
     public bool SetManual(bool on)
     {
-        if (on && (ActiveJourney is null || AutoResolve || Bankrupt)) return false;
+        if (on && (ActiveJourney is null || AutoResolve || Bankrupt || AutoTradeRunning)) return false;
         Manual = on;
         UpdateTravelDaysLeft();
         return true;
@@ -240,12 +242,12 @@ public sealed partial class Simulation
 
     public Journey? FindRoute(string destination) => _routes.Find(CityId, destination, AllowMountain);
 
-    public bool BeginTravel(string city) => StartJourney(FindRoute(city));
+    public bool BeginTravel(string city) => !AutoTradeRunning && StartJourney(FindRoute(city));
 
     public bool BeginDirectTravel(string city)
     {
         var leg = _routes.Direct(CityId, AllowMountain).FirstOrDefault(r => r.B == city);
-        return leg is not null && StartJourney(new Journey(Array.AsReadOnly(new[] { leg })));
+        return !AutoTradeRunning && leg is not null && StartJourney(new Journey(Array.AsReadOnly(new[] { leg })));
     }
 
     private bool StartJourney(Journey? journey)
@@ -278,7 +280,7 @@ public sealed partial class Simulation
 
     public bool ChangeDestination(string city)
     {
-        if (Bankrupt || city == Destination || PreviewReroute(city) is not { } plan) return false;
+        if (AutoTradeRunning || Bankrupt || city == Destination || PreviewReroute(city) is not { } plan) return false;
         SetPlan(plan);
         AdvanceTime(0); // If the traveler is already at the new endpoint, arrive now.
         return true;
@@ -367,6 +369,7 @@ public sealed partial class Simulation
                     ActiveJourney = null;
                     Manual = false;
                     _stallDays = 0;
+                    if (AutoTradeRunning) DriveAutoRoute();
                 }
                 else
                     _legEndOffset += journey.Legs[_legIndex].Km;
@@ -678,6 +681,7 @@ public sealed partial class Simulation
             var cost = (decimal)Rules.Goods[good].Base * Rules.Supply.InnMultiplier * units;
             Cash -= cost;
             CashBook?.Invoke("inn_food", city, good, units, -cost);
+            if (AutoTradeRunning) RecordAutoMoney(city, new RouteMoney(Food: cost));
             HungerDebt = 0;
             Hungry = false;
             _events.Add(new SimEvent("inn_food", city, units, cost));
@@ -698,6 +702,7 @@ public sealed partial class Simulation
         if (bought > 0)
         {
             CashBook?.Invoke("forced_food", city, good, bought, -total);
+            if (AutoTradeRunning) RecordAutoMoney(city, new RouteMoney(Food: total));
             _events.Add(new SimEvent("forced_food", city, bought, total));
         }
     }
@@ -716,6 +721,7 @@ public sealed partial class Simulation
             if (NegativeDays >= f.BankruptcyNegativeDays)
             {
                 Bankrupt = true;
+                StopAutoTrade();
                 _events.Add(new SimEvent("bankrupt", CityId, 0, Cash));
             }
         }
@@ -872,6 +878,7 @@ public sealed partial class Simulation
             Wagons++;
         Cash -= offer.Price;
         CashBook?.Invoke(kind, CityId, id, 1, -offer.Price);
+        CheckAutoTradeUnlock();
         return PurchaseFailure.None;
     }
 

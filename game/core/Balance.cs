@@ -182,6 +182,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     public TradePolicyRules? PolicyRules { get; init; }
     /// <summary>The general store and its potions (P2d-1); null means no store.</summary>
     public GeneralStore? Store { get; init; }
+    public AutoTradeRules? AutoTrade { get; init; }
 
     /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master). Every level starts like the
     /// player and grows by the player's rules; the level only changes how well the rival judges (user decision 2026-12-10).</summary>
@@ -245,6 +246,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             balance = balance with { PolicyRules = policy.Deserialize<TradePolicyRules>(options)! };
         if (root.TryGetProperty("general_store", out var store))
             balance = balance with { Store = store.Deserialize<GeneralStore>(options)! };
+        if (root.TryGetProperty("auto_trade", out var auto))
+            balance = balance with { AutoTrade = auto.Deserialize<AutoTradeRules>(options)! };
         return balance;
     }
 

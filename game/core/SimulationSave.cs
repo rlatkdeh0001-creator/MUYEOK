@@ -18,7 +18,7 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     Dictionary<string, double>? Fulfillment = null, ulong? MarketRng = null, int RumorDay = -1, string? RumorCity = null, int RumorIndex = 0,
     List<RivalSave>? Rivals = null, bool Victory = false,
     RivalMeet? Meet = null, List<string>? MeetContacts = null, Dictionary<string, double>? MeetGaps = null,
-    TradePolicy? Policy = null, Dictionary<string, int>? Potions = null);
+    TradePolicy? Policy = null, Dictionary<string, int>? Potions = null, AutoTradeSave? AutoTrade = null);
 
 public sealed partial class Simulation
 {
@@ -38,7 +38,8 @@ public sealed partial class Simulation
         shared ? null : new(_meetGaps),
         // The 상행 원칙 and the potions are the player's own (P2d-1): a rival's caravan saves neither.
         shared ? null : Policy,
-        shared || _potions.Count == 0 ? null : _potions.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value));
+        shared || _potions.Count == 0 ? null : _potions.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
+        shared ? null : SaveAutoTrade());
 
     public static Simulation Load(Balance rules, string json)
     {
@@ -101,5 +102,6 @@ public sealed partial class Simulation
         _legIndex = s.LegIndex;
         _legEndOffset = s.LegEndOffset;
         UpdateTravelDaysLeft();
+        if (!shared) LoadAutoTrade(s.AutoTrade);
     }
 }

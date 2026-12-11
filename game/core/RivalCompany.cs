@@ -253,6 +253,9 @@ public sealed class RivalCompany
     }
 
     // ── choosing a trip ────────────────────────────────────────────────────
+    internal const double ProvisionPaddingDays = 2;
+    internal const double PlanMargin = 0.05;
+    internal const double PlanTimePadding = 0.5;
     private sealed record Plan(string Good, string Destination, int Units, double Score, bool Held);
 
     private bool InReach(Journey route) => Data.ReachLegs <= 0 || route.Legs.Count <= Data.ReachLegs;
@@ -269,12 +272,7 @@ public sealed class RivalCompany
 
     /// <summary>The price it expects in a city it is not standing in: what it saw there, taken as drifting back to the
     /// city's usual price (half way after MemoryFadeDays), or the usual price if it has never seen it.</summary>
-    private double Expect(string city, string good, double usual)
-    {
-        if (!Sim.LastSeen.TryGetValue(city, out var seen) || !seen.Prices.TryGetValue(good, out var price)) return usual;
-        var fade = Math.Pow(0.5, Math.Max(0, Sim.Day - seen.Day) / Data.MemoryFadeDays);
-        return usual + (price - usual) * fade;
-    }
+    private double Expect(string city, string good, double usual) => Sim.EstimateMarketPrice(city, good, usual, Data.MemoryFadeDays);
     private double ExpectSell(string city, string good) => Expect(city, good, Sim.Market.UsualSellPrice(city, good));
     private double ExpectBuy(string city, string good) => Expect(city, good, Sim.Market.UsualBuyPrice(city, good));
 
@@ -297,7 +295,7 @@ public sealed class RivalCompany
     /// <summary>Take the road's food along where the city sells food (cheaper than inns at 3×).</summary>
     private int ProvisionFor(double days)
     {
-        var need = (int)Math.Ceiling(Sim.FoodPerMonth * (days + 2) / Sim.Rules.Time.GameDaysPerMonth) - Sim.FoodCarried;
+        var need = Sim.ProvisionNeed(days);
         if (need <= 0) return 0;
         var food = Sim.Rules.Goods.Where(g => Sim.Rules.FoodRule.Classes.Contains(g.Value.Class) && Sim.Market.CanBuy(Sim.CityId, g.Key))
             .OrderBy(g => Sim.Market.BuyPrice(Sim.CityId, g.Key)).Select(g => g.Key).FirstOrDefault();
@@ -343,7 +341,7 @@ public sealed class RivalCompany
                     if (units > 0 && profit > lot) { pick = good; pickUnits = units; lot = profit; }
                 }
             if (held + lot <= 0) continue;
-            var score = (held + lot) / (days + 0.5);
+            var score = (held + lot) / (days + PlanTimePadding);
             if (best is null || score > best.Score) best = new Plan(pick, dest, pickUnits, score, held > 0);
         }
         return best;
@@ -373,7 +371,7 @@ public sealed class RivalCompany
             var buy = (live ? m.BuyPriceAt(origin, good, stock - at) : buyUsual * (Data.Depth ? m.BuyDepth(origin, good, at) : 1))
                 * (1 + foreignHere);
             var sell = sellUsual * (Data.Depth ? m.SellDepth(dest, good, at) : 1) * (1 - foreignThere) * seen;
-            if (sell - buy <= buy * 0.05 || spent + buy * n > cash || (food && sell < buy))
+            if (sell - buy <= buy * PlanMargin || spent + buy * n > cash || (food && sell < buy))
             {
                 if (step == 1) break;
                 step /= 2;

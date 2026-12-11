@@ -180,6 +180,7 @@ public sealed partial class Market
 
     public double DailyProduction(string city, string good) => _producers.TryGetValue((city, good), out var p) ? p.Daily : 0;
     public double DailyNeed(string city, string group) => _pools.TryGetValue((city, group), out var p) ? p.Daily : 0;
+    internal double NeedShortage(string city, string group) => _pools.TryGetValue((city, group), out var p) ? Math.Max(0, p.Target - p.Stock) : 0;
 
     /// <summary>base × clamp(supply ratio × daily noise, band). Bands: sold here −50%~+50%, bought here −50%~+100%.
     /// National events act on the stock (see MarketEvents.cs), so goods brought in pull the price back.</summary>
