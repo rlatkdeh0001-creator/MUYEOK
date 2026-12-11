@@ -74,6 +74,15 @@ WEST_P = [(-45, -152), (-55, -128), (-68, -98), (-75, -68), (-74, -44), (-72, -3
           (-84, 104), (-110, 110), (-168, 122), (-230, 130), (-240, 40), (-215, 0), (-185, -30), (-170, -70), (-160, -110),
           (-150, -128), (-95, -140)]
 WEST_COLOR = (120, 150, 210)
+# 2026-12-11 사용자: 타마스트는 코른펠트 좌하단으로, 그쪽은 베르베르식 남부 왕국 모르키아. 모르키아 오른쪽에 중앙 왕국 아부스. 자리·경계·길은 초안.
+TAMAST_AT = (-72, 150)
+tm.MAP["cities"]["tamast"] = list(TAMAST_AT)
+tm.MAP["roads"].pop("tiel|tamast", None)
+tm.MAP["roads"]["kornfeld|tamast"] = [[-40, 118]]
+tm.DATA.setdefault("desert_routes", []).append(["kornfeld", "tamast"])
+MORKIA_P = [(-215, 118), (-168, 122), (-110, 110), (-40, 104), (5, 102), (12, 150), (0, 200), (8, 270), (-215, 270)]
+ABUS_P = [(5, 102), (40, 100), (110, 106), (140, 104), (175, 118), (205, 150), (195, 210), (210, 270), (8, 270), (0, 200), (12, 150)]
+SOUTH_TINTS = [(MORKIA_P, (214, 150, 96)), (ABUS_P, (196, 176, 110))]
 tm.DRAFT_KIND.update({k: "mountain" for k in MOUNTAIN_NEW})
 NEW_IDS = {n[0] for n in NEW}
 
@@ -107,6 +116,12 @@ def make():
     img.paste(WEST_COLOR + (255,), mask=mask.point(lambda v: v * 80 // 255))
     edge = ImageChops.subtract(mask, mask.filter(__import__('PIL.ImageFilter', fromlist=['x']).MinFilter(5)))
     img.paste((236, 210, 150, 255), mask=edge)
+    for poly, col in SOUTH_TINTS:
+        m = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(m).polygon([P(*p) for p in tm.wobble(poly, 6.0, 3.0, seed=91)], fill=255)
+        m = ImageChops.multiply(m, wm.LAND)
+        img.paste(col + (255,), mask=m.point(lambda v: v * 70 // 255))
+        img.paste((240, 214, 160, 255), mask=ImageChops.subtract(m, m.filter(__import__('PIL.ImageFilter', fromlist=['x']).MinFilter(5))))
     d = ImageDraw.Draw(img)
     tm.roads(d)
     wm.cities(d)
@@ -118,12 +133,13 @@ def make():
     wm.spaced(d, "서부 왕국 (가칭)", (-175, -10), 22, fill=(206, 222, 250), gap=3)
     wm.spaced(d, "티엘 제국", (30, -40), 22, gap=4)
     wm.spaced(d, "미지의 땅", (-262, -60), 24)
-    wm.spaced(d, "남부 사막", (180, 160), 24)
+    wm.spaced(d, "모르키아", (-120, 190), 24, fill=(250, 214, 170), gap=5)
+    wm.spaced(d, "아부스", (105, 175), 24, fill=(244, 228, 170), gap=6)
     wm.spaced(d, "동호", (146, 10), 22)
     d.rounded_rectangle((16, 14, 760, 96), 8, fill=(16, 22, 26, 238), outline=(70, 86, 92))
-    d.text((30, 22), "확장 1단계 · 도시 12곳 (산맥 서쪽 3곳은 서부 왕국으로 독립)", font=tm.font(24, True), fill=(205, 222, 190))
+    d.text((30, 22), "확장 1단계 · 도시 12곳 (서부 왕국 독립, 타마스트는 모르키아로)", font=tm.font(24, True), fill=(205, 222, 190))
     d.text((30, 62), "나옴 = 생산 타일의 1차 자원 · 만듦 = 도시에서 원료로 만드는 가공품 · 숫자 = 교역품 수/한도", font=tm.font(15), fill=(176, 192, 186))
-    note = "새 도시·프랑스식 이름·왕국 경계는 초안 · 마물 소재는 3단계까지 뺌 · 점선 = 산길"
+    note = "새 도시·프랑스식 이름·왕국 경계·타마스트 자리는 초안 · 마물 소재는 3단계까지 뺌 · 점선 = 산길"
     nw = d.textlength(note, font=tm.font(14))
     d.rounded_rectangle((W - nw - 32, H - 36, W - 14, H - 10), 6, fill=(16, 22, 26, 235), outline=(70, 86, 92))
     d.text((W - nw - 23, H - 32), note, font=tm.font(14), fill=(196, 208, 202))
