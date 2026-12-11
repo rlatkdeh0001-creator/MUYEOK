@@ -139,7 +139,7 @@ public sealed partial class Simulation
                 units = (int)Math.Min(units, Math.Floor(Market.NeedShortage(CityId, group)));
             }
             else
-                floor = elsewhere.Where(c => Market.CanSell(c, good)).Select(c => ExpectedSell(c, good)).DefaultIfEmpty(0).Max();
+                floor = elsewhere.Where(c => Market.CanSell(c, good)).Select(c => ExpectedSell(c, good) * (1 - TariffAt(c))).DefaultIfEmpty(0).Max();
             SellForRoute(good, units, allowLoss, floor);
         }
     }
@@ -147,15 +147,15 @@ public sealed partial class Simulation
     private void SellForRoute(string good, int limit, bool allowLoss, double? expectedFloor)
     {
         if (limit <= 0 || !Market.CanSell(CityId, good)) return;
-        var max = Quote(good, false, 0, allowLoss).Units;
+        var max = Quote(good, false, 0, allowLoss, protectOtherGoods: true).Units;
         var count = Math.Min(limit, max);
         if (expectedFloor is double floor)
         {
             var stock = Market.SellStock(CityId, good);
-            count = MaxMatching(count, n => Market.SellPriceAt(CityId, good, stock + n) >= floor);
+            count = MaxMatching(count, n => Market.SellPriceAt(CityId, good, stock + n) * (1 - TariffAt(CityId)) >= floor);
         }
         if (count == 0) return;
-        var result = Trade(good, false, count, allowLoss);
+        var result = Trade(good, false, count, allowLoss, protectOtherGoods: true);
         RecordAutoMoney(CityId, new RouteMoney(Sales: result.Total));
     }
 
@@ -202,7 +202,7 @@ public sealed partial class Simulation
                     if (!quote.Allowed) continue;
                     foreach (var dest in destinations)
                     {
-                        var pays = AutoMode == "auto" ? group is not null && Market.DailyNeed(dest.City, group) > 0 : Market.Accepts(dest.City, good) && !Market.CanBuy(dest.City, good);
+                        var pays = AutoMode == "auto" ? group is not null && Market.DailyNeed(dest.City, group) > 0 : Market.CanSell(dest.City, good);
                         if (!pays) continue;
                         var price = ExpectedSell(dest.City, good) * (1 - TariffAt(dest.City));
                         var units = quote.Units;
@@ -300,7 +300,13 @@ public sealed partial class Simulation
     private void LoadAutoTrade(AutoTradeSave? state)
     {
         if (Rules.AutoTrade is null) return;
-        if (state is null) { CheckAutoTradeUnlock(); return; }
+        _events.RemoveAll(e => e.Kind == "auto_trade_unlocked");
+        if (state is null)
+        {
+            AutoTradeUnlocked = false;
+            CheckAutoTradeUnlock();
+            return;
+        }
         AutoTradeUnlocked = state.Unlocked;
         AutoMode = state.Mode;
         _autoStops.AddRange(state.Stops.Select(CloneStop));

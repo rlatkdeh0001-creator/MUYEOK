@@ -7,17 +7,17 @@ internal static class AutoRouteTest
         if (!ok) throw new Exception(text);
     }
 
-    internal static Simulation Party(Balance data, int power, decimal cash = 10000, bool calm = true)
+    internal static Simulation Party(Balance data, int power, decimal cash = 10000, bool calm = true, int? capacity = null, string origin = "kornfeld")
     {
         var horses = (int)((power - data.Encounters.Power.PerPerson) / data.Encounters.Power.PerHorse);
         var rules = data with
         {
-            Player = data.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", horses).ToArray(), 0), StartingCash = cash },
+            Player = data.Player with { StartParty = new StartParty(Enumerable.Repeat("normal", horses).ToArray(), 0), StartingCash = cash, CargoCapacity = capacity },
             Rivals = [], RivalMeet = null,
             Encounters = calm ? data.Encounters with { ChancePerDay = data.Encounters.ChancePerDay.ToDictionary(p => p.Key, _ => 0.0) } : data.Encounters,
             PriceModel = calm ? data.PriceModel with { Events = null } : data.PriceModel,
         };
-        return new Simulation(rules, "kornfeld", 2529);
+        return new Simulation(rules, origin, 2529);
     }
 
     private static AutoStop Stop(string city, string good = "grain", int buy = 0, int sell = 0) =>
@@ -73,7 +73,29 @@ internal static class AutoRouteTest
             sim.CatchUp(20);
             Check(sim.AutoBook.All(l => l.Cities.Keys.All(c => c is "tiel" or "kornfeld")), "Ledger must not include trade in an off-route city");
         }
-        Console.WriteLine("PASS 27 Auto/profit decisions: high priority, forbidden goods, trade confined to scheduled stops.");
+        var small = Party(rules, 20, capacity: 3);
+        var high = Stop("kornfeld");
+        foreach (var item in rules.Goods.Where(g => small.Market.CanBuy("kornfeld", g.Key)))
+            high.Priority[item.Key] = rules.FoodRule.Classes.Contains(item.Value.Class) ? "forbid" : "low";
+        high.Priority["beer"] = "high";
+        Check(small.ConfigureAutoTrade("auto", [high, Stop("tiel")]) && small.StartAutoTrade() &&
+            small.Quantity("beer") == small.Capacity, "High priority must take the limited space before eligible low-priority goods");
+        foreach (var good in new[] { "grain", "beer" })
+        {
+            var seed = Party(rules, 20, origin: "tiel");
+            var data = System.Text.Json.JsonSerializer.Deserialize<SaveData>(seed.Save())!;
+            data.Cargo.Add(new SaveLot(good, "kornfeld", 0, 100_000m));
+            var prepared = System.Text.Json.JsonSerializer.Serialize(data);
+            foreach (var allow in new[] { false, true })
+            {
+                var sim = Simulation.Load(seed.Rules, prepared);
+                Check(sim.SetPolicy("loss", allow ? "allow" : "avoid") &&
+                    sim.ConfigureAutoTrade("auto", [Stop("tiel"), Stop("kornfeld")]) && sim.StartAutoTrade(), "Loss fixture did not start");
+                var kept = System.Text.Json.JsonSerializer.Deserialize<SaveData>(sim.Save())!.Cargo.Any(l => l.Good == good && l.Cost == 100_000m);
+                Check(kept != allow, $"Policy must {(allow ? "allow" : "prevent")} overcost {good} sale (held {sim.Quantity(good)})");
+            }
+        }
+        Console.WriteLine("PASS 27 Auto/profit decisions: priority under capacity limits, forbidden goods, on-route trade and loss policy for food/non-food.");
     }
 
     public static void SaveAndMeasure(Balance rules)

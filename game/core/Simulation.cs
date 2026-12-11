@@ -85,8 +85,7 @@ public sealed partial class Simulation
         if (!_owner) AutoResolve = true;
         Policy = rules.PolicyRules?.Start ?? BeforePolicy;
         RememberCity();
-        if (Power >= (Rules.AutoTrade?.UnlockPower ?? double.PositiveInfinity) && _owner)
-            AutoTradeUnlocked = true;
+        CheckAutoTradeUnlock();
     }
 
     private readonly bool _owner;
@@ -932,11 +931,12 @@ public sealed partial class Simulation
     // Zero requests the maximum executable amount. Positive quantities are all-or-nothing.
     // allowLoss: food may be sold below what it cost (user decision 2026-12-10: under the 손실 허용 policy, a manual route's
     // sale order and a sale in the market). Off by default: then food is never sold at a loss in ordinary times.
-    public TradeQuote Quote(string good, bool buy, int units, bool allowLoss = false) => Plan(good, buy, units, allowLoss, out _);
+    public TradeQuote Quote(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false) =>
+        Plan(good, buy, units, allowLoss, protectOtherGoods, out _);
 
-    public TradeQuote Trade(string good, bool buy, int units, bool allowLoss = false)
+    public TradeQuote Trade(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false)
     {
-        var quote = Plan(good, buy, units, allowLoss, out var fills);
+        var quote = Plan(good, buy, units, allowLoss, protectOtherGoods, out var fills);
         if (!quote.Allowed) return quote;
         if (buy)
         {
@@ -979,7 +979,7 @@ public sealed partial class Simulation
         }
     }
 
-    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, out List<Lot> fills)
+    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, bool protectOtherGoods, out List<Lot> fills)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(units);
         fills = new();
@@ -1042,7 +1042,9 @@ public sealed partial class Simulation
                 {
                     var l = remainingLots[i];
                     if (Left(l) != 0 &&
-                        (!food || allowLoss || l.Origin == CityId || l.LossOk || eventNow || EventFrom(l.Origin) || raw >= l.Cost - l.Tax))
+                        (allowLoss || (food
+                            ? l.Origin == CityId || l.LossOk || eventNow || EventFrom(l.Origin) || raw >= l.Cost - l.Tax
+                            : !protectOtherGoods || raw >= l.Cost - l.Tax)))
                     {
                         index = i;
                         break;
