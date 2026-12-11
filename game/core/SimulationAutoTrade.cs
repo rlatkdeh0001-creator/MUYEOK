@@ -124,38 +124,32 @@ public sealed partial class Simulation
         if (AutoMode == "manual")
         {
             foreach (var (good, order) in stop.Orders)
-                if (order.Sell != 0) SellForRoute(good, order.Sell < 0 ? Quantity(good) : order.Sell, allowLoss, null);
+                if (order.Sell != 0) SellForRoute(good, order.Sell < 0 ? Quantity(good) : order.Sell, allowLoss);
             return;
         }
         var keepFood = FoodToKeep(next, nextPath);
-        var elsewhere = _autoStops.Select(s => s.City).Where(c => c != CityId).Distinct().ToArray();
+
         foreach (var (good, line) in CargoSummary())
         {
             if (!Market.CanSell(CityId, good)) continue;
             var units = line.Units;
             if (keepFood > 0 && IsFood(good)) units = Math.Min(units, Math.Max(0, FoodCarried - keepFood));
-            double? floor = null;
+
             if (AutoMode == "auto")
             {
                 if (Rules.Population.GroupOf(good) is not { } group) continue;
                 units = (int)Math.Min(units, Math.Floor(Market.NeedShortage(CityId, group)));
             }
-            else
-                floor = elsewhere.Where(c => Market.CanSell(c, good)).Select(c => ExpectedSell(c, good) * (1 - TariffAt(c))).DefaultIfEmpty(0).Max();
-            SellForRoute(good, units, allowLoss, floor);
+            SellForRoute(good, units, allowLoss);
         }
     }
 
-    private void SellForRoute(string good, int limit, bool allowLoss, double? expectedFloor)
+    private void SellForRoute(string good, int limit, bool allowLoss)
     {
         if (limit <= 0 || !Market.CanSell(CityId, good)) return;
         var max = Quote(good, false, 0, allowLoss, protectOtherGoods: true).Units;
         var count = Math.Min(limit, max);
-        if (expectedFloor is double floor)
-        {
-            var stock = Market.SellStock(CityId, good);
-            count = MaxMatching(count, n => Market.SellPriceAt(CityId, good, stock + n) * (1 - TariffAt(CityId)) >= floor);
-        }
+
         if (count == 0) return;
         var result = Trade(good, false, count, allowLoss, protectOtherGoods: true);
         RecordAutoMoney(CityId, new RouteMoney(Sales: result.Total));

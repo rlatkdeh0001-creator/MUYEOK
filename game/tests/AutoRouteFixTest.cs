@@ -43,4 +43,26 @@ internal static class AutoRouteFixTest
         }
         Console.WriteLine("PASS 30 Food reserve: both modes sell only surplus, hold one/two legs across repeated stops, and arrive without hunger or forced food.");
     }
+
+    public static void SellHere(Balance rules)
+    {
+        const string here = "salzbrueck", next = "tiel";
+        foreach (var allow in new[] { false, true })
+        {
+            var sim = AutoRouteTest.Party(rules, 20, origin: here);
+            var save = JsonSerializer.Deserialize<SaveData>(sim.Save())!;
+            var price = sim.Market.SellPriceAt(here, "beer", sim.Market.SellStock(here, "beer") + 1);
+            save.Memory[next] = new MarketMemory(0, new Dictionary<string, double> { ["beer"] = price * 2 });
+            save.Cargo.Add(new SaveLot("beer", "kornfeld", 0, (decimal)(price * 0.5)));
+            var lossLot = new SaveLot("beer", "kornfeld", 0, (decimal)(price * 1.5));
+            save.Cargo.Add(lossLot);
+            sim = Simulation.Load(sim.Rules, JsonSerializer.Serialize(save));
+            Check(sim.SetPolicy("loss", allow ? "allow" : "avoid") &&
+                sim.ConfigureAutoTrade("profit", [Stop(sim, here), Stop(sim, next)]) && sim.StartAutoTrade(), "Profit sale fixture did not start");
+            var left = JsonSerializer.Deserialize<SaveData>(sim.Save())!.Cargo;
+            Check(allow ? left.Count == 0 : left.SequenceEqual([lossLot]),
+                "Profit must sell the profitable lot despite the higher price elsewhere, and keep the loss lot only when avoiding loss");
+        }
+        Console.WriteLine("PASS 31 Profit sale: no higher-price hold, but loss avoidance still protects a loss-making lot.");
+    }
 }
