@@ -97,7 +97,7 @@ public sealed partial class Simulation
             var next = _autoStops[(_autoCursor + 1) % _autoStops.Count].City;
             var nextPath = next == CityId ? null : FindRoute(next);
             if (next != CityId && nextPath is null) { StopAutoTrade(); return; }
-            SellAtStop(stop);
+            SellAtStop(stop, next, nextPath);
             var food = PlanFood(next, nextPath, stop);
             var quote = food is { } f ? Affordable(f.Good, f.Target - FoodCarried, Cash) : default;
             var reserveSlots = quote.Units;
@@ -118,42 +118,38 @@ public sealed partial class Simulation
         }
     }
 
-    private void SellAtStop(AutoStop stop)
+    private void SellAtStop(AutoStop stop, string next, Journey? nextPath)
     {
         var allowLoss = AutoMode == "manual" || Policy.Loss == "allow";
         if (AutoMode == "manual")
         {
             foreach (var (good, order) in stop.Orders)
-                if (order.Sell != 0) SellForRoute(good, order.Sell < 0 ? Quantity(good) : order.Sell, allowLoss, null);
+                if (order.Sell != 0) SellForRoute(good, order.Sell < 0 ? Quantity(good) : order.Sell, allowLoss);
             return;
         }
-        var elsewhere = _autoStops.Select(s => s.City).Where(c => c != CityId).Distinct().ToArray();
+        var keepFood = FoodToKeep(next, nextPath);
+
         foreach (var (good, line) in CargoSummary())
         {
             if (!Market.CanSell(CityId, good)) continue;
             var units = line.Units;
-            double? floor = null;
+            if (keepFood > 0 && IsFood(good)) units = Math.Min(units, Math.Max(0, FoodCarried - keepFood));
+
             if (AutoMode == "auto")
             {
                 if (Rules.Population.GroupOf(good) is not { } group) continue;
                 units = (int)Math.Min(units, Math.Floor(Market.NeedShortage(CityId, group)));
             }
-            else
-                floor = elsewhere.Where(c => Market.CanSell(c, good)).Select(c => ExpectedSell(c, good) * (1 - TariffAt(c))).DefaultIfEmpty(0).Max();
-            SellForRoute(good, units, allowLoss, floor);
+            SellForRoute(good, units, allowLoss);
         }
     }
 
-    private void SellForRoute(string good, int limit, bool allowLoss, double? expectedFloor)
+    private void SellForRoute(string good, int limit, bool allowLoss)
     {
         if (limit <= 0 || !Market.CanSell(CityId, good)) return;
         var max = Quote(good, false, 0, allowLoss, protectOtherGoods: true).Units;
         var count = Math.Min(limit, max);
-        if (expectedFloor is double floor)
-        {
-            var stock = Market.SellStock(CityId, good);
-            count = MaxMatching(count, n => Market.SellPriceAt(CityId, good, stock + n) * (1 - TariffAt(CityId)) >= floor);
-        }
+
         if (count == 0) return;
         var result = Trade(good, false, count, allowLoss, protectOtherGoods: true);
         RecordAutoMoney(CityId, new RouteMoney(Sales: result.Total));
@@ -173,16 +169,23 @@ public sealed partial class Simulation
     private void BuyForMode(AutoStop stop, int reserveSlots, decimal reserve)
     {
         var rules = Rules.AutoTrade!;
+        var auto = AutoMode == "auto";
+        var avoidLoss = auto && Policy.Loss != "allow";
         var destinations = _autoStops.Select(s => s.City).Distinct().Where(c => c != CityId)
             .Select(c => (City: c, Path: FindRoute(c)))
             .Where(p => p.Path is not null).Select(p => (p.City, Days: EstimateDays(p.Path!))).ToArray();
         var loopDays = (int)Math.Ceiling(_autoStops.Select((s, i) => RouteBetween(s.City, _autoStops[(i + 1) % _autoStops.Count].City))
             .Where(p => p is not null).Sum(p => EstimateDays(p!)));
         var needs = new Dictionary<string, int>();
-        if (AutoMode == "auto")
+        var fulfillment = new Dictionary<string, double>();
+        if (auto)
         {
             foreach (var group in Rules.Population.NeedGroups.Keys)
-                needs[group] = destinations.Sum(d => (int)Math.Ceiling(Market.DailyNeed(d.City, group) * loopDays));
+            {
+                var asking = destinations.Where(d => Market.DailyNeed(d.City, group) > 0).ToArray();
+                needs[group] = asking.Sum(d => (int)Math.Ceiling(Market.DailyNeed(d.City, group) * loopDays));
+                fulfillment[group] = asking.Select(d => Market.NeedFulfillment(d.City, group)).DefaultIfEmpty(1).Min();
+            }
             foreach (var (good, line) in CargoSummary())
                 if (Rules.Population.GroupOf(good) is { } group) needs[group] = Math.Max(0, needs[group] - (line.Units - ExpiredCount(good)));
         }
@@ -192,21 +195,23 @@ public sealed partial class Simulation
                 stop.Priority.GetValueOrDefault(g, rules.DefaultPriority) == priority).ToList();
             while (candidates.Count > 0 && Capacity > CargoCount + reserveSlots && Cash > reserve)
             {
-                (string Good, int Units, double Score)? best = null;
+                (string Good, int Units, double Fulfillment, double Score)? best = null;
                 foreach (var good in candidates)
                 {
                     var group = Rules.Population.GroupOf(good);
                     var limit = Capacity - CargoCount - reserveSlots;
-                    if (AutoMode == "auto") limit = group is null ? 0 : Math.Min(limit, needs.GetValueOrDefault(group));
+                    if (auto) limit = group is null ? 0 : Math.Min(limit, needs.GetValueOrDefault(group));
                     var quote = Affordable(good, limit, Cash - reserve);
                     if (!quote.Allowed) continue;
+                    var fill = auto ? fulfillment[group!] : 0;
                     foreach (var dest in destinations)
                     {
-                        var pays = AutoMode == "auto" ? group is not null && Market.DailyNeed(dest.City, group) > 0 : Market.CanSell(dest.City, good);
+                        var pays = auto ? Market.Accepts(dest.City, good) : Market.CanSell(dest.City, good);
                         if (!pays) continue;
-                        var price = ExpectedSell(dest.City, good) * (1 - TariffAt(dest.City));
+                        var raw = ExpectedSell(dest.City, good);
+                        var price = raw * (1 - TariffAt(dest.City));
                         var units = quote.Units;
-                        if (AutoMode == "profit")
+                        if (!auto)
                         {
                             var stock = Market.BuyStock(CityId, good);
                             units = MaxMatching(units, n => price * Market.SellDepth(dest.City, good, n) >
@@ -214,15 +219,19 @@ public sealed partial class Simulation
                             if (units == 0) continue;
                         }
                         var local = units == quote.Units ? quote : Quote(good, true, units);
-                        var profit = price * Market.SellDepth(dest.City, good, units) * units - (double)local.Total;
-                        var score = AutoMode == "auto" ? profit : profit / (dest.Days + RivalCompany.PlanTimePadding);
-                        if (best is null || score > best.Value.Score) best = (good, units, score);
+                        var depth = Market.SellDepth(dest.City, good, units);
+                        // Like the sale rule, the draft purchase veto judges the batch before customs.
+                        if (avoidLoss && raw * depth * units < (double)local.Total / (1 + TariffAt(CityId))) continue;
+                        var profit = price * depth * units - (double)local.Total;
+                        var score = auto ? profit : profit / (dest.Days + RivalCompany.PlanTimePadding);
+                        if (best is null || fill < best.Value.Fulfillment || fill == best.Value.Fulfillment && score > best.Value.Score)
+                            best = (good, units, fill, score);
                     }
                 }
                 if (best is not { } pick) break;
                 var bought = BuyForRoute(pick.Good, pick.Units, Cash - reserve, false);
                 candidates.Remove(pick.Good);
-                if (AutoMode == "auto" && Rules.Population.GroupOf(pick.Good) is { } groupId) needs[groupId] -= bought;
+                if (auto && Rules.Population.GroupOf(pick.Good) is { } groupId) needs[groupId] -= bought;
             }
         }
     }
@@ -234,13 +243,31 @@ public sealed partial class Simulation
                 (AutoMode == "manual" || stop.Priority.GetValueOrDefault(g, Rules.AutoTrade!.DefaultPriority) != "forbid"))
             .OrderBy(g => Market.BuyPrice(CityId, g)).FirstOrDefault();
         if (food is null) return null;
-        var sellsFood = Rules.Goods.Keys.Any(g => IsFood(g) && Market.CanBuy(destination, g));
-        var units = ProvisionNeed(EstimateDays(path) * (sellsFood ? 1 : 2));
-        return units > 0 ? (food, units + FoodCarried) : null;
+        var target = RouteFoodTarget(destination, path);
+        return target > FoodCarried ? (food, target) : null;
     }
 
-    internal int ProvisionNeed(double days) =>
-        (int)Math.Ceiling(FoodPerMonth * (days + RivalCompany.ProvisionPaddingDays) / Rules.Time.GameDaysPerMonth) - FoodCarried;
+    private int FoodToKeep(string next, Journey? path)
+    {
+        if (StocksFood(CityId)) return 0;
+        if (next == CityId)
+        {
+            // Repeated stops still sell before the next leg, so all copies must protect that leg's food.
+            next = Enumerable.Range(1, _autoStops.Count - 1).Select(i => _autoStops[(_autoCursor + i) % _autoStops.Count].City)
+                .First(c => c != CityId);
+            path = FindRoute(next);
+        }
+        return path is null ? 0 : RouteFoodTarget(next, path);
+    }
+
+    private bool StocksFood(string city) => Rules.Goods.Keys.Any(g => IsFood(g) && Market.CanBuy(city, g));
+
+    private int RouteFoodTarget(string destination, Journey path) => FoodTarget(EstimateDays(path) * (StocksFood(destination) ? 1 : 2));
+
+    private int FoodTarget(double days) =>
+        (int)Math.Ceiling(FoodPerMonth * (days + RivalCompany.ProvisionPaddingDays) / Rules.Time.GameDaysPerMonth);
+
+    internal int ProvisionNeed(double days) => FoodTarget(days) - FoodCarried;
 
     private void Provision((string Good, int Target)? food, decimal cashLimit)
     {

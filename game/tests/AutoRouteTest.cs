@@ -7,7 +7,8 @@ internal static class AutoRouteTest
         if (!ok) throw new Exception(text);
     }
 
-    internal static Simulation Party(Balance data, int power, decimal cash = 10000, bool calm = true, int? capacity = null, string origin = "kornfeld")
+    internal static Simulation Party(Balance data, int power, decimal cash = 10000, bool calm = true, int? capacity = null,
+        string origin = "kornfeld", ulong seed = 2529)
     {
         var horses = (int)((power - data.Encounters.Power.PerPerson) / data.Encounters.Power.PerHorse);
         var rules = data with
@@ -17,7 +18,7 @@ internal static class AutoRouteTest
             Encounters = calm ? data.Encounters with { ChancePerDay = data.Encounters.ChancePerDay.ToDictionary(p => p.Key, _ => 0.0) } : data.Encounters,
             PriceModel = calm ? data.PriceModel with { Events = null } : data.PriceModel,
         };
-        return new Simulation(rules, origin, 2529);
+        return new Simulation(rules, origin, seed);
     }
 
     private static AutoStop Stop(string city, string good = "grain", int buy = 0, int sell = 0) =>
