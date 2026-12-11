@@ -1416,6 +1416,10 @@ AutoRouteTest.Manual(live);
 AutoRouteTest.Decision(live);
 TransportBatchTest.Run(live);
 AutoRouteTest.SaveAndMeasure(live);
+AutoRouteFixTest.FoodReserve(live);
+AutoRouteFixTest.SellHere(live);
+AutoRouteFixTest.ShortageFirst(live);
+AutoRouteFixMeasure.Run(live);
 return 0;
 
 static void Require(bool condition, string message)
