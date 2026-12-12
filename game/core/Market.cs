@@ -37,6 +37,8 @@ public sealed partial class Market
         public double EffectiveNet = net;
         public bool Processed;
         public bool Workshop;
+        // Exact fixed point observed on an uneventful day. A different stock, net or rate wakes it.
+        public double RestStock = double.NaN, RestNet, RestRate;
         public double DepthAfterSale(double units) => Math.Pow(Target / (Target + units), Elasticity);
     }
 
@@ -50,6 +52,8 @@ public sealed partial class Market
     private readonly Dictionary<string, double> _fulfillment = new();
     private readonly Dictionary<string, Stockpile[]> _cityPools = new();
     private readonly Dictionary<string, Route[]> _cityRoads = new();
+    private readonly Dictionary<string, double> _flowRates = new();
+    private Stockpile[]? _dailyPiles;
     private ulong _rng;
     private bool _warming;
 
@@ -289,7 +293,7 @@ public sealed partial class Market
     /// <summary>NPC distribution rate for a city: base × open-road share × war factor × national events.</summary>
     public double FlowRate(string city)
     {
-        var events = EventFlowMult(_balance.Cities[city].Realm);
+        var events = _active.Count == 0 ? 1.0 : EventFlowMult(_balance.Cities[city].Realm);
         var bt = _balance.BackgroundTrade;
         var roads = _cityRoads[city];
         double sum = 0;
@@ -357,14 +361,18 @@ public sealed partial class Market
 
     public void AdvanceDay()
     {
-        var rates = _balance.Cities.Keys.ToDictionary(c => c, FlowRate);
+        var rates = _flowRates;
+        foreach (var city in _balance.Cities.Keys) rates[city] = FlowRate(city);
         PrepareProduction();
         var noise = _warming ? null : _rules.Noise;
         var cap = noise is null ? 0 : Math.Log(1 + noise.Max);
-        foreach (var s in AllPiles())
+        var quiet = noise is not { DailySd: > 0 } && _active.Count == 0;
+        foreach (var s in _dailyPiles ??= AllPiles().ToArray())
         {
             var rate = rates[s.City];
             var net = s.EffectiveNet;
+            var canRest = quiet && !s.Processed && !s.Workshop && s.Used == 0 && s.RecoverDays == 0 && s.EventMult == 1;
+            if (canRest && s.Stock == s.RestStock && net == s.RestNet && rate == s.RestRate) continue;
             var flowTarget = s.Processed ? s.Target * (s.Made / s.Daily) : s.Target;
             // Event pull: the stock settles where the price is EventMult × usual (stock fraction m^(−1/e) of its usual level).
             // Usual level = target + net ÷ rate, so the extra daily drain is (1 − f) × (target × rate + net).
@@ -378,7 +386,9 @@ public sealed partial class Market
             // so the price takes 1–2 months on average to come back (user decision 2026-12-04).
             var delta = net - drain + (flowTarget - s.Stock) * rate;
             if (s.RecoverDays > 0) { delta *= s.RecoverMult; s.RecoverDays--; }
-            s.Stock = Math.Max(s.Workshop || s.Processed || s.Used > 0 ? 0 : 1.0, s.Stock + delta - s.Used);
+            var next = Math.Max(s.Workshop || s.Processed || s.Used > 0 ? 0 : 1.0, s.Stock + delta - s.Used);
+            if (canRest && next == s.Stock) (s.RestStock, s.RestNet, s.RestRate) = (next, net, rate);
+            s.Stock = next;
             if (noise is { DailySd: > 0 })
                 s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), Math.Log(1 - noise.Max), cap);
         }

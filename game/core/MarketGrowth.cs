@@ -70,6 +70,7 @@ public sealed partial class Market
     /// noise and recovery; new listings start at their usual level.</summary>
     private void BuildCity(string cityId)
     {
+        _dailyPiles = null; // population changes can add, remove or reorder listings
         var city = _balance.Cities[cityId];
         var pop = _balance.Population;
         var people = _pop[cityId];
