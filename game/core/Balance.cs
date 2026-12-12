@@ -4,6 +4,8 @@ using System.Text.Json.Serialization;
 namespace Muyeok.Core;
 
 public sealed record TimeRules(int GameDaysPerMonth, int RealSecondsPerGameDayAuto);
+public sealed record TickSchedule(bool Enabled = false, int NpcDays = 1, int FulfillmentDays = 1, bool OfflineBatch = false);
+public sealed record CargoMergeRules(bool Enabled = false, decimal PriceTolerance = 0, int MaxDayGap = 0);
 public sealed record StartParty(string[] Horses, int Wagons);
 // CargoCapacity is an optional override for tests; normally capacity is derived from the party.
 public sealed record PlayerRules(decimal StartingCash, int? CargoCapacity = null, StartParty? StartParty = null);
@@ -50,6 +52,7 @@ public sealed record City([property: JsonPropertyName("ko")] string Name,
     string Realm = "tiel_empire", Dictionary<string, double>? PriceLevel = null, bool Capital = false);
 public sealed record Route(string A, string B, int Km);
 public sealed record FoodRule(string[] Classes);
+public sealed record Recipe(string Input, double UnitsPerOutput);
 
 public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double StarveSpeedMult, string ForcedFoodGood, decimal InnMultiplier);
 public sealed record FinanceRules(decimal InterestMonthlyBase, decimal InterestStep, decimal InterestMax,
@@ -183,6 +186,9 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     /// <summary>The general store and its potions (P2d-1); null means no store.</summary>
     public GeneralStore? Store { get; init; }
     public AutoTradeRules? AutoTrade { get; init; }
+    public Dictionary<string, Recipe> Processing { get; init; } = new();
+    public TickSchedule Schedule { get; init; } = new();
+    public CargoMergeRules CargoMerge { get; init; } = new();
 
     /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master). Every level starts like the
     /// player and grows by the player's rules; the level only changes how well the rival judges (user decision 2026-12-10).</summary>
@@ -190,7 +196,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     {
         if (!RivalLevels.TryGetValue(level, out var l)) throw new ArgumentException("Unknown difficulty", nameof(level));
         return this with { RivalDifficulty = level, Rivals = RivalCompanies.Select(b => new RivalRules(b.Id, b.Name, b.StartCity,
-            Player.StartingCash, l.PriceError, b.Reserve, l.Ambition, l.ReachLegs, l.Depth, RivalMemoryFadeDays, RivalLedgerKeep, l.Rob)).ToArray() };
+            Player.StartingCash, l.PriceError, b.Reserve, l.Ambition, l.ReachLegs, l.Depth, RivalMemoryFadeDays, RivalLedgerKeep,
+            l.Rob, PlanResupply: level == "master")).ToArray() };
     }
 
     public static Balance Load(string path)
@@ -224,6 +231,10 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("offline").Deserialize<OfflineRules>(options)!,
             root.GetProperty("travel").Deserialize<TravelRules>(options)!,
             root.GetProperty("trade_level").Deserialize<TradeLevelRules>(options)!);
+        if (root.TryGetProperty("tick_schedule", out var schedule))
+            balance = balance with { Schedule = schedule.Deserialize<TickSchedule>(options)! };
+        if (root.TryGetProperty("cargo_merge", out var merge))
+            balance = balance with { CargoMerge = merge.Deserialize<CargoMergeRules>(options)! };
         if (root.TryGetProperty("realms", out var realms))
             balance = balance with { Realms = realms.Deserialize<Dictionary<string, string>>(options)! };
         if (root.TryGetProperty("rivals", out var rivals))
@@ -248,6 +259,9 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             balance = balance with { Store = store.Deserialize<GeneralStore>(options)! };
         if (root.TryGetProperty("auto_trade", out var auto))
             balance = balance with { AutoTrade = auto.Deserialize<AutoTradeRules>(options)! };
+        if (root.TryGetProperty("processing", out var processing))
+            balance = balance with { Processing = processing.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
+                .ToDictionary(p => p.Name, p => p.Value.Deserialize<Recipe>(options)!) };
         return balance;
     }
 

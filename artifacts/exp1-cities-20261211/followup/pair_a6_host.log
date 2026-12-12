@@ -1,0 +1,2 @@
+pair_a6 start=2026-12-12T11:03:14+09:00 exit=0 wall=13.899s hostCPUmean=31.2% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 30.58,34.23,36.91,27.88,39.62,46.58,37.40,21.35,23.24,18.08,31.93,39.33,23.63,26.12

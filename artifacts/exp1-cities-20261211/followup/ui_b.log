@@ -1,0 +1,53 @@
+=== p1a_playthrough (exit 0) ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+after sell-back cash 265.42
+PASS UI P1a | capacity 20 | credit lock | horse unaffordable at 265.42
+
+=== p1b_playthrough (exit 0) ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI P1b | manual 4→2 days | encounter overlay + flee | offline report (자리를 비운 시간: 현실 1.0시간 → 게임 30일)
+
+=== p1d_capital (exit 0) ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI P1d | Tiel goods 20 | beer: buy buttons hidden, sell shown | 인구 100,000 · 충족률 65% (식료품 75% 조미료 58% 잡화 58% 의약품 58% 가축 58% 주류 58% 공업품 58% 직물 100% 섬유 58% 무기류 58% 공예품 100% 광석 58% 향신료 58% 향료 58%)
+
+=== p2_rival_book (exit 0) ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI P2b | rival books open | 21 lines | 하르트만 상단  —  현금 4,897 · 말 10 · 마차 0 · 자산 약 10,000
+
+=== p2c_map3d (exit 0) ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI p2c 3D map: 12 cities pinned, both caravans shown, click-to-travel, rival met at ×1 with rob/share/pass, rival's offer taken up → news shared, no choice → "하르트만 상단 행상과 그냥 지나쳤습니다 (고르지 않아 상행 원칙 '무시'대로 보내 줌).", arrival shows the market, rival books record it.
+
+=== p2d_policy_store (exit 0) ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI p2d policy/store | 상행 원칙 arrows → 손실 허용 · 가능하다면 공격 · 정보 공유는 허락 | medium potion bought (map line "1년 1월 1일    |    소지금 309.15    |    적재 10 / 20    |    포션 소0·중1·대0") | encounter → "포션 쓰고 피하기 (중형용 · 남은 1개) · 짐·날짜를 잃지 않음" used, no goods or day lost | Tiel glut: "손해를 보고 팔까요?" 아니오 kept 8 grain, 예 → [8일차] 곡물 8개 손해를 보고 판매 · 40.00 (평균 5.00) · 산 값 72.68, 손해 32.68
+
+=== p2d_route (exit 0) ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI p2d_route: batch unlock, three stops, both priority clicks, route map, offline lap book, stop
+
+=== exp1_cities (exit 0) ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI exp1: 12 map labels and 20 km markers do not overlap; every city is selectable; barley shown
+
+map.png 1280x720
+market.png 1280x720
+route.png 1280x720
+UI 8/8, no remaining Godot process

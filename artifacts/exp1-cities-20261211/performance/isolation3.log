@@ -1,0 +1,13 @@
+schedule max price (Decimal('2.9007217928121'), 'tamast') worth=414129.51 +24.099%, cash=264341.82 +38.995%
+threshold crossing [('salzbrueck', 'grow:hold'), ('holzhafen', 'grow:hold')]
+salzbrueck 38.408801:39.212826 1101:1094 65.4791% (-11.0347pp) grow:hold 12:11
+holzhafen 45.203377:45.531103 1062:1037 63.4847% (-6.8138pp) grow:hold 12:6
+npc max price (Decimal('1.3541215966324183'), 'beaumarche') worth=441512.58 +32.305%, cash=305205.84 +60.482%
+threshold crossing []
+salzbrueck 38.408801:38.742362 1101:1102 76.1296% (-0.3843pp) grow:grow 12:12
+holzhafen 45.203377:45.293133 1062:1041 70.8500% (+0.5514pp) grow:grow 12:8
+monthly max price (Decimal('0.850334414106646'), 'salzbrueck') worth=339203.45 +1.647%, cash=200636.12 +5.497%
+threshold crossing []
+salzbrueck 38.408801:38.735404 1101:1101 76.7693% (+0.2554pp) grow:grow 12:12
+holzhafen 45.203377:45.382027 1062:1062 70.3297% (+0.0312pp) grow:grow 12:12
+PASS all 3 worlds and prior full schedule comparison

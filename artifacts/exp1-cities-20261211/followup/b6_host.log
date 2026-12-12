@@ -1,0 +1,2 @@
+b6 start=2026-12-12T11:01:58+09:00 exit=0 wall=10.028s hostCPUmean=17.4% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 16.70,15.43,9.62,13.48,19.13,20.21,33.85,12.50,19.82,12.90

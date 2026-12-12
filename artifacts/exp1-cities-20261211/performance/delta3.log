@@ -1,0 +1,17 @@
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 6.5s (offline rival 580 horses; 2 years 0.2s).
+schedule
+| tiel | 100000→100000 | 54.395→55.435 | +1.911% | 65.37→66.22 |
+| kornfeld | 1000→1012 | 41.442→41.745 | +0.731% | 67.49→68.90 |
+| eisenburg | 1000→1000 | 41.823→42.137 | +0.751% | 61.90→60.87 |
+| salzbrueck | 1101→1094 | 38.409→39.213 | +2.093% | 76.51→65.48 |
+| lamarche | 100→100 | 29.408→29.294 | -0.386% | 62.08→65.64 |
+| tamast | 964→960 | 46.907→45.546 | -2.901% | 15.53→14.87 |
+| weidenfeld | 1084→1080 | 36.728→37.396 | +1.821% | 73.41→70.21 |
+| holzhafen | 1062→1037 | 45.203→45.531 | +0.725% | 70.30→63.48 |
+| schneefeld | 1000→1012 | 34.013→34.101 | +0.260% | 68.38→63.24 |
+| sandburg | 1084→1070 | 41.436→42.202 | +1.848% | 73.38→72.51 |
+| montroche | 1000→1021 | 39.254→40.066 | +2.068% | 67.26→66.70 |
+| beaumarche | 1060→1043 | 41.952→42.300 | +0.830% | 70.20→70.69 |
+rival {'days': '360', 'worth': '333707.96:414129.51', 'cash': '190181.32:264341.82'}
+schedule max abs price delta (%) 2.9007217928121 tamast
+Decision: within 5%

@@ -40,14 +40,15 @@ public sealed partial class Market
         BuildCity(city);
     }
 
-    private void GrowCities()
+    private void GrowCities(bool stagger = false)
     {
         if (_balance.Population.Growth is not { } g) return;
-        if (++_growthClock < g.CheckDays) return;
-        _growthClock = 0;
+        if (++_growthClock >= g.CheckDays) _growthClock = 0;
+        else if (!stagger) return;
         var p = _balance.Population;
-        foreach (var city in _balance.Cities.Keys.OrderBy(c => c, StringComparer.Ordinal))
+        foreach (var city in _orderedCities)
         {
+            if (stagger && !Due(city, g.CheckDays)) continue;
             var f = Fulfillment(city);
             var pop = _pop[city];
             double rate = 0;
@@ -70,6 +71,7 @@ public sealed partial class Market
     /// noise and recovery; new listings start at their usual level.</summary>
     private void BuildCity(string cityId)
     {
+        _dailyPiles = null; // population changes can add, remove or reorder listings
         var city = _balance.Cities[cityId];
         var pop = _balance.Population;
         var people = _pop[cityId];
@@ -77,6 +79,7 @@ public sealed partial class Market
         foreach (var k in _producers.Keys.Where(k => k.City == cityId).ToList()) { old["P|" + k.Good] = _producers[k]; _producers.Remove(k); }
         foreach (var k in _pools.Keys.Where(k => k.City == cityId).ToList()) { old["N|" + k.Group] = _pools[k]; _pools.Remove(k); }
         foreach (var k in _side.Keys.Where(k => k.City == cityId).ToList()) { old["S|" + k.Good] = _side[k]; _side.Remove(k); }
+        foreach (var k in _inputs.Keys.Where(k => k.City == cityId).ToList()) { old["W|" + k.Good] = _inputs[k]; _inputs.Remove(k); }
         var scale = pop.Scale(people);
         var needs = pop.Needs(people);
         var localUse = new Dictionary<string, double>();
@@ -104,6 +107,8 @@ public sealed partial class Market
                 var s = new Stockpile(cityId, prod - localUse.GetValueOrDefault(goodId),
                     _rules.TargetDays * prod, good.Base * (city.PriceLevel?.GetValueOrDefault(goodId, 1.0) ?? 1.0),
                     _rules.ForClass(good.Class), prod, false, true, good.Class, city.Realm, goodId);
+                s.Household = localUse.GetValueOrDefault(goodId);
+                if (pop.GroupOf(goodId) is { } groupId) s.Pool = _pools.GetValueOrDefault((cityId, groupId));
                 _producers.Add((cityId, goodId), s);
                 built["P|" + goodId] = s;
             }
@@ -117,6 +122,9 @@ public sealed partial class Market
                 built["S|" + goodId] = s;
             }
         }
+        BuildWorkshops(cityId, built);
+        // Preserve the dictionary's summation order, including when population changes rebuild the city.
+        _cityPools[cityId] = _pools.Where(x => x.Key.City == cityId).Select(x => x.Value).ToArray();
         if (old.Count == 0) return;   // first build: the warm-up settles stocks and usual prices
         foreach (var (key, s) in built)
         {
@@ -125,7 +133,8 @@ public sealed partial class Market
             s.Usual = s.BasePrice * Math.Clamp(Math.Pow(s.Target / usualStock, s.Elasticity), lo, hi);
             if (old.TryGetValue(key, out var o))
             {
-                s.Stock = Math.Max(1.0, o.Stock / o.Target * s.Target);
+                s.Stock = s.Workshop || s.Processed ? o.Stock : Math.Max(1.0, o.Stock / o.Target * s.Target);
+                s.Made = o.Made;
                 s.Noise = o.Noise; s.RecoverMult = o.RecoverMult; s.RecoverDays = o.RecoverDays;
             }
             else s.Stock = usualStock;

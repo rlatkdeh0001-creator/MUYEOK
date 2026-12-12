@@ -1,0 +1,112 @@
+FOCUSED RUN 21-38 only; not a pass for earlier tests
+PASS 21 Rival caravans: same clock as the player, meet within 8 km on one road (met at 8.0 km), rival offers to share with the empty player → shared 1 in / 1 out, a rival that would give more turns the offer down → fight for news and goods (meet_won, news 2), no choice → passed after 0.33 days, declining its offer → it goes on, robbing by level (easy never, normal weak + dear only, hard/master likely win + pays: 10 cases), normal rival robs a weak player with swords (meet_lost, 20 goods), a full rival does not rob, player robbing won 163/700 (23.3% vs 24.1%), save/load mid-meeting, offline lets pass. Measured, a year of shuttling with no choices — easy: met 13, robbed 0 (lost 0 fights, 0 goods), offers 0, rival 90 horses (back load craft 90); normal: met 8, robbed 4 (lost 4 fights, 28 goods), offers 0, rival 92 horses (back load craft 90); hard: met 16, robbed 7 (lost 7 fights, 68 goods), offers 0, rival 103 horses (back load craft 90); master: met 13, robbed 11 (lost 11 fights, 151 goods), offers 0, rival 96 horses (back load craft 90).
+PASS 22 상행 원칙: start avoid/always_flee/ignore, rows and names as GROWTH 1.1, arrows wrap (loss ← allow); offline monsters by policy over 40 seeds each (always_flee flees, fight_if_likely fights only at ≥ 50% = small 64%, always_fight fights; tiers met large 10/medium 21/small 9), power 42: 15 stepped aside, 5 large fought; on screen the encounter waits; rivals offline: ignore → passed unanswered, share_ok → offer taken up / ours refused → let pass, attack → robbed at 76% (meet_lost), passed at 24%; a robbing rival fights under every policy; on screen no choice → policy, a pressed button comes first; rival unaffected (71 fights, 27 flights, same in both worlds).
+PASS 23 Potions: three kinds, buying costs only money (320 for one of each), no cargo space, not on the road, not in debt or bankrupt, never for a rival; on screen the cheapest covering potion (medium → large, small → small), no goods or day lost (arrived day 4 like the twin), no choice without a covering potion; offline only when the policy flees (always_fight/large/fight 30, always_fight/small/fight 30, always_flee/large/potion_used 30, always_flee/small/fled 23, always_flee/small/potion_used 7, fight_if_likely/large/fight 7, fight_if_likely/large/potion_used 23, fight_if_likely/small/fight 7, fight_if_likely/small/fled 23); save round-trip with policy and potions, 20 offline days identical (2 potions spent), an older save loads with the start values.
+PASS 24 Food at a loss: 20 Kornfeld grain (cost 181.71) in a glutted Salzbrueck — by default refused as Loss with nothing changed; allowed → sold for 175.87 (Σ of the 20 unit prices, avg 8.79), loss 5.84; expired food stays unsellable.
+PASS 25 Auto trade unlock: 19 locked, horse raises power to 20, single event and permanent unlock.
+PASS 26 Manual route: offline laps, manual sale, balanced books, stop and no automatic transport buying.
+PASS 27 Auto/profit decisions: priority under capacity limits, forbidden goods, on-route trade and loss policy for food/non-food.
+PASS 28 Transport batches: exact target, no sales, partial cash-limited purchase, unchanged wagon requirements.
+PASS 29 Auto trade save: byte-identical round trip and continued simulation.
+MEASURE auto 30d cash=15446.31 cargo=69 laps=2 power=20
+MEASURE auto 90d cash=27471.77 cargo=69 laps=6 power=20
+MEASURE profit 30d cash=15458.94 cargo=69 laps=2 power=20
+MEASURE profit 90d cash=27496.24 cargo=69 laps=6 power=20
+PASS 30 Food reserve: both modes sell only surplus, hold one/two legs across repeated stops, and arrive without hunger or forced food.
+PASS 31 Profit sale: no higher-price hold, but loss avoidance still protects a loss-making lot.
+PASS 32 Shortage-first auto buy: route minimum, same-group profit, loss screening, and profit-mode contrast.
+MEASURE P2d-3 K-T-S auto 90d calm seed=2529 cash=29988.48 fulfillment=0.69631779
+MEASURE P2d-3 K-T-S auto 90d events seed=2529 cash=27471.77 fulfillment=0.69631755
+MEASURE P2d-3 K-T-S auto 90d events seed=7 cash=27777.13 fulfillment=0.69631525
+MEASURE P2d-3 K-T-S auto 90d events seed=99 cash=26091.97 fulfillment=0.69631827
+MEASURE P2d-3 K-T-S auto 90d events mean cash=27113.62 fulfillment=0.69631702
+MEASURE P2d-3 K-T-S profit 90d calm seed=2529 cash=29971.85 fulfillment=0.69631779
+MEASURE P2d-3 K-T-S profit 90d events seed=2529 cash=27496.24 fulfillment=0.69631755
+MEASURE P2d-3 K-T-S profit 90d events seed=7 cash=27806.52 fulfillment=0.69631525
+MEASURE P2d-3 K-T-S profit 90d events seed=99 cash=26104.18 fulfillment=0.69631827
+MEASURE P2d-3 K-T-S profit 90d events mean cash=27135.64 fulfillment=0.69631702
+MEASURE P2d-3 K-T auto 90d calm seed=2529 cash=35392.85 fulfillment=0.66362034
+MEASURE P2d-3 K-T auto 90d events seed=2529 cash=33476.31 fulfillment=0.66361919
+MEASURE P2d-3 K-T auto 90d events seed=7 cash=35498.11 fulfillment=0.66360735
+MEASURE P2d-3 K-T auto 90d events seed=99 cash=31462.93 fulfillment=0.66362292
+MEASURE P2d-3 K-T auto 90d events mean cash=33479.11 fulfillment=0.66361649
+MEASURE P2d-3 K-T profit 90d calm seed=2529 cash=35409.22 fulfillment=0.66362034
+MEASURE P2d-3 K-T profit 90d events seed=2529 cash=32216.11 fulfillment=0.66360617
+MEASURE P2d-3 K-T profit 90d events seed=7 cash=34856.02 fulfillment=0.66360066
+MEASURE P2d-3 K-T profit 90d events seed=99 cash=30771.31 fulfillment=0.66362095
+MEASURE P2d-3 K-T profit 90d events mean cash=32614.48 fulfillment=0.66360926
+MEASURE P2d-3 K-S auto 90d calm seed=2529 cash=23020.52 fulfillment=0.71875829
+MEASURE P2d-3 K-S auto 90d events seed=2529 cash=22532.65 fulfillment=0.71875829
+MEASURE P2d-3 K-S auto 90d events seed=7 cash=22612.12 fulfillment=0.71875885
+MEASURE P2d-3 K-S auto 90d events seed=99 cash=23305.37 fulfillment=0.71875829
+MEASURE P2d-3 K-S auto 90d events mean cash=22816.71 fulfillment=0.71875847
+MEASURE P2d-3 K-S profit 90d calm seed=2529 cash=24323.64 fulfillment=0.71875829
+MEASURE P2d-3 K-S profit 90d events seed=2529 cash=23357.63 fulfillment=0.71875829
+MEASURE P2d-3 K-S profit 90d events seed=7 cash=23007.64 fulfillment=0.71875885
+MEASURE P2d-3 K-S profit 90d events seed=99 cash=24604.32 fulfillment=0.71875829
+MEASURE P2d-3 K-S profit 90d events mean cash=23656.53 fulfillment=0.71875847
+MEASURE P2d-3 T-S auto 90d calm seed=2529 cash=29031.73 fulfillment=0.70790840
+MEASURE P2d-3 T-S auto 90d events seed=2529 cash=25703.41 fulfillment=0.70790840
+MEASURE P2d-3 T-S auto 90d events seed=7 cash=26262.81 fulfillment=0.70790599
+MEASURE P2d-3 T-S auto 90d events seed=99 cash=24260.02 fulfillment=0.70790840
+MEASURE P2d-3 T-S auto 90d events mean cash=25408.75 fulfillment=0.70790760
+MEASURE P2d-3 T-S profit 90d calm seed=2529 cash=29814.57 fulfillment=0.70790544
+MEASURE P2d-3 T-S profit 90d events seed=2529 cash=26492.93 fulfillment=0.70790612
+MEASURE P2d-3 T-S profit 90d events seed=7 cash=26718.52 fulfillment=0.70790336
+MEASURE P2d-3 T-S profit 90d events seed=99 cash=25038.39 fulfillment=0.70790840
+MEASURE P2d-3 T-S profit 90d events mean cash=26083.28 fulfillment=0.70790596
+MEASURE P2d-3 T-E auto 90d calm seed=2529 cash=36078.74 fulfillment=0.63328206
+MEASURE P2d-3 T-E auto 90d events seed=2529 cash=34887.93 fulfillment=0.63328206
+MEASURE P2d-3 T-E auto 90d events seed=7 cash=32435.22 fulfillment=0.63328432
+MEASURE P2d-3 T-E auto 90d events seed=99 cash=32371.96 fulfillment=0.63328206
+MEASURE P2d-3 T-E auto 90d events mean cash=33231.70 fulfillment=0.63328281
+MEASURE P2d-3 T-E profit 90d calm seed=2529 cash=41162.11 fulfillment=0.63328206
+MEASURE P2d-3 T-E profit 90d events seed=2529 cash=43519.59 fulfillment=0.63328206
+MEASURE P2d-3 T-E profit 90d events seed=7 cash=41426.15 fulfillment=0.63328432
+MEASURE P2d-3 T-E profit 90d events seed=99 cash=39535.19 fulfillment=0.63328206
+MEASURE P2d-3 T-E profit 90d events mean cash=41493.64 fulfillment=0.63328281
+MEASURE P2d-3 E-T-K auto 90d calm seed=2529 cash=29065.08 fulfillment=0.64641520
+MEASURE P2d-3 E-T-K auto 90d events seed=2529 cash=25241.00 fulfillment=0.64641966
+MEASURE P2d-3 E-T-K auto 90d events seed=7 cash=25781.95 fulfillment=0.64642225
+MEASURE P2d-3 E-T-K auto 90d events seed=99 cash=27027.15 fulfillment=0.64642313
+MEASURE P2d-3 E-T-K auto 90d events mean cash=26016.70 fulfillment=0.64642168
+MEASURE P2d-3 E-T-K profit 90d calm seed=2529 cash=30946.14 fulfillment=0.64641520
+MEASURE P2d-3 E-T-K profit 90d events seed=2529 cash=30571.58 fulfillment=0.64637700
+MEASURE P2d-3 E-T-K profit 90d events seed=7 cash=29466.72 fulfillment=0.64642225
+MEASURE P2d-3 E-T-K profit 90d events seed=99 cash=27886.75 fulfillment=0.64638064
+MEASURE P2d-3 E-T-K profit 90d events mean cash=29308.35 fulfillment=0.64639330
+MEASURE P2d-3 T-Ta auto 90d calm seed=2529 cash=18788.35 fulfillment=0.61816349
+MEASURE P2d-3 T-Ta auto 90d events seed=2529 cash=22798.02 fulfillment=0.61816349
+MEASURE P2d-3 T-Ta auto 90d events seed=7 cash=18320.41 fulfillment=0.61811935
+MEASURE P2d-3 T-Ta auto 90d events seed=99 cash=17951.78 fulfillment=0.61816349
+MEASURE P2d-3 T-Ta auto 90d events mean cash=19690.07 fulfillment=0.61814878
+MEASURE P2d-3 T-Ta profit 90d calm seed=2529 cash=18551.32 fulfillment=0.61812414
+MEASURE P2d-3 T-Ta profit 90d events seed=2529 cash=27754.33 fulfillment=0.61816349
+MEASURE P2d-3 T-Ta profit 90d events seed=7 cash=17855.41 fulfillment=0.61811935
+MEASURE P2d-3 T-Ta profit 90d events seed=99 cash=16208.25 fulfillment=0.61816349
+MEASURE P2d-3 T-Ta profit 90d events mean cash=20606.00 fulfillment=0.61814878
+PASS 33 Expansion world: 12 cities, 20 roads, 8/3/1 realm split and trade-good caps.
+PASS 34 Workshop: all seven recipes consume the exact input, stop without it and restart on delivery.
+PASS 35 Workshop listings: exact inputs, saved separately; a full workshop sends whole surplus units to household demand, and quotes match execution.
+PASS 36 Expansion customs: 30% withheld from sales in all Aquitania and Morkia cities.
+PASS 37 Monster materials: no city produces either material; 18 wins paid configured loot and the hides were sold in Tiel.
+PASS 38 Expansion save: reject v2 before applying old world state; current saves round-trip.
+MEASURE EXP1 workshop tiel cloth 360d produced=853814.97 shortageDays=0
+MEASURE EXP1 workshop tiel craft 360d produced=227683.99 shortageDays=0
+MEASURE EXP1 workshop kornfeld beer 360d produced=216000.00 shortageDays=0
+MEASURE EXP1 workshop kornfeld sausage 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop eisenburg iron 360d produced=216000.00 shortageDays=0
+MEASURE EXP1 workshop eisenburg sword 360d produced=36000.00 shortageDays=0
+MEASURE EXP1 workshop lamarche sword 360d produced=3600.00 shortageDays=0
+MEASURE EXP1 workshop weidenfeld meat 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop holzhafen craft 360d produced=18000.00 shortageDays=0
+MEASURE EXP1 workshop schneefeld cloth 360d produced=27000.00 shortageDays=0
+MEASURE EXP1 workshop sandburg beer 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop montroche iron 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop beaumarche meat 360d produced=72000.00 shortageDays=0
+MEASURE EXP1 workshop beaumarche sausage 360d produced=54000.00 shortageDays=0
+MEASURE EXP1 route meat weidenfeld-kornfeld 90d cash=23334.15 delivered=648 laps=15
+MEASURE EXP1 route wool schneefeld-tiel-weidenfeld-tiel 90d cash=14633.92 delivered=347 laps=3
+MEASURE EXP1 route wood holzhafen-tiel 90d cash=18130.64 delivered=496 laps=7
+MEASURE EXP1 rival hartmann 0d cash=500.00 worth=3000.00 animals=5 wagons=0
+MEASURE EXP1 rival hartmann 360d cash=190181.32 worth=333707.96 animals=105 wagons=24

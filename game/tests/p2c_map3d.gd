@@ -55,8 +55,8 @@ func _play() -> void:
 		await process_frame
 	# Every city is pinned on screen over its cube; the rival caravan is shown too (user decision 2026-12-10).
 	var cities: Dictionary = map.get("_cities")
-	if cities.size() != 6:
-		return _fail("The 3D map should pin 6 cities, got %d" % cities.size())
+	if cities.size() != 12:
+		return _fail("The 3D map should pin 12 cities, got %d" % cities.size())
 	var screen := Rect2(Vector2.ZERO, Vector2(1280, 720))
 	for id in cities:
 		var tag: Button = cities[id]
@@ -137,5 +137,5 @@ func _play() -> void:
 	var book: String = bridge.call("RivalBook")
 	if not book.contains("플레이어 상단과 마주침") or not book.contains("시세를 나눔"):
 		return _fail("The rival's books should record the meetings")
-	print("PASS UI p2c 3D map: 6 cities pinned, both caravans shown, click-to-travel, rival met at ×1 with rob/share/pass, rival's offer taken up → news shared, no choice → \"%s\", arrival shows the market, rival books record it." % passed_text)
+	print("PASS UI p2c 3D map: 12 cities pinned, both caravans shown, click-to-travel, rival met at ×1 with rob/share/pass, rival's offer taken up → news shared, no choice → \"%s\", arrival shows the market, rival books record it." % passed_text)
 	quit()

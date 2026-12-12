@@ -1,0 +1,2 @@
+s4offline_40 start=2026-12-12T11:58:21+09:00 exit=0 wall=8.153s hostCPUmean=10.3% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 8.37,11.82,11.63,9.08,9.18,8.94,10.25,14.23,9.38

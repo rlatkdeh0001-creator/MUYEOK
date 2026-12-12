@@ -1,0 +1,16 @@
+PROFILE cities=12 days=21600 elapsed=10.47367 cpu=10.90625 animals=580 cash=40933665.0722 save=E364330A800639C3154EC947B3975CF405CE2965038DEFED67885F003FD590BA
+TIMER Tick seconds=10.118358 calls=21600
+TIMER Act seconds=6.582587 calls=21600
+TIMER Market seconds=0.381688 calls=21600
+TIMER Workshop seconds=0.041679 calls=21600
+TIMER Route seconds=0.012684 calls=58592
+TIMER Food seconds=1.735969 calls=43200
+TIMER PlanTrip seconds=3.406726 calls=4117
+TIMER Sell seconds=2.812353 calls=4117
+TIMER Grow seconds=0.346541 calls=4117
+TIMER Trade seconds=3.424072 calls=16574
+TIMER BestPlan seconds=0.863236 calls=4117
+TIMER MarketMemory seconds=0.674885 calls=46572
+TIMER RouteBuild seconds=0.000211 calls=8
+TIMER Ledger seconds=0.000000 calls=0
+TIMER ConsumeAfter seconds=2.230505 calls=21600

@@ -1,0 +1,24 @@
+schedule max abs price % (Decimal('2.9007217928121'), 'tamast') crossings ['salzbrueck', 'holzhafen'] rival {'days': '360', 'worth': '333707.96:414129.51', 'cash': '190181.32:264341.82', 'unitDays': '128530', 'batchDays': '128530'}
+npc max abs price % (Decimal('1.3541215966324183'), 'beaumarche') crossings [] rival {'days': '360', 'worth': '333707.96:441512.58', 'cash': '190181.32:305205.84', 'unitDays': '134722', 'batchDays': '134722'}
+monthly max abs price % (Decimal('0.850334414106646'), 'salzbrueck') crossings [] rival {'days': '360', 'worth': '333707.96:339203.45', 'cash': '190181.32:200636.12', 'unitDays': '119081', 'batchDays': '119081'}
+merge max abs price % (Decimal('0'), 'weidenfeld') crossings [] rival {'days': '360', 'worth': '333707.96:333707.80', 'cash': '190181.32:190181.32', 'unitDays': '116144', 'batchDays': '1122'}
+offline max abs price % (Decimal('2.9007217928121'), 'tamast') crossings ['salzbrueck', 'holzhafen'] rival {'days': '360', 'worth': '333707.96:414129.51', 'cash': '190181.32:264341.82', 'unitDays': '128530', 'batchDays': '128530'}
+combined max abs price % (Decimal('2.9007217928121'), 'tamast') crossings ['salzbrueck', 'holzhafen'] rival {'days': '360', 'worth': '333707.96:414129.34', 'cash': '190181.32:264341.82', 'unitDays': '128530', 'batchDays': '1058'}
+city | pop daily/merge/offline/both | annual price % merge/offline/both | end fulfillment % daily/merge/offline/both | growth by city
+| tiel | 100000/100000/100000/100000 | +0.000/+1.911/+1.911 | 65.37/65.37/66.22/66.22 | hold/hold/hold/hold |
+| kornfeld | 1000/1000/1012/1012 | +0.000/+0.731/+0.731 | 67.49/67.49/68.90/68.90 | hold/hold/hold/hold |
+| eisenburg | 1000/1000/1000/1000 | +0.000/+0.751/+0.751 | 61.90/61.90/60.87/60.87 | hold/hold/hold/hold |
+| salzbrueck | 1101/1101/1094/1094 | +0.000/+2.093/+2.093 | 76.51/76.51/65.48/65.48 | grow/grow/hold/hold |
+| lamarche | 100/100/100/100 | +0.000/-0.386/-0.386 | 62.08/62.08/65.64/65.64 | hold/hold/hold/hold |
+| tamast | 964/964/960/960 | +0.000/-2.901/-2.901 | 15.53/15.53/14.87/14.87 | shrink/shrink/shrink/shrink |
+| weidenfeld | 1084/1084/1080/1080 | +0.000/+1.821/+1.821 | 73.41/73.41/70.21/70.21 | grow/grow/grow/grow |
+| holzhafen | 1062/1062/1037/1037 | +0.000/+0.725/+0.725 | 70.30/70.30/63.48/63.48 | grow/grow/hold/hold |
+| schneefeld | 1000/1000/1012/1012 | +0.000/+0.260/+0.260 | 68.38/68.38/63.24/63.24 | hold/hold/hold/hold |
+| sandburg | 1084/1084/1070/1070 | +0.000/+1.848/+1.848 | 73.38/73.38/72.51/72.51 | grow/grow/grow/grow |
+| montroche | 1000/1000/1021/1021 | +0.000/+2.068/+2.068 | 67.26/67.26/66.70/66.70 | hold/hold/hold/hold |
+| beaumarche | 1060/1060/1043/1043 | +0.000/+0.830/+0.830 | 70.20/70.20/70.69/70.69 | grow/grow/grow/grow |
+PASS old split observations and schedule=offline in catch-up
+Default switches: all off
+WORLD 6 4 daily/merge/offline/both 7.17910 9.32146 7.13812 9.24886 unchanged daily + offline saves against stages 2 and 3
+WORLD 12 4 daily/merge/offline/both 6.95504 6.33499 6.81991 6.35933 unchanged daily + offline saves against stages 2 and 3
+WORLD 40 4 daily/merge/offline/both 7.14799 7.00890 7.46693 7.04672 unchanged daily + offline saves against stages 2 and 3

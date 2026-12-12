@@ -100,7 +100,7 @@ public sealed partial class Market
     }
 
     private int Duration(NationalEvent e) => e.MinDays + (int)(NextRandom() * (e.MaxDays - e.MinDays + 1));
-    private IEnumerable<Stockpile> AllPiles() => _producers.Values.Concat(_pools.Values).Concat(_side.Values);
+    private IEnumerable<Stockpile> AllPiles() => _producers.Values.Concat(_pools.Values).Concat(_side.Values).Concat(_inputs.Values);
 
     private bool AtWar(string realm) => _warState.Any(w => w.Value == "war_front" && _balance.Cities[w.Key].Realm == realm);
 

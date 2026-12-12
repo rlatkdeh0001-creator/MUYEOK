@@ -1,0 +1,2 @@
+s4merge_12 start=2026-12-12T11:57:49+09:00 exit=0 wall=6.935s hostCPUmean=11.0% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 9.57,11.73,12.70,12.60,13.94,7.71,8.94

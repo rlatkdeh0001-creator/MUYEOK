@@ -1,0 +1,2 @@
+s3_40 start=2026-12-12T11:34:05+09:00 exit=0 wall=8.153s hostCPUmean=11.5% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 8.08,14.45,14.06,7.79,16.50,8.85,9.96,10.84,13.39

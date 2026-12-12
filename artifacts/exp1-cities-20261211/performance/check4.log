@@ -1,0 +1,119 @@
+SOURCE suite3.log
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 6.5s (offline rival 580 horses; 2 years 0.2s).
+PASS 20 Rival difficulty: same start and growth rules, only judging differs; 2 idle years: easy worth 1049155 (cash 722560) / horses 90d 23 → 180d 48 → 360d 111 → 540d 184 → 720d 247 / trips 151 / longest 1 roads, normal worth 1379292 (cash 1043595) / horses 90d 23 → 180d 53 → 360d 119 → 540d 184 → 720d 250 / trips 148 / longest 1 roads, hard worth 1414139 (cash 1087232) / horses 90d 18 → 180d 51 → 360d 104 → 540d 162 → 720d 229 / trips 154 / longest 1 roads, master worth 1417575 (cash 1004154) / horses 90d 21 → 180d 52 → 360d 104 → 540d 173 → 720d 235 / trips 158 / longest 1 roads.
+PASS 38 sha256 09f1c50b619fbbe213c05cf81db4aeea271cfba79574b4803af19087cf30d3c4
+MEASURE 93 sha256 8a2a8be84476a40f34e0531066ea7413f581d9af4b8fe789db914e599ecc4745
+SOURCE suite4.log
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 6.5s (offline rival 580 horses; 2 years 0.2s).
+PASS 20 Rival difficulty: same start and growth rules, only judging differs; 2 idle years: easy worth 1049155 (cash 722560) / horses 90d 23 → 180d 48 → 360d 111 → 540d 184 → 720d 247 / trips 151 / longest 1 roads, normal worth 1379292 (cash 1043595) / horses 90d 23 → 180d 53 → 360d 119 → 540d 184 → 720d 250 / trips 148 / longest 1 roads, hard worth 1414139 (cash 1087232) / horses 90d 18 → 180d 51 → 360d 104 → 540d 162 → 720d 229 / trips 154 / longest 1 roads, master worth 1417575 (cash 1004154) / horses 90d 21 → 180d 52 → 360d 104 → 540d 173 → 720d 235 / trips 158 / longest 1 roads.
+PASS 38 sha256 09f1c50b619fbbe213c05cf81db4aeea271cfba79574b4803af19087cf30d3c4
+MEASURE 93 sha256 8a2a8be84476a40f34e0531066ea7413f581d9af4b8fe789db914e599ecc4745
+ACTUAL RAW DIFF:
+---
++++
+@@ -13 +13 @@
+-PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (4→3 displayed days), customs, encounters wait/avoid/fight (65% of 315 small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 409 → -7716); solvent company 21,600 days in 0.60s.
++PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (4→3 displayed days), customs, encounters wait/avoid/fight (65% of 315 small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 409 → -7716); solvent company 21,600 days in 0.58s.
+@@ -133,13 +133,79 @@
+-MEASURE PERF schedule tiel days=360 pop=100000:100000 price=54.395462:55.434889 pct=1.9108712486262336 fulfillment=0.65367347:0.66223560
+-MEASURE PERF schedule kornfeld days=360 pop=1000:1012 price=41.441924:41.744974 pct=0.7312648540744426 fulfillment=0.67485586:0.68904612
+-MEASURE PERF schedule eisenburg days=360 pop=1000:1000 price=41.822511:42.136601 pct=0.7510069053447754 fulfillment=0.61900366:0.60873189
+-MEASURE PERF schedule salzbrueck days=360 pop=1101:1094 price=38.408801:39.212826 pct=2.0933339814148466 fulfillment=0.76513859:0.65479144
+-MEASURE PERF schedule lamarche days=360 pop=100:100 price=29.407518:29.294087 pct=-0.3857203952504107 fulfillment=0.62083333:0.65642785
+-MEASURE PERF schedule tamast days=360 pop=964:960 price=46.906509:45.545882 pct=-2.9007217928121 fulfillment=0.15525285:0.14870823
+-MEASURE PERF schedule weidenfeld days=360 pop=1084:1080 price=36.727543:37.396252 pct=1.8207271584678164 fulfillment=0.73406048:0.70206416
+-MEASURE PERF schedule holzhafen days=360 pop=1062:1037 price=45.203377:45.531103 pct=0.7250045049845166 fulfillment=0.70298551:0.63484739
+-MEASURE PERF schedule schneefeld days=360 pop=1000:1012 price=34.013118:34.101497 pct=0.25983640844724487 fulfillment=0.68383881:0.63236127
+-MEASURE PERF schedule sandburg days=360 pop=1084:1070 price=41.436476:42.202131 pct=1.8477804918493712 fulfillment=0.73378130:0.72505766
+-MEASURE PERF schedule montroche days=360 pop=1000:1021 price=39.254338:40.065926 pct=2.067511366009156 fulfillment=0.67261905:0.66703274
+-MEASURE PERF schedule beaumarche days=360 pop=1060:1043 price=41.952254:42.300274 pct=0.829562612370971 fulfillment=0.70200896:0.70692361
+-MEASURE PERF schedule rival days=360 worth=333707.96:414129.51 cash=190181.32:264341.82
++MEASURE PERF schedule tiel days=360 pop=100000:100000 price=54.395462:55.434889 pct=1.9108712486262336 fulfillment=0.65367347:0.66223560 band=hold:hold changes=0:0
++MEASURE PERF schedule kornfeld days=360 pop=1000:1012 price=41.441924:41.744974 pct=0.7312648540744426 fulfillment=0.67485586:0.68904612 band=hold:hold changes=0:2
++MEASURE PERF schedule eisenburg days=360 pop=1000:1000 price=41.822511:42.136601 pct=0.7510069053447754 fulfillment=0.61900366:0.60873189 band=hold:hold changes=0:0
++MEASURE PERF schedule salzbrueck days=360 pop=1101:1094 price=38.408801:39.212826 pct=2.0933339814148466 fulfillment=0.76513859:0.65479144 band=grow:hold changes=12:11
++MEASURE PERF schedule lamarche days=360 pop=100:100 price=29.407518:29.294087 pct=-0.3857203952504107 fulfillment=0.62083333:0.65642785 band=hold:hold changes=0:0
++MEASURE PERF schedule tamast days=360 pop=964:960 price=46.906509:45.545882 pct=-2.9007217928121 fulfillment=0.15525285:0.14870823 band=shrink:shrink changes=3:4
++MEASURE PERF schedule weidenfeld days=360 pop=1084:1080 price=36.727543:37.396252 pct=1.8207271584678164 fulfillment=0.73406048:0.70206416 band=grow:grow changes=12:11
++MEASURE PERF schedule holzhafen days=360 pop=1062:1037 price=45.203377:45.531103 pct=0.7250045049845166 fulfillment=0.70298551:0.63484739 band=grow:hold changes=12:6
++MEASURE PERF schedule schneefeld days=360 pop=1000:1012 price=34.013118:34.101497 pct=0.25983640844724487 fulfillment=0.68383881:0.63236127 band=hold:hold changes=0:2
++MEASURE PERF schedule sandburg days=360 pop=1084:1070 price=41.436476:42.202131 pct=1.8477804918493712 fulfillment=0.73378130:0.72505766 band=grow:grow changes=12:10
++MEASURE PERF schedule montroche days=360 pop=1000:1021 price=39.254338:40.065926 pct=2.067511366009156 fulfillment=0.67261905:0.66703274 band=hold:hold changes=0:4
++MEASURE PERF schedule beaumarche days=360 pop=1060:1043 price=41.952254:42.300274 pct=0.829562612370971 fulfillment=0.70200896:0.70692361 band=grow:grow changes=12:7
++MEASURE PERF schedule rival days=360 worth=333707.96:414129.51 cash=190181.32:264341.82 unitDays=128530 batchDays=128530
++MEASURE PERF npc tiel days=360 pop=100000:100000 price=54.395462:54.774933 pct=0.6976152103583377 fulfillment=0.65367347:0.65328171 band=hold:hold changes=0:0
++MEASURE PERF npc kornfeld days=360 pop=1000:1000 price=41.441924:41.926099 pct=1.1683236998925706 fulfillment=0.67485586:0.67680565 band=hold:hold changes=0:0
++MEASURE PERF npc eisenburg days=360 pop=1000:1000 price=41.822511:42.193028 pct=0.8859271439465743 fulfillment=0.61900366:0.61811343 band=hold:hold changes=0:0
++MEASURE PERF npc salzbrueck days=360 pop=1101:1102 price=38.408801:38.742362 pct=0.8684483048540415 fulfillment=0.76513859:0.76129604 band=grow:grow changes=12:12
++MEASURE PERF npc lamarche days=360 pop=100:100 price=29.407518:29.397219 pct=-0.03502200695166824 fulfillment=0.62083333:0.62194746 band=hold:hold changes=0:0
++MEASURE PERF npc tamast days=360 pop=964:964 price=46.906509:47.112544 pct=0.43924488321769317 fulfillment=0.15525285:0.15774747 band=shrink:shrink changes=3:3
++MEASURE PERF npc weidenfeld days=360 pop=1084:1083 price=36.727543:36.997811 pct=0.7358705069318905 fulfillment=0.73406048:0.73730694 band=grow:grow changes=12:12
++MEASURE PERF npc holzhafen days=360 pop=1062:1041 price=45.203377:45.293133 pct=0.19855990192432227 fulfillment=0.70298551:0.70849955 band=grow:grow changes=12:8
++MEASURE PERF npc schneefeld days=360 pop=1000:1000 price=34.013118:34.191541 pct=0.5245711050076318 fulfillment=0.68383881:0.68267808 band=hold:hold changes=0:0
++MEASURE PERF npc sandburg days=360 pop=1084:1082 price=41.436476:41.877347 pct=1.063969729166292 fulfillment=0.73378130:0.72911050 band=grow:grow changes=12:12
++MEASURE PERF npc montroche days=360 pop=1000:1000 price=39.254338:39.666477 pct=1.0499191249105921 fulfillment=0.67261905:0.67358101 band=hold:hold changes=0:0
++MEASURE PERF npc beaumarche days=360 pop=1060:1040 price=41.952254:42.520338 pct=1.3541215966324183 fulfillment=0.70200896:0.70373297 band=grow:grow changes=12:8
++MEASURE PERF npc rival days=360 worth=333707.96:441512.58 cash=190181.32:305205.84 unitDays=134722 batchDays=134722
++MEASURE PERF monthly tiel days=360 pop=100000:100000 price=54.395462:54.621865 pct=0.4162158236981073 fulfillment=0.65367347:0.65307200 band=hold:hold changes=0:0
++MEASURE PERF monthly kornfeld days=360 pop=1000:1000 price=41.441924:41.208951 pct=-0.5621656323456681 fulfillment=0.67485586:0.68492135 band=hold:hold changes=0:0
++MEASURE PERF monthly eisenburg days=360 pop=1000:1000 price=41.822511:41.714589 pct=-0.25804775338473807 fulfillment=0.61900366:0.61309525 band=hold:hold changes=0:0
++MEASURE PERF monthly salzbrueck days=360 pop=1101:1101 price=38.408801:38.735404 pct=0.850334414106646 fulfillment=0.76513859:0.76769252 band=grow:grow changes=12:12
++MEASURE PERF monthly lamarche days=360 pop=100:100 price=29.407518:29.313585 pct=-0.319417971179925 fulfillment=0.62083333:0.62083333 band=hold:hold changes=0:0
++MEASURE PERF monthly tamast days=360 pop=964:963 price=46.906509:46.540911 pct=-0.7794194126081733 fulfillment=0.15525285:0.14407245 band=shrink:shrink changes=3:3
++MEASURE PERF monthly weidenfeld days=360 pop=1084:1085 price=36.727543:36.932304 pct=0.5575120561453373 fulfillment=0.73406048:0.73640065 band=grow:grow changes=12:12
++MEASURE PERF monthly holzhafen days=360 pop=1062:1062 price=45.203377:45.382027 pct=0.3952141277332233 fulfillment=0.70298551:0.70329701 band=grow:grow changes=12:12
++MEASURE PERF monthly schneefeld days=360 pop=1000:1000 price=34.013118:34.227143 pct=0.6292419699163165 fulfillment=0.68383881:0.68044896 band=hold:hold changes=0:0
++MEASURE PERF monthly sandburg days=360 pop=1084:1084 price=41.436476:41.159440 pct=-0.6685796763408969 fulfillment=0.73378130:0.73849256 band=grow:grow changes=12:12
++MEASURE PERF monthly montroche days=360 pop=1000:1000 price=39.254338:39.406672 pct=0.3880672514957162 fulfillment=0.67261905:0.67261905 band=hold:hold changes=0:0
++MEASURE PERF monthly beaumarche days=360 pop=1060:1060 price=41.952254:41.640313 pct=-0.7435613438974253 fulfillment=0.70200896:0.70201073 band=grow:grow changes=12:12
++MEASURE PERF monthly rival days=360 worth=333707.96:339203.45 cash=190181.32:200636.12 unitDays=119081 batchDays=119081
++PASS 40 Cargo batches and offline markets: merge boundaries, loss, expiry, physical units, save/load and daily rivals.
++MEASURE PERF merge tiel days=360 pop=100000:100000 price=54.395462:54.395462 pct=0 fulfillment=0.65367347:0.65367347 band=hold:hold changes=0:0
++MEASURE PERF merge kornfeld days=360 pop=1000:1000 price=41.441924:41.441924 pct=0 fulfillment=0.67485586:0.67485586 band=hold:hold changes=0:0
++MEASURE PERF merge eisenburg days=360 pop=1000:1000 price=41.822511:41.822511 pct=0 fulfillment=0.61900366:0.61900366 band=hold:hold changes=0:0
++MEASURE PERF merge salzbrueck days=360 pop=1101:1101 price=38.408801:38.408801 pct=0 fulfillment=0.76513859:0.76513859 band=grow:grow changes=12:12
++MEASURE PERF merge lamarche days=360 pop=100:100 price=29.407518:29.407518 pct=0 fulfillment=0.62083333:0.62083333 band=hold:hold changes=0:0
++MEASURE PERF merge tamast days=360 pop=964:964 price=46.906509:46.906509 pct=0 fulfillment=0.15525285:0.15525285 band=shrink:shrink changes=3:3
++MEASURE PERF merge weidenfeld days=360 pop=1084:1084 price=36.727543:36.727543 pct=0 fulfillment=0.73406048:0.73406048 band=grow:grow changes=12:12
++MEASURE PERF merge holzhafen days=360 pop=1062:1062 price=45.203377:45.203377 pct=0 fulfillment=0.70298551:0.70298551 band=grow:grow changes=12:12
++MEASURE PERF merge schneefeld days=360 pop=1000:1000 price=34.013118:34.013118 pct=0 fulfillment=0.68383881:0.68383881 band=hold:hold changes=0:0
++MEASURE PERF merge sandburg days=360 pop=1084:1084 price=41.436476:41.436476 pct=0 fulfillment=0.73378130:0.73378130 band=grow:grow changes=12:12
++MEASURE PERF merge montroche days=360 pop=1000:1000 price=39.254338:39.254338 pct=0 fulfillment=0.67261905:0.67261905 band=hold:hold changes=0:0
++MEASURE PERF merge beaumarche days=360 pop=1060:1060 price=41.952254:41.952254 pct=0 fulfillment=0.70200896:0.70200896 band=grow:grow changes=12:12
++MEASURE PERF merge rival days=360 worth=333707.96:333707.80 cash=190181.32:190181.32 unitDays=116144 batchDays=1122
++MEASURE PERF offline tiel days=360 pop=100000:100000 price=54.395462:55.434889 pct=1.9108712486262336 fulfillment=0.65367347:0.66223560 band=hold:hold changes=0:0
++MEASURE PERF offline kornfeld days=360 pop=1000:1012 price=41.441924:41.744974 pct=0.7312648540744426 fulfillment=0.67485586:0.68904612 band=hold:hold changes=0:2
++MEASURE PERF offline eisenburg days=360 pop=1000:1000 price=41.822511:42.136601 pct=0.7510069053447754 fulfillment=0.61900366:0.60873189 band=hold:hold changes=0:0
++MEASURE PERF offline salzbrueck days=360 pop=1101:1094 price=38.408801:39.212826 pct=2.0933339814148466 fulfillment=0.76513859:0.65479144 band=grow:hold changes=12:11
++MEASURE PERF offline lamarche days=360 pop=100:100 price=29.407518:29.294087 pct=-0.3857203952504107 fulfillment=0.62083333:0.65642785 band=hold:hold changes=0:0
++MEASURE PERF offline tamast days=360 pop=964:960 price=46.906509:45.545882 pct=-2.9007217928121 fulfillment=0.15525285:0.14870823 band=shrink:shrink changes=3:4
++MEASURE PERF offline weidenfeld days=360 pop=1084:1080 price=36.727543:37.396252 pct=1.8207271584678164 fulfillment=0.73406048:0.70206416 band=grow:grow changes=12:11
++MEASURE PERF offline holzhafen days=360 pop=1062:1037 price=45.203377:45.531103 pct=0.7250045049845166 fulfillment=0.70298551:0.63484739 band=grow:hold changes=12:6
++MEASURE PERF offline schneefeld days=360 pop=1000:1012 price=34.013118:34.101497 pct=0.25983640844724487 fulfillment=0.68383881:0.63236127 band=hold:hold changes=0:2
++MEASURE PERF offline sandburg days=360 pop=1084:1070 price=41.436476:42.202131 pct=1.8477804918493712 fulfillment=0.73378130:0.72505766 band=grow:grow changes=12:10
++MEASURE PERF offline montroche days=360 pop=1000:1021 price=39.254338:40.065926 pct=2.067511366009156 fulfillment=0.67261905:0.66703274 band=hold:hold changes=0:4
++MEASURE PERF offline beaumarche days=360 pop=1060:1043 price=41.952254:42.300274 pct=0.829562612370971 fulfillment=0.70200896:0.70692361 band=grow:grow changes=12:7
++MEASURE PERF offline rival days=360 worth=333707.96:414129.51 cash=190181.32:264341.82 unitDays=128530 batchDays=128530
++MEASURE PERF combined tiel days=360 pop=100000:100000 price=54.395462:55.434889 pct=1.9108712486262336 fulfillment=0.65367347:0.66223560 band=hold:hold changes=0:0
++MEASURE PERF combined kornfeld days=360 pop=1000:1012 price=41.441924:41.744974 pct=0.7312648540744426 fulfillment=0.67485586:0.68904612 band=hold:hold changes=0:2
++MEASURE PERF combined eisenburg days=360 pop=1000:1000 price=41.822511:42.136601 pct=0.7510069053447754 fulfillment=0.61900366:0.60873189 band=hold:hold changes=0:0
++MEASURE PERF combined salzbrueck days=360 pop=1101:1094 price=38.408801:39.212826 pct=2.0933339814148466 fulfillment=0.76513859:0.65479144 band=grow:hold changes=12:11
++MEASURE PERF combined lamarche days=360 pop=100:100 price=29.407518:29.294087 pct=-0.3857203952504107 fulfillment=0.62083333:0.65642785 band=hold:hold changes=0:0
++MEASURE PERF combined tamast days=360 pop=964:960 price=46.906509:45.545882 pct=-2.9007217928121 fulfillment=0.15525285:0.14870823 band=shrink:shrink changes=3:4
++MEASURE PERF combined weidenfeld days=360 pop=1084:1080 price=36.727543:37.396252 pct=1.8207271584678164 fulfillment=0.73406048:0.70206416 band=grow:grow changes=12:11
++MEASURE PERF combined holzhafen days=360 pop=1062:1037 price=45.203377:45.531103 pct=0.7250045049845166 fulfillment=0.70298551:0.63484739 band=grow:hold changes=12:6
++MEASURE PERF combined schneefeld days=360 pop=1000:1012 price=34.013118:34.101497 pct=0.25983640844724487 fulfillment=0.68383881:0.63236127 band=hold:hold changes=0:2
++MEASURE PERF combined sandburg days=360 pop=1084:1070 price=41.436476:42.202131 pct=1.8477804918493712 fulfillment=0.73378130:0.72505766 band=grow:grow changes=12:10
++MEASURE PERF combined montroche days=360 pop=1000:1021 price=39.254338:40.065926 pct=2.067511366009156 fulfillment=0.67261905:0.66703274 band=hold:hold changes=0:4
++MEASURE PERF combined beaumarche days=360 pop=1060:1043 price=41.952254:42.300274 pct=0.829562612370971 fulfillment=0.70200896:0.70692361 band=grow:grow changes=12:7
++MEASURE PERF combined rival days=360 worth=333707.96:414129.34 cash=190181.32:264341.82 unitDays=128530 batchDays=1058
+PASS 38/38 and all 93 previous MEASURE lines match character-for-character apart from 3 wall times (13 and 19).
+PROFILE cities=6 days=21600 elapsed=7.05737 cpu=7.34375 bytes=1629801064 animals=585 cash=67308728.1914 save=22CA05FB5691F45499D380CEEDFB2969653726DB3E1D1C3A2F65E51154CFE24E
+PROFILE cities=6 days=21600 elapsed=9.24886 cpu=9.56250 bytes=1782032144 animals=585 cash=68587723.9044 save=14DC90AEF11C5C31187C79A2EB02666BE84AE8614E2630508695AD0A9E14DD72
+Enabled experiment: matching final state? False
+PROFILE cities=12 days=21600 elapsed=6.89314 cpu=7.18750 bytes=918965448 animals=580 cash=40933665.0722 save=E364330A800639C3154EC947B3975CF405CE2965038DEFED67885F003FD590BA
+PROFILE cities=12 days=21600 elapsed=6.35933 cpu=6.67188 bytes=970564808 animals=580 cash=41080125.5958 save=4D42464DB611D12A72069A633A029E398CF4A51CF56541F6FEF4DDBF26B70756
+Enabled experiment: matching final state? False
+PROFILE cities=40 days=21600 elapsed=7.03506 cpu=7.34375 bytes=925146808 animals=580 cash=41385348.7672 save=613D1B7771B20E49F54004C67ABA2EC238E7707EA93152500FA8EE9A38194792
+PROFILE cities=40 days=21600 elapsed=7.04672 cpu=7.39062 bytes=1017038312 animals=585 cash=41574444.7732 save=F9FF6244A41668A1DA74B152A792C0B52EAC51321651FCD529E3099B8A7D3AD3
+Enabled experiment: matching final state? False

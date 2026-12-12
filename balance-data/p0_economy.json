@@ -6,6 +6,19 @@
     "real_seconds_per_game_day_auto": 120,
     "manual_move_speed_multiplier": 2.0
   },
+  "tick_schedule": {
+    "_comment": "초안: 기본은 매일. enabled는 상시, offline_batch는 오프라인 시장만 묶는다. NPC 유통은 7일치, 충족률은 30일마다, 성장 판정은 기존 check_days 그대로 도시별로 분산한다. 각 주기가 0 또는 1이면 원래 방식.",
+    "enabled": false,
+    "offline_batch": false,
+    "npc_days": 7,
+    "fulfillment_days": 30
+  },
+  "cargo_merge": {
+    "_comment": "초안: 플레이어와 라이벌 모두 기본 끔. 품목·산지·손실 예외가 같고 묶음 최고 매입가가 최저가의 102% 이내, 최초·최종 구매일 간격이 7일 이내면 평균 원가·평균 관세와 가장 이른 만료일로 합친다.",
+    "enabled": false,
+    "price_tolerance": 0.02,
+    "max_day_gap": 7
+  },
   "player": {
     "_comment": "시작 자금 500(사용자 확정 2026-12-04: 코른펠트 곡물 9.1 × 적재 20 ≈ 180원 기준). 시작 일행은 일반마 5마리(사용자 확정 2026-12-04). 적재량은 일행 구성에서 계산한다(말 1마리 = 4)",
     "starting_cash": 500,
@@ -324,7 +337,7 @@
           "roll_day": 330,
           "chance_per_year": 0.12,
           "chance_by_realm": {
-            "south_desert": 0
+            "morkia": 0
           },
           "min_days": 30,
           "max_days": 60,
@@ -353,7 +366,7 @@
           "roll_day": 150,
           "chance_per_year": 0.08,
           "chance_by_realm": {
-            "south_desert": 0.2
+            "morkia": 0.2
           },
           "min_days": 30,
           "max_days": 60,
@@ -495,6 +508,88 @@
       "category": 4,
       "class": "향료",
       "base": 100
+    },
+    "iron_ore": {
+      "ko": "철광석",
+      "de": "Eisenerz",
+      "category": 3,
+      "class": "광석",
+      "base": 15,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "fish": {
+      "ko": "생선",
+      "de": "Fisch",
+      "category": 1,
+      "class": "식료품",
+      "base": 12,
+      "shelf_life_days": 30,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "wool": {
+      "ko": "양모",
+      "de": "Wolle",
+      "category": 2,
+      "class": "섬유",
+      "base": 14,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "livestock": {
+      "ko": "가축",
+      "de": "Vieh",
+      "category": 1,
+      "class": "가축",
+      "base": 25,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "barley": {
+      "ko": "보리",
+      "de": "Gerste",
+      "category": 1,
+      "class": "식료품",
+      "base": 8,
+      "shelf_life_days": 180,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "meat": {
+      "ko": "고기",
+      "de": "Fleisch",
+      "category": 1,
+      "class": "식료품",
+      "base": 12,
+      "shelf_life_days": 30,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    }
+  },
+  "processing": {
+    "_comment": "사용자 확정 2026-12-11: 원료가 있어야 가공. 원료 대비 완제품 비율 1:1은 초안. 사용자 확정 2026-12-12: 원료 재고부터 채운다. 공방 원료 목표는 기존 target_days × 하루 원료 최대 사용량(초안), 온전한 한 개가 더 안 들어가면 같은 생활 수요 묶음에 넣는다(초안).",
+    "beer": {
+      "input": "barley",
+      "units_per_output": 1
+    },
+    "meat": {
+      "input": "livestock",
+      "units_per_output": 1
+    },
+    "sausage": {
+      "input": "meat",
+      "units_per_output": 1
+    },
+    "iron": {
+      "input": "iron_ore",
+      "units_per_output": 1
+    },
+    "sword": {
+      "input": "iron_ore",
+      "units_per_output": 1
+    },
+    "cloth": {
+      "input": "wool",
+      "units_per_output": 1
+    },
+    "craft": {
+      "input": "wood",
+      "units_per_output": 1
     }
   },
   "cities": {
@@ -519,42 +614,50 @@
       "de": "Kornfeld",
       "prod": {
         "grain": 22,
+        "barley": 14,
         "beer": 12,
         "sausage": 6
       },
       "pop": 1000,
-      "realm": "tiel_empire"
+      "realm": "tiel_empire",
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
     },
     "eisenburg": {
       "ko": "아이젠부르크",
       "de": "Eisenburg",
       "prod": {
+        "iron_ore": 16,
         "iron": 12,
-        "wood": 10,
         "sword": 2
       },
       "pop": 1000,
-      "realm": "tiel_empire"
+      "realm": "tiel_empire",
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
     },
     "salzbrueck": {
       "ko": "잘츠브뤼크",
       "de": "Salzbrück",
       "prod": {
         "salt": 12,
-        "herbs": 4
+        "herbs": 4,
+        "fish": 8
       },
       "pop": 1000,
-      "realm": "tiel_empire"
+      "realm": "tiel_empire",
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
     },
-    "grenzstadt": {
-      "ko": "그렌츠슈타트",
-      "de": "Grenzstadt",
+    "lamarche": {
+      "ko": "라마르슈",
+      "de": "La Marche",
       "prod": {
-        "monster": 3,
-        "monster_drug": 2
+        "herbs": 3,
+        "wood": 6,
+        "sword": 2
       },
       "pop": 100,
-      "realm": "tiel_empire"
+      "realm": "aquitania",
+      "foreign": true,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
     },
     "tamast": {
       "ko": "타마스트",
@@ -566,7 +669,82 @@
       "foreign": true,
       "language": "베르베르어",
       "pop": 1000,
-      "realm": "south_desert"
+      "realm": "morkia"
+    },
+    "weidenfeld": {
+      "ko": "바이덴펠트",
+      "de": "Weidenfeld",
+      "realm": "tiel_empire",
+      "prod": {
+        "livestock": 10,
+        "wool": 6,
+        "meat": 6
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "holzhafen": {
+      "ko": "홀츠하펜",
+      "de": "Holzhafen",
+      "realm": "tiel_empire",
+      "prod": {
+        "wood": 10,
+        "fish": 6,
+        "craft": 1
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "schneefeld": {
+      "ko": "슈네펠트",
+      "de": "Schneefeld",
+      "realm": "tiel_empire",
+      "prod": {
+        "wool": 6,
+        "herbs": 3,
+        "cloth": 1.5
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "sandburg": {
+      "ko": "잔트부르크",
+      "de": "Sandburg",
+      "realm": "tiel_empire",
+      "prod": {
+        "salt": 6,
+        "barley": 10,
+        "beer": 6
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "montroche": {
+      "ko": "몽로셰",
+      "de": "Mont-Roché",
+      "realm": "aquitania",
+      "foreign": true,
+      "prod": {
+        "iron_ore": 10,
+        "wood": 6,
+        "iron": 6
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "beaumarche": {
+      "ko": "보마르셰",
+      "de": "Beaumarché",
+      "realm": "aquitania",
+      "foreign": true,
+      "prod": {
+        "grain": 12,
+        "livestock": 8,
+        "meat": 4,
+        "sausage": 3
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
     }
   },
   "food_rule": {
@@ -579,7 +757,7 @@
     "note": "초안. 가치 = 기준 가치 × 신선도 계수. 유통기한이 지나면 팔 수 없거나 헐값이 된다 (docs/design/ECONOMY.md 3.2)",
     "curve": "미정"
   },
-  "cities_note": "티엘 곡물 생산 2는 수도 주변 농촌 몫이다(초안). 수도라 곡물을 살 수 있지만 코른펠트보다 비싸다",
+  "cities_note": "사용자 확정 2026-12-11: 티엘 제국 8곳·아퀴타니아 3곳·모르키아 타마스트 1곳, 아부스는 도시 없음. 인구·생산 가중치·길 거리·굴곡·색은 초안이다. 티엘 곡물 생산은 수도 주변 농촌 몫이다(초안). 수도라 곡물을 살 수 있지만 코른펠트보다 비싸다",
   "supply": {
     "_comment": "사용자 확정 2026-12-04: 사람 월 1, 말 월 2. 이동 중이 아니어도 먹는다. 식료품이 떨어지면 이동속도 -50%. 다음 마을에서 부족분을 해결한다: 곡물 시장이 있으면 시세와 상관없이 곡물을 강제로 사고, 없으면 여관에서 곡물 기준가의 3배를 낸다",
     "per_person_month": 1,
@@ -695,13 +873,21 @@
     "salzbrueck": [
       "wagon"
     ],
-    "grenzstadt": [],
+    "lamarche": [],
     "tamast": []
   },
   "mountain_routes": [
     [
       "eisenburg",
-      "grenzstadt"
+      "lamarche"
+    ],
+    [
+      "eisenburg",
+      "montroche"
+    ],
+    [
+      "weidenfeld",
+      "beaumarche"
     ]
   ],
   "background_trade": {
@@ -730,7 +916,7 @@
   },
   "desert_routes": [
     [
-      "tiel",
+      "kornfeld",
       "tamast"
     ]
   ],
@@ -743,16 +929,16 @@
     "speed_mult": 2.0
   },
   "encounters": {
-    "_comment": "마물 조우(초안 수치). 이동 중 하루마다 길 위험도에 따라 확률로 만난다. 소형·중형 마물은 상단 전력이 avoid_ratio배 이상이면 피해 간다(대형은 피하지 않음, 사용자 확정 2026-12-04). 싸우면 승률 = 내 전력 ÷ (내 전력 + 마물 전력). 이기면 마물 가죽, 지면 짐 일부와 하루를 잃는다. 피하면 며칠을 잃고 짐 일부를 잃는다. 오프라인에서는 '승률 50% 이상이면 싸우고 아니면 피한다'",
+    "_comment": "마물 조우(초안 수치). 이동 중 하루마다 길 위험도에 따라 확률로 만난다. 소형·중형 마물은 상단 전력이 avoid_ratio배 이상이면 피해 간다(대형은 피하지 않음, 사용자 확정 2026-12-04). 싸우면 승률 = 내 전력 ÷ (내 전력 + 마물 전력). 이기면 마물 가죽, 지면 짐 일부와 하루를 잃는다. 피하면 며칠을 잃고 짐 일부를 잃는다. 오프라인에서는 '승률 50% 이상이면 싸우고 아니면 피한다' 사용자 확정 2026-12-12: 마물 소재 생산 도시는 없고 승리 전리품은 기존대로.",
     "road_risk": {
-      "tiel|grenzstadt": "high",
-      "kornfeld|grenzstadt": "high",
-      "eisenburg|grenzstadt": "high",
-      "tiel|tamast": "mid",
+      "tiel|lamarche": "high",
+      "kornfeld|lamarche": "high",
+      "eisenburg|lamarche": "high",
       "tiel|eisenburg": "low",
       "tiel|kornfeld": "low",
       "tiel|salzbrueck": "low",
-      "kornfeld|salzbrueck": "low"
+      "kornfeld|salzbrueck": "low",
+      "kornfeld|tamast": "mid"
     },
     "chance_per_day": {
       "low": 0.02,
@@ -836,7 +1022,7 @@
     ],
     [
       "tiel",
-      "grenzstadt",
+      "lamarche",
       175
     ],
     [
@@ -846,18 +1032,78 @@
     ],
     [
       "kornfeld",
-      "grenzstadt",
+      "lamarche",
       150
     ],
     [
       "eisenburg",
-      "grenzstadt",
+      "lamarche",
       150
     ],
     [
-      "tiel",
+      "kornfeld",
       "tamast",
+      100
+    ],
+    [
+      "tiel",
+      "weidenfeld",
+      75
+    ],
+    [
+      "kornfeld",
+      "weidenfeld",
+      75
+    ],
+    [
+      "tiel",
+      "holzhafen",
       150
+    ],
+    [
+      "salzbrueck",
+      "holzhafen",
+      125
+    ],
+    [
+      "eisenburg",
+      "schneefeld",
+      75
+    ],
+    [
+      "holzhafen",
+      "schneefeld",
+      100
+    ],
+    [
+      "kornfeld",
+      "sandburg",
+      125
+    ],
+    [
+      "salzbrueck",
+      "sandburg",
+      75
+    ],
+    [
+      "lamarche",
+      "montroche",
+      100
+    ],
+    [
+      "eisenburg",
+      "montroche",
+      150
+    ],
+    [
+      "lamarche",
+      "beaumarche",
+      100
+    ],
+    [
+      "weidenfeld",
+      "beaumarche",
+      125
     ]
   ],
   "travel": {
@@ -933,7 +1179,9 @@
   },
   "realms": {
     "tiel_empire": "티엘 제국",
-    "south_desert": "남부 사막"
+    "morkia": "모르키아",
+    "aquitania": "아퀴타니아",
+    "abus": "아부스"
   },
   "rumors": {
     "_comment": "사용자 확정 2026-12-04: 여관에서 술 한 잔을 사면 소문 하나(사건 하나 또는 시세 하나)를 듣는다. 시세 소문은 길 하나로 바로 이어진 도시만, 같은 분류는 한 줄. 지금 있는 도시는 빼다. 사건 소문은 내 나라만. 예외: 국경 도시(다른 나라 도시와 길이 바로 이어진 도시)는 그 이웃 나라 사건도, 수도는 무작위로(capital_world_chance) 전 세계 사건도 듣는다. 사건은 '막 시작됐대요 / 한창이래요 / 끝나간대요'로 말한다. 평소 시세보다 threshold(30%) 넘게 벗어나면 품귀/폭락 소문. 술값·수도 확률은 초안",
@@ -1081,28 +1329,138 @@
     ]
   },
   "map": {
-    "_comment": "3D 지도 (사용자 확정 2026-12-10: 점과 선으로 된 가벼운 3D로 만들고 애셋은 나중에 끼워 넣는다). 1 = 1km, +x 동쪽, +z 남쪽(화면 아래쪽). cities = 도시 위치 [x, z], roads = 길의 꺾이는 점(양 끝 도시는 빼고 routes_km의 순서대로), realm_colors = 나라별 바닥 색. 위치와 꺾임점은 초안(예전 2D 지도 배치를 따름). 실제로 걸리는 거리는 routes_km이고 그림의 길이와 달라도 된다",
+    "_comment": "3D 지도 (사용자 확정 2026-12-10: 점과 선으로 된 가벼운 3D로 만들고 애셋은 나중에 끼워 넣는다). 1 = 1km, +x 동쪽, +z 남쪽(화면 아래쪽). cities = 도시 위치 [x, z], roads = 길의 꺾이는 점(양 끝 도시는 빼고 routes_km의 순서대로), realm_colors = 나라별 바닥 색. 위치와 꺾임점은 초안(예전 2D 지도 배치를 따름). 실제로 걸리는 거리는 routes_km이고 그림의 길이와 달라도 된다 확장 1단계 새 좌표·굴곡·나라 색은 시안의 초안.",
     "cities": {
-      "tiel": [0, 0],
-      "eisenburg": [-10, -125],
-      "kornfeld": [-15, 90],
-      "salzbrueck": [95, 40],
-      "grenzstadt": [-105, -15],
-      "tamast": [35, 145]
+      "tiel": [
+        0,
+        0
+      ],
+      "eisenburg": [
+        -10,
+        -125
+      ],
+      "kornfeld": [
+        -15,
+        90
+      ],
+      "salzbrueck": [
+        95,
+        40
+      ],
+      "lamarche": [
+        -105,
+        -15
+      ],
+      "tamast": [
+        -72,
+        150
+      ],
+      "weidenfeld": [
+        -46,
+        50
+      ],
+      "holzhafen": [
+        104,
+        -58
+      ],
+      "schneefeld": [
+        58,
+        -122
+      ],
+      "sandburg": [
+        88,
+        90
+      ],
+      "montroche": [
+        -128,
+        -82
+      ],
+      "beaumarche": [
+        -150,
+        52
+      ]
     },
     "roads": {
       "tiel|kornfeld": [],
-      "tiel|salzbrueck": [[52, 9]],
-      "tiel|eisenburg": [[7, -63.5]],
-      "tiel|grenzstadt": [[-50.4, -22.4]],
-      "kornfeld|salzbrueck": [[44.1, 74.1]],
-      "kornfeld|grenzstadt": [[-70.6, 46.6]],
-      "eisenburg|grenzstadt": [[-45.5, -91.6], [-69.5, -48.4]],
-      "tiel|tamast": [[25.3, 70.6]]
+      "tiel|salzbrueck": [
+        [
+          52,
+          9
+        ]
+      ],
+      "tiel|eisenburg": [
+        [
+          7,
+          -63.5
+        ]
+      ],
+      "tiel|lamarche": [
+        [
+          -50.4,
+          -22.4
+        ]
+      ],
+      "kornfeld|salzbrueck": [
+        [
+          44.1,
+          74.1
+        ]
+      ],
+      "kornfeld|lamarche": [
+        [
+          -70.6,
+          46.6
+        ]
+      ],
+      "eisenburg|lamarche": [
+        [
+          -45.5,
+          -91.6
+        ],
+        [
+          -69.5,
+          -48.4
+        ]
+      ],
+      "tiel|weidenfeld": [],
+      "kornfeld|weidenfeld": [],
+      "tiel|holzhafen": [
+        [
+          55,
+          -30
+        ]
+      ],
+      "salzbrueck|holzhafen": [],
+      "eisenburg|schneefeld": [],
+      "holzhafen|schneefeld": [],
+      "kornfeld|sandburg": [],
+      "salzbrueck|sandburg": [],
+      "lamarche|montroche": [],
+      "eisenburg|montroche": [
+        [
+          -70,
+          -112
+        ]
+      ],
+      "lamarche|beaumarche": [],
+      "weidenfeld|beaumarche": [
+        [
+          -82,
+          58
+        ]
+      ],
+      "kornfeld|tamast": [
+        [
+          -40,
+          118
+        ]
+      ]
     },
     "realm_colors": {
       "tiel_empire": "#24392f",
-      "south_desert": "#5c4b2e"
+      "morkia": "#d69660",
+      "aquitania": "#7896d2",
+      "abus": "#c4b06e"
     }
   }
 }

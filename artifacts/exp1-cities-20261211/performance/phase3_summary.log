@@ -1,0 +1,16 @@
+salzbrueck
+daily: check=360 previous=359 lastNPC=360 lag=0 at_check=76.1654% mean7=76.1866% mean_interval=76.1654% EMA_before=76.5262%
+npc: check=360 previous=359 lastNPC=360 lag=0 at_check=81.8321% mean7=76.0951% mean_interval=81.8321% EMA_before=75.9332%
+monthly: check=345 previous=315 lastNPC=345 lag=0 at_check=76.9089% mean7=77.1547% mean_interval=76.3715% EMA_before=76.5227%
+schedule: check=345 previous=315 lastNPC=339 lag=6 at_check=59.6087% mean7=68.4848% mean_interval=72.8854% EMA_before=75.8405%
+last 7 days at sample [(339, 7, 77.361), (340, 0, 74.402), (341, 0, 71.443), (342, 0, 68.485), (343, 0, 65.526), (344, 0, 62.567), (345, 0, 59.609)]
+holzhafen
+daily: check=360 previous=359 lastNPC=360 lag=0 at_check=70.1997% mean7=70.2002% mean_interval=70.1997% EMA_before=70.3021%
+npc: check=360 previous=359 lastNPC=358 lag=2 at_check=73.7110% mean7=71.3891% mean_interval=73.7110% EMA_before=70.7514%
+monthly: check=335 previous=305 lastNPC=335 lag=0 at_check=70.2131% mean7=70.2177% mean_interval=70.2634% EMA_before=70.5356%
+schedule: check=335 previous=305 lastNPC=330 lag=5 at_check=59.3988% mean7=67.6201% mean_interval=69.3686% EMA_before=70.6965%
+last 7 days at sample [(329, 0, 63.062), (330, 7, 77.361), (331, 0, 73.768), (332, 0, 70.176), (333, 0, 66.584), (334, 0, 62.991), (335, 0, 59.399)]
+END daily 360 333707.96 190181.32
+END npc 360 441512.58 305205.84
+END monthly 360 339203.45 200636.12
+END schedule 360 414129.51 264341.82

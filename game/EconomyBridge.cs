@@ -57,7 +57,9 @@ public partial class EconomyBridge : Node
         {
             using var file = Godot.FileAccess.Open(SavePath, Godot.FileAccess.ModeFlags.Read);
             var root = System.Text.Json.Nodes.JsonNode.Parse(file.GetAsText())!;
-            _sim = Simulation.Load(_rules, root["sim"]!.GetValue<string>());
+            var json = root["sim"]!.GetValue<string>();
+            if (!Simulation.IsCurrentSave(json)) return false; // _Ready starts a fresh game without applying offline time.
+            _sim = Simulation.Load(_rules, json);
             var savedAt = root["saved_at"]!.GetValue<double>();
             var paused = root["pause_on_close"]?.GetValue<bool>() ?? false;
             // Clock moved backwards → treat as no time passed (TECH.md 3).

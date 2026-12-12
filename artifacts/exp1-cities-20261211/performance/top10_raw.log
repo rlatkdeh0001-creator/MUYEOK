@@ -1,0 +1,12 @@
+Top 10 Functions (Exclusive)                                                  Inclusive           Exclusive
+1.  Thread.<PollGC>g__PollGCWorker|70_0()                                     41.52%              41.52%
+2.  Simulation.ConsumeFood()                                                  20.22%              11.97%
+3.  Simulation.CargoSummary()                                                 5.89%               5.04%
+4.  Simulation.Plan(class System.String,bool,int32,bool,bool,class System.    25.32%              3.18%
+    Collections.Generic.List`1<class Lot>&)
+5.  Simulation+<>c__DisplayClass234_0.<Plan>g__Left|0(class Lot)              3.22%               2.97%
+6.  Simulation+Lot.get_Good()                                                 2.87%               2.87%
+7.  Simulation.Remaining(class Lot)                                           4.39%               2.85%
+8.  __Canon].get_Item(!0)                                                     3.6%                2.78%
+9.  Simulation+Lot.get_Day()                                                  2.16%               2.16%
+10. Simulation+<>c__DisplayClass234_0.<Plan>b__4(class Lot)                   3.31%               1.36%

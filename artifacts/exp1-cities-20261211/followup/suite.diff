@@ -1,0 +1,10 @@
+diff --git a/artifacts/exp1-cities-20261211/followup/suite_a.log b/artifacts/exp1-cities-20261211/followup/suite_b.log
+index 669db09..6792b87 100644
+--- a/artifacts/exp1-cities-20261211/followup/suite_a.log
++++ b/artifacts/exp1-cities-20261211/followup/suite_b.log
+@@ -13 +13 @@ PASS 12 Market depth & flow: 20 hides in Tiel −0.3% (reference −0%); Tiel fl
+-PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (4→3 displayed days), customs, encounters wait/avoid/fight (65% of 315 small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 409 → -7716); solvent company 21,600 days in 1.99s.
++PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (4→3 displayed days), customs, encounters wait/avoid/fight (65% of 315 small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 409 → -7716); solvent company 21,600 days in 0.71s.
+@@ -19 +19 @@ PASS 18 Growth: 2 years of NPC trade only: tiel 100000→100000 (65%), kornfeld
+-PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 17.0s (offline rival 580 horses; 2 years 0.3s).
++PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 10.1s (offline rival 580 horses; 2 years 0.2s).

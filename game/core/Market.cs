@@ -30,6 +30,16 @@ public sealed partial class Market
         public readonly double Elasticity = elasticity;
         public readonly double Daily = daily;           // production (producer), need (pool) or latent demand (side)
         public readonly bool IsPool = pool;
+        public double Household;
+        public Stockpile? Pool;
+        public double Made = producer ? daily : 0;
+        public double Used;
+        public double EffectiveNet = net;
+        public bool Processed;
+        public bool Workshop;
+        // Exact fixed point observed on an uneventful day. A different stock, net or rate wakes it.
+        public double RestStock = double.NaN, RestNet, RestRate;
+        public double DepthAfterSale(double units) => Math.Pow(Target / (Target + units), Elasticity);
     }
 
     private readonly Balance _balance;
@@ -40,6 +50,13 @@ public sealed partial class Market
     private readonly Dictionary<(string, string), string> _roadState = new();
     private readonly Dictionary<string, string> _warState = new();
     private readonly Dictionary<string, double> _fulfillment = new();
+    private readonly Dictionary<string, Stockpile[]> _cityPools = new();
+    private readonly Dictionary<string, Route[]> _cityRoads = new();
+    private readonly Dictionary<string, (double Rate, int Days)> _flowRates = new();
+    private readonly string[] _orderedCities;
+    private readonly Dictionary<string, int> _phase = new();
+    private int _scheduleDay;
+    private Stockpile[]? _dailyPiles;
     private ulong _rng;
     private bool _warming;
 
@@ -48,10 +65,13 @@ public sealed partial class Market
     {
         _balance = balance;
         _rules = balance.PriceModel;
+        _orderedCities = balance.Cities.Keys.Order(StringComparer.Ordinal).ToArray();
+        for (var i = 0; i < _orderedCities.Length; i++) _phase[_orderedCities[i]] = i;
         _rng = seed == 0 ? 1 : seed;
         foreach (var (cityId, city) in balance.Cities)
         {
             _pop[cityId] = city.Pop;
+            _cityRoads[cityId] = balance.Routes.Where(r => r.A == cityId || r.B == cityId).ToArray();
             BuildCity(cityId);
         }
         // Warm-up settles the stocks only: no noise, no events (the game starts on day 0 of year 1).
@@ -59,7 +79,7 @@ public sealed partial class Market
         for (var day = 0; day < _rules.WarmupDays; day++)
             AdvanceDay();
         _warming = false;
-        foreach (var s in _producers.Values.Concat(_pools.Values).Concat(_side.Values))
+        foreach (var s in AllPiles())
         {
             var (lo, hi) = _rules.Band(s.Producer);
             s.Usual = s.BasePrice * Math.Clamp(Math.Pow(s.Target / Math.Max(s.Stock, 1.0), s.Elasticity), lo, hi);
@@ -71,7 +91,7 @@ public sealed partial class Market
     public bool CanBuy(string city, string good) => _producers.ContainsKey((city, good));
     /// <summary>The city asks for the good's need group.</summary>
     public bool Accepts(string city, string good) =>
-        _balance.Population.GroupOf(good) is { } g && _pools.ContainsKey((city, g));
+        _inputs.ContainsKey((city, good)) || _balance.Population.GroupOf(good) is { } g && _pools.ContainsKey((city, g));
     /// <summary>Neither produced nor asked for: sell-only, cheaper.</summary>
     public bool IsSellOnly(string city, string good) => _side.ContainsKey((city, good));
     /// <summary>Goods with a real local market (sold by the city or asked for).</summary>
@@ -96,6 +116,7 @@ public sealed partial class Market
     // ── selling (need pool, else producer, else side) ──────────────────────
     private Stockpile SellTarget(string city, string good)
     {
+        if (_inputs.TryGetValue((city, good), out var input)) return input;
         if (_balance.Population.GroupOf(good) is { } g && _pools.TryGetValue((city, g), out var pool)) return pool;
         if (_producers.TryGetValue((city, good), out var prod)) return prod;
         return _side[(city, good)];
@@ -108,6 +129,7 @@ public sealed partial class Market
     public double SellPriceAt(string city, string good, double stock)
     {
         var target = SellTarget(city, good);
+        if (target.Workshop) return SellCurve(city, good)(stock);
         var price = PriceOf(target, stock) * (target.IsPool ? _balance.Goods[good].Base : 1.0);
         if (_producers.TryGetValue((city, good), out var self) && self == target)
             return price * _balance.Population.ResaleCap;
@@ -126,6 +148,20 @@ public sealed partial class Market
         var target = SellTarget(city, good);
         var mult = target.IsPool ? _balance.Goods[good].Base : 1.0;
         var curve = Curve(target);
+        if (target.Workshop && HouseholdFor(city, good) is { } household)
+        {
+            var split = target.Stock + WorkshopRoom(target);
+            var householdStart = household.Stock;
+            var householdCurve = Curve(household);
+            var householdBase = _balance.Goods[good].Base;
+            var workshopCeiling = curve(target.Target);
+            // Keep adjacent unit prices non-increasing even if the household pool is more depleted.
+            var resaleCeiling = _producers.TryGetValue((city, good), out var producer)
+                ? PriceOf(producer, producer.Stock) * _balance.Population.ResaleCap : double.PositiveInfinity;
+            return stock => Math.Min(resaleCeiling, stock > split || (stock == split && split == target.Stock)
+                ? Math.Min(workshopCeiling, householdCurve(householdStart + stock - split) * householdBase)
+                : curve(stock));
+        }
         if (!_producers.TryGetValue((city, good), out var own)) return stock => curve(stock) * mult;
         var cap = _balance.Population.ResaleCap;
         if (own == target) return stock => curve(stock) * mult * cap;
@@ -163,13 +199,22 @@ public sealed partial class Market
         return Math.Pow(s.Target / Math.Max(1.0, s.Target - units), s.Elasticity);
     }
     /// <summary>How much a city's price falls once <paramref name="units"/> are brought in, same idea.</summary>
-    public double SellDepth(string city, string good, double units)
-    {
-        var s = SellTarget(city, good);
-        return Math.Pow(s.Target / (s.Target + units), s.Elasticity);
-    }
+    public double SellDepth(string city, string good, double units) => SellTarget(city, good).DepthAfterSale(units);
 
-    internal void AddStock(string city, string good, int units) => SellTarget(city, good).Stock += units;
+    // Resolve the destination only once for a series of hypothetical lot sizes. No live stock is read.
+    internal Func<double, double> SellDepthCurve(string city, string good) => SellTarget(city, good).DepthAfterSale;
+
+    // Return how many units went to the ordinary market rather than a workshop.
+    internal int AddStock(string city, string good, int units)
+    {
+        var target = SellTarget(city, good);
+        if (!target.Workshop || units <= 0) { target.Stock += units; return units; }
+        if (HouseholdFor(city, good) is not { } household) { target.Stock += units; return 0; }
+        var store = (int)Math.Min(units, WorkshopRoom(target));
+        target.Stock += store;
+        household.Stock += units - store;
+        return units - store;
+    }
 
     // ── display helpers ────────────────────────────────────────────────────
     /// <summary>Buy price where the city sells the good, otherwise what it pays.</summary>
@@ -222,7 +267,8 @@ public sealed partial class Market
     public double FulfillmentNow(string city)
     {
         double sum = 0, weight = 0;
-        foreach (var p in _pools.Where(x => x.Key.City == city).Select(x => x.Value))
+        if (!_cityPools.TryGetValue(city, out var pools)) return 1.0;
+        foreach (var p in pools)
         {
             sum += p.Daily * Math.Min(1.0, p.Stock / p.Target);
             weight += p.Daily;
@@ -252,11 +298,12 @@ public sealed partial class Market
     /// <summary>NPC distribution rate for a city: base × open-road share × war factor × national events.</summary>
     public double FlowRate(string city)
     {
-        var events = EventFlowMult(_balance.Cities[city].Realm);
+        var events = _active.Count == 0 ? 1.0 : EventFlowMult(_balance.Cities[city].Realm);
         var bt = _balance.BackgroundTrade;
-        var roads = _balance.Routes.Where(r => r.A == city || r.B == city).ToList();
-        var openness = roads.Count == 0 ? 1.0 : roads.Average(r =>
-            bt.RoadOpenness[_roadState.GetValueOrDefault(Key(r.A, r.B), "normal")]);
+        var roads = _cityRoads[city];
+        double sum = 0;
+        foreach (var r in roads) sum += bt.RoadOpenness[_roadState.GetValueOrDefault(Key(r.A, r.B), "normal")];
+        var openness = roads.Length == 0 ? 1.0 : sum / roads.Length;
         var war = bt.WarFactor[_warState.GetValueOrDefault(city, "peace")];
         return _rules.BackgroundTradeRate * openness * war * events;
     }
@@ -264,7 +311,8 @@ public sealed partial class Market
     private IEnumerable<KeyValuePair<string, Stockpile>> All() =>
         _producers.Select(p => new KeyValuePair<string, Stockpile>($"P|{p.Key.City}|{p.Key.Good}", p.Value))
             .Concat(_pools.Select(p => new KeyValuePair<string, Stockpile>($"N|{p.Key.City}|{p.Key.Group}", p.Value)))
-            .Concat(_side.Select(p => new KeyValuePair<string, Stockpile>($"S|{p.Key.City}|{p.Key.Good}", p.Value)));
+            .Concat(_side.Select(p => new KeyValuePair<string, Stockpile>($"S|{p.Key.City}|{p.Key.Good}", p.Value)))
+            .Concat(_inputs.Select(p => new KeyValuePair<string, Stockpile>($"W|{p.Key.City}|{p.Key.Good}", p.Value)));
 
     /// <summary>Stocks, price noise (X|...) and active national events (E|realm|id = days left).</summary>
     public Dictionary<string, double> ExportStock()
@@ -279,11 +327,13 @@ public sealed partial class Market
         }
         ExportEvents(d);
         ExportGrowth(d);
+        if (_scheduleDay != 0) d["T|day"] = _scheduleDay;
         return d;
     }
 
     public void ImportStock(Dictionary<string, double> stock)
     {
+        _scheduleDay = (int)stock.GetValueOrDefault("T|day");
         ImportPopulation(stock);
         var all = All().ToDictionary(p => p.Key, p => p.Value);
         foreach (var s in all.Values) { s.Noise = 0; s.RecoverDays = 0; s.RecoverMult = 1; }
@@ -316,36 +366,72 @@ public sealed partial class Market
         foreach (var (k, v) in state) _fulfillment[k] = v;
     }
 
-    public void AdvanceDay()
+    // Distribute work across an interval by stable city ID, independently of event rolls and save order.
+    private bool Due(string city, int period) => period <= 1 ||
+        _scheduleDay % period == (long)_phase[city] * period / _orderedCities.Length;
+
+    public void AdvanceDay(bool offline = false)
     {
-        var rates = _balance.Cities.Keys.ToDictionary(c => c, FlowRate);
+        var schedule = _balance.Schedule;
+        var stagger = !_warming && (schedule.Enabled || offline && schedule.OfflineBatch);
+        var npcDays = stagger ? Math.Max(1, schedule.NpcDays) : 1;
+        var fulfillmentDays = stagger ? Math.Max(1, schedule.FulfillmentDays) : 1;
+        if (npcDays > 1 || fulfillmentDays > 1) _scheduleDay++;
+        var rates = _flowRates;
+        foreach (var city in _balance.Cities.Keys)
+        {
+            // On the first delivery only the days since the start count. Event drain still runs daily.
+            var span = npcDays == 1 ? 1 : Due(city, npcDays) ? Math.Min(npcDays, _scheduleDay) : 0;
+            rates[city] = (span > 0 || _active.Count > 0 ? FlowRate(city) : 0, span);
+        }
+        PrepareProduction();
         var noise = _warming ? null : _rules.Noise;
         var cap = noise is null ? 0 : Math.Log(1 + noise.Max);
-        foreach (var s in _producers.Values.Concat(_pools.Values).Concat(_side.Values))
+        var quiet = noise is not { DailySd: > 0 } && _active.Count == 0;
+        foreach (var s in _dailyPiles ??= AllPiles().ToArray())
         {
-            var rate = rates[s.City];
+            var (rate, span) = rates[s.City];
+            var net = s.EffectiveNet;
+            var canRest = npcDays == 1 && quiet && !s.Processed && !s.Workshop && s.Used == 0 && s.RecoverDays == 0 && s.EventMult == 1;
+            if (canRest && s.Stock == s.RestStock && net == s.RestNet && rate == s.RestRate) continue;
+            var flowTarget = s.Processed ? s.Target * (s.Made / s.Daily) : s.Target;
             // Event pull: the stock settles where the price is EventMult × usual (stock fraction m^(−1/e) of its usual level).
             // Usual level = target + net ÷ rate, so the extra daily drain is (1 − f) × (target × rate + net).
             var drain = 0.0;
             if (s.EventMult != 1)
             {
                 var f = Math.Pow(s.EventMult, -1.0 / s.Elasticity);
-                drain = (1 - f) * Math.Max(0, s.Target * rate + s.Net);
+                drain = (1 - f) * Math.Max(0, flowTarget * rate + net);
             }
             // The daily change is (usual level − stock) × rate; after an event it runs at a random speed (RecoverMult)
             // so the price takes 1–2 months on average to come back (user decision 2026-12-04).
-            var delta = s.Net - drain + (s.Target - s.Stock) * rate;
+            // The week has one delivery. Estimate the mean pre-flow stock from today's net local change,
+            // rather than charging the final day's accumulated shortfall for all seven days.
+            var flow = span switch {
+                0 => 0,
+                1 => (flowTarget - s.Stock) * rate,
+                _ => (flowTarget - s.Stock + (span - 1) * (net - s.Used) / 2) * rate * span
+            };
+            var delta = net - drain + flow;
             if (s.RecoverDays > 0) { delta *= s.RecoverMult; s.RecoverDays--; }
-            s.Stock = Math.Max(1.0, s.Stock + delta);
+            var next = Math.Max(s.Workshop || s.Processed || s.Used > 0 ? 0 : 1.0, s.Stock + delta - s.Used);
+            if (canRest && next == s.Stock) (s.RestStock, s.RestNet, s.RestRate) = (next, net, rate);
+            s.Stock = next;
             if (noise is { DailySd: > 0 })
                 s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), Math.Log(1 - noise.Max), cap);
         }
-        if (!_warming) { RollEvents(); GrowCities(); }
+        if (!_warming) RollEvents();
+        if (!_warming && fulfillmentDays == 1) GrowCities();
         var days = _balance.Population.FulfillmentEmaDays;
         foreach (var city in _balance.Cities.Keys)
         {
+            if (!Due(city, fulfillmentDays)) continue;
             var now = FulfillmentNow(city);
-            _fulfillment[city] = _fulfillment.TryGetValue(city, out var f) ? f + (now - f) / days : now;
+            // Hold the current sample over the interval; daily mode keeps the exact original division.
+            if (!_fulfillment.TryGetValue(city, out var f)) _fulfillment[city] = now;
+            else if (fulfillmentDays == 1) _fulfillment[city] = f + (now - f) / days;
+            else _fulfillment[city] = f + (now - f) * (1 - Math.Pow(1 - 1.0 / days, Math.Min(_scheduleDay, fulfillmentDays)));
         }
+        if (fulfillmentDays > 1) GrowCities(stagger: true);
     }
 }
