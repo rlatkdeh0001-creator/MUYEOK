@@ -1,0 +1,3 @@
+rg --hidden --no-ignore -a -l -F X1Clock47 game/
+exit 1: no matches, including untracked files and build output
+git diff --exit-code c67e5e1 -- game/tests balance-data: exit 0

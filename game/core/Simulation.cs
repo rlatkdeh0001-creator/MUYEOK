@@ -634,32 +634,35 @@ public sealed partial class Simulation
             due++;
         }
         if (due == 0) return;
-        // Eat the soonest-to-spoil food first (days left, then purchase day, then cargo order). One pass keeps the `due`
-        // best lots instead of sorting every food lot each day (big caravans carry thousands of lots).
-        var shelf = new Dictionary<string, (bool Food, int? Life)>();
-        var best = new List<(int Left, int Day, int Index)>(due + 1);
-        for (var i = 0; i < _cargo.Count; i++)
+        // A caravan can carry thousands of individually priced units from one purchase.
+        // Consecutive lots of one good and day share expiry, but keep their original order and costs.
+        var batches = new List<(int Left, int Day, int Index, int Count)>();
+        for (var i = 0; i < _cargo.Count;)
         {
-            var l = _cargo[i];
-            if (!shelf.TryGetValue(l.Good, out var info))
-                shelf[l.Good] = info = (IsFood(l.Good), Rules.Goods[l.Good].ShelfLifeDays);
-            if (!info.Food) continue;
-            var left = info.Life is int life ? Math.Max(0, life - (Day - l.Day)) : int.MaxValue;
-            if (left == 0) continue;
-            var key = (left, l.Day, i);
-            if (best.Count == due && key.CompareTo(best[^1]) >= 0) continue;
-            var pos = best.Count;
-            while (pos > 0 && key.CompareTo(best[pos - 1]) < 0) pos--;
-            best.Insert(pos, key);
-            if (best.Count > due) best.RemoveAt(best.Count - 1);
+            var start = i;
+            var first = _cargo[i++];
+            while (i < _cargo.Count && _cargo[i].Good == first.Good && _cargo[i].Day == first.Day) i++;
+            if (!IsFood(first.Good)) continue;
+            var left = Remaining(first) ?? int.MaxValue;
+            if (left > 0) batches.Add((left, first.Day, start, i - start));
         }
-        var meals = best.Select(b => _cargo[b.Index]).ToList();
-        if (meals.Count > 0)
+        batches.Sort(); // soonest to spoil, then oldest purchase, then earliest in cargo
+        var used = 0;
+        while (due > 0 && used < batches.Count)
         {
-            var eaten = meals.ToHashSet(ReferenceEqualityComparer.Instance);
-            _cargo.RemoveAll(eaten.Contains);
+            var batch = batches[used];
+            batch.Count = Math.Min(due, batch.Count);
+            due -= batch.Count;
+            batches[used++] = batch;
         }
-        for (var i = meals.Count; i < due; i++)
+        // Remove selected prefixes from the back so all earlier indices stay valid.
+        if (used > 1)
+        {
+            batches.RemoveRange(used, batches.Count - used);
+            batches.Sort((a, b) => a.Index.CompareTo(b.Index));
+        }
+        for (var i = used - 1; i >= 0; i--) _cargo.RemoveRange(batches[i].Index, batches[i].Count);
+        for (var i = 0; i < due; i++)
         {
             HungerDebt++;
             Hungry = true;
@@ -909,10 +912,21 @@ public sealed partial class Simulation
     public Dictionary<string, CargoLine> CargoSummary()
     {
         var lines = new Dictionary<string, CargoLine>();
-        foreach (var lot in _cargo)
-            lines[lot.Good] = lines.TryGetValue(lot.Good, out var l)
-                ? new CargoLine(l.Units + 1, l.Cost + lot.Cost, Math.Min(l.FirstDay, lot.Day))
-                : new CargoLine(1, lot.Cost, lot.Day);
+        for (var i = 0; i < _cargo.Count;)
+        {
+            var good = _cargo[i].Good;
+            var line = lines.GetValueOrDefault(good);
+            var first = line.Units == 0 ? _cargo[i].Day : line.FirstDay;
+            var cost = line.Cost;
+            var start = i;
+            do
+            {
+                var lot = _cargo[i++];
+                first = Math.Min(first, lot.Day);
+                cost += lot.Cost;
+            } while (i < _cargo.Count && _cargo[i].Good == good);
+            lines[good] = new CargoLine(line.Units + (i - start), cost, first);
+        }
         return lines;
     }
     public decimal AverageCost(string good) => _cargo.Where(lot => lot.Good == good)
@@ -949,8 +963,14 @@ public sealed partial class Simulation
         else
         {
             var publicUnits = Market.AddStock(CityId, good, quote.Units);
-            var sold = fills.ToHashSet(ReferenceEqualityComparer.Instance);
-            _cargo.RemoveAll(sold.Contains);
+            // Plan emits an ordered subsequence, even when it skips expired or loss-making lots.
+            var sold = 0;
+            _cargo.RemoveAll(lot =>
+            {
+                if (sold == fills.Count || !ReferenceEquals(lot, fills[sold])) return false;
+                sold++;
+                return true;
+            });
             // Merit is the same for every unit of one good from one origin: book it per origin, not per unit.
             foreach (var group in fills.GroupBy(l => l.Origin)) RecordMerit(good, group.Key, group.Count());
             if (IsFood(good) && publicUnits > 0)

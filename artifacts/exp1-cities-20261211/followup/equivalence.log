@@ -1,0 +1,69 @@
+a6 PROFILE cities=6 days=21600 elapsed=12.14654 cpu=12.50000 animals=585 cash=67308728.1914 save=22CA05FB5691F45499D380CEEDFB2969653726DB3E1D1C3A2F65E51154CFE24E
+a6 start=2026-12-12T10:58:23+09:00 exit=0 wall=12.949s hostCPUmean=14.3% godotStartEnd=False,False lostarkStartEnd=False,False
+a12 PROFILE cities=12 days=21600 elapsed=16.66302 cpu=17.04688 animals=580 cash=40933665.0722 save=E364330A800639C3154EC947B3975CF405CE2965038DEFED67885F003FD590BA
+a12 start=2026-12-12T10:58:37+09:00 exit=0 wall=17.626s hostCPUmean=25.3% godotStartEnd=False,False lostarkStartEnd=False,False
+b6 PROFILE cities=6 days=21600 elapsed=9.39063 cpu=9.71875 animals=585 cash=67308728.1914 save=22CA05FB5691F45499D380CEEDFB2969653726DB3E1D1C3A2F65E51154CFE24E
+b6 start=2026-12-12T11:01:58+09:00 exit=0 wall=10.028s hostCPUmean=17.4% godotStartEnd=False,False lostarkStartEnd=False,False
+b12 PROFILE cities=12 days=21600 elapsed=10.47367 cpu=10.90625 animals=580 cash=40933665.0722 save=E364330A800639C3154EC947B3975CF405CE2965038DEFED67885F003FD590BA
+b12 start=2026-12-12T11:02:09+09:00 exit=0 wall=11.145s hostCPUmean=16.4% godotStartEnd=False,False lostarkStartEnd=False,False
+PASS same full saves for both maps, seed 7, day 21600
+Stage a6 a12 b6 b12 12-city improvement, seconds and fraction
+elapsed 12.14654 16.66302 9.39063 10.47367 6.18935 37.14%
+Tick 11.783492 16.287725 9.032235 10.118358 6.16937 37.88%
+Act 7.061522 9.115266 6.15706 6.582587 2.53268 27.79%
+Market 0.398781 1.441741 0.158937 0.381688 1.06005 73.53%
+Workshop 0.001738 0.053286 0.001394 0.041679 0.01161 21.78%
+Route 0.007805 0.015836 0.007269 0.012684 0.00315 19.90%
+Food 3.089543 4.173908 1.363427 1.735969 2.43794 58.41%
+PlanTrip 2.797217 4.869776 2.585039 3.406726 1.46305 30.04%
+Sell 4.07177 3.850989 3.370988 2.812353 1.03864 26.97%
+Grow 0.174556 0.372423 0.186019 0.346541 0.02588 6.95%
+Trade 4.700628 3.900021 4.438855 3.424072 0.47595 12.20%
+BestPlan 0.594913 2.131698 0.284356 0.863236 1.26846 59.50%
+MarketMemory 0.384253 0.750156 0.372121 0.674885 0.07527 10.03%
+Difficulty 6 before [1260069, 1386009, 1461355, 1641836] ordered True
+ASSETS 6 hard 180d worth=73940 cash=6471 horses=54 wagons=13 hungerDays=8 trips=36 seed=2026
+ASSETS 6 master 180d worth=80978 cash=15671 horses=52 wagons=12 hungerDays=8 trips=37 seed=2026
+TRIPS 6 master 180d all n=37 kmMean=104.05 kmMax=150 legsMax=1 days=178 daysMean=4.81 profit=77957.93 perDay=437.97
+Difficulty 6 b [1260069, 1386009, 1461355, 1641836] ordered True
+ASSETS 6 hard 180d worth=73940 cash=6471 horses=54 wagons=13 hungerDays=8 trips=36 seed=2026
+ASSETS 6 master 180d worth=80978 cash=15671 horses=52 wagons=12 hungerDays=8 trips=37 seed=2026
+TRIPS 6 master 180d all n=37 kmMean=104.05 kmMax=150 legsMax=1 days=178 daysMean=4.81 profit=77957.93 perDay=437.97
+Difficulty 12 before [1049155, 1379292, 1414139, 1267926] ordered False
+ASSETS 12 hard 180d worth=88761 cash=24202 horses=51 wagons=12 hungerDays=22 trips=43 seed=2026
+ASSETS 12 master 180d worth=56109 cash=796 horses=43 wagons=10 hungerDays=123 trips=33 seed=2026
+TRIPS 12 master 180d all n=33 kmMean=77.27 kmMax=150 legsMax=1 days=178 daysMean=5.39 profit=53092.87 perDay=298.27
+Difficulty 12 b [1049155, 1379292, 1414139, 1417575] ordered True
+ASSETS 12 hard 180d worth=88761 cash=24202 horses=51 wagons=12 hungerDays=22 trips=43 seed=2026
+ASSETS 12 master 180d worth=91783 cash=26428 horses=52 wagons=12 hungerDays=8 trips=46 seed=2026
+TRIPS 12 master 180d all n=46 kmMean=77.72 kmMax=150 legsMax=1 days=177 daysMean=3.85 profit=88763.99 perDay=501.49
+PASS both maps all ledger summaries identical
+PASS food 120 seeded cargo cases: fresh, expired, ties, fragmented, shortage, partial sales. Save SHA256=14BE4A6BE2C2771DAD337E2DD5005E3B87F38F68F1E6CFF26625596B19FBB43B
+PASS same cargo saves
+suite_a counts 38 ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38']
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 17.0s (offline rival 580 horses; 2 years 0.3s).
+PASS 20 Rival difficulty: same start and growth rules, only judging differs; 2 idle years: easy worth 1049155 (cash 722560) / horses 90d 23 → 180d 48 → 360d 111 → 540d 184 → 720d 247 / trips 151 / longest 1 roads, normal worth 1379292 (cash 1043595) / horses 90d 23 → 180d 53 → 360d 119 → 540d 184 → 720d 250 / trips 148 / longest 1 roads, hard worth 1414139 (cash 1087232) / horses 90d 18 → 180d 51 → 360d 104 → 540d 162 → 720d 229 / trips 154 / longest 1 roads, master worth 1417575 (cash 1004154) / horses 90d 21 → 180d 52 → 360d 104 → 540d 173 → 720d 235 / trips 158 / longest 1 roads.
+PASS 38 sha256 09f1c50b619fbbe213c05cf81db4aeea271cfba79574b4803af19087cf30d3c4
+MEASURE 93 sha256 8a2a8be84476a40f34e0531066ea7413f581d9af4b8fe789db914e599ecc4745
+suite_b counts 38 ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38']
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 10.1s (offline rival 580 horses; 2 years 0.2s).
+PASS 20 Rival difficulty: same start and growth rules, only judging differs; 2 idle years: easy worth 1049155 (cash 722560) / horses 90d 23 → 180d 48 → 360d 111 → 540d 184 → 720d 247 / trips 151 / longest 1 roads, normal worth 1379292 (cash 1043595) / horses 90d 23 → 180d 53 → 360d 119 → 540d 184 → 720d 250 / trips 148 / longest 1 roads, hard worth 1414139 (cash 1087232) / horses 90d 18 → 180d 51 → 360d 104 → 540d 162 → 720d 229 / trips 154 / longest 1 roads, master worth 1417575 (cash 1004154) / horses 90d 21 → 180d 52 → 360d 104 → 540d 173 → 720d 235 / trips 158 / longest 1 roads.
+PASS 38 sha256 09f1c50b619fbbe213c05cf81db4aeea271cfba79574b4803af19087cf30d3c4
+MEASURE 93 sha256 8a2a8be84476a40f34e0531066ea7413f581d9af4b8fe789db914e599ecc4745
+PASS 01-38 text match except elapsed times in PASS 13 (one) and 19 (two). All MEASURE text identical.
+pair_a6 PROFILE cities=6 days=21600 elapsed=13.12093 cpu=13.54688 animals=585 cash=67308728.1914 save=22CA05FB5691F45499D380CEEDFB2969653726DB3E1D1C3A2F65E51154CFE24E
+pair_a6 start=2026-12-12T11:03:14+09:00 exit=0 wall=13.899s hostCPUmean=31.2% godotStartEnd=False,False lostarkStartEnd=False,False
+same save; mean owner tick ms 0.58984
+pair_a12 PROFILE cities=12 days=21600 elapsed=14.97941 cpu=15.32812 animals=580 cash=40933665.0722 save=E364330A800639C3154EC947B3975CF405CE2965038DEFED67885F003FD590BA
+pair_a12 start=2026-12-12T11:03:39+09:00 exit=0 wall=15.936s hostCPUmean=15.3% godotStartEnd=False,False lostarkStartEnd=False,False
+same save; mean owner tick ms 0.67767
+pair_b6 PROFILE cities=6 days=21600 elapsed=9.14505 cpu=9.51562 animals=585 cash=67308728.1914 save=22CA05FB5691F45499D380CEEDFB2969653726DB3E1D1C3A2F65E51154CFE24E
+pair_b6 start=2026-12-12T11:03:28+09:00 exit=0 wall=9.699s hostCPUmean=12.8% godotStartEnd=False,False lostarkStartEnd=False,False
+same save; mean owner tick ms 0.4066
+pair_b12 PROFILE cities=12 days=21600 elapsed=11.21570 cpu=11.57812 animals=580 cash=40933665.0722 save=E364330A800639C3154EC947B3975CF405CE2965038DEFED67885F003FD590BA
+pair_b12 start=2026-12-12T11:03:55+09:00 exit=0 wall=11.894s hostCPUmean=27.3% godotStartEnd=False,False lostarkStartEnd=False,False
+same save; mean owner tick ms 0.50186
+PASS repeat save hashes, both maps and both versions
+Master 12 delta 3436 gap pct 0.243
+suite time saved % 40.6
+UI 8/8, no remaining Godot process

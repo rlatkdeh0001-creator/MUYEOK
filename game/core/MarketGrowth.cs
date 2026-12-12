@@ -121,6 +121,8 @@ public sealed partial class Market
             }
         }
         BuildWorkshops(cityId, built);
+        // Preserve the dictionary's summation order, including when population changes rebuild the city.
+        _cityPools[cityId] = _pools.Where(x => x.Key.City == cityId).Select(x => x.Value).ToArray();
         if (old.Count == 0) return;   // first build: the warm-up settles stocks and usual prices
         foreach (var (key, s) in built)
         {

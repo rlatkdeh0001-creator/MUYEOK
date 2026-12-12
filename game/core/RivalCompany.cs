@@ -259,8 +259,8 @@ public sealed class RivalCompany
     private sealed record Plan(string Good, string Destination, int Units, double Score, bool Held);
 
     private bool InReach(Journey route) => Data.ReachLegs <= 0 || route.Legs.Count <= Data.ReachLegs;
-    private double DaysOn(Journey route) =>
-        route.TotalKm / (Sim.Rules.Travel.BaseKmPerDay * Math.Max(0.01, Sim.SpeedForEstimate));
+    private double EstimatedKmPerDay => Sim.Rules.Travel.BaseKmPerDay * Math.Max(0.01, Sim.SpeedForEstimate);
+    private double DaysOn(Journey route) => route.TotalKm / EstimatedKmPerDay;
     private double DaysTo(string city) => Sim.RouteBetween(Sim.CityId, city) is { } route ? DaysOn(route) : 0;
     private double Tariff(string city)
     {
@@ -328,13 +328,17 @@ public sealed class RivalCompany
         var carried = TradeGoods(cargo);
         var foreignHere = Tariff(origin);
         var checkSupply = live && Data.PlanResupply && !SellsFood(origin);
+        // The caravan and origin stay fixed while comparing destinations. Keep the rules' goods order
+        // so that the same lots receive the same random price errors.
+        var kmPerDay = EstimatedKmPerDay;
+        var available = rules.Goods.Keys.Where(g => Sim.Market.CanBuy(origin, g)).ToArray();
         Plan? best = null;
         foreach (var dest in rules.Cities.Keys)
         {
             if (dest == origin) continue;
             var route = Sim.RouteBetween(origin, dest);
             if (route is null || !InReach(route)) continue;
-            var days = DaysOn(route);
+            var days = route.TotalKm / kmPerDay;
             var foreignThere = Tariff(dest);
             var held = 0.0;
             foreach (var (good, units) in carried)
@@ -346,9 +350,9 @@ public sealed class RivalCompany
             }
             var pick = ""; var pickUnits = 0; var lot = 0.0;
             if (free > 0 && cash > 0)
-                foreach (var good in rules.Goods.Keys)
+                foreach (var good in available)
                 {
-                    if (!Sim.Market.CanBuy(origin, good) || !Sells(dest, good)) continue;
+                    if (!Sells(dest, good)) continue;
                     var (units, profit) = LotFor(origin, dest, good, free, cash, foreignHere, foreignThere, live);
                     if (units > 0 && profit > lot) { pick = good; pickUnits = units; lot = profit; }
                 }
@@ -375,6 +379,8 @@ public sealed class RivalCompany
         var stock = live ? m.BuyStock(origin, good) : m.NormalStock(origin, good);
         var buyUsual = live ? 0 : ExpectBuy(origin, good);
         var sellUsual = ExpectSell(dest, good);
+        var buyCurve = live ? m.BuyCurve(origin, good) : null;
+        var sellDepth = Data.Depth ? m.SellDepthCurve(dest, good) : null;
         var units = 0; double profit = 0, spent = 0;
         var step = Math.Max(1, free / 32);
         var most = (int)Math.Min(free, Math.Floor(stock));
@@ -382,9 +388,9 @@ public sealed class RivalCompany
         {
             var n = Math.Min(step, most - units);
             var at = units + n;
-            var buy = (live ? m.BuyPriceAt(origin, good, stock - at) : buyUsual * (Data.Depth ? m.BuyDepth(origin, good, at) : 1))
+            var buy = (buyCurve != null ? buyCurve(stock - at) : buyUsual * (Data.Depth ? m.BuyDepth(origin, good, at) : 1))
                 * (1 + foreignHere);
-            var sell = sellUsual * (Data.Depth ? m.SellDepth(dest, good, at) : 1) * (1 - foreignThere) * seen;
+            var sell = sellUsual * (sellDepth?.Invoke(at) ?? 1) * (1 - foreignThere) * seen;
             if (sell - buy <= buy * PlanMargin || spent + buy * n > cash || (food && sell < buy))
             {
                 if (step == 1) break;

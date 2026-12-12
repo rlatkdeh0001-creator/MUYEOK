@@ -37,6 +37,7 @@ public sealed partial class Market
         public double EffectiveNet = net;
         public bool Processed;
         public bool Workshop;
+        public double DepthAfterSale(double units) => Math.Pow(Target / (Target + units), Elasticity);
     }
 
     private readonly Balance _balance;
@@ -47,6 +48,8 @@ public sealed partial class Market
     private readonly Dictionary<(string, string), string> _roadState = new();
     private readonly Dictionary<string, string> _warState = new();
     private readonly Dictionary<string, double> _fulfillment = new();
+    private readonly Dictionary<string, Stockpile[]> _cityPools = new();
+    private readonly Dictionary<string, Route[]> _cityRoads = new();
     private ulong _rng;
     private bool _warming;
 
@@ -59,6 +62,7 @@ public sealed partial class Market
         foreach (var (cityId, city) in balance.Cities)
         {
             _pop[cityId] = city.Pop;
+            _cityRoads[cityId] = balance.Routes.Where(r => r.A == cityId || r.B == cityId).ToArray();
             BuildCity(cityId);
         }
         // Warm-up settles the stocks only: no noise, no events (the game starts on day 0 of year 1).
@@ -186,11 +190,10 @@ public sealed partial class Market
         return Math.Pow(s.Target / Math.Max(1.0, s.Target - units), s.Elasticity);
     }
     /// <summary>How much a city's price falls once <paramref name="units"/> are brought in, same idea.</summary>
-    public double SellDepth(string city, string good, double units)
-    {
-        var s = SellTarget(city, good);
-        return Math.Pow(s.Target / (s.Target + units), s.Elasticity);
-    }
+    public double SellDepth(string city, string good, double units) => SellTarget(city, good).DepthAfterSale(units);
+
+    // Resolve the destination only once for a series of hypothetical lot sizes. No live stock is read.
+    internal Func<double, double> SellDepthCurve(string city, string good) => SellTarget(city, good).DepthAfterSale;
 
     // Return how many units went to the ordinary market rather than a workshop.
     internal int AddStock(string city, string good, int units)
@@ -255,7 +258,8 @@ public sealed partial class Market
     public double FulfillmentNow(string city)
     {
         double sum = 0, weight = 0;
-        foreach (var p in _pools.Where(x => x.Key.City == city).Select(x => x.Value))
+        if (!_cityPools.TryGetValue(city, out var pools)) return 1.0;
+        foreach (var p in pools)
         {
             sum += p.Daily * Math.Min(1.0, p.Stock / p.Target);
             weight += p.Daily;
@@ -287,9 +291,10 @@ public sealed partial class Market
     {
         var events = EventFlowMult(_balance.Cities[city].Realm);
         var bt = _balance.BackgroundTrade;
-        var roads = _balance.Routes.Where(r => r.A == city || r.B == city).ToList();
-        var openness = roads.Count == 0 ? 1.0 : roads.Average(r =>
-            bt.RoadOpenness[_roadState.GetValueOrDefault(Key(r.A, r.B), "normal")]);
+        var roads = _cityRoads[city];
+        double sum = 0;
+        foreach (var r in roads) sum += bt.RoadOpenness[_roadState.GetValueOrDefault(Key(r.A, r.B), "normal")];
+        var openness = roads.Length == 0 ? 1.0 : sum / roads.Length;
         var war = bt.WarFactor[_warState.GetValueOrDefault(city, "peace")];
         return _rules.BackgroundTradeRate * openness * war * events;
     }
