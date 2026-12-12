@@ -959,8 +959,14 @@ public sealed partial class Simulation
     // ── market memory and cargo ────────────────────────────────────────────
     private void RememberCity() => Remember(CityId);
 
-    private void Remember(string city) => _memory[city] = new MarketMemory(Day, Rules.Goods.Keys
-        .Where(g => Market.HasListing(city, g)).ToDictionary(g => g, g => Market.Price(city, g)));
+    private void Remember(string city)
+    {
+        // LearnFrom shares old observations, not a reusable price buffer.
+        var goods = Market.Listings(city);
+        var prices = new Dictionary<string, double>(goods.Length);
+        foreach (var good in goods) prices.Add(good, Market.Price(city, good));
+        _memory[city] = new MarketMemory(Day, prices);
+    }
 
     public int Quantity(string good) => _cargo.Sum(l => l.Good == good ? l.Units : 0);
     /// <summary>Units, total cost and the earliest purchase day of every good carried, in one pass over the cargo

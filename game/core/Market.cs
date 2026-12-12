@@ -51,6 +51,7 @@ public sealed partial class Market
     private readonly Dictionary<string, string> _warState = new();
     private readonly Dictionary<string, double> _fulfillment = new();
     private readonly Dictionary<string, Stockpile[]> _cityPools = new();
+    private readonly Dictionary<string, string[]> _listings = new();
     private readonly Dictionary<string, Route[]> _cityRoads = new();
     private readonly Dictionary<string, (double Rate, int Days)> _flowRates = new();
     private readonly string[] _orderedCities;
@@ -96,6 +97,7 @@ public sealed partial class Market
     public bool IsSellOnly(string city, string good) => _side.ContainsKey((city, good));
     /// <summary>Goods with a real local market (sold by the city or asked for).</summary>
     public bool HasListing(string city, string good) => CanBuy(city, good) || Accepts(city, good);
+    internal ReadOnlySpan<string> Listings(string city) => _listings[city];
     public bool CanSell(string city, string good) => HasListing(city, good) || IsSellOnly(city, good);
     public int Count => _balance.Cities.Keys.Sum(c => _balance.Goods.Keys.Count(g => HasListing(c, g)));
     public IEnumerable<string> Needs(string city) => _pools.Keys.Where(k => k.City == city).Select(k => k.Group);
@@ -218,7 +220,21 @@ public sealed partial class Market
 
     // ── display helpers ────────────────────────────────────────────────────
     /// <summary>Buy price where the city sells the good, otherwise what it pays.</summary>
-    public double Price(string city, string good) => CanBuy(city, good) ? BuyPrice(city, good) : SellPrice(city, good);
+    public double Price(string city, string good)
+    {
+        if (_producers.TryGetValue((city, good), out var own)) return PriceOf(own, own.Stock);
+        var target = SellTarget(city, good);
+        // A single observation does not need SellCurve's delegates. With no producer there
+        // is no resale cap. Use the exact workshop split and stock arithmetic of SellCurve.
+        if (target.Workshop && HouseholdFor(city, good) is { } household)
+        {
+            var split = target.Stock + WorkshopRoom(target);
+            if (target.Stock >= split)
+                return Math.Min(PriceOf(target, target.Target),
+                    PriceOf(household, household.Stock + target.Stock - split) * _balance.Goods[good].Base);
+        }
+        return PriceOf(target, target.Stock) * (target.IsPool ? _balance.Goods[good].Base : 1.0);
+    }
     public double Stock(string city, string good) => CanBuy(city, good) ? BuyStock(city, good) : SellStock(city, good);
     internal double PriceAt(string city, string good, double stock) =>
         CanBuy(city, good) ? BuyPriceAt(city, good, stock) : SellPriceAt(city, good, stock);
