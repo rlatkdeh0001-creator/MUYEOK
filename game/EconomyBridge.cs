@@ -321,7 +321,9 @@ public partial class EconomyBridge : Node
             case "hungry": Note("식량이 떨어졌습니다. 다음 곡물 시장까지 이동속도 -50%"); break;
             case "monster_avoided": Note($"{e.Detail}가 상단의 위세에 눌려 길을 비켰습니다."); break;
             case "encounter": Note($"{e.Detail}와 마주쳤습니다! ({CityName(e.City)} 근처)"); break;
-            case "fight_won": Note($"{e.Detail}를 물리쳤습니다. 마물 가죽 {e.Units}개를 얻었습니다."); break;
+            case "fight_won": Note(e.Units > 0 && _rules.Encounters.LootGood is { } loot
+                ? $"{e.Detail}를 물리쳤습니다. {_rules.Goods[loot].Name} {e.Units}개를 얻었습니다."
+                : $"{e.Detail}를 물리쳤습니다."); break;
             case "fight_lost": Note($"{e.Detail}에게 졌습니다. 짐 {e.Units}개를 잃고 하루가 늦어집니다."); break;
             case "fled": Note($"{e.Detail}를 피해 돌아갑니다. {e.Amount:F0}일이 늦어지고 짐 {e.Units}개를 잃었습니다."); break;
             case "potion_used":

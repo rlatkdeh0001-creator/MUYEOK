@@ -50,6 +50,7 @@ public sealed record City([property: JsonPropertyName("ko")] string Name,
     string Realm = "tiel_empire", Dictionary<string, double>? PriceLevel = null, bool Capital = false);
 public sealed record Route(string A, string B, int Km);
 public sealed record FoodRule(string[] Classes);
+public sealed record Recipe(string Input, double UnitsPerOutput);
 
 public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double StarveSpeedMult, string ForcedFoodGood, decimal InnMultiplier);
 public sealed record FinanceRules(decimal InterestMonthlyBase, decimal InterestStep, decimal InterestMax,
@@ -118,7 +119,7 @@ public sealed record MonsterTier([property: JsonPropertyName("ko")] string Name,
 public sealed record PowerRules(double PerPerson, double PerHorse, double PerWagon);
 public sealed record EncounterRules(Dictionary<string, string> RoadRisk, Dictionary<string, double> ChancePerDay,
     Dictionary<string, Dictionary<string, double>> TierWeights, Dictionary<string, MonsterTier> Tiers,
-    double AvoidRatio, int LoseDelayDays, string LootGood, PowerRules Power)
+    double AvoidRatio, int LoseDelayDays, string? LootGood, PowerRules Power)
 {
     public string Risk(string a, string b) =>
         RoadRisk.GetValueOrDefault($"{a}|{b}") ?? RoadRisk.GetValueOrDefault($"{b}|{a}") ?? "low";
@@ -183,6 +184,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     /// <summary>The general store and its potions (P2d-1); null means no store.</summary>
     public GeneralStore? Store { get; init; }
     public AutoTradeRules? AutoTrade { get; init; }
+    public Dictionary<string, Recipe> Processing { get; init; } = new();
 
     /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master). Every level starts like the
     /// player and grows by the player's rules; the level only changes how well the rival judges (user decision 2026-12-10).</summary>
@@ -248,6 +250,9 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             balance = balance with { Store = store.Deserialize<GeneralStore>(options)! };
         if (root.TryGetProperty("auto_trade", out var auto))
             balance = balance with { AutoTrade = auto.Deserialize<AutoTradeRules>(options)! };
+        if (root.TryGetProperty("processing", out var processing))
+            balance = balance with { Processing = processing.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
+                .ToDictionary(p => p.Name, p => p.Value.Deserialize<Recipe>(options)!) };
         return balance;
     }
 

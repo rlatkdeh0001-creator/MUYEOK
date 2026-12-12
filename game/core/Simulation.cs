@@ -576,8 +576,8 @@ public sealed partial class Simulation
         {
             if (NextRandom() < enc.WinChance)
             {
-                var units = Math.Min(tier.Loot, Math.Max(0, Capacity - CargoCount));
-                for (var i = 0; i < units; i++) _cargo.Add(new Lot(e.LootGood, enc.NearCity, Day, 0m));
+                var units = e.LootGood is not null ? Math.Min(tier.Loot, Math.Max(0, Capacity - CargoCount)) : 0;
+                for (var i = 0; i < units; i++) _cargo.Add(new Lot(e.LootGood!, enc.NearCity, Day, 0m));
                 _events.Add(new SimEvent("fight_won", enc.NearCity, units, 0) { Detail = tier.Name });
             }
             else

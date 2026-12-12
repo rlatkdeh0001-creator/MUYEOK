@@ -77,6 +77,7 @@ public sealed partial class Market
         foreach (var k in _producers.Keys.Where(k => k.City == cityId).ToList()) { old["P|" + k.Good] = _producers[k]; _producers.Remove(k); }
         foreach (var k in _pools.Keys.Where(k => k.City == cityId).ToList()) { old["N|" + k.Group] = _pools[k]; _pools.Remove(k); }
         foreach (var k in _side.Keys.Where(k => k.City == cityId).ToList()) { old["S|" + k.Good] = _side[k]; _side.Remove(k); }
+        foreach (var k in _inputs.Keys.Where(k => k.City == cityId).ToList()) { old["W|" + k.Good] = _inputs[k]; _inputs.Remove(k); }
         var scale = pop.Scale(people);
         var needs = pop.Needs(people);
         var localUse = new Dictionary<string, double>();
@@ -104,6 +105,8 @@ public sealed partial class Market
                 var s = new Stockpile(cityId, prod - localUse.GetValueOrDefault(goodId),
                     _rules.TargetDays * prod, good.Base * (city.PriceLevel?.GetValueOrDefault(goodId, 1.0) ?? 1.0),
                     _rules.ForClass(good.Class), prod, false, true, good.Class, city.Realm, goodId);
+                s.Household = localUse.GetValueOrDefault(goodId);
+                if (pop.GroupOf(goodId) is { } groupId) s.Pool = _pools.GetValueOrDefault((cityId, groupId));
                 _producers.Add((cityId, goodId), s);
                 built["P|" + goodId] = s;
             }
@@ -117,6 +120,7 @@ public sealed partial class Market
                 built["S|" + goodId] = s;
             }
         }
+        BuildWorkshops(cityId, built);
         if (old.Count == 0) return;   // first build: the warm-up settles stocks and usual prices
         foreach (var (key, s) in built)
         {
@@ -125,7 +129,8 @@ public sealed partial class Market
             s.Usual = s.BasePrice * Math.Clamp(Math.Pow(s.Target / usualStock, s.Elasticity), lo, hi);
             if (old.TryGetValue(key, out var o))
             {
-                s.Stock = Math.Max(1.0, o.Stock / o.Target * s.Target);
+                s.Stock = s.Workshop || s.Processed ? o.Stock : Math.Max(1.0, o.Stock / o.Target * s.Target);
+                s.Made = o.Made;
                 s.Noise = o.Noise; s.RecoverMult = o.RecoverMult; s.RecoverDays = o.RecoverDays;
             }
             else s.Stock = usualStock;
