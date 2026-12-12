@@ -16,13 +16,14 @@ var live = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
 var rules = live with { PriceModel = live.PriceModel with { Noise = null, Events = null },
     Population = live.Population with { Growth = null }, Rivals = Array.Empty<RivalRules>() };
 var market = new Market(rules);
-var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "p0-econ-check-20261204m", "output.txt"));
+var benchmark = File.ReadAllText(Path.Combine(root, "artifacts", "exp1-cities-20261211", "checker.log"));
 var section = benchmark[benchmark.IndexOf("[2]", StringComparison.Ordinal)..benchmark.IndexOf("[3]", StringComparison.Ordinal)];
 var expected = Regex.Matches(section, @"(?m)^\s{2}(?<city>\S+)\s+(?<good>.+?)\s+가격\s+(?<price>[\d.]+)");
 
 // Listing count follows the data: goods the city produces + goods of the need groups it asks for (P1d).
 HashSet<string> Listed(City c) => c.Prod.Where(p => p.Value > 0).Select(p => p.Key)
-    .Union(rules.Population.Needs(c).Keys.SelectMany(n => rules.Population.NeedGroups[n].Goods)).ToHashSet();
+    .Union(rules.Population.Needs(c).Keys.SelectMany(n => rules.Population.NeedGroups[n].Goods))
+    .Union(c.Prod.Keys.Where(rules.Processing.ContainsKey).Select(g => rules.Processing[g].Input)).ToHashSet();
 var dataListings = rules.Cities.Values.Sum(c => Listed(c).Count);
 if (expected.Count != dataListings || market.Count != expected.Count)
     throw new Exception($"Expected {dataListings} reference listings, got {expected.Count} reference and {market.Count} market listings");
@@ -242,8 +243,8 @@ starving.AdvanceTime(4);
 var forced = starving.DrainEvents().Where(e => e.Kind == "forced_food").ToList();
 Require(starving.Day == 7 && starving.CityId == "tiel" && !starving.Hungry && starving.HungerDebt == 0 &&
     forced.Count == 1 && forced[0].Units == 7, "Hungry travel must take 7 days (−50%) and force-buy the 7 missing grain");
-// Grenzstadt requests grain but does not grow it, so it never sells grain: the inn charges 3× (user decision 2026-12-04).
-var border = new Simulation(calm with { Supply = rules.Supply with { PerPersonMonth = 30, PerHorseMonth = 0 } }, "grenzstadt");
+// Lamarche requests grain but does not grow it, so it never sells grain: the inn charges 3× (user decision 2026-12-04).
+var border = new Simulation(calm with { Supply = rules.Supply with { PerPersonMonth = 30, PerHorseMonth = 0 } }, "lamarche");
 var borderCash = border.Cash;
 border.AdvanceDay();
 var inn = border.DrainEvents().Where(e => e.Kind == "inn_food").ToList();
@@ -281,7 +282,7 @@ Require(new Simulation(rich, "kornfeld").Offers().All(o => o.Id is "normal" or "
 Require(rich.Cities.Keys.All(c => new Simulation(rich, c).Offers().All(o => o.Id != "fantasy")), "Fantasy horses cannot be bought anywhere");
 var wagonRules = rich with { Player = rich.Player with { StartParty = new StartParty(new[] { "normal", "normal", "normal", "normal" }, 1) } };
 var wagon = new Simulation(wagonRules, "eisenburg");
-Require(wagon.BeginTravel("grenzstadt") && wagon.TravelDaysLeft == 10, $"Wagon on the 6-day mountain road must take 10 days (×0.9×0.7), got {wagon.TravelDaysLeft}");
+Require(wagon.BeginTravel("lamarche") && wagon.TravelDaysLeft == 10, $"Wagon on the 6-day mountain road must take 10 days (×0.9×0.7), got {wagon.TravelDaysLeft}");
 var camel = rich.Transport.Breeds["camel"]; var normalHorse = rich.Transport.Breeds["normal"];
 Require(camel.Pack == normalHorse.Pack && camel.UpkeepMonth == normalHorse.UpkeepMonth && camel.Price == normalHorse.Price * 2,
     "Camel must equal a normal horse except for double price");
@@ -317,12 +318,14 @@ Require(Math.Abs(flow.FlowRate("tiel") - 0.08) < 1e-12, "Default flow must be th
 flow.SetRoadState("tiel", "kornfeld", "blocked");
 flow.SetRoadState("tiel", "salzbrueck", "blocked");
 flow.SetRoadState("tiel", "eisenburg", "blocked");
-flow.SetRoadState("tiel", "tamast", "blocked");
-// Tiel has 5 roads since P1b (Tamast); 4 of 5 blocked → 0.08 × 1/5.
-Require(Math.Abs(flow.FlowRate("tiel") - 0.016) < 1e-12, "Four of five roads blocked must give 0.016");
+flow.SetRoadState("tiel", "holzhafen", "blocked");
+var tielRoads = rules.Routes.Count(r => r.A == "tiel" || r.B == "tiel");
+var cutFlow = rules.PriceModel.BackgroundTradeRate * (tielRoads - 4) / tielRoads;
+var frontFlow = cutFlow * rules.BackgroundTrade.WarFactor["war_front"];
+Require(Math.Abs(flow.FlowRate("tiel") - cutFlow) < 1e-12, "Flow follows the fraction of unblocked roads");
 flow.SetWarState("tiel", "war_front");
-Require(Math.Abs(flow.FlowRate("tiel") - 0.0048) < 1e-12, "War front multiplies the flow by 0.3");
-Console.WriteLine($"PASS 12 Market depth & flow: 20 hides in Tiel −{drop:P1} (reference −{refDrop:P0}); Tiel flow 0.08 → 0.016 with 4/5 roads blocked → 0.0048 at war front.");
+Require(Math.Abs(flow.FlowRate("tiel") - frontFlow) < 1e-12, "War front multiplies the flow by 0.3");
+Console.WriteLine($"PASS 12 Market depth & flow: 20 hides in Tiel −{drop:P1} (reference −{refDrop:P0}); Tiel flow 0.08 → {cutFlow:F4} with 4/{tielRoads} roads blocked → {frontFlow:F4} at war front.");
 // ── 13 P1b: manual travel, encounters, desert, foreign trade, offline ──────────────────
 // Manual driving doubles the distance per world day.
 var manual = new Simulation(routeRules, "kornfeld");
@@ -333,14 +336,14 @@ Require(manual.CityId == "tiel" && manual.Destination is null && manual.Day == 2
     "Manual trip Kornfeld → Tiel must arrive on day 2 and switch manual off");
 Require(!manual.SetManual(true), "Manual needs an active journey");
 
-// Desert: camels speed up the Tiel–Tamast road by +1% each, capped at 50.
+// Desert: camels speed up the Kornfeld–Tamast road by +1% each, capped at 50.
 // The desert-cap check isolates the size penalty (checked separately below).
 var noSize = routeRules with { Travel = routeRules.Travel with { SizePenalty = routeRules.Travel.SizePenalty with { PenaltyPerExtra = 0 } } };
 var camelRules = noSize with { Player = noSize.Player with { StartParty = new StartParty(Enumerable.Repeat("camel", 60).ToArray(), 0) } };
-var caravan = new Simulation(camelRules, "tiel");
+var caravan = new Simulation(camelRules, "kornfeld");
 Require(Math.Abs(caravan.DesertBonus - 0.5) < 1e-12, "60 camels must cap the desert bonus at +50%");
 caravan.BeginTravel("tamast");
-Require(caravan.TravelDaysLeft == 4 && Math.Abs(caravan.TravelRate - 1.5) < 1e-12, "6-day desert road at ×1.5 must take 4 days");
+Require(caravan.TravelDaysLeft == 3 && Math.Abs(caravan.TravelRate - 1.5) < 1e-12, "4-day desert road at ×1.5 takes 3 displayed days");
 var tenCamels = new Simulation(noSize with { Player = noSize.Player with { StartParty = new StartParty(Enumerable.Repeat("camel", 10).ToArray(), 0) } }, "tiel");
 tenCamels.BeginTravel("kornfeld");
 Require(Math.Abs(tenCamels.DesertBonus - 0.1) < 1e-12 && tenCamels.TravelRate == 1.0, "Camel bonus applies only on desert roads");
@@ -391,7 +394,7 @@ Require(fights > 100 && Math.Abs(rate - 7.0 / 11) < 0.1, $"Small-monster win rat
 // Offline: save, reload and catch up a whole real month (21,600 game days) with auto rules.
 var saver = new Simulation(rules, "kornfeld", 77);
 saver.Trade("grain", true, 10);
-saver.BeginTravel("grenzstadt");
+saver.BeginTravel("lamarche");
 saver.AdvanceTime(2.5);
 if (saver.PendingEncounter is not null) saver.ResolveEncounter(false);
 var json = saver.Save();
@@ -413,7 +416,7 @@ var longReport = richAway.CatchUp(21_600);
 perf.Stop();
 Require(!longReport.Bankrupt && richAway.Day == 21_600 && perf.Elapsed.TotalSeconds < 30,
     $"Solvent offline month must simulate all 21,600 days (day {richAway.Day}, {perf.Elapsed.TotalSeconds:F1}s)");
-Console.WriteLine($"PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (6→4 days), customs, encounters wait/avoid/fight ({rate:P0} of {fights} small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt={report.Bankrupt} (cash {report.CashBefore:F0} → {report.CashAfter:F0}); solvent company 21,600 days in {perf.Elapsed.TotalSeconds:F2}s.");
+Console.WriteLine($"PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (4→3 displayed days), customs, encounters wait/avoid/fight ({rate:P0} of {fights} small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt={report.Bankrupt} (cash {report.CashBefore:F0} → {report.CashAfter:F0}); solvent company 21,600 days in {perf.Elapsed.TotalSeconds:F2}s.");
 
 // ── 14 P1c: distance in km, size penalty, customs 30% ─────────────────────────────────
 Require(rules.Routes.Single(r => r.A == "tiel" && r.B == "kornfeld").Km == 100 && rules.Travel.BaseKmPerDay == 25,
@@ -445,8 +448,7 @@ Require(Math.Abs(cq.Total - craw * 1.30m) < 0.0001m, "Customs must be 30%");
 // Food loss is judged before customs (user decision 2026-12-04): Kornfeld grain sold abroad in Tamast.
 var exporter = new Simulation(routeRules, "kornfeld");
 exporter.Trade("grain", true, 5);
-exporter.BeginTravel("tiel"); exporter.AdvanceTime(4);
-exporter.BeginTravel("tamast"); exporter.AdvanceTime(6);
+exporter.BeginTravel("tamast"); exporter.AdvanceTime(4);
 var tamRaw = (decimal)exporter.Market.PriceAt("tamast", "grain", exporter.Market.Stock("tamast", "grain") + 1);
 Require(exporter.CityId == "tamast" && (tamRaw >= exporter.AverageCost("grain")) == exporter.Quote("grain", false, 1).Allowed &&
     tamRaw * 0.7m < exporter.AverageCost("grain"),
@@ -457,7 +459,7 @@ var popMarket = new Market(rules);
 Require(Math.Abs(rules.Population.MarketPop(10_000) - 10_000) < 1e-9 && Math.Abs(rules.Population.MarketPop(100_000) - 31_622.7766) < 0.001 &&
     Math.Abs(rules.Population.MarketPop(500_000) - 70_710.678) < 0.001, "Market population: linear to 10,000, then 100 × √P");
 // One group's daily need: 100 at 100 people, 200 at 1,000, 300 at 10,000, smooth in between (user decision 2026-12-04).
-Require(Math.Abs(popMarket.DailyNeed("grenzstadt", "식료품") - 100) < 1e-9 && Math.Abs(popMarket.DailyNeed("kornfeld", "식료품") - 200) < 1e-9 &&
+Require(Math.Abs(popMarket.DailyNeed("lamarche", "식료품") - 100) < 1e-9 && Math.Abs(popMarket.DailyNeed("kornfeld", "식료품") - 200) < 1e-9 &&
     Math.Abs(popMarket.DailyNeed("kornfeld", "주류") - 100) < 1e-9 &&
     Math.Abs(rules.Population.GroupNeed(10_000, 100) - 300) < 1e-9 && Math.Abs(rules.Population.GroupNeed(10_000, 1_000) - 200) < 1e-9 &&
     Math.Abs(rules.Population.GroupNeed(10_000, 10_000) - 100) < 1e-9 &&
@@ -466,35 +468,35 @@ Require(Math.Abs(popMarket.DailyNeed("grenzstadt", "식료품") - 100) < 1e-9 &&
 Require(Math.Abs(popMarket.DailyProduction("kornfeld", "grain") - 1_100) < 1e-9, "Kornfeld (1,000) grain 1,100/day");
 // Categories add up by population: 100 → category 1, 1,000 → 2, 10,000 → 3, 100,000 → 4 (luxury), 500,000 → nothing new.
 string[] ClassesOf(params int[] cats) => rules.Goods.Values.Where(g => cats.Contains(g.Category)).Select(g => g.Class).Distinct().OrderBy(x => x).ToArray();
-Require(popMarket.Needs("grenzstadt").OrderBy(x => x).SequenceEqual(ClassesOf(1)) &&
+Require(popMarket.Needs("lamarche").OrderBy(x => x).SequenceEqual(ClassesOf(1)) &&
     popMarket.Needs("kornfeld").OrderBy(x => x).SequenceEqual(ClassesOf(1, 2)) &&
     popMarket.Needs("tiel").OrderBy(x => x).SequenceEqual(ClassesOf(1, 2, 3, 4)), "Need groups must follow GOODS categories by population");
 var capital = new Market(rules with { Cities = new(rules.Cities) { ["tiel"] = rules.Cities["tiel"] with { Pop = 500_000 } } });
 Require(capital.Needs("tiel").Count() == ClassesOf(1, 2, 3, 4).Length, "500,000 adds no new need group");
-Require(rules.Population.GroupOf("cloth") == "직물" && rules.Goods["cloth"].Category == 2 && rules.Goods["monster"].Category == 2 &&
+Require(rules.Population.GroupOf("cloth") == "직물" && rules.Goods["cloth"].Category == 2 && rules.Goods["monster"].Category == 2 && rules.Goods["wool"].Category == 2 &&
     popMarket.Needs("kornfeld").Contains("직물") && popMarket.Needs("kornfeld").Contains("섬유"), "섬유 and 직물 are category 2: needed from 1,000 people");
-// Any good of a class fills the need: grain and sausage both feed Grenzstadt; they share one price pool.
+// Any good of a class fills the need: grain and sausage both feed Lamarche; they share one price pool.
 var subst = new Market(rules);
-var sausage0 = subst.SellPrice("grenzstadt", "sausage");
-subst.AddStock("grenzstadt", "grain", 1_000);
-Require(subst.SellPrice("grenzstadt", "sausage") < sausage0 * 0.9, "Selling grain must also lower what Grenzstadt pays for sausage (same 식료품 need)");
+var sausage0 = subst.SellPrice("lamarche", "sausage");
+subst.AddStock("lamarche", "grain", 1_000);
+Require(subst.SellPrice("lamarche", "sausage") < sausage0 * 0.9, "Selling grain must also lower what Lamarche pays for sausage (same 식료품 need)");
 Require(popMarket.NeedFulfillment("kornfeld", "식료품") >= 0.999, "Kornfeld feeds itself");
 foreach (var city in rules.Cities.Keys)
 {
     var f = popMarket.Fulfillment(city);
     Require(f >= rules.Population.ShrinkBelow && f <= 1.0, $"NPC trade alone must keep {city} at or above 40% (got {f:P0})");
 }
-var pureConsumer = popMarket.Fulfillment("grenzstadt");
+var pureConsumer = popMarket.Fulfillment("lamarche");
 var feed = new Market(rules);
 for (var day = 0; day < 60; day++)
 {
-    foreach (var need in feed.Needs("grenzstadt").ToList())
-        feed.AddStock("grenzstadt", rules.Population.NeedGroups[need].Goods[0], (int)Math.Ceiling(feed.DailyNeed("grenzstadt", need)));
+    foreach (var need in feed.Needs("lamarche").ToList())
+        feed.AddStock("lamarche", rules.Population.NeedGroups[need].Goods[0], (int)Math.Ceiling(feed.DailyNeed("lamarche", need)));
     feed.AdvanceDay();
 }
-Require(feed.Fulfillment("grenzstadt") > rules.Population.GrowAt, $"Supplying all of Grenzstadt's needs for 60 days must lift fulfillment above 70% (got {feed.Fulfillment("grenzstadt"):P0})");
+Require(feed.Fulfillment("lamarche") > rules.Population.GrowAt, $"Supplying all of Lamarche's needs for 60 days must lift fulfillment above 70% (got {feed.Fulfillment("lamarche"):P0})");
 Require(popMarket.CanBuy("tiel", "grain") && popMarket.BuyPrice("tiel", "grain") > popMarket.BuyPrice("kornfeld", "grain"), "Tiel sells grain at a higher price than Kornfeld");
-Console.WriteLine($"PASS 15 Population: tab need 100 when opened +100 per tenfold (10,000 city 300/200/100), 섬유·직물 from 1,000, needs = GOODS tabs by category (100 → 1, 1,000 → 2, 10,000 → 3, 100,000 → 4), grain and sausage share 식료품, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Grenzstadt {pureConsumer:P0}), all needs supplied 60 days → {feed.Fulfillment("grenzstadt"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
+Console.WriteLine($"PASS 15 Population: tab need 100 when opened +100 per tenfold (10,000 city 300/200/100), 섬유·직물 from 1,000, needs = GOODS tabs by category (100 → 1, 1,000 → 2, 10,000 → 3, 100,000 → 4), grain and sausage share 식료품, Kornfeld feeds itself, every city ≥ 40% on NPC trade (Lamarche {pureConsumer:P0}), all needs supplied 60 days → {feed.Fulfillment("lamarche"):P0}, Tiel grain {popMarket.BuyPrice("tiel", "grain"):F2} > Kornfeld {popMarket.BuyPrice("kornfeld", "grain"):F2}.");
 // ── 16 Price bands and daily noise (user decisions 2026-12-04) ────────────────────────
 Require(live.Player.StartingCash == 500m, "Starting cash is 500");
 var calmTiel = new Market(rules);
@@ -589,12 +591,12 @@ Require(famines > years17 * 0.06 && famines < years17 * 0.14 && bumpers > years1
 var allEvents = century.History.Select(h => h.Event).Distinct().ToHashSet();
 foreach (var id in evData.Events.Keys.Where(k => evData.Events[k].Roll is not ("war" or "postwar")))
     Require(allEvents.Contains(id), $"Event {id} must happen within 300 years");
-Require(century.History.Where(h => h.Event == "harsh_winter").All(h => h.Day % 360 == 330 && h.Realm != "south_desert") &&
+Require(century.History.Where(h => h.Event == "harsh_winter").All(h => h.Day % 360 == 330 && h.Realm != "morkia") &&
     century.History.Where(h => h.Event == "heat_wave").All(h => h.Day % 360 == 150),
     "Cold winters start at winter only and never in the desert; heat waves in summer");
 // War: no dice; the year after a war famine 50%; when it ends rebuilding, bandits likely.
 var warM = new Market(evRules, 7);
-warM.SetWarState("grenzstadt", "war_front");
+warM.SetWarState("eisenburg", "war_front");
 warM.AdvanceDay();
 Require(warM.ActiveEvents.ContainsKey(("tiel_empire", "war")), "A war front means war in the whole country");
 var warFamine = 0; var warYearsN = 0;
@@ -604,23 +606,23 @@ for (var day = 0; day < 360 * 100; day++)
     if (warM.DayOfYear == evData.Harvest.DayOfYear) { warYearsN++; if (warM.LastHarvest("tiel_empire") == "harvest_failure") warFamine++; }
 }
 Require(warFamine > warYearsN * 0.35 && warFamine < warYearsN * 0.65, $"The year after a war: famine about 50% ({warFamine}/{warYearsN})");
-warM.SetWarState("grenzstadt", "peace");
+warM.SetWarState("eisenburg", "peace");
 warM.AdvanceDay();
 Require(!warM.ActiveEvents.ContainsKey(("tiel_empire", "war")) && warM.ActiveEvents.ContainsKey(("tiel_empire", "postwar")), "Peace brings postwar rebuilding");
 // Other systems: encounters, speed, customs.
 var sys = new Market(evRules, 8);
 sys.StartEvent("tiel_empire", "monster_migration", 40);
 sys.StartEvent("tiel_empire", "harsh_winter", 40);
-sys.StartEvent("south_desert", "trade_dispute", 90);
+sys.StartEvent("morkia", "trade_dispute", 90);
 Require(Math.Abs(sys.EncounterMult("kornfeld", "tiel") - 2.5) < 1e-9 && Math.Abs(sys.SpeedMult("kornfeld", "tiel") - 0.7) < 1e-9 &&
-    Math.Abs(sys.TariffMult("south_desert") - 2) < 1e-9 && sys.TariffMult("tiel_empire") == 1, "Events reach encounters, speed and customs");
+    Math.Abs(sys.TariffMult("morkia") - 2) < 1e-9 && sys.TariffMult("tiel_empire") == 1, "Events reach encounters, speed and customs");
 var traveller = new Simulation(evRules, "kornfeld");
 traveller.Market.StartEvent("tiel_empire", "harsh_winter", 40);
 traveller.BeginTravel("tiel");
 Require(Math.Abs(traveller.TravelRate - 0.7) < 1e-9, "A cold winter slows the road to 70%");
 var disputed = new Simulation(evRules, "tamast");
 var tariffNormal = disputed.Quote("spice", true, 1).Total;
-disputed.Market.StartEvent("south_desert", "trade_dispute", 90);
+disputed.Market.StartEvent("morkia", "trade_dispute", 90);
 Require(disputed.Quote("spice", true, 1).Total > tariffNormal * 1.2m, "A trade dispute doubles customs");
 // Food loss: blocked only in ordinary times; allowed when bought in the capital or around any event (user decision 2026-12-04).
 // The party does not eat here, so the lots stay whole (this checks the loss rule, not supply).
@@ -657,30 +659,30 @@ ordinary.BeginTravel("salzbrueck"); ordinary.AdvanceTime(5);
 ordinary.Market.AddStock("salzbrueck", "grain", 50_000);   // a glut, but no event: ordinary times
 Require(ordinary.Quote("grain", false, 20).Failure == TradeFailure.Loss, "In ordinary times food is still never sold at a loss");
 // Inn: one drink, one rumour; prices one road away by class; events of this country only (border17 and capital exceptions).
-var inn17 = new Simulation(evRules with { Rumors = live.Rumors }, "kornfeld", 5);
+var inn17 = new Simulation(evRules with { Rumors = live.Rumors }, "salzbrueck", 5);
 inn17.Market.StartEvent("tiel_empire", "harvest_failure", 90);
-inn17.Market.StartEvent("south_desert", "plague", 90);
+inn17.Market.StartEvent("morkia", "plague", 90);
 for (var day = 0; day < 30; day++) inn17.AdvanceDay();
 var pool17 = inn17.RumorPool();
-var nearKorn = new HashSet<string> { "tiel", "salzbrueck", "grenzstadt" };
-Require(pool17.Any(x => x.Kind == "event" && x.Place == "tiel_empire" && x.Stage == 1) && !pool17.Any(x => x.Place == "south_desert"),
-    "Kornfeld hears its own country's famine (in full swing), not the desert's plague");
+var nearSalz = new HashSet<string> { "tiel", "kornfeld", "holzhafen", "sandburg" };
+Require(pool17.Any(x => x.Kind == "event" && x.Place == "tiel_empire" && x.Stage == 1) && !pool17.Any(x => x.Place == "morkia"),
+    "Salzbrueck hears its own country's famine (in full swing), not the desert's plague");
 var priceRumors = pool17.Where(x => x.Kind is "shortage" or "glut").ToList();
-Require(priceRumors.Count > 0 && priceRumors.All(x => nearKorn.Contains(x.Place)) &&
+Require(priceRumors.Count > 0 && priceRumors.All(x => nearSalz.Contains(x.Place)) &&
     priceRumors.GroupBy(x => (x.Place, x.Subject)).All(g => g.Count() == 1) && priceRumors.All(x => Math.Abs(x.Deviation) > 0.3),
-    "Price rumours: only cities one road away, never Kornfeld itself, one line per class");
+    "Price rumours: only cities one road away, never Salzbrueck itself, one line per class");
 var cash17 = inn17.Cash;
 var first = inn17.HearRumors(); var second = inn17.HearRumors();
 Require(first.Rumors.Count == 1 && second.Rumors.Count == 1 && first.Rumors[0] != second.Rumors[0] && inn17.Cash == cash17 - 2 * live.Rumors.Fee,
     "Each drink tells one new rumour");
 for (var i = 0; i < pool17.Count; i++) inn17.HearRumors();
 Require(inn17.HearRumors().Rumors.Count == 0, "When everything is told, a drink tells nothing new");
-var border17 = new Simulation(evRules, "tiel", 5);
-border17.Market.StartEvent("south_desert", "plague", 90);
-Require(border17.RumorPool().Any(x => x.Place == "south_desert"), "Tiel borders the desert by road: it hears the desert's events");
-var grenz = new Simulation(evRules, "grenzstadt", 5);
-grenz.Market.StartEvent("south_desert", "plague", 90);
-Require(!grenz.RumorPool().Any(x => x.Place == "south_desert"), "Grenzstadt does not hear the desert");
+var border17 = new Simulation(evRules, "kornfeld", 5);
+border17.Market.StartEvent("morkia", "plague", 90);
+Require(border17.RumorPool().Any(x => x.Place == "morkia"), "Kornfeld borders Morkia by road: it hears the desert's events");
+var grenz = new Simulation(evRules, "lamarche", 5);
+grenz.Market.StartEvent("morkia", "plague", 90);
+Require(!grenz.RumorPool().Any(x => x.Place == "morkia"), "Lamarche does not hear the desert");
 var fest = new Market(evRules, 99);
 var announced = false;
 for (var day = 0; day < 360 * 40 && !announced; day++) { fest.AdvanceDay(); announced = fest.PendingEvents.Keys.Any(k => k.Event == "festival"); }
@@ -704,39 +706,39 @@ var idle18 = new Market(growRules, 3);
 var pops0 = growRules.Cities.Keys.ToDictionary(c => c, idle18.Population);
 for (var day = 0; day < 720; day++) idle18.AdvanceDay();
 var idleChanged = growRules.Cities.Keys.Where(c => idle18.Population(c) != pops0[c]).ToList();
-// Feeding Grenzstadt everything it asks for: it grows, but stops below 1,000 until merchants brought 30 days of food.
+// Feeding Lamarche everything it asks for: it grows, but stops below 1,000 until merchants brought 30 days of food.
 var fed = new Market(growRules, 3);
 for (var day = 0; day < 360 * 40; day++)
 {
-    foreach (var need in fed.Needs("grenzstadt").ToList())
-        fed.AddStock("grenzstadt", growRules.Population.NeedGroups[need].Goods[0], (int)Math.Ceiling(fed.DailyNeed("grenzstadt", need)));
+    foreach (var need in fed.Needs("lamarche").ToList())
+        fed.AddStock("lamarche", growRules.Population.NeedGroups[need].Goods[0], (int)Math.Ceiling(fed.DailyNeed("lamarche", need)));
     fed.AdvanceDay();
 }
-var capped = fed.Population("grenzstadt");
-Require(capped == 999, $"Without the food gauge Grenzstadt must stop at 999 (got {capped})");
-fed.DeliverFood("grenzstadt", (int)Math.Ceiling(fed.FoodGaugeGoal("grenzstadt")));
+var capped = fed.Population("lamarche");
+Require(capped == 999, $"Without the food gauge Lamarche must stop at 999 (got {capped})");
+fed.DeliverFood("lamarche", (int)Math.Ceiling(fed.FoodGaugeGoal("lamarche")));
 for (var day = 0; day < 60; day++)
 {
-    foreach (var need in fed.Needs("grenzstadt").ToList())
-        fed.AddStock("grenzstadt", growRules.Population.NeedGroups[need].Goods[0], (int)Math.Ceiling(fed.DailyNeed("grenzstadt", need)));
+    foreach (var need in fed.Needs("lamarche").ToList())
+        fed.AddStock("lamarche", growRules.Population.NeedGroups[need].Goods[0], (int)Math.Ceiling(fed.DailyNeed("lamarche", need)));
     fed.AdvanceDay();
 }
-Require(fed.Population("grenzstadt") >= 1_000 && fed.Needs("grenzstadt").Count() > 4 && fed.FoodGauge("grenzstadt") < 1,
-    $"With the food gauge full it crosses 1,000, opens category 2 and spends the gauge (pop {fed.Population("grenzstadt")})");
-var firstMonths = fed.GrowthLog.Where(x => x.City == "grenzstadt").Take(3).Select(x => (double)x.To / x.From - 1).ToList();
+Require(fed.Population("lamarche") >= 1_000 && fed.Needs("lamarche").Count() > 4 && fed.FoodGauge("lamarche") < 1,
+    $"With the food gauge full it crosses 1,000, opens category 2 and spends the gauge (pop {fed.Population("lamarche")})");
+var firstMonths = fed.GrowthLog.Where(x => x.City == "lamarche").Take(3).Select(x => (double)x.To / x.From - 1).ToList();
 Require(firstMonths.All(x => x is > 0.004 and < 0.021), $"Growth must be +0.5%~+2% a month (got {string.Join(", ", firstMonths.Select(x => x.ToString("P1")))})");
 // Starved: block every road of Salzbrueck and dump nothing → fulfillment falls under 40% → it shrinks, never below 100.
 var starve = new Market(growRules, 3);
-foreach (var route in growRules.Routes.Where(x => x.A == "grenzstadt" || x.B == "grenzstadt")) starve.SetRoadState(route.A, route.B, "blocked");
+foreach (var route in growRules.Routes.Where(x => x.A == "lamarche" || x.B == "lamarche")) starve.SetRoadState(route.A, route.B, "blocked");
 for (var day = 0; day < 360 * 3; day++) starve.AdvanceDay();
-Require(starve.Fulfillment("grenzstadt") < growRules.Population.ShrinkBelow && starve.Population("grenzstadt") == g18.MinPop,
-    $"A cut-off town shrinks to the floor (fulfillment {starve.Fulfillment("grenzstadt"):P0}, pop {starve.Population("grenzstadt")})");
+Require(starve.Fulfillment("lamarche") < growRules.Population.ShrinkBelow && starve.Population("lamarche") == g18.MinPop,
+    $"A cut-off town shrinks to the floor (fulfillment {starve.Fulfillment("lamarche"):P0}, pop {starve.Population("lamarche")})");
 // A city that grows keeps its prices continuous and its market keeps working; the player's food sales fill the gauge.
 var gaugeSim = new Simulation(routeRules with { Population = growRules.Population }, "kornfeld");   // no encounters, no eating
 gaugeSim.Trade("grain", true, 20);
-gaugeSim.BeginTravel("grenzstadt"); gaugeSim.AdvanceTime(6);
+gaugeSim.BeginTravel("lamarche"); gaugeSim.AdvanceTime(6);
 gaugeSim.Trade("grain", false, 20);
-Require(gaugeSim.Market.FoodGauge("grenzstadt") == 20, "Food a merchant brings fills the city's food gauge");
+Require(gaugeSim.Market.FoodGauge("lamarche") == 20, "Food a merchant brings fills the city's food gauge");
 var saveGrow = new Simulation(growRules, "kornfeld", 4);
 saveGrow.Market.SetPopulation("salzbrueck", 12_000);
 saveGrow.Market.DeliverFood("salzbrueck", 77);
@@ -745,7 +747,7 @@ var growLoaded = Simulation.Load(growRules, growJson);
 Require(growLoaded.Market.Population("salzbrueck") == 12_000 && growLoaded.Market.FoodGauge("salzbrueck") == 77 && growLoaded.Save() == growJson,
     "Save keeps population and food gauges");
 var idleText = string.Join(", ", growRules.Cities.Keys.Select(c => $"{c} {pops0[c]}→{idle18.Population(c)} ({idle18.Fulfillment(c):P0})"));
-Console.WriteLine($"PASS 18 Growth: 2 years of NPC trade only: {idleText}; fully supplied Grenzstadt grows {string.Join("/", firstMonths.Select(x => x.ToString("P1")))} a month and stops at 999 until 30 days of food came in, then crosses 1,000 and opens category 2, a cut-off town shrinks to 100, merchants' food fills the gauge, save keeps it.");
+Console.WriteLine($"PASS 18 Growth: 2 years of NPC trade only: {idleText}; fully supplied Lamarche grows {string.Join("/", firstMonths.Select(x => x.ToString("P1")))} a month and stops at 999 until 30 days of food came in, then crosses 1,000 and opens category 2, a cut-off town shrinks to 100, merchants' food fills the gauge, save keeps it.");
 
 // ── 19 Rival company (P2; RIVALS.md: same rules, same market) ────────────────────────────
 // User decision 2026-12-10: the rival trades like a person by simulation (live prices only where it stands) and what it
@@ -1129,7 +1131,7 @@ Require(left22 == (pr22.Wrap ? "allow" : "avoid") && arrows22.Policy.Loss == lef
     monsterSteps22.SequenceEqual(new[] { "fight_if_likely", "always_fight", pr22.Wrap ? "always_flee" : "always_fight" }) &&
     !arrows22.SetPolicy("monster", "run_away") && !arrows22.SetPolicy("weather", "sunny") && arrows22.Policy.Monster == monsterSteps22[2],
     $"Arrows step through the values (wrap {pr22.Wrap}): loss ← {left22}, monster → {string.Join(" → ", monsterSteps22)}; unknown values are refused");
-// Monsters offline: with an encounter every day (chance 1.0) the first day on the dangerous Grenzstadt road meets a small,
+// Monsters offline: with an encounter every day (chance 1.0) the first day on the dangerous Lamarche road meets a small,
 // medium or large monster. Start power 7: win chance small 7/11 = 64%, medium 7/19 = 37%, large 7/37 = 19%.
 var tierOf22 = rules.Encounters.Tiers.ToDictionary(t => t.Value.Name, t => t.Key);
 bool Fought(string kind) => kind is "fight_won" or "fight_lost";
@@ -1139,7 +1141,7 @@ bool Fought(string kind) => kind is "fight_won" or "fight_lost";
     Require(w.SetPolicy("monster", monster), "Set the monster row");
     if (horses != 5) w.DebugHorses(horses);
     if (potion.Length > 0) Require(w.BuyPotion(potion) == PurchaseFailure.None, $"Buy a {potion} potion");
-    Require(w.BeginTravel("grenzstadt"), "Set out on the dangerous road");
+    Require(w.BeginTravel("lamarche"), "Set out on the dangerous road");
     w.CatchUp(1);    // offline: nobody chooses
     var ev = w.DrainEvents();
     var met = ev.FirstOrDefault(e => e.Kind is "encounter" or "monster_avoided");
@@ -1351,7 +1353,7 @@ Require(offline23.Keys.Count(k => k.EndsWith("/potion_used", StringComparison.Or
 var keep23 = new Simulation(risky, "kornfeld", 2305);
 Require(keep23.SetPolicy("loss", "allow") && keep23.SetPolicy("monster", "fight_if_likely") && keep23.SetPolicy("rival", "share_ok"), "Set every row");
 foreach (var id in new[] { "small", "small", "medium", "large" }) Require(keep23.BuyPotion(id) == PurchaseFailure.None, $"Buy a {id} potion");
-Require(keep23.BeginTravel("grenzstadt"), "Set out");
+Require(keep23.BeginTravel("lamarche"), "Set out");
 keep23.AdvanceTime(0.5);
 var json23 = keep23.Save();
 var load23 = Simulation.Load(risky, json23);
@@ -1420,7 +1422,12 @@ AutoRouteFixTest.FoodReserve(live);
 AutoRouteFixTest.SellHere(live);
 AutoRouteFixTest.ShortageFirst(live);
 AutoRouteFixMeasure.Run(live);
+ExpansionTest.World(live);
+ExpansionTest.Workshop(live);
+ExpansionTest.WorkshopMarkets(live);
+ExpansionTest.CustomsAndLoot(live);
 ExpansionTest.RejectObsoleteSave(live);
+ExpansionMeasure.Run(live);
 return 0;
 
 static void Require(bool condition, string message)

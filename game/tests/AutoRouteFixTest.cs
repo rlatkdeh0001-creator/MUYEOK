@@ -14,9 +14,9 @@ internal static class AutoRouteFixTest
     public static void FoodReserve(Balance rules)
     {
         foreach (var mode in new[] { "auto", "profit" })
-        foreach (var next in new[] { "tiel", "eisenburg" })
+        foreach (var next in new[] { "tiel", "lamarche" })
         {
-            const string here = "salzbrueck";
+            const string here = "eisenburg";
             var sim = AutoRouteTest.Party(rules, 20, origin: here);
             var path = sim.FindRoute(next)!;
             var days = path.TotalKm / (rules.Travel.BaseKmPerDay * sim.SpeedForEstimate);
