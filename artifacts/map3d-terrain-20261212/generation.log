@@ -1,0 +1,7 @@
+layout.json 874 704ad8d17916e473848b1b2f82d15c132782ed3bd2e33b424890a3c033fdafc0 MATCH
+heights.r16 5413378 edbdfb19e23a7034558b93da0f77709da71e1e0c21b439e1f8ab88861ec6c3b6 MATCH
+biomes.png 1332529 1eddc9098ea5d9ed9f3c927a685e21aefda5abf052fa8a2c5bc37f16f160e9d0 MATCH
+borders.png 50806 05a62e5dd2958939f3611f4139a84e5a02833603b4c485a125aefedb0ffd89bc MATCH
+props.json 80054 64ffddf5d0fcbaf7660b7eff4839b68302f6c2f8299010f7ba2fde14c8b7f338 MATCH
+r16 samples 1921 1409 levels 31585 range -0.5 5.0
+PASS cities 12 roads 20 flat probes 23517 props 2066 {'tree': 616, 'peak': 944, 'rock': 506}
