@@ -46,6 +46,9 @@ MUYEOK 지도는 약 300km × 300km(1 = 1km), 위에서 내려다보는 대전�
 
 정할 것(사용자): A/B/C, 그리고 지금(P2 재미 검증 중) 할지 백로그 그대로 둘지.
 
+## 사용자 답 (2026-12-12)
+- 사용자: "좋아 C로가볼까 일단 무역애셋용 아스트라6.3으로 봇만들어줘" → C안 확정. 물건 애셋 담당 봇 무역애셋(`muyeok-asset`)을 만들었다. 시작 시점은 미정.
+
 ## 출처
 - Paradox Forum, CK3 Dev Diary #177 "A Fresh Coat of Paint" (검색 요약만 확인): https://forum.paradoxplaza.com/forum/threads/dev-diary-177-a-fresh-coat-of-paint.1854817/page-3
 - "What can we learn from GPU Frame Captures: Europa Universalis 4" (검색 요약): http://www.hlsl.co.uk/blog/2018/7/18/what-can-we-learn-from-gpu-frame-captures-europa-universalis-4
