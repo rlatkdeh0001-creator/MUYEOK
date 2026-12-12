@@ -238,25 +238,24 @@ public sealed partial class Simulation
         foreach (var i in picks)
         {
             var lot = loser._cargo[i];
-            _cargo.Add(new Lot(lot.Good, lot.Origin, lot.Day, 0m));
+            AddUnit(new Lot(lot.Good, lot.Origin, lot.Day, 0m));
         }
-        var taken = new HashSet<int>(picks);
-        var kept = loser._cargo.Where((_, i) => !taken.Contains(i)).ToList();
-        loser._cargo.Clear();
-        loser._cargo.AddRange(kept);
+        foreach (var group in picks.GroupBy(i => i).OrderByDescending(g => g.Key))
+            loser.RemoveUnits(group.Key, group.Count());
         return picks.Count;
     }
 
     /// <summary>Positions in the loser's cargo of the goods the winner would take.</summary>
     internal static List<int> LootPicks(Simulation loser, Simulation winner, double share)
     {
-        var count = Math.Min(Math.Max(0, winner.Capacity - winner.CargoCount), (int)Math.Floor(loser._cargo.Count * share));
+        var count = Math.Min(Math.Max(0, winner.Capacity - winner.CargoCount), (int)Math.Floor(loser.CargoCount * share));
         if (count <= 0) return new();
         var goods = loser.Rules.Goods;
         return Enumerable.Range(0, loser._cargo.Count)
             .OrderByDescending(i => goods[loser._cargo[i].Good].Base)
             .ThenBy(i => loser._cargo[i].Day)
             .ThenBy(i => i)
+            .SelectMany(i => Enumerable.Repeat(i, loser._cargo[i].Units))
             .Take(count).ToList();
     }
 
@@ -322,7 +321,7 @@ public sealed partial class Simulation
     /// <summary>Tests: carry goods picked up here at no cost.</summary>
     internal void DebugCargo(string good, int units)
     {
-        for (var i = 0; i < units; i++) _cargo.Add(new Lot(good, CityId, Day, 0m));
+        for (var i = 0; i < units; i++) AddUnit(new Lot(good, CityId, Day, 0m));
     }
 
     /// <summary>Tests: see a city's prices today (as if passing through).</summary>

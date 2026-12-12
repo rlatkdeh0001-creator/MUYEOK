@@ -1,9 +1,12 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Muyeok.Core;
 
 /// <summary>Save data for offline progress. Plain records so System.Text.Json can round-trip them.</summary>
-public sealed record SaveLot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0, bool LossOk = false);
+public sealed record SaveLot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0, bool LossOk = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SaveBatch? Batch = null);
+public sealed record SaveBatch(int Units, decimal Low, decimal High, int LastDay);
 public sealed record SaveLeg(string A, string B, int Km, double StartOffset);
 /// <summary>A rival company: its caravan state (the market and stables are shared and saved with the player).</summary>
 public sealed record RivalSave(string Id, SaveData State, ulong Rng, RivalMind? Mind = null, LedgerSave? Books = null);
@@ -28,7 +31,7 @@ public sealed partial class Simulation
 
     /// <summary>shared = a rival's caravan only (no market, stables or rivals).</summary>
     private SaveData BuildSave(bool shared) => new(SaveVersion, CityId, Day, _timeDays, Cash, _rng,
-        _cargo.Select(l => new SaveLot(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk)).ToList(), _horses.ToList(), Wagons,
+        _cargo.Select(SaveCargoLot).ToList(), _horses.ToList(), Wagons,
         _foodPortion, Hungry, HungerDebt, NegativeDays, _positiveStreak, Bankrupt, _stallDays, PendingEncounter,
         ActiveJourney?.Legs.Select(l => new SaveLeg(l.A, l.B, l.Road.Km, l.StartOffset)).ToList(),
         _journeyPos, _legIndex, _legEndOffset, new(SkillXp), new(Invest), new(FoodGauge),
@@ -80,10 +83,9 @@ public sealed partial class Simulation
         foreach (var (id, gap) in s.MeetGaps ?? new()) _meetGaps[id] = gap;
         _timeDays = s.TimeDays;
         _rng = s.Rng;
-        _cargo.Clear();
-        _cargo.AddRange(s.Cargo.Select(l => new Lot(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk)));
         _horses.Clear();
         _horses.AddRange(s.Horses);
+        RestoreCargo(s.Cargo);
         _foodPortion = s.FoodPortion;
         _positiveStreak = s.PositiveStreak;
         _stallDays = s.StallDays;

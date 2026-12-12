@@ -10,7 +10,7 @@ if (args.Length != 1)
 
 var root = args[0];
 var configured = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
-var live = configured with { Schedule = new() }; // 01–38 always use the original daily rules
+var live = configured with { Schedule = new(), CargoMerge = new() }; // 01–38 always use the original daily rules
 // Tests 01–15 check the supply model against the hand-calculated reference, so daily price noise and national
 // events are switched off there. Test 16 checks noise and events with the live data.
 // Tests 01–18 also run without rival companies (test 19) and city growth (test 18) so their numbers stay exact.
@@ -1434,6 +1434,14 @@ PerformanceTest.Schedule(live, draftSchedule);
 PerformanceTest.CompareYear("schedule", live, live with { Schedule = draftSchedule });
 PerformanceTest.CompareYear("npc", live, live with { Schedule = draftSchedule with { FulfillmentDays = 1 } });
 PerformanceTest.CompareYear("monthly", live, live with { Schedule = draftSchedule with { NpcDays = 1 } });
+var merge = configured.CargoMerge with { Enabled = true };
+var offlineSchedule = configured.Schedule with { Enabled = false, OfflineBatch = true };
+PerformanceTest.Merge(live, merge);
+PerformanceTest.Offline(live, offlineSchedule);
+Console.WriteLine("PASS 40 Cargo batches and offline markets: merge boundaries, loss, expiry, physical units, save/load and daily rivals.");
+PerformanceTest.CompareYear("merge", live, live with { CargoMerge = merge });
+PerformanceTest.CompareYear("offline", live, live with { Schedule = offlineSchedule });
+PerformanceTest.CompareYear("combined", live, live with { Schedule = offlineSchedule, CargoMerge = merge });
 return 0;
 
 static void Require(bool condition, string message)

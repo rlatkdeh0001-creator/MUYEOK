@@ -370,10 +370,10 @@ public sealed partial class Market
     private bool Due(string city, int period) => period <= 1 ||
         _scheduleDay % period == (long)_phase[city] * period / _orderedCities.Length;
 
-    public void AdvanceDay()
+    public void AdvanceDay(bool offline = false)
     {
         var schedule = _balance.Schedule;
-        var stagger = !_warming && schedule.Enabled;
+        var stagger = !_warming && (schedule.Enabled || offline && schedule.OfflineBatch);
         var npcDays = stagger ? Math.Max(1, schedule.NpcDays) : 1;
         var fulfillmentDays = stagger ? Math.Max(1, schedule.FulfillmentDays) : 1;
         if (npcDays > 1 || fulfillmentDays > 1) _scheduleDay++;

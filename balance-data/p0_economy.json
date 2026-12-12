@@ -7,10 +7,17 @@
     "manual_move_speed_multiplier": 2.0
   },
   "tick_schedule": {
-    "_comment": "초안: enabled=false가 현행 매일 갱신. 켜면 NPC 유통은 7일치, 충족률은 30일마다, 성장 판정은 기존 check_days 그대로 도시별로 분산한다. 각 주기가 0 또는 1이면 원래 방식.",
+    "_comment": "초안: 기본은 매일. enabled는 상시, offline_batch는 오프라인 시장만 묶는다. NPC 유통은 7일치, 충족률은 30일마다, 성장 판정은 기존 check_days 그대로 도시별로 분산한다. 각 주기가 0 또는 1이면 원래 방식.",
     "enabled": false,
+    "offline_batch": false,
     "npc_days": 7,
     "fulfillment_days": 30
+  },
+  "cargo_merge": {
+    "_comment": "초안: 플레이어와 라이벌 모두 기본 끔. 품목·산지·손실 예외가 같고 묶음 최고 매입가가 최저가의 102% 이내, 최초·최종 구매일 간격이 7일 이내면 평균 원가·평균 관세와 가장 이른 만료일로 합친다.",
+    "enabled": false,
+    "price_tolerance": 0.02,
+    "max_day_gap": 7
   },
   "player": {
     "_comment": "시작 자금 500(사용자 확정 2026-12-04: 코른펠트 곡물 9.1 × 적재 20 ≈ 180원 기준). 시작 일행은 일반마 5마리(사용자 확정 2026-12-04). 적재량은 일행 구성에서 계산한다(말 1마리 = 4)",
