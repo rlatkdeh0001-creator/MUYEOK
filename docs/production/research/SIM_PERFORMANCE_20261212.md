@@ -47,6 +47,9 @@
 
 **추천: 이번 1단계는 A.** 12곳에서는 A로 12초 근처까지 갈 가능성이 크다(P2b 때 같은 방식으로 기준 안에 들어왔다). B는 2단계(약 40곳) 지시서를 쓰기 전에 A의 계측표를 보고 정한다. 계측표에서 "도시 수에 비례하는 작업"이 무엇인지가 B를 할지의 근거다.
 
+## 사용자 답 (2026-12-12)
+- 사용자: "좋아 다 해보자 그러면" → A·B·C를 모두 해 본다. 순서와 시험 방법은 EXP1 지시서 "추가 지시 2". 결과가 바뀌는 방법(B·C)은 기본값을 꺼 둔 채 넣고, 켤지는 측정을 보고 정한다.
+
 ## 출처
 - Paradox, Victoria 3 Dev Diary #76 - Performance: https://www.paradoxinteractive.com/games/victoria-3/news/dev-diary-76-performance
 - dotnet/skills, analyzing-dotnet-performance SKILL.md: https://github.com/dotnet/skills/blob/main/plugins/dotnet-diag/skills/analyzing-dotnet-performance/SKILL.md
