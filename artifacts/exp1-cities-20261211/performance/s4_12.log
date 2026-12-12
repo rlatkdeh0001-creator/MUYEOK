@@ -1,0 +1,20 @@
+BENCH offline=True merge=True npc=7 fulfillment=30
+PROFILE cities=12 days=21600 elapsed=6.35933 cpu=6.67188 bytes=970564808 animals=580 cash=41080125.5958 save=4D42464DB611D12A72069A633A029E398CF4A51CF56541F6FEF4DDBF26B70756
+TIMER Tick seconds=6.024239 calls=21600
+TIMER Act seconds=4.359019 calls=21600
+TIMER Market seconds=0.242391 calls=21600
+TIMER Workshop seconds=0.035429 calls=21600
+TIMER Route seconds=0.011332 calls=58163
+TIMER Food seconds=0.066108 calls=43200
+TIMER PlanTrip seconds=3.043926 calls=4085
+TIMER Sell seconds=1.010556 calls=4085
+TIMER Grow seconds=0.289724 calls=4085
+TIMER Trade seconds=3.192185 calls=16354
+TIMER BestPlan seconds=0.476798 calls=4085
+TIMER MarketMemory seconds=0.602835 calls=46366
+TIMER RouteBuild seconds=0.000129 calls=8
+TIMER Ledger seconds=0.000000 calls=0
+TIMER ConsumeAfter seconds=0.567595 calls=21600
+TIMER PopulationAndFulfillment seconds=0.013715 calls=21600
+TIMER NpcRate seconds=0.031947 calls=21600
+TIMER NpcUpdate seconds=0.155041 calls=21600
