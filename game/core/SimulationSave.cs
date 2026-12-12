@@ -85,6 +85,7 @@ public sealed partial class Simulation
         _rng = s.Rng;
         _horses.Clear();
         _horses.AddRange(s.Horses);
+        RecountHorses();
         RestoreCargo(s.Cargo);
         _foodPortion = s.FoodPortion;
         _positiveStreak = s.PositiveStreak;

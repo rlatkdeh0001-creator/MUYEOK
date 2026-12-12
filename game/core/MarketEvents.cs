@@ -50,17 +50,32 @@ public sealed partial class Market
         .Where(p => p.A != p.B && (p.A == realm || p.B == realm)).Select(p => p.A == realm ? p.B : p.A).Distinct();
 
     // ── effects on other systems ───────────────────────────────────────────
-    private double Product(string realm, Func<NationalEvent, double> pick) =>
-        EventData is not { } ev ? 1.0 : _active.Keys.Where(k => k.Realm == realm).Aggregate(1.0, (m, k) => m * pick(ev.Events[k.Event]));
+    private readonly record struct Effects(double Flow, double Tariff, double Encounter, double Speed);
+    private readonly Dictionary<string, Effects> _effects = new();
+    private Effects EffectsFor(string realm) => _effects.GetValueOrDefault(realm, new Effects(1, 1, 1, 1));
 
-    private double EventFlowMult(string realm) => Product(realm, e => e.FlowMult);
-    public double TariffMult(string realm) => Product(realm, e => e.TariffMult);
+    private void RefreshEffects(string realm)
+    {
+        _effects.Remove(realm);
+        if (EventData is not { } data) return;
+        var m = new Effects(1, 1, 1, 1);
+        foreach (var (country, id) in _active.Keys)
+        {
+            if (country != realm) continue;
+            var e = data.Events[id];
+            m = new(m.Flow * e.FlowMult, m.Tariff * e.TariffMult, m.Encounter * e.EncounterMult, m.Speed * e.SpeedMult);
+        }
+        _effects[realm] = m;
+    }
+
+    private double EventFlowMult(string realm) => EffectsFor(realm).Flow;
+    public double TariffMult(string realm) => EffectsFor(realm).Tariff;
     /// <summary>Encounter chance multiplier on a road (the stronger of the two countries it joins).</summary>
     public double EncounterMult(string a, string b) =>
-        Math.Max(Product(_balance.Cities[a].Realm, e => e.EncounterMult), Product(_balance.Cities[b].Realm, e => e.EncounterMult));
+        Math.Max(EffectsFor(_balance.Cities[a].Realm).Encounter, EffectsFor(_balance.Cities[b].Realm).Encounter);
     /// <summary>Travel speed multiplier on a road (the slower of the two countries).</summary>
     public double SpeedMult(string a, string b) =>
-        Math.Min(Product(_balance.Cities[a].Realm, e => e.SpeedMult), Product(_balance.Cities[b].Realm, e => e.SpeedMult));
+        Math.Min(EffectsFor(_balance.Cities[a].Realm).Speed, EffectsFor(_balance.Cities[b].Realm).Speed);
 
     // ── control ────────────────────────────────────────────────────────────
     /// <summary>Starts an event now (debug and tests).</summary>
@@ -81,6 +96,7 @@ public sealed partial class Market
     private void Begin(string realm, string id, int days)
     {
         _active[(realm, id)] = new ActiveEvent(days, days);
+        RefreshEffects(realm);
         _startedToday.Add((realm, id));
         _history.Add((_day, realm, id));
     }
@@ -88,6 +104,7 @@ public sealed partial class Market
     private void Finish(string realm, string id)
     {
         _active.Remove((realm, id));
+        RefreshEffects(realm);
         if (id == Famine) _famineEndDay[realm] = _day;
         var e = EventData!.Events[id];
         var range = EventData.RecoveryRateMult;
@@ -210,6 +227,7 @@ public sealed partial class Market
     private void ResetEvents()
     {
         _active.Clear(); _pending.Clear(); _lastWarDay.Clear(); _famineEndDay.Clear(); _lastHarvest.Clear();
+        _effects.Clear();
     }
 
     private bool ImportEvent(string key, double value)
@@ -227,6 +245,7 @@ public sealed partial class Market
             case "LH": _lastHarvest[parts[1]] = parts[2]; return true;
             default: return false;
         }
+        if (parts[0] is "E" or "ET") RefreshEffects(parts[1]);
         UpdateEventMults();
         return true;
     }

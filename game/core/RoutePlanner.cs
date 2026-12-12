@@ -23,6 +23,7 @@ public sealed record TravelPlan(IReadOnlyList<TravelLeg> Legs)
 internal sealed class RoutePlanner
 {
     private readonly Balance _rules;
+    private readonly Dictionary<(string, string), (bool Mountain, bool Desert, string Risk)> _terrain = new();
     private readonly Dictionary<string, List<Route>> _outgoing;
     private readonly Dictionary<(string, bool), Dictionary<string, Journey>> _cache = new();
 
@@ -38,7 +39,17 @@ internal sealed class RoutePlanner
         }
     }
 
-    public bool IsMountain(Route road) => _rules.IsMountain(road.A, road.B);
+    // Per rules instance, including restored legs. Risk can be keyed in either direction.
+    public (bool Mountain, bool Desert, string Risk) Terrain(Route road)
+    {
+        var key = (road.A, road.B);
+        if (!_terrain.TryGetValue(key, out var info))
+            _terrain[key] = info = (_rules.IsMountain(road.A, road.B), _rules.IsDesert(road.A, road.B),
+                _rules.Encounters.Risk(road.A, road.B));
+        return info;
+    }
+
+    public bool IsMountain(Route road) => Terrain(road).Mountain;
 
     public IEnumerable<Route> Direct(string origin, bool allowMountain = true) =>
         _outgoing[origin].Where(r => allowMountain || !IsMountain(r));

@@ -56,6 +56,10 @@ public sealed partial class Simulation
     private readonly Dictionary<string, MarketMemory> _memory = new();
     private readonly HashSet<string> _foodClasses;
     private readonly List<string> _horses = new();
+    private readonly string[] _tradeClasses;
+    private readonly double[] _levelThresholds;
+    private int _horseCapacity;
+    private decimal _horseUpkeep;
     private int _foodPortion;       // consumption counted in 1/30 of a food unit
     private int _positiveStreak;
     private readonly List<SimEvent> _events = new();
@@ -81,12 +85,18 @@ public sealed partial class Simulation
         Rules = rules;
         _routes = new RoutePlanner(rules);
         _foodClasses = new(rules.FoodRule.Classes, StringComparer.Ordinal);
+        _tradeClasses = rules.Goods.Values.Select(g => g.Class).Distinct().ToArray();
+        var tl = rules.TradeLevel;
+        _levelThresholds = new double[tl.MaxLevel];
+        for (var i = 0; i < _levelThresholds.Length; i++)
+            _levelThresholds[i] = tl.XpBase * (Math.Pow(tl.Growth, i + 1) - 1);
         _owner = market is null;
         Market = market ?? new Market(rules, seed ^ 0xD1B54A32D192ED03UL);
         CityId = startCity;
         Cash = cash;
         var party = rules.Player.StartParty ?? new StartParty(new[] { "normal" }, 0);
         _horses.AddRange(party.Horses);
+        RecountHorses();
         Wagons = party.Wagons;
         Stables = stables ?? new Stables(rules.Transport);
         _rng = seed == 0 ? 1 : seed;
@@ -160,15 +170,24 @@ public sealed partial class Simulation
     public bool AutoResolve { get; set; }
     public Encounter? PendingEncounter { get; private set; }
     public int StallDays => _stallDays;
-    public int Camels => _horses.Count(h => Rules.Transport.Breeds[h].DesertSpeedPerHead is not null);
+    public int Camels { get; private set; }
     /// <summary>Desert speed bonus from camels: +1% per head up to 50 (user decision 2026-12-04).</summary>
-    public double DesertBonus
+    public double DesertBonus { get; private set; }
+
+    private void RecountHorses()
     {
-        get
+        var breeds = Rules.Transport.Breeds;
+        _horseCapacity = Camels = 0;
+        _horseUpkeep = 0m;
+        foreach (var id in _horses)
         {
-            var camel = Rules.Transport.Breeds.Values.FirstOrDefault(b => b.DesertSpeedPerHead is not null);
-            return camel is null ? 0 : Math.Min(Camels, camel.DesertSpeedCapHeads ?? int.MaxValue) * camel.DesertSpeedPerHead!.Value;
+            var breed = breeds[id];
+            _horseCapacity = checked(_horseCapacity + breed.Pack);
+            _horseUpkeep += breed.UpkeepMonth;
+            if (breed.DesertSpeedPerHead.HasValue) Camels++;
         }
+        var camel = breeds.Values.FirstOrDefault(b => b.DesertSpeedPerHead.HasValue);
+        DesertBonus = camel is null ? 0 : Math.Min(Camels, camel.DesertSpeedCapHeads ?? int.MaxValue) * camel.DesertSpeedPerHead!.Value;
     }
     public int Animals => _horses.Count;
     /// <summary>Speed multiplier for route estimates in town (no road-specific effects).</summary>
@@ -177,14 +196,22 @@ public sealed partial class Simulation
     /// <summary>Sub level per goods class: Lv n needs xp_base × (growth^n − 1) cumulative merit, capped.</summary>
     public int TradeLevel(string goodsClass)
     {
-        var tl = Rules.TradeLevel;
         var xp = SkillXp.GetValueOrDefault(goodsClass);
         var level = 0;
-        while (level < tl.MaxLevel && xp >= tl.XpBase * (Math.Pow(tl.Growth, level + 1) - 1)) level++;
+        while (level < _levelThresholds.Length && xp >= _levelThresholds[level]) level++;
         return level;
     }
 
-    public int TotalTradeLevel => Rules.Goods.Values.Select(g => g.Class).Distinct().Sum(TradeLevel);
+    public int TotalTradeLevel
+    {
+        get
+        {
+            // SkillXp is writable by callers. Cache only rules, never the level itself.
+            var sum = 0;
+            foreach (var cls in _tradeClasses) sum = checked(sum + TradeLevel(cls));
+            return sum;
+        }
+    }
     /// <summary>Animals that travel without a size penalty: 100 + total trade level.</summary>
     public int FreeAnimals => Rules.Travel.SizePenalty.FreeAnimals + TotalTradeLevel * Rules.TradeLevel.FreeAnimalsPerTotalLevel;
     /// <summary>Speed reaches 1% at free + 99; no more animals can be bought beyond that (user decision 2026-12-04).</summary>
@@ -214,7 +241,7 @@ public sealed partial class Simulation
         }
     }
     public double WinChance(string tier) => Power / (Power + Rules.Encounters.Tiers[tier].Power);
-    public bool OnDesertRoad => ActiveJourney is { } j && Rules.IsDesert(j.Legs[_legIndex].A, j.Legs[_legIndex].B);
+    public bool OnDesertRoad => ActiveJourney is { } j && _routes.Terrain(j.Legs[_legIndex].Road).Desert;
     public bool IsForeign(string city) => Rules.Cities[city].Foreign;
 
     public bool SetManual(bool on)
@@ -226,9 +253,9 @@ public sealed partial class Simulation
     }
 
     public int Capacity => Rules.Player.CargoCapacity
-        ?? Wagons * WagonRule.Cargo + _horses.Sum(h => Rules.Transport.Breeds[h].Pack);
+        ?? Wagons * WagonRule.Cargo + _horseCapacity;
     public int FoodPerMonth => People * Rules.Supply.PerPersonMonth + _horses.Count * Rules.Supply.PerHorseMonth;
-    public decimal UpkeepPerMonth => _horses.Sum(h => Rules.Transport.Breeds[h].UpkeepMonth) + Wagons * WagonRule.UpkeepMonth;
+    public decimal UpkeepPerMonth => _horseUpkeep + Wagons * WagonRule.UpkeepMonth;
     public int FoodCarried
     {
         get
@@ -328,8 +355,12 @@ public sealed partial class Simulation
             var rate = Wagons > 0 ? WagonRule.Speed : 1.0;
             if (Manual) rate *= Rules.ManualTravel.SpeedMult;
             rate *= SizeMult;
-            if (OnDesertRoad) rate *= 1 + DesertBonus;
-            if (Wagons > 0 && ActiveJourney is { } j && _routes.IsMountain(j.Legs[_legIndex].Road)) rate *= WagonRule.Mountain;
+            if (ActiveJourney is { } j)
+            {
+                var terrain = _routes.Terrain(j.Legs[_legIndex].Road);
+                if (terrain.Desert) rate *= 1 + DesertBonus;
+                if (Wagons > 0 && terrain.Mountain) rate *= WagonRule.Mountain;
+            }
             if (Hungry) rate *= Rules.Supply.StarveSpeedMult;
             if (ActiveJourney is { } road) rate *= Market.SpeedMult(road.Legs[_legIndex].A, road.Legs[_legIndex].B);   // cold winter, heat wave
             return rate;
@@ -338,8 +369,9 @@ public sealed partial class Simulation
 
     private void UpdateTravelDaysLeft()
     {
+        if (ActiveJourney is null) { TravelDaysLeft = 0; return; }
         var rate = MovingRate;
-        TravelDaysLeft = ActiveJourney is null || rate <= 0 ? 0 : (int)Math.Ceiling(RemainingKm / (rate * Rules.Travel.BaseKmPerDay) - 1e-9) + _stallDays;
+        TravelDaysLeft = rate <= 0 ? 0 : (int)Math.Ceiling(RemainingKm / (rate * Rules.Travel.BaseKmPerDay) - 1e-9) + _stallDays;
     }
 
     // ── time ───────────────────────────────────────────────────────────────
@@ -434,13 +466,14 @@ public sealed partial class Simulation
     /// <summary>Rivals live the same day on the shared market, then decide (P2).</summary>
     private void TickRivals()
     {
-        foreach (var rival in _rivals.Where(r => !r.Bankrupt))
+        foreach (var rival in _rivals)
         {
+            if (rival.Bankrupt) continue;
             rival.Sim.AdvanceTo(_timeDays); // the rest of its day: it moved along with the player during the day
             rival.Act();
             if (rival.Bankrupt) _events.Add(new SimEvent("rival_bankrupt", rival.Sim.CityId, 0, rival.Sim.Cash) { Detail = rival.Name });
         }
-        if (!Victory && _rivals.Count > 0 && _rivals.All(r => r.Bankrupt))
+        if (!Victory && _rivals.Count > 0 && !HasActiveRival())
         {
             Victory = true;
             _events.Add(new SimEvent("victory", CityId, 0, Cash));
@@ -533,7 +566,7 @@ public sealed partial class Simulation
     {
         var e = Rules.Encounters;
         var leg = ActiveJourney!.Legs[_legIndex];
-        var risk = e.Risk(leg.A, leg.B);
+        var risk = _routes.Terrain(leg.Road).Risk;
         if (NextRandom() >= e.ChancePerDay.GetValueOrDefault(risk) * Market.EncounterMult(leg.A, leg.B)) return;
         var pick = NextRandom();
         var tierId = "small";
@@ -921,6 +954,7 @@ public sealed partial class Simulation
         {
             if (!Stables.Take(CityId, id)) return PurchaseFailure.SoldOut;
             _horses.Add(id);
+            RecountHorses();
         }
         else
             Wagons++;
