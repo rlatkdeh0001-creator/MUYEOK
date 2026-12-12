@@ -80,7 +80,8 @@ def level(cid, g):
 
 
 # 시장 만들기
-producers, pools, side = {}, {}, {}
+producers, pools, side, workshops, plans = {}, {}, {}, {}, {}
+recipes = {g: f for g, f in data.get("processing", {}).items() if isinstance(f, dict)}
 for cid, c in cities.items():
     sc = scale_of(c)
     needs = needs_of(c)
@@ -97,10 +98,33 @@ for cid, c in cities.items():
     for g, info in goods.items():
         prod = c["prod"].get(g, 0) * sc
         if prod > 0:
-            producers[(cid, g)] = {"target": TD * prod, "stock": TD * prod, "net": prod - local_use.get(g, 0), "e": elasticity_of(g)}
+            producers[(cid, g)] = {"target": TD * prod, "stock": 0 if g in recipes else TD * prod,
+                                  "net": prod - local_use.get(g, 0), "e": elasticity_of(g), "daily": prod,
+                                  "household": local_use.get(g, 0)}
         elif group_of(g) not in needs:
             latent = POP["unrequested"]["latent_weight"] * sc
             side[(cid, g)] = {"target": TD * latent, "stock": TD * latent, "net": 0.0, "e": elasticity_of(g)}
+
+    local = {g: producers[cid, g] for g in goods if (cid, g) in producers}
+    order, visiting = [], set()
+    def add(g):
+        if g in order or g not in local or g not in recipes:
+            return
+        if g in visiting:
+            raise ValueError(f"Workshop cycle: {cid}/{g}")
+        visiting.add(g)
+        add(recipes[g]["input"])
+        visiting.remove(g)
+        order.append(g)
+    for g in recipes:
+        add(g)
+    if order:
+        plans[cid] = (local, order)
+    for g in order:
+        f = recipes[g]
+        raw = f["input"]
+        m = workshops.setdefault((cid, raw), {"target": 0, "stock": 0, "net": 0, "e": elasticity_of(raw)})
+        m["target"] += TD * local[g]["daily"] * f["units_per_output"]
 
 # 1) 묶음별 균형
 print("[1] 필요 묶음별 균형 (하루 기준)")
@@ -110,9 +134,34 @@ for gid, grp in GROUPS.items():
     print(f"  {grp['ko']:6} 생산 {prod:9.0f} 수요 {need:9.0f} 차이 {prod - need:+9.0f}")
 
 # 2) 1년 반복 계산
-for _ in range(365):
-    for m in list(producers.values()) + list(pools.values()) + list(side.values()):
-        m["stock"] = max(1.0, m["stock"] + m["net"] + (m["target"] - m["stock"]) * R)
+for _ in range(pm["warmup_days"]):
+    updates = {}
+    for cid, (local, order) in plans.items():
+        made = {g: 0 if g in recipes else m["daily"] for g, m in local.items()}
+        use = dict.fromkeys(local, 0)
+        for g in order:
+            raw, ratio = recipes[g]["input"], recipes[g]["units_per_output"]
+            needed = local[g]["daily"] * ratio
+            own = min(needed, max(0, local[raw]["stock"] + made[raw] - use[raw])) if raw in local else 0
+            if raw in local:
+                use[raw] += own
+            warehouse = workshops[cid, raw]
+            imported = min(needed - own, warehouse["stock"])
+            warehouse["stock"] -= imported
+            made[g] = (own + imported) / ratio
+        household = {}
+        for g, m in local.items():
+            consumed = min(m["household"], max(0, m["stock"] + made[g] - use[g]))
+            gid = group_of(g)
+            household[gid] = household.get(gid, 0) + consumed
+            target = m["target"] * (made[g] / m["daily"]) if g in recipes else m["target"]
+            updates[id(m)] = (made[g] - consumed, target, use[g], 0 if g in recipes or use[g] > 0 else 1)
+        for gid in needs_of(cities[cid]):
+            m = pools[cid, gid]
+            updates[id(m)] = (household.get(gid, 0) - m["need"], m["target"], 0, 1)
+    for m in [*producers.values(), *pools.values(), *side.values(), *workshops.values()]:
+        net, target, used, floor = updates.get(id(m), (m["net"], m["target"], 0, 1))
+        m["stock"] = max(floor, m["stock"] + net + (target - m["stock"]) * R - used)
 
 
 def buy_price(cid, g, stock=None):
@@ -122,7 +171,15 @@ def buy_price(cid, g, stock=None):
 
 def sell_price(cid, g, delta=0.0):
     gid = group_of(g)
-    if gid is not None and (cid, gid) in pools:
+    if (cid, g) in workshops:
+        m = workshops[(cid, g)]
+        room = max(0, int(m["target"] - m["stock"]))
+        if (cid, gid) in pools and (delta > room or (delta == 0 and room == 0)):
+            pool = pools[cid, gid]
+            p = min(goods[g]["base"], ratio_price(goods[g]["base"], pool["target"], pool["stock"] + delta - room, pool["e"]))
+        else:
+            p = ratio_price(goods[g]["base"], m["target"], m["stock"] + delta, m["e"])
+    elif gid is not None and (cid, gid) in pools:
         m = pools[(cid, gid)]
         p = ratio_price(1.0, m["target"], m["stock"] + delta, m["e"]) * goods[g]["base"]
     elif (cid, g) in producers:
@@ -138,10 +195,10 @@ def sell_price(cid, g, delta=0.0):
 
 def listed(cid, g):
     gid = group_of(g)
-    return (cid, g) in producers or (gid is not None and (cid, gid) in pools)
+    return (cid, g) in producers or (cid, g) in workshops or (gid is not None and (cid, gid) in pools)
 
 
-print("\n[2] 안정 상태 가격 (1년 계산 후, 생산품은 살 때, 그 밖에는 팔 때)")
+print(f"\n[2] 안정 상태 가격 ({pm['warmup_days']}일 계산 후, 생산품은 살 때, 그 밖에는 팔 때)")
 prices = {}
 for cid in cities:
     for g in goods:

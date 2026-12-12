@@ -116,6 +116,7 @@ public sealed partial class Market
     public double SellPriceAt(string city, string good, double stock)
     {
         var target = SellTarget(city, good);
+        if (target.Workshop) return SellCurve(city, good)(stock);
         var price = PriceOf(target, stock) * (target.IsPool ? _balance.Goods[good].Base : 1.0);
         if (_producers.TryGetValue((city, good), out var self) && self == target)
             return price * _balance.Population.ResaleCap;
@@ -134,6 +135,20 @@ public sealed partial class Market
         var target = SellTarget(city, good);
         var mult = target.IsPool ? _balance.Goods[good].Base : 1.0;
         var curve = Curve(target);
+        if (target.Workshop && HouseholdFor(city, good) is { } household)
+        {
+            var split = target.Stock + WorkshopRoom(target);
+            var householdStart = household.Stock;
+            var householdCurve = Curve(household);
+            var householdBase = _balance.Goods[good].Base;
+            var workshopCeiling = curve(target.Target);
+            // Keep adjacent unit prices non-increasing even if the household pool is more depleted.
+            var resaleCeiling = _producers.TryGetValue((city, good), out var producer)
+                ? PriceOf(producer, producer.Stock) * _balance.Population.ResaleCap : double.PositiveInfinity;
+            return stock => Math.Min(resaleCeiling, stock > split || (stock == split && split == target.Stock)
+                ? Math.Min(workshopCeiling, householdCurve(householdStart + stock - split) * householdBase)
+                : curve(stock));
+        }
         if (!_producers.TryGetValue((city, good), out var own)) return stock => curve(stock) * mult;
         var cap = _balance.Population.ResaleCap;
         if (own == target) return stock => curve(stock) * mult * cap;
@@ -177,7 +192,17 @@ public sealed partial class Market
         return Math.Pow(s.Target / (s.Target + units), s.Elasticity);
     }
 
-    internal void AddStock(string city, string good, int units) => SellTarget(city, good).Stock += units;
+    // Return how many units went to the ordinary market rather than a workshop.
+    internal int AddStock(string city, string good, int units)
+    {
+        var target = SellTarget(city, good);
+        if (!target.Workshop || units <= 0) { target.Stock += units; return units; }
+        if (HouseholdFor(city, good) is not { } household) { target.Stock += units; return 0; }
+        var store = (int)Math.Min(units, WorkshopRoom(target));
+        target.Stock += store;
+        household.Stock += units - store;
+        return units - store;
+    }
 
     // ── display helpers ────────────────────────────────────────────────────
     /// <summary>Buy price where the city sells the good, otherwise what it pays.</summary>

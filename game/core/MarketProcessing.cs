@@ -67,7 +67,8 @@ public sealed partial class Market
             }
             foreach (var s in plan.Products)
             {
-                var household = Math.Min(s.Household, Math.Max(0, s.Made - s.Used));
+                // Existing finished goods still serve the town if today's input delivery stops.
+                var household = Math.Min(s.Household, Math.Max(0, s.Stock + s.Made - s.Used));
                 s.EffectiveNet = s.Made - household;
                 if (s.Pool is { } pool) pool.EffectiveNet += household;
             }
@@ -76,6 +77,9 @@ public sealed partial class Market
 
     public double LastProduction(string city, string good) => _producers.GetValueOrDefault((city, good))?.Made ?? 0;
     public bool IsWorkshopInput(string city, string good) => _inputs.ContainsKey((city, good));
+    private Stockpile? HouseholdFor(string city, string good) => _balance.Population.GroupOf(good) is { } group
+        ? _pools.GetValueOrDefault((city, group)) : null;
+    private static double WorkshopRoom(Stockpile warehouse) => Math.Floor(Math.Max(0, warehouse.Target - warehouse.Stock));
     internal double WorkshopDemand(string city, string good) => _inputs.GetValueOrDefault((city, good))?.Daily ?? 0;
     internal double WorkshopShortage(string city, string good) => _inputs.TryGetValue((city, good), out var s) ? Math.Max(0, s.Target - s.Stock) : 0;
     internal double WorkshopFulfillment(string city, string good) => _inputs.TryGetValue((city, good), out var s) ? Math.Min(1, s.Stock / s.Target) : 1;

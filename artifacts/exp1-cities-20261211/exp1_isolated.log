@@ -1,0 +1,25 @@
+PASS 33 Expansion world: 12 cities, 20 roads, 8/3/1 realm split and trade-good caps.
+PASS 34 Workshop: all seven recipes consume the exact input, stop without it and restart on delivery.
+PASS 35 Workshop listings: exact inputs, saved separately; a full workshop sends whole surplus units to household demand, and quotes match execution.
+PASS 36 Expansion customs: 30% withheld from sales in all Aquitania and Morkia cities.
+PASS 37 Monster materials: no city produces either material; 18 wins paid configured loot and the hides were sold in Tiel.
+PASS 38 Expansion save: reject v2 before applying old world state; current saves round-trip.
+MEASURE EXP1 workshop tiel cloth 360d produced=853814.97 shortageDays=0
+MEASURE EXP1 workshop tiel craft 360d produced=227683.99 shortageDays=0
+MEASURE EXP1 workshop kornfeld beer 360d produced=216000.00 shortageDays=0
+MEASURE EXP1 workshop kornfeld sausage 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop eisenburg iron 360d produced=216000.00 shortageDays=0
+MEASURE EXP1 workshop eisenburg sword 360d produced=36000.00 shortageDays=0
+MEASURE EXP1 workshop lamarche sword 360d produced=3600.00 shortageDays=0
+MEASURE EXP1 workshop weidenfeld meat 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop holzhafen craft 360d produced=18000.00 shortageDays=0
+MEASURE EXP1 workshop schneefeld cloth 360d produced=27000.00 shortageDays=0
+MEASURE EXP1 workshop sandburg beer 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop montroche iron 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop beaumarche meat 360d produced=72000.00 shortageDays=0
+MEASURE EXP1 workshop beaumarche sausage 360d produced=54000.00 shortageDays=0
+MEASURE EXP1 route meat weidenfeld-kornfeld 90d cash=23334.15 delivered=648 laps=15
+MEASURE EXP1 route wool schneefeld-tiel-weidenfeld-tiel 90d cash=14633.92 delivered=347 laps=3
+MEASURE EXP1 route wood holzhafen-tiel 90d cash=18130.64 delivered=496 laps=7
+MEASURE EXP1 rival hartmann 0d cash=500.00 worth=3000.00 animals=5 wagons=0
+MEASURE EXP1 rival hartmann 360d cash=190181.32 worth=333707.96 animals=105 wagons=24

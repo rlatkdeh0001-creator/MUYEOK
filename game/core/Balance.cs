@@ -119,7 +119,7 @@ public sealed record MonsterTier([property: JsonPropertyName("ko")] string Name,
 public sealed record PowerRules(double PerPerson, double PerHorse, double PerWagon);
 public sealed record EncounterRules(Dictionary<string, string> RoadRisk, Dictionary<string, double> ChancePerDay,
     Dictionary<string, Dictionary<string, double>> TierWeights, Dictionary<string, MonsterTier> Tiers,
-    double AvoidRatio, int LoseDelayDays, string? LootGood, PowerRules Power)
+    double AvoidRatio, int LoseDelayDays, string LootGood, PowerRules Power)
 {
     public string Risk(string a, string b) =>
         RoadRisk.GetValueOrDefault($"{a}|{b}") ?? RoadRisk.GetValueOrDefault($"{b}|{a}") ?? "low";

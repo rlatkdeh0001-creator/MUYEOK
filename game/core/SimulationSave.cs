@@ -43,6 +43,13 @@ public sealed partial class Simulation
         shared || _potions.Count == 0 ? null : _potions.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
         shared ? null : SaveAutoTrade());
 
+    // Version check precedes deserialization: an old cargo/road schema may not even be readable today.
+    public static bool IsCurrentSave(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        return doc.RootElement.TryGetProperty(nameof(SaveData.Version), out var version) && version.TryGetInt32(out var n) && n == SaveVersion;
+    }
+
     public static Simulation Load(Balance rules, string json)
     {
         var s = JsonSerializer.Deserialize<SaveData>(json) ?? throw new InvalidDataException("Empty save");

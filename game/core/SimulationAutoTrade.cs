@@ -137,8 +137,9 @@ public sealed partial class Simulation
 
             if (AutoMode == "auto")
             {
-                if (Rules.Population.GroupOf(good) is not { } group) continue;
-                units = (int)Math.Min(units, Math.Floor(Market.NeedShortage(CityId, group)));
+                var shortage = Market.IsWorkshopInput(CityId, good) ? Market.WorkshopShortage(CityId, good) :
+                    Rules.Population.GroupOf(good) is { } group ? Market.NeedShortage(CityId, group) : 0;
+                units = (int)Math.Min(units, Math.Floor(shortage));
             }
             SellForRoute(good, units, allowLoss);
         }
@@ -178,6 +179,8 @@ public sealed partial class Simulation
             .Where(p => p is not null).Sum(p => EstimateDays(p!)));
         var needs = new Dictionary<string, int>();
         var fulfillment = new Dictionary<string, double>();
+        var inputs = new HashSet<string>();
+        string? DemandKey(string good) => inputs.Contains(good) ? "workshop:" + good : Rules.Population.GroupOf(good);
         if (auto)
         {
             foreach (var group in Rules.Population.NeedGroups.Keys)
@@ -186,8 +189,16 @@ public sealed partial class Simulation
                 needs[group] = asking.Sum(d => (int)Math.Ceiling(Market.DailyNeed(d.City, group) * loopDays));
                 fulfillment[group] = asking.Select(d => Market.NeedFulfillment(d.City, group)).DefaultIfEmpty(1).Min();
             }
+            foreach (var good in Rules.Goods.Keys)
+            {
+                var asking = destinations.Where(d => Market.IsWorkshopInput(d.City, good)).ToArray();
+                if (asking.Length == 0) continue;
+                inputs.Add(good);
+                needs[DemandKey(good)!] = asking.Sum(d => (int)Math.Ceiling(Market.WorkshopDemand(d.City, good) * loopDays));
+                fulfillment[DemandKey(good)!] = asking.Min(d => Market.WorkshopFulfillment(d.City, good));
+            }
             foreach (var (good, line) in CargoSummary())
-                if (Rules.Population.GroupOf(good) is { } group) needs[group] = Math.Max(0, needs[group] - (line.Units - ExpiredCount(good)));
+                if (DemandKey(good) is { } group) needs[group] = Math.Max(0, needs[group] - (line.Units - ExpiredCount(good)));
         }
         foreach (var priority in rules.Priorities.Select(p => p.Id).Where(p => p != "forbid"))
         {
@@ -198,7 +209,7 @@ public sealed partial class Simulation
                 (string Good, int Units, double Fulfillment, double Score)? best = null;
                 foreach (var good in candidates)
                 {
-                    var group = Rules.Population.GroupOf(good);
+                    var group = DemandKey(good);
                     var limit = Capacity - CargoCount - reserveSlots;
                     if (auto) limit = group is null ? 0 : Math.Min(limit, needs.GetValueOrDefault(group));
                     var quote = Affordable(good, limit, Cash - reserve);
@@ -206,7 +217,8 @@ public sealed partial class Simulation
                     var fill = auto ? fulfillment[group!] : 0;
                     foreach (var dest in destinations)
                     {
-                        var pays = auto ? Market.Accepts(dest.City, good) : Market.CanSell(dest.City, good);
+                        var pays = auto ? (inputs.Contains(good) ? Market.IsWorkshopInput(dest.City, good) : Market.Accepts(dest.City, good))
+                            : Market.CanSell(dest.City, good);
                         if (!pays) continue;
                         var raw = ExpectedSell(dest.City, good);
                         var price = raw * (1 - TariffAt(dest.City));
@@ -231,7 +243,7 @@ public sealed partial class Simulation
                 if (best is not { } pick) break;
                 var bought = BuyForRoute(pick.Good, pick.Units, Cash - reserve, false);
                 candidates.Remove(pick.Good);
-                if (auto && Rules.Population.GroupOf(pick.Good) is { } groupId) needs[groupId] -= bought;
+                if (auto && DemandKey(pick.Good) is { } groupId) needs[groupId] -= bought;
             }
         }
     }

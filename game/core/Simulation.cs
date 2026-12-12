@@ -576,8 +576,8 @@ public sealed partial class Simulation
         {
             if (NextRandom() < enc.WinChance)
             {
-                var units = e.LootGood is not null ? Math.Min(tier.Loot, Math.Max(0, Capacity - CargoCount)) : 0;
-                for (var i = 0; i < units; i++) _cargo.Add(new Lot(e.LootGood!, enc.NearCity, Day, 0m));
+                var units = Math.Min(tier.Loot, Math.Max(0, Capacity - CargoCount));
+                for (var i = 0; i < units; i++) _cargo.Add(new Lot(e.LootGood, enc.NearCity, Day, 0m));
                 _events.Add(new SimEvent("fight_won", enc.NearCity, units, 0) { Detail = tier.Name });
             }
             else
@@ -948,11 +948,18 @@ public sealed partial class Simulation
         }
         else
         {
-            Market.AddStock(CityId, good, quote.Units);
+            var publicUnits = Market.AddStock(CityId, good, quote.Units);
             var sold = fills.ToHashSet(ReferenceEqualityComparer.Instance);
             _cargo.RemoveAll(sold.Contains);
             // Merit is the same for every unit of one good from one origin: book it per origin, not per unit.
             foreach (var group in fills.GroupBy(l => l.Origin)) RecordMerit(good, group.Key, group.Count());
+            if (IsFood(good) && publicUnits > 0)
+            {
+                // Only household food from another city counts toward the tier-growth gauge.
+                var delivered = fills.Skip(fills.Count - publicUnits).Count(l => l.Origin != CityId);
+                FoodGauge[CityId] = FoodGauge.GetValueOrDefault(CityId) + delivered;
+                Market.DeliverFood(CityId, delivered);
+            }
             Cash += quote.Total;
             CashBook?.Invoke("sell", CityId, good, quote.Units, quote.Total);
         }
@@ -972,11 +979,7 @@ public sealed partial class Simulation
         SkillXp[cls] = SkillXp.GetValueOrDefault(cls) + merit * units;
         Invest[CityId] = Invest.GetValueOrDefault(CityId) + merit * m.InvestSplit.SellCity * units;
         Invest[origin] = Invest.GetValueOrDefault(origin) + merit * m.InvestSplit.OriginCity * units;
-        if (IsFood(good))
-        {
-            FoodGauge[CityId] = FoodGauge.GetValueOrDefault(CityId) + units;
-            Market.DeliverFood(CityId, units);   // the city's food gauge (tier growth, P2)
-        }
+
     }
 
     private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, bool protectOtherGoods, out List<Lot> fills)
