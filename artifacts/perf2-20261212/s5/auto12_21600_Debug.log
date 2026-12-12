@@ -1,0 +1,1 @@
+CASE scenario=auto cities=12 days=21600 seconds=5.144468 cpu=5.453125 bytes=329154160 gen0=40 gen1=1 gen2=0 pauseMs=20.2400 pausePct=0.39343 server=False latency=Interactive rivals=1 active=1 laps=1537 growth=0 sha=FDF9C9A6ECB886DAA043BEB196990FDC14233DC0EA56E683DC512CC1BB7877F6

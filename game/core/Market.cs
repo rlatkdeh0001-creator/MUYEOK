@@ -18,6 +18,7 @@ public sealed partial class Market
         public double RecoverMult = 1;                  // NPC flow multiplier while recovering after an event
         public int RecoverDays;
         public readonly string City = city;
+        public int CityIndex;
         public readonly bool Producer = producer;
         public readonly string Class = cls;
         public readonly string Realm = realm;
@@ -53,7 +54,8 @@ public sealed partial class Market
     private readonly Dictionary<string, Stockpile[]> _cityPools = new();
     private readonly Dictionary<string, string[]> _listings = new();
     private readonly Dictionary<string, Route[]> _cityRoads = new();
-    private readonly Dictionary<string, (double Rate, int Days)> _flowRates = new();
+    private readonly (double Rate, int Days)[] _flowRates;
+    private readonly double[] _cityRates;
     private readonly string[] _orderedCities;
     private readonly Dictionary<string, int> _phase = new();
     private int _scheduleDay;
@@ -68,6 +70,10 @@ public sealed partial class Market
         _rules = balance.PriceModel;
         foreach (var good in balance.Goods.Keys) _goodIndex.Add(good, _goodIndex.Count);
         _orderedCities = balance.Cities.Keys.Order(StringComparer.Ordinal).ToArray();
+        _flowRates = new (double, int)[_orderedCities.Length];
+        _cityRates = new double[_orderedCities.Length];
+        Array.Fill(_cityRates, double.NaN);
+        InitEventTables();
         for (var i = 0; i < _orderedCities.Length; i++) _phase[_orderedCities[i]] = i;
         _rng = seed == 0 ? 1 : seed;
         foreach (var (cityId, city) in balance.Cities)
@@ -303,17 +309,22 @@ public sealed partial class Market
     {
         if (!_balance.BackgroundTrade.RoadOpenness.ContainsKey(state)) throw new ArgumentException("Unknown road state", nameof(state));
         _roadState[Key(a, b)] = state;
+        if (_phase.TryGetValue(a, out var i)) _cityRates[i] = double.NaN;
+        if (_phase.TryGetValue(b, out var j)) _cityRates[j] = double.NaN;
     }
 
     public void SetWarState(string city, string state)
     {
         if (!_balance.BackgroundTrade.WarFactor.ContainsKey(state)) throw new ArgumentException("Unknown war state", nameof(state));
         _warState[city] = state;
+        if (_phase.TryGetValue(city, out var i)) _cityRates[i] = double.NaN;
     }
 
     /// <summary>NPC distribution rate for a city: base × open-road share × war factor × national events.</summary>
     public double FlowRate(string city)
     {
+        ref var rate = ref _cityRates[_phase[city]];
+        if (!double.IsNaN(rate)) return rate;
         var events = _active.Count == 0 ? 1.0 : EventFlowMult(_balance.Cities[city].Realm);
         var bt = _balance.BackgroundTrade;
         var roads = _cityRoads[city];
@@ -321,7 +332,7 @@ public sealed partial class Market
         foreach (var r in roads) sum += bt.RoadOpenness[_roadState.GetValueOrDefault(Key(r.A, r.B), "normal")];
         var openness = roads.Length == 0 ? 1.0 : sum / roads.Length;
         var war = bt.WarFactor[_warState.GetValueOrDefault(city, "peace")];
-        return _rules.BackgroundTradeRate * openness * war * events;
+        return rate = _rules.BackgroundTradeRate * openness * war * events;
     }
 
     private IEnumerable<KeyValuePair<string, Stockpile>> All() =>
@@ -372,6 +383,7 @@ public sealed partial class Market
             }
             else if (all.TryGetValue(key, out var s)) s.Stock = value;
         }
+        UpdateEventMults();
     }
 
     public Dictionary<string, double> ExportFulfillment() => new(_fulfillment);
@@ -394,19 +406,24 @@ public sealed partial class Market
         var fulfillmentDays = stagger ? Math.Max(1, schedule.FulfillmentDays) : 1;
         if (npcDays > 1 || fulfillmentDays > 1) _scheduleDay++;
         var rates = _flowRates;
-        foreach (var city in _balance.Cities.Keys)
+        for (var i = 0; i < _orderedCities.Length; i++)
         {
+            var city = _orderedCities[i];
             // On the first delivery only the days since the start count. Event drain still runs daily.
             var span = npcDays == 1 ? 1 : Due(city, npcDays) ? Math.Min(npcDays, _scheduleDay) : 0;
-            rates[city] = (span > 0 || _active.Count > 0 ? FlowRate(city) : 0, span);
+            rates[i] = (span > 0 || _active.Count > 0 ? FlowRate(city) : 0, span);
         }
         PrepareProduction();
         var noise = _warming ? null : _rules.Noise;
         var cap = noise is null ? 0 : Math.Log(1 + noise.Max);
-        var quiet = noise is not { DailySd: > 0 } && _active.Count == 0;
+        var floor = noise is null ? 0 : Math.Log(1 - noise.Max);
+        var quiet = _active.Count == 0;
         foreach (var s in _dailyPiles ??= AllPiles().ToArray())
         {
-            var (rate, span) = rates[s.City];
+            // Noise is independent of the stock update. Keep exactly one draw per pile, even at rest.
+            if (noise is { DailySd: > 0 })
+                s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), floor, cap);
+            var (rate, span) = rates[s.CityIndex];
             var net = s.EffectiveNet;
             var canRest = npcDays == 1 && quiet && !s.Processed && !s.Workshop && s.Used == 0 && s.RecoverDays == 0 && s.EventMult == 1;
             if (canRest && s.Stock == s.RestStock && net == s.RestNet && rate == s.RestRate) continue;
@@ -433,8 +450,6 @@ public sealed partial class Market
             var next = Math.Max(s.Workshop || s.Processed || s.Used > 0 ? 0 : 1.0, s.Stock + delta - s.Used);
             if (canRest && next == s.Stock) (s.RestStock, s.RestNet, s.RestRate) = (next, net, rate);
             s.Stock = next;
-            if (noise is { DailySd: > 0 })
-                s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), Math.Log(1 - noise.Max), cap);
         }
         if (!_warming) RollEvents();
         if (!_warming && fulfillmentDays == 1) GrowCities();

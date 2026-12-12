@@ -1,0 +1,18 @@
+
+빌드했습니다.
+    경고 0개
+    오류 0개
+
+경과 시간: 00:00:01.37
+transport: allocated=0 sum=22605
+PASS focus 1
+buy quote one=12800 sixteen=12800 failed=12800
+PASS focus 2a
+16 units stored in 1 purchase lots
+PASS focus 2b
+remember: actual=80800 snapshot=80800
+PASS focus 3
+empty drain allocated=0
+PASS focus 4
+full stables allocated=0
+PASS focus 5

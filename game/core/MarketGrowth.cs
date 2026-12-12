@@ -123,6 +123,7 @@ public sealed partial class Market
             }
         }
         BuildWorkshops(cityId, built);
+        foreach (var (_, pile) in built) pile.CityIndex = _phase[cityId];
         IndexCity(cityId);
         // Preserve the dictionary's summation order, including when population changes rebuild the city.
         _cityPools[cityId] = _pools.Where(x => x.Key.City == cityId).Select(x => x.Value).ToArray();

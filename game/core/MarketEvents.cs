@@ -42,7 +42,24 @@ public sealed partial class Market
     /// <summary>Every event start since the market was created (not saved; for tests and debugging).</summary>
     public IReadOnlyList<(int Day, string Realm, string Event)> History => _history;
     public string LastHarvest(string realm) => _lastHarvest.GetValueOrDefault(realm, "normal");
-    public IEnumerable<string> RealmIds => _balance.Cities.Values.Select(c => c.Realm).Distinct().OrderBy(x => x, StringComparer.Ordinal);
+    private string[] _realms = [];
+    private readonly Dictionary<string, string[]> _neighbors = new();
+    private readonly List<(string Realm, string Event)> _rollKeys = new();
+    private KeyValuePair<string, NationalEvent>[] _wars = [], _postwar = [], _afterWar = [], _rolls = [];
+    private readonly Dictionary<string, List<NationalEvent>> _byRealm = new();
+    private bool _changed;
+    public IEnumerable<string> RealmIds => _realms;
+
+    private void InitEventTables()
+    {
+        _realms = _balance.Cities.Values.Select(c => c.Realm).Distinct().Order(StringComparer.Ordinal).ToArray();
+        if (EventData is not { } data) return;
+        foreach (var realm in _realms) _neighbors[realm] = NeighborRealms(realm).ToArray();
+        _wars = data.Events.Where(x => x.Value.Roll == "war").ToArray();
+        _postwar = data.Events.Where(x => x.Value.Roll == "postwar").ToArray();
+        _afterWar = data.Events.Where(x => x.Value.ChanceIf?.ContainsKey("after_war") == true).ToArray();
+        _rolls = data.Events.OrderBy(x => x.Key, StringComparer.Ordinal).ToArray();
+    }
 
     /// <summary>Countries joined to this one by a road.</summary>
     public IEnumerable<string> NeighborRealms(string realm) => _balance.Routes
@@ -56,6 +73,8 @@ public sealed partial class Market
 
     private void RefreshEffects(string realm)
     {
+        _changed = true;
+        Array.Fill(_cityRates, double.NaN);
         _effects.Remove(realm);
         if (EventData is not { } data) return;
         var m = new Effects(1, 1, 1, 1);
@@ -119,7 +138,18 @@ public sealed partial class Market
     private int Duration(NationalEvent e) => e.MinDays + (int)(NextRandom() * (e.MaxDays - e.MinDays + 1));
     private IEnumerable<Stockpile> AllPiles() => _producers.Values.Concat(_pools.Values).Concat(_side.Values).Concat(_inputs.Values);
 
-    private bool AtWar(string realm) => _warState.Any(w => w.Value == "war_front" && _balance.Cities[w.Key].Realm == realm);
+    private bool AtWar(string realm)
+    {
+        foreach (var (city, state) in _warState)
+            if (state == "war_front" && _balance.Cities[city].Realm == realm) return true;
+        return false;
+    }
+
+    private bool NeighborHas(string realm, string id)
+    {
+        foreach (var n in _neighbors[realm]) if (_active.ContainsKey((n, id))) return true;
+        return false;
+    }
 
     private void RollEvents()
     {
@@ -128,32 +158,36 @@ public sealed partial class Market
         _day++;
         var doy = DayOfYear;
         // 1. running events and announced ones
-        foreach (var key in _active.Keys.ToList())
+        _rollKeys.Clear();
+        _rollKeys.AddRange(_active.Keys);
+        foreach (var key in _rollKeys)
         {
             var a = _active[key];
             if (a.Total <= 0) continue;
             if (a.Left <= 1) Finish(key.Realm, key.Event);
             else _active[key] = a with { Left = a.Left - 1 };
         }
-        foreach (var key in _pending.Keys.ToList())
+        _rollKeys.Clear();
+        _rollKeys.AddRange(_pending.Keys);
+        foreach (var key in _rollKeys)
         {
             var (days, duration) = _pending[key];
             if (days <= 1) { _pending.Remove(key); Begin(key.Realm, key.Event, duration); }
             else _pending[key] = (days - 1, duration);
         }
-        foreach (var realm in RealmIds)
+        foreach (var realm in _realms)
         {
             // 2. war follows the war fronts; when it ends: postwar rebuilding, and bandits are likely
             var atWar = AtWar(realm);
             if (atWar) _lastWarDay[realm] = _day;
-            foreach (var (id, e) in data.Events.Where(x => x.Value.Roll == "war"))
+            foreach (var (id, e) in _wars)
             {
                 if (atWar && !_active.ContainsKey((realm, id))) Begin(realm, id, 0);
                 else if (!atWar && _active.ContainsKey((realm, id)))
                 {
                     Finish(realm, id);
-                    foreach (var (pid, pe) in data.Events.Where(x => x.Value.Roll == "postwar")) Begin(realm, pid, Duration(pe));
-                    foreach (var (bid, be) in data.Events.Where(x => x.Value.ChanceIf?.ContainsKey("after_war") == true))
+                    foreach (var (pid, pe) in _postwar) Begin(realm, pid, Duration(pe));
+                    foreach (var (bid, be) in _afterWar)
                         if (!_active.ContainsKey((realm, bid)) && NextRandom() < be.ChanceIf!["after_war"]) Begin(realm, bid, Duration(be));
                 }
             }
@@ -173,7 +207,7 @@ public sealed partial class Market
                 if (data.Events.TryGetValue(outcome, out var he) && !_active.ContainsKey((realm, outcome))) Begin(realm, outcome, Duration(he));
             }
             // 4. seasonal (cold winter, heat wave) on their day; 5. the rest by daily chance
-            foreach (var (id, e) in data.Events.OrderBy(x => x.Key, StringComparer.Ordinal))
+            foreach (var (id, e) in _rolls)
             {
                 if (_active.ContainsKey((realm, id)) || _pending.ContainsKey((realm, id))) continue;
                 if (e.Roll == "season" && e.RollDay == doy)
@@ -188,7 +222,7 @@ public sealed partial class Market
                         if (cond.TryGetValue("famine", out var cf) && (_active.ContainsKey((realm, Famine)) ||
                             (_famineEndDay.TryGetValue(realm, out var fe) && _day - fe <= data.FamineMemoryDays))) chance = Math.Max(chance, cf);
                         if (cond.TryGetValue("at_war", out var cw) && atWar) chance = Math.Max(chance, cw);
-                        if (cond.TryGetValue("neighbor_plague", out var cn) && NeighborRealms(realm).Any(n => _active.ContainsKey((n, id))))
+                        if (cond.TryGetValue("neighbor_plague", out var cn) && NeighborHas(realm, id))
                             chance = Math.Max(chance, cn);
                     }
                     if (NextRandom() >= chance / Year) continue;
@@ -197,18 +231,24 @@ public sealed partial class Market
                 }
             }
         }
-        UpdateEventMults();
+        if (_changed) UpdateEventMults();
     }
 
     private void UpdateEventMults()
     {
-        var ev = EventData;
-        foreach (var s in AllPiles())
+        _changed = false;
+        foreach (var group in _byRealm.Values) group.Clear();
+        if (EventData is { } ev)
+            foreach (var (realm, id) in _active.Keys)
+            {
+                if (!_byRealm.TryGetValue(realm, out var group)) _byRealm[realm] = group = new();
+                group.Add(ev.Events[id]);
+            }
+        foreach (var s in _dailyPiles ??= AllPiles().ToArray())
         {
             var m = 1.0;
-            if (ev is not null)
-                foreach (var key in _active.Keys.Where(k => k.Realm == s.Realm))
-                    m *= ev.Events[key.Event].Mult(s.Class, s.Good, s.Producer);
+            if (_byRealm.TryGetValue(s.Realm, out var group))
+                foreach (var effect in group) m *= effect.Mult(s.Class, s.Good, s.Producer);
             s.EventMult = m;
         }
     }
@@ -228,6 +268,7 @@ public sealed partial class Market
     {
         _active.Clear(); _pending.Clear(); _lastWarDay.Clear(); _famineEndDay.Clear(); _lastHarvest.Clear();
         _effects.Clear();
+        Array.Fill(_cityRates, double.NaN);
     }
 
     private bool ImportEvent(string key, double value)
@@ -246,7 +287,6 @@ public sealed partial class Market
             default: return false;
         }
         if (parts[0] is "E" or "ET") RefreshEffects(parts[1]);
-        UpdateEventMults();
         return true;
     }
 }
