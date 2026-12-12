@@ -125,6 +125,16 @@ internal static class ExpansionTest
         barley = Simulation.Load(rules, JsonSerializer.Serialize(barleyState));
         Check(barley.Trade("barley", false, 1, allowLoss: true).Units == 1 && barley.Market.ExportStock()[brewery] == 1 &&
             barley.Market.ExportStock()[household] == barleyState.MarketStock[household], "Barley must supply the brewery before household demand");
+        var auto = AutoRouteTest.Party(rules, 20);
+        var cargo = JsonSerializer.Deserialize<SaveData>(auto.Save())!;
+        cargo.MarketStock[workshop] = target - 1;
+        cargo.MarketStock[household] = 1;
+        cargo.Cargo.AddRange(Enumerable.Repeat(new SaveLot("meat", "weidenfeld", 0, 1m), 3));
+        auto = Simulation.Load(auto.Rules, JsonSerializer.Serialize(cargo));
+        AutoStop NoPurchases(string city) => new(city, rules.Goods.Keys.ToDictionary(g => g, _ => "forbid"), new());
+        Check(auto.ConfigureAutoTrade("auto", [NoPurchases("kornfeld"), NoPurchases("weidenfeld")]) && auto.StartAutoTrade() &&
+            auto.Quantity("meat") == 0 && auto.Market.ExportStock()[workshop] == target && auto.Market.ExportStock()[household] == 3,
+            "Automatic delivery must top up the workshop, then fill unmet household demand");
         Console.WriteLine("PASS 35 Workshop listings: exact inputs, saved separately; a full workshop sends whole surplus units to household demand, and quotes match execution.");
     }
 

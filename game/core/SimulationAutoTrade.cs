@@ -137,9 +137,11 @@ public sealed partial class Simulation
 
             if (AutoMode == "auto")
             {
-                var shortage = Market.IsWorkshopInput(CityId, good) ? Market.WorkshopShortage(CityId, good) :
-                    Rules.Population.GroupOf(good) is { } group ? Market.NeedShortage(CityId, group) : 0;
-                units = (int)Math.Min(units, Math.Floor(shortage));
+                // Count whole units in each pool independently. The trade fills the workshop first.
+                var shortage = Math.Floor(Market.WorkshopShortage(CityId, good));
+                if (Rules.Population.GroupOf(good) is { } group)
+                    shortage += Math.Floor(Market.NeedShortage(CityId, group));
+                units = (int)Math.Min(units, shortage);
             }
             SellForRoute(good, units, allowLoss);
         }
