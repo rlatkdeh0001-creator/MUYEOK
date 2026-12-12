@@ -1,0 +1,29 @@
+using Muyeok.Core;
+using System.Text.Json;
+using System.Security.Cryptography;
+using System.Text;
+var live=Balance.Load("balance-data/p0_economy.json");
+var random=new Random(2026);
+var rules=live with { Rivals=[],PriceModel=live.PriceModel with {WarmupDays=0, Events=null, Noise=null},Population=live.Population with {Growth=null} };
+var save=JsonSerializer.Deserialize<SaveData>(new Simulation(rules,"kornfeld",7).Save())!;
+string[] products={"grain","grain","barley","meat","fish","iron","cloth","beer","wood"};
+var digest=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+for(int t=0;t<120;t++){
+    var cargo=new List<SaveLot>();
+    int due=1+t%28;
+    for (int j=0;j<t%32;j++){
+        var good=products[random.Next(products.Length)];int day=200-(new[]{0,0,5,28,29,30,179,180,190})[random.Next(9)];
+        var n=random.Next(1,20);
+        for(int i=0;i<n;i++)cargo.Add(new SaveLot(good,i%2==0?"kornfeld":"weidenfeld",day,i*5.01m,0.5m));
+    }
+    var r=rules with {Supply=rules.Supply with {PerPersonMonth=due*rules.Time.GameDaysPerMonth,PerHorseMonth=0}};
+    var game=Simulation.Load(r,JsonSerializer.Serialize(save with {Day=200,TimeDays=200,Cargo=cargo}));
+    int Left(SaveLot lot)=>r.Goods[lot.Good].ShelfLifeDays is int life ? Math.Max(0, life-(201-lot.Day)) : int.MaxValue;
+    var eaten=cargo.Select((lot,index)=>(lot,index)).Where(x=>r.FoodRule.Classes.Contains(r.Goods[x.lot.Good].Class)&&Left(x.lot)>0).OrderBy(x=>Left(x.lot)).ThenBy(x=>x.lot.Day).ThenBy(x=>x.index).Take(due).Select(x=>x.index).ToHashSet();
+    game.AdvanceDay();
+    var after=JsonSerializer.Deserialize<SaveData>(game.Save())!;
+    if(!after.Cargo.SequenceEqual(cargo.Where((l,i)=>!eaten.Contains(i)))) throw new Exception($"Wrong food selection: {t}");
+    foreach(var g in products.Distinct()) {var q=game.Quote(g,false,0);var a=game.Trade(g,false,0);if(q!=a)throw new Exception("quote vs sale");}
+    digest.AppendData(Encoding.UTF8.GetBytes(game.Save()));
+}
+Console.WriteLine($"PASS food 120 seeded cargo cases: fresh, expired, ties, fragmented, shortage, partial sales. Save SHA256={Convert.ToHexString(digest.GetHashAndReset())}");
