@@ -1,0 +1,23 @@
+SOURCE suite_b.log
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 10.1s (offline rival 580 horses; 2 years 0.2s).
+PASS 20 Rival difficulty: same start and growth rules, only judging differs; 2 idle years: easy worth 1049155 (cash 722560) / horses 90d 23 → 180d 48 → 360d 111 → 540d 184 → 720d 247 / trips 151 / longest 1 roads, normal worth 1379292 (cash 1043595) / horses 90d 23 → 180d 53 → 360d 119 → 540d 184 → 720d 250 / trips 148 / longest 1 roads, hard worth 1414139 (cash 1087232) / horses 90d 18 → 180d 51 → 360d 104 → 540d 162 → 720d 229 / trips 154 / longest 1 roads, master worth 1417575 (cash 1004154) / horses 90d 21 → 180d 52 → 360d 104 → 540d 173 → 720d 235 / trips 158 / longest 1 roads.
+PASS 38 sha256 09f1c50b619fbbe213c05cf81db4aeea271cfba79574b4803af19087cf30d3c4
+MEASURE 93 sha256 8a2a8be84476a40f34e0531066ea7413f581d9af4b8fe789db914e599ecc4745
+SOURCE suite1.log
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 9.3s (offline rival 580 horses; 2 years 0.2s).
+PASS 20 Rival difficulty: same start and growth rules, only judging differs; 2 idle years: easy worth 1049155 (cash 722560) / horses 90d 23 → 180d 48 → 360d 111 → 540d 184 → 720d 247 / trips 151 / longest 1 roads, normal worth 1379292 (cash 1043595) / horses 90d 23 → 180d 53 → 360d 119 → 540d 184 → 720d 250 / trips 148 / longest 1 roads, hard worth 1414139 (cash 1087232) / horses 90d 18 → 180d 51 → 360d 104 → 540d 162 → 720d 229 / trips 154 / longest 1 roads, master worth 1417575 (cash 1004154) / horses 90d 21 → 180d 52 → 360d 104 → 540d 173 → 720d 235 / trips 158 / longest 1 roads.
+PASS 38 sha256 09f1c50b619fbbe213c05cf81db4aeea271cfba79574b4803af19087cf30d3c4
+MEASURE 93 sha256 8a2a8be84476a40f34e0531066ea7413f581d9af4b8fe789db914e599ecc4745
+ACTUAL RAW DIFF:
+---
++++
+@@ -13 +13 @@
+-PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (4→3 displayed days), customs, encounters wait/avoid/fight (65% of 315 small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 409 → -7716); solvent company 21,600 days in 0.71s.
++PASS 13 P1b: manual ×2 (4→2 days), desert +50% cap (4→3 displayed days), customs, encounters wait/avoid/fight (65% of 315 small fights won, formula 64%), save round-trip, offline month: idle 300-cash company bankrupt=True (cash 409 → -7716); solvent company 21,600 days in 0.65s.
+@@ -19 +19 @@
+-PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 10.1s (offline rival 580 horses; 2 years 0.2s).
++PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 9.3s (offline rival 580 horses; 2 years 0.2s).
+PASS 38/38 and all 93 previous MEASURE lines match character-for-character apart from 3 wall times (13 and 19).
+PROFILE cities=6 days=21600 elapsed=8.90752 cpu=9.26562 bytes=1769773616 animals=585 cash=67308728.1914 save=22CA05FB5691F45499D380CEEDFB2969653726DB3E1D1C3A2F65E51154CFE24E
+PROFILE cities=12 days=21600 elapsed=9.58305 cpu=9.96875 bytes=1101112224 animals=580 cash=40933665.0722 save=E364330A800639C3154EC947B3975CF405CE2965038DEFED67885F003FD590BA
+PROFILE cities=40 days=21600 elapsed=9.66844 cpu=10.04688 bytes=1130269464 animals=580 cash=41385348.7672 save=613D1B7771B20E49F54004C67ABA2EC238E7707EA93152500FA8EE9A38194792
