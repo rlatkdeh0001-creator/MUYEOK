@@ -408,19 +408,33 @@ func _draw_journey() -> void:
 
 
 func _pin_labels() -> void:
+	var occupied: Array[Rect2] = []
 	for id in _cities:
 		var button: Button = _cities[id]
 		_pin(button, _city_points[id] + Vector3(0, 10, 0), Vector2(0, -12))
+		if button.visible:
+			occupied.append(button.get_rect().grow(2))
+	var screen := Rect2(Vector2.ZERO, _labels.size)
 	for i in _spans.size():
 		var road: Dictionary = _road_list[i]
-		# Beside the road's middle, pushed off the line on screen (as on the old 2D map).
-		var share: float = _span_shares[i]
-		var a := _camera.unproject_position(_along(road.a, road.b, share - 0.05))
-		var b := _camera.unproject_position(_along(road.a, road.b, share + 0.05))
-		var side := (b - a).orthogonal().normalized() * 13.0
-		if side.y > 0:
-			side = -side
-		_pin(_spans[i], _along(road.a, road.b, share), side)
+		var label := _spans[i]
+		var placed := false
+		for share in [_span_shares[i], 0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]:
+			var a := _camera.unproject_position(_along(road.a, road.b, share - 0.05))
+			var b := _camera.unproject_position(_along(road.a, road.b, share + 0.05))
+			var side := (b - a).orthogonal().normalized()
+			if side.y > 0:
+				side = -side
+			for offset in [13.0, -13.0, 23.0, -23.0]:
+				_pin(label, _along(road.a, road.b, share), side * offset)
+				var rect := label.get_rect()
+				if label.visible and screen.encloses(rect) and not occupied.any(func(other: Rect2): return other.intersects(rect)):
+					occupied.append(rect.grow(2))
+					placed = true
+					break
+			if placed:
+				break
+		label.visible = placed
 	for id in _caravans:
 		if _caravans[id].visible:
 			# The player's tag hangs below its caravan; a rival's sits above on the road and below in town

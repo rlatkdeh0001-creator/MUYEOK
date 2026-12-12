@@ -23,7 +23,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
-	custom_minimum_size = Vector2(870, 590)
+	custom_minimum_size = Vector2(870, 620)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("192a28")
 	style.border_color = Color("afd7a5")
@@ -129,7 +129,9 @@ func refresh_route() -> void:
 	for i in _data.stops.size():
 		var cursor: String = " ▶" if _data.running and i == _data.cursor else ""
 		_stops.add_item("%d. %s%s" % [i + 1, _data.stops[i].name, cursor])
-	if not _data.stops.is_empty(): _stops.select(_selected)
+	if not _data.stops.is_empty():
+		_stops.select(_selected)
+		_stops.ensure_current_is_visible()
 	var next_context := str([_selected, _data.mode, _data.running, _data.stops])
 	if _context != next_context:
 		_context = next_context

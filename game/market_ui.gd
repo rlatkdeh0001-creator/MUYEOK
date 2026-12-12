@@ -139,13 +139,13 @@ func _build() -> void:
 		margin.add_theme_constant_override("margin_" + side, 28 if side in ["left", "right"] else 20)
 	add_child(margin)
 	_market_layout = margin
-	var body := _column(margin, 12)
+	var body := _column(margin, 6)
 	var title := _row(body, 14)
 	# Top-left buff badge (user decision 2026-12-04): camels say only "fast in the desert".
 	_buff = _label(title, "", 16, Color("f2d27a"))
 	_buff.tooltip_text = "사막에서 빠르다"
 	_buff.mouse_filter = Control.MOUSE_FILTER_STOP
-	_label(title, "MUYEOK  /  P2d 자동 교역", 16, ACCENT)
+	_label(title, "MUYEOK  /  확장 1단계", 16, ACCENT)
 	var top := _row(body, 8)
 	_heading = _label(top, "", 30)
 	_tag = _label(top, "", 16, Color("f2d27a"))
@@ -226,7 +226,8 @@ func _build() -> void:
 
 	var travel := _row(body, 8)
 	_label(travel, "교역로", 18, ACCENT)
-	_routes = _row(travel, 8)
+	_routes = _row(travel, 6)
+	_routes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_manual = _button(travel, "", 190, 36)
 	_manual.pressed.connect(func() -> void: bridge.call("SetManual", not _state.manual))
 	var shop := _row(body, 8)
@@ -244,7 +245,7 @@ func _build() -> void:
 	var memory_panel := _column(mem_panel, 4)
 	_label(memory_panel, "다른 도시 시세  ·  마지막으로 본 값만 표시", 18, ACCENT)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 96
+	scroll.custom_minimum_size.y = 78
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	memory_panel.add_child(scroll)
 	_memory = _column(scroll, 4)
@@ -254,6 +255,8 @@ func _build() -> void:
 	_ledger = _label(log_panel, "", 15, MUTED)
 	_ledger.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ledger.custom_minimum_size.x = 400
+	_ledger.max_lines_visible = 4
+	_ledger.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_build_overlays()
 
 
@@ -623,8 +626,9 @@ func _refresh() -> void:
 		var id: String = route.id
 		route_ids.append(id)
 		if not _move_buttons.has(id):
-			var button := _button(_routes, "", 196, 36)
-			button.add_theme_font_size_override("font_size", 14)
+			var button := _button(_routes, "", 0, 36)
+			button.add_theme_font_size_override("font_size", 13)
+			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.pressed.connect(_travel_to.bind(id, true))
 			_move_buttons[id] = button
 		_move_buttons[id].text = "%s · %dkm · 약 %d일" % [route.name, route.km, route.days]
@@ -646,6 +650,7 @@ func _refresh() -> void:
 			line += "  |  " + entry.prices
 		_label(_memory, line, 14, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ledger.text = _state.log
+	_ledger.tooltip_text = _state.log
 	_map.update_state(_state)
 
 
