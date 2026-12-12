@@ -2,7 +2,7 @@ namespace Muyeok.Core;
 
 public sealed record Journey(IReadOnlyList<Route> Legs)
 {
-    public int TotalKm => Legs.Sum(leg => leg.Km);
+    public int TotalKm { get; } = Legs.Sum(leg => leg.Km);
     public string Destination => Legs[^1].B;
 }
 

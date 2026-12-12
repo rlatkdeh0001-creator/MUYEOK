@@ -267,13 +267,14 @@ public sealed partial class Simulation
     }
     public decimal MonthlyInterestRate => Math.Min(Rules.Finance.InterestMonthlyBase
         + Rules.Finance.InterestStep * (NegativeDays / Rules.Time.GameDaysPerMonth), Rules.Finance.InterestMax);
-    private bool AllowMountain => Wagons == 0 || WagonRule.Mountain > 0;
+    internal bool AllowMountain => Wagons == 0 || WagonRule.Mountain > 0;
     private bool EventIn(string realm) => Market.ActiveEvents.Keys.Any(k => k.Realm == realm);
 
     private bool IsFood(string good) => _foodClasses.Contains(Rules.Goods[good].Class);
 
     public IReadOnlyList<SimEvent> DrainEvents()
     {
+        if (_events.Count == 0) return Array.Empty<SimEvent>();
         var copy = _events.ToList();
         _events.Clear();
         return copy;
@@ -808,7 +809,7 @@ public sealed partial class Simulation
     private Offer MakeOffer(string kind, string id, string label, decimal price) =>
         new(kind, id, label, price, CheckPurchase(kind, id, price));
 
-    private PurchaseFailure CheckPurchase(string kind, string id, decimal price)
+    internal PurchaseFailure CheckPurchase(string kind, string id, decimal price)
     {
         if (Bankrupt) return PurchaseFailure.Bankrupt;
         if (ActiveJourney is not null) return PurchaseFailure.InTransit;
@@ -926,6 +927,18 @@ public sealed partial class Simulation
         var offer = Offers().FirstOrDefault(o => o.Kind == kind && o.Id == id);
         if (offer is null) return ActiveJourney is not null ? PurchaseFailure.InTransit : PurchaseFailure.NoFacility;
         if (!offer.Allowed) return offer.Failure;
+        return CompletePurchase(kind, id, offer.Price);
+    }
+
+    // Rivals enumerate valid local offers without constructing display strings.
+    internal PurchaseFailure PurchaseForRival(string kind, string id, decimal price)
+    {
+        var failure = CheckPurchase(kind, id, price);
+        return failure == PurchaseFailure.None ? CompletePurchase(kind, id, price) : failure;
+    }
+
+    private PurchaseFailure CompletePurchase(string kind, string id, decimal price)
+    {
         if (kind == "horse")
         {
             if (!Stables.Take(CityId, id)) return PurchaseFailure.SoldOut;
@@ -934,8 +947,8 @@ public sealed partial class Simulation
         }
         else
             Wagons++;
-        Cash -= offer.Price;
-        CashBook?.Invoke(kind, CityId, id, 1, -offer.Price);
+        Cash -= price;
+        CashBook?.Invoke(kind, CityId, id, 1, -price);
         CheckAutoTradeUnlock();
         return PurchaseFailure.None;
     }
@@ -971,9 +984,10 @@ public sealed partial class Simulation
     public int Quantity(string good) => _cargo.Sum(l => l.Good == good ? l.Units : 0);
     /// <summary>Units, total cost and the earliest purchase day of every good carried, in one pass over the cargo
     /// (big rival caravans carry thousands of lots).</summary>
-    public Dictionary<string, CargoLine> CargoSummary()
+    public Dictionary<string, CargoLine> CargoSummary() => CargoSummary(new());
+    internal Dictionary<string, CargoLine> CargoSummary(Dictionary<string, CargoLine> lines)
     {
-        var lines = new Dictionary<string, CargoLine>();
+        lines.Clear();
         for (var i = 0; i < _cargo.Count;)
         {
             var good = _cargo[i].Good;

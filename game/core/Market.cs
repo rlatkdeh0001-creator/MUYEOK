@@ -66,6 +66,7 @@ public sealed partial class Market
     {
         _balance = balance;
         _rules = balance.PriceModel;
+        foreach (var good in balance.Goods.Keys) _goodIndex.Add(good, _goodIndex.Count);
         _orderedCities = balance.Cities.Keys.Order(StringComparer.Ordinal).ToArray();
         for (var i = 0; i < _orderedCities.Length; i++) _phase[_orderedCities[i]] = i;
         _rng = seed == 0 ? 1 : seed;
@@ -103,7 +104,8 @@ public sealed partial class Market
     public IEnumerable<string> Needs(string city) => _pools.Keys.Where(k => k.City == city).Select(k => k.Group);
 
     // ── buying (producer side) ─────────────────────────────────────────────
-    public double BuyStock(string city, string good) => _producers[(city, good)].Stock;
+    public double BuyStock(string city, string good) => _markets[city].Goods[_goodIndex[good]].Producer?.Stock
+        ?? throw new KeyNotFoundException($"No producer: {city}/{good}");
     public double BuyPriceAt(string city, string good, double stock) => PriceOf(_producers[(city, good)], stock);
     public double BuyPrice(string city, string good) => BuyPriceAt(city, good, BuyStock(city, good));
 
@@ -118,10 +120,8 @@ public sealed partial class Market
     // ── selling (need pool, else producer, else side) ──────────────────────
     private Stockpile SellTarget(string city, string good)
     {
-        if (_inputs.TryGetValue((city, good), out var input)) return input;
-        if (_balance.Population.GroupOf(good) is { } g && _pools.TryGetValue((city, g), out var pool)) return pool;
-        if (_producers.TryGetValue((city, good), out var prod)) return prod;
-        return _side[(city, good)];
+        return _markets[city].Goods[_goodIndex[good]].Target
+            ?? throw new KeyNotFoundException($"No buyer: {city}/{good}");
     }
 
     public double SellStock(string city, string good) => SellTarget(city, good).Stock;
