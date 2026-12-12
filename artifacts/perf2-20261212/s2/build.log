@@ -1,0 +1,29 @@
+10.0.404
+BUILD game/tests/Economy.Tests.csproj -c Debug
+
+빌드했습니다.
+    경고 0개
+    오류 0개
+
+경과 시간: 00:00:01.69
+BUILD game/Muyeok.csproj -c Debug
+
+빌드했습니다.
+    경고 0개
+    오류 0개
+
+경과 시간: 00:00:01.43
+BUILD artifacts/perf2-20261212/probe/Probe.csproj -c Debug
+
+빌드했습니다.
+    경고 0개
+    오류 0개
+
+경과 시간: 00:00:01.30
+BUILD C:/Users/wlgml/AppData/Local/hermes/profiles/ubb34-uc5ed-uc9c0-ud53c-ud2f0/cache/scratch/perf2-4649/cargo/Cargo.csproj -c Debug
+
+빌드했습니다.
+    경고 0개
+    오류 0개
+
+경과 시간: 00:00:01.29
