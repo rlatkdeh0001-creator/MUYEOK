@@ -52,7 +52,10 @@ public sealed partial class Market
     private readonly Dictionary<string, double> _fulfillment = new();
     private readonly Dictionary<string, Stockpile[]> _cityPools = new();
     private readonly Dictionary<string, Route[]> _cityRoads = new();
-    private readonly Dictionary<string, double> _flowRates = new();
+    private readonly Dictionary<string, (double Rate, int Days)> _flowRates = new();
+    private readonly string[] _orderedCities;
+    private readonly Dictionary<string, int> _phase = new();
+    private int _scheduleDay;
     private Stockpile[]? _dailyPiles;
     private ulong _rng;
     private bool _warming;
@@ -62,6 +65,8 @@ public sealed partial class Market
     {
         _balance = balance;
         _rules = balance.PriceModel;
+        _orderedCities = balance.Cities.Keys.Order(StringComparer.Ordinal).ToArray();
+        for (var i = 0; i < _orderedCities.Length; i++) _phase[_orderedCities[i]] = i;
         _rng = seed == 0 ? 1 : seed;
         foreach (var (cityId, city) in balance.Cities)
         {
@@ -322,11 +327,13 @@ public sealed partial class Market
         }
         ExportEvents(d);
         ExportGrowth(d);
+        if (_scheduleDay != 0) d["T|day"] = _scheduleDay;
         return d;
     }
 
     public void ImportStock(Dictionary<string, double> stock)
     {
+        _scheduleDay = (int)stock.GetValueOrDefault("T|day");
         ImportPopulation(stock);
         var all = All().ToDictionary(p => p.Key, p => p.Value);
         foreach (var s in all.Values) { s.Noise = 0; s.RecoverDays = 0; s.RecoverMult = 1; }
@@ -359,19 +366,33 @@ public sealed partial class Market
         foreach (var (k, v) in state) _fulfillment[k] = v;
     }
 
+    // Distribute work across an interval by stable city ID, independently of event rolls and save order.
+    private bool Due(string city, int period) => period <= 1 ||
+        _scheduleDay % period == (long)_phase[city] * period / _orderedCities.Length;
+
     public void AdvanceDay()
     {
+        var schedule = _balance.Schedule;
+        var stagger = !_warming && schedule.Enabled;
+        var npcDays = stagger ? Math.Max(1, schedule.NpcDays) : 1;
+        var fulfillmentDays = stagger ? Math.Max(1, schedule.FulfillmentDays) : 1;
+        if (npcDays > 1 || fulfillmentDays > 1) _scheduleDay++;
         var rates = _flowRates;
-        foreach (var city in _balance.Cities.Keys) rates[city] = FlowRate(city);
+        foreach (var city in _balance.Cities.Keys)
+        {
+            // On the first delivery only the days since the start count. Event drain still runs daily.
+            var span = npcDays == 1 ? 1 : Due(city, npcDays) ? Math.Min(npcDays, _scheduleDay) : 0;
+            rates[city] = (span > 0 || _active.Count > 0 ? FlowRate(city) : 0, span);
+        }
         PrepareProduction();
         var noise = _warming ? null : _rules.Noise;
         var cap = noise is null ? 0 : Math.Log(1 + noise.Max);
         var quiet = noise is not { DailySd: > 0 } && _active.Count == 0;
         foreach (var s in _dailyPiles ??= AllPiles().ToArray())
         {
-            var rate = rates[s.City];
+            var (rate, span) = rates[s.City];
             var net = s.EffectiveNet;
-            var canRest = quiet && !s.Processed && !s.Workshop && s.Used == 0 && s.RecoverDays == 0 && s.EventMult == 1;
+            var canRest = npcDays == 1 && quiet && !s.Processed && !s.Workshop && s.Used == 0 && s.RecoverDays == 0 && s.EventMult == 1;
             if (canRest && s.Stock == s.RestStock && net == s.RestNet && rate == s.RestRate) continue;
             var flowTarget = s.Processed ? s.Target * (s.Made / s.Daily) : s.Target;
             // Event pull: the stock settles where the price is EventMult × usual (stock fraction m^(−1/e) of its usual level).
@@ -384,7 +405,14 @@ public sealed partial class Market
             }
             // The daily change is (usual level − stock) × rate; after an event it runs at a random speed (RecoverMult)
             // so the price takes 1–2 months on average to come back (user decision 2026-12-04).
-            var delta = net - drain + (flowTarget - s.Stock) * rate;
+            // The week has one delivery. Estimate the mean pre-flow stock from today's net local change,
+            // rather than charging the final day's accumulated shortfall for all seven days.
+            var flow = span switch {
+                0 => 0,
+                1 => (flowTarget - s.Stock) * rate,
+                _ => (flowTarget - s.Stock + (span - 1) * (net - s.Used) / 2) * rate * span
+            };
+            var delta = net - drain + flow;
             if (s.RecoverDays > 0) { delta *= s.RecoverMult; s.RecoverDays--; }
             var next = Math.Max(s.Workshop || s.Processed || s.Used > 0 ? 0 : 1.0, s.Stock + delta - s.Used);
             if (canRest && next == s.Stock) (s.RestStock, s.RestNet, s.RestRate) = (next, net, rate);
@@ -392,12 +420,18 @@ public sealed partial class Market
             if (noise is { DailySd: > 0 })
                 s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), Math.Log(1 - noise.Max), cap);
         }
-        if (!_warming) { RollEvents(); GrowCities(); }
+        if (!_warming) RollEvents();
+        if (!_warming && fulfillmentDays == 1) GrowCities();
         var days = _balance.Population.FulfillmentEmaDays;
         foreach (var city in _balance.Cities.Keys)
         {
+            if (!Due(city, fulfillmentDays)) continue;
             var now = FulfillmentNow(city);
-            _fulfillment[city] = _fulfillment.TryGetValue(city, out var f) ? f + (now - f) / days : now;
+            // Hold the current sample over the interval; daily mode keeps the exact original division.
+            if (!_fulfillment.TryGetValue(city, out var f)) _fulfillment[city] = now;
+            else if (fulfillmentDays == 1) _fulfillment[city] = f + (now - f) / days;
+            else _fulfillment[city] = f + (now - f) * (1 - Math.Pow(1 - 1.0 / days, Math.Min(_scheduleDay, fulfillmentDays)));
         }
+        if (fulfillmentDays > 1) GrowCities(stagger: true);
     }
 }

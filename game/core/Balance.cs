@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 namespace Muyeok.Core;
 
 public sealed record TimeRules(int GameDaysPerMonth, int RealSecondsPerGameDayAuto);
+public sealed record TickSchedule(bool Enabled = false, int NpcDays = 1, int FulfillmentDays = 1);
 public sealed record StartParty(string[] Horses, int Wagons);
 // CargoCapacity is an optional override for tests; normally capacity is derived from the party.
 public sealed record PlayerRules(decimal StartingCash, int? CargoCapacity = null, StartParty? StartParty = null);
@@ -185,6 +186,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     public GeneralStore? Store { get; init; }
     public AutoTradeRules? AutoTrade { get; init; }
     public Dictionary<string, Recipe> Processing { get; init; } = new();
+    public TickSchedule Schedule { get; init; } = new();
 
     /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master). Every level starts like the
     /// player and grows by the player's rules; the level only changes how well the rival judges (user decision 2026-12-10).</summary>
@@ -227,6 +229,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("offline").Deserialize<OfflineRules>(options)!,
             root.GetProperty("travel").Deserialize<TravelRules>(options)!,
             root.GetProperty("trade_level").Deserialize<TradeLevelRules>(options)!);
+        if (root.TryGetProperty("tick_schedule", out var schedule))
+            balance = balance with { Schedule = schedule.Deserialize<TickSchedule>(options)! };
         if (root.TryGetProperty("realms", out var realms))
             balance = balance with { Realms = realms.Deserialize<Dictionary<string, string>>(options)! };
         if (root.TryGetProperty("rivals", out var rivals))

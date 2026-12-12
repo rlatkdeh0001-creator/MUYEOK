@@ -40,14 +40,15 @@ public sealed partial class Market
         BuildCity(city);
     }
 
-    private void GrowCities()
+    private void GrowCities(bool stagger = false)
     {
         if (_balance.Population.Growth is not { } g) return;
-        if (++_growthClock < g.CheckDays) return;
-        _growthClock = 0;
+        if (++_growthClock >= g.CheckDays) _growthClock = 0;
+        else if (!stagger) return;
         var p = _balance.Population;
-        foreach (var city in _balance.Cities.Keys.OrderBy(c => c, StringComparer.Ordinal))
+        foreach (var city in _orderedCities)
         {
+            if (stagger && !Due(city, g.CheckDays)) continue;
             var f = Fulfillment(city);
             var pop = _pop[city];
             double rate = 0;

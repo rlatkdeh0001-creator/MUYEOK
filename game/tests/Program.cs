@@ -9,7 +9,8 @@ if (args.Length != 1)
 }
 
 var root = args[0];
-var live = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
+var configured = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
+var live = configured with { Schedule = new() }; // 01–38 always use the original daily rules
 // Tests 01–15 check the supply model against the hand-calculated reference, so daily price noise and national
 // events are switched off there. Test 16 checks noise and events with the live data.
 // Tests 01–18 also run without rival companies (test 19) and city growth (test 18) so their numbers stay exact.
@@ -1428,6 +1429,9 @@ ExpansionTest.WorkshopMarkets(live);
 ExpansionTest.CustomsAndLoot(live);
 ExpansionTest.RejectObsoleteSave(live);
 ExpansionMeasure.Run(live);
+var draftSchedule = configured.Schedule with { Enabled = true };
+PerformanceTest.Schedule(live, draftSchedule);
+PerformanceTest.CompareYear("schedule", live, live with { Schedule = draftSchedule });
 return 0;
 
 static void Require(bool condition, string message)
