@@ -1,5 +1,5 @@
 extends Control
-## The 3D route map (user decision 2026-12-10: a light 3D map of dots and lines; models are dropped in later).
+## The 3D route map. Terrain is visual only and never modifies travel distances.
 ## 1 unit = 1 km, +X east, +Z south. Cities and caravans are scenes under res://map3d/: a Blender model replaces the
 ## "Model" node of a scene (pivot at the bottom centre, 1 unit = 1 km) without touching this script.
 ## Rival caravans are always shown (user decision 2026-12-10). Names and buttons are 2D labels pinned over the 3D points.
@@ -12,6 +12,9 @@ signal auto_route_requested
 
 const CityScene := preload("res://map3d/city_marker.tscn")
 const CaravanScene := preload("res://map3d/caravan_marker.tscn")
+const TerrainScene := preload("res://map3d/terrain.tscn")
+const Terrain := preload("res://map3d/terrain.gd")
+const OCEANS := [Color("0d1926"), Color("14405c"), Color("0d1926")]
 const INK := Color("e9efec")
 const MUTED := Color("a8bcb8")
 const ACCENT := Color("afd7a5")
@@ -22,6 +25,17 @@ const BACKDROP := Color("101c1a")
 const ROAD_COLORS := {"normal": Color("7f9786"), "mountain": Color("a3846a"), "desert": Color("d9bf86")}
 const ROAD_WIDTH := 2.4
 const PITCH_DEG := 52.0
+
+var _terrain: Terrain
+var _environment: Environment
+@export_enum("판화풍:1", "자연색:2", "나라색 강조:3") var map_style: int = 1:
+	set(value):
+		map_style = clampi(value, 1, 3)
+		_apply_style()
+@export var show_regions := true:
+	set(value):
+		show_regions = value
+		_apply_style()
 
 var _auto_button: Button
 var preview_route: Callable
@@ -69,8 +83,9 @@ func _ready() -> void:
 	_world = Node3D.new()
 	_viewport.add_child(_world)
 	var env := Environment.new()
+	_environment = env
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = BACKDROP
+	env.background_color = OCEANS[map_style - 1]
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("c9d6cf")
 	env.ambient_light_energy = 0.55
@@ -209,6 +224,13 @@ func _process(_delta: float) -> void:
 
 
 # ── building ────────────────────────────────────────────────────────────
+func _apply_style() -> void:
+	if _environment:
+		_environment.background_color = OCEANS[map_style - 1]
+	if _terrain:
+		_terrain.set_appearance(map_style, show_regions)
+
+
 func _build_world() -> void:
 	if _built or not map_data.is_valid():
 		return
@@ -216,23 +238,13 @@ func _build_world() -> void:
 	if data.cities.is_empty():
 		return
 	_built = true
-	var region_colors: Array[String] = []
+	_terrain = TerrainScene.instantiate()
+	_world.add_child(_terrain)
+	_terrain.set_camera_height(_camera.position.y)
+	_apply_style()
 	for city: Dictionary in data.cities:
-		var point := Vector3(city.x, 0, city.z)
+		var point := Vector3(city.x, _terrain.height_at(city.x, city.z), city.z)
 		_city_points[city.id] = point
-		var region := MeshInstance3D.new()
-		var disc := CylinderMesh.new()
-		disc.top_radius = 62
-		disc.bottom_radius = 62
-		disc.height = 0.2
-		disc.radial_segments = 48
-		region.mesh = disc
-		# One flat disc per city in its country's colour; each country sits a hair above the one before.
-		if not region_colors.has(city.color):
-			region_colors.append(city.color)
-		region.position = point + Vector3(0, 0.6 * region_colors.find(city.color), 0)
-		region.material_override = _flat(Color(city.color))
-		_world.add_child(region)
 		var marker: Node3D = CityScene.instantiate()
 		marker.position = point
 		if city.capital:
@@ -248,11 +260,11 @@ func _build_world() -> void:
 	for road: Dictionary in data.roads:
 		var points := PackedVector3Array()
 		for p: Vector2 in road.points:
-			points.append(Vector3(p.x, 0, p.y))
+			points.append(Vector3(p.x, _terrain.height_at(p.x, p.y), p.y))
 		_remember_road(road.a, road.b, points)
 		_road_list.append(road)
 		var mesh := MeshInstance3D.new()
-		mesh.mesh = _ribbon(points, ROAD_WIDTH, 1.8)
+		mesh.mesh = _ribbon(points, ROAD_WIDTH, 0.08)
 		mesh.material_override = _flat(ROAD_COLORS.get(road.kind, ROAD_COLORS.normal))
 		_world.add_child(mesh)
 		_road_meshes[road.a + "|" + road.b] = mesh
@@ -381,6 +393,7 @@ func _place_caravan(id: String, spot: Dictionary, color: Color, text: String, in
 	if in_town:
 		# Waiting in town: stand beside the city (player to the east, rivals to the west).
 		point += Vector3(11, 0, 8) if id == "me" else Vector3(-11 - 8 * (index - 1), 0, 8)
+	point.y = _terrain.height_at(point.x, point.z)
 	node3.position = point
 	node3.set_meta("in_town", in_town)
 	node3.scale = Vector3.ONE * (1.35 if meeting else 1.0)
@@ -404,7 +417,7 @@ func _draw_journey() -> void:
 		if not points.is_empty() and not part.is_empty():
 			part.remove_at(0)
 		points.append_array(part)
-	_journey.mesh = _ribbon(points, ROAD_WIDTH * 1.7, 2.6) if points.size() >= 2 else null
+	_journey.mesh = _ribbon(points, ROAD_WIDTH * 1.7, 0.16) if points.size() >= 2 else null
 
 
 func _pin_labels() -> void:
@@ -458,6 +471,8 @@ func _place_camera() -> void:
 	var pitch := deg_to_rad(PITCH_DEG)
 	_camera.position = _focus + Vector3(0, sin(pitch), cos(pitch)) * _distance
 	_camera.look_at(_focus, Vector3.UP)
+	if _terrain:
+		_terrain.set_camera_height(_camera.position.y)
 
 
 func _ground_at(screen: Vector2) -> Vector3:
