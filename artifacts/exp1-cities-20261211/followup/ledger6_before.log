@@ -1,0 +1,73 @@
+ASSETS 6 easy 180d worth=48830 cash=13660 horses=32 wagons=7 hungerDays=8 trips=35 seed=2026
+TRIPS 6 easy 180d all n=35 kmMean=117.14 kmMax=150 legsMax=1 days=176 daysMean=5.03 profit=45910.19 perDay=260.85
+TRIPS 6 easy 180d kornfeld-tiel n=9 kmMean=100.00 kmMax=100 legsMax=1 days=38 daysMean=4.22 profit=9025.79 perDay=237.52
+TRIPS 6 easy 180d tiel-kornfeld n=7 kmMean=100.00 kmMax=100 legsMax=1 days=30 daysMean=4.29 profit=9629.71 perDay=320.99
+TRIPS 6 easy 180d salzbrueck-kornfeld n=7 kmMean=125.00 kmMax=125 legsMax=1 days=36 daysMean=5.14 profit=5836.87 perDay=162.14
+TRIPS 6 easy 180d kornfeld-salzbrueck n=5 kmMean=125.00 kmMax=125 legsMax=1 days=26 daysMean=5.20 profit=4956.59 perDay=190.64
+TRIPS 6 easy 180d eisenburg-tiel n=3 kmMean=150.00 kmMax=150 legsMax=1 days=23 daysMean=7.67 profit=11826.80 perDay=514.21
+TRIPS 6 easy 180d tiel-salzbrueck n=2 kmMean=125.00 kmMax=125 legsMax=1 days=10 daysMean=5.00 profit=870.86 perDay=87.09
+TRIPS 6 easy 180d tiel-eisenburg n=2 kmMean=150.00 kmMax=150 legsMax=1 days=13 daysMean=6.50 profit=3763.57 perDay=289.51
+ASSETS 6 easy 720d worth=1260069 cash=906474 horses=251 wagons=62 hungerDays=8 trips=129 seed=2026
+TRIPS 6 easy 720d all n=129 kmMean=118.60 kmMax=150 legsMax=1 days=718 daysMean=5.57 profit=1257049.11 perDay=1750.76
+TRIPS 6 easy 720d kornfeld-tiel n=29 kmMean=100.00 kmMax=100 legsMax=1 days=138 daysMean=4.76 profit=218137.52 perDay=1580.71
+TRIPS 6 easy 720d tiel-kornfeld n=25 kmMean=100.00 kmMax=100 legsMax=1 days=120 daysMean=4.80 profit=223492.12 perDay=1862.43
+TRIPS 6 easy 720d salzbrueck-kornfeld n=18 kmMean=125.00 kmMax=125 legsMax=1 days=102 daysMean=5.67 profit=88128.89 perDay=864.01
+TRIPS 6 easy 720d kornfeld-salzbrueck n=14 kmMean=125.00 kmMax=125 legsMax=1 days=80 daysMean=5.71 profit=69040.20 perDay=863.00
+TRIPS 6 easy 720d tiel-salzbrueck n=13 kmMean=125.00 kmMax=125 legsMax=1 days=76 daysMean=5.85 profit=134316.08 perDay=1767.32
+TRIPS 6 easy 720d eisenburg-tiel n=11 kmMean=150.00 kmMax=150 legsMax=1 days=79 daysMean=7.18 profit=328408.12 perDay=4157.06
+TRIPS 6 easy 720d tiel-eisenburg n=10 kmMean=150.00 kmMax=150 legsMax=1 days=69 daysMean=6.90 profit=107656.30 perDay=1560.24
+TRIPS 6 easy 720d salzbrueck-tiel n=9 kmMean=125.00 kmMax=125 legsMax=1 days=54 daysMean=6.00 profit=87869.88 perDay=1627.22
+ASSETS 6 normal 180d worth=55009 cash=3409 horses=46 wagons=10 hungerDays=9 trips=34 seed=2026
+TRIPS 6 normal 180d all n=34 kmMean=111.76 kmMax=150 legsMax=1 days=173 daysMean=5.09 profit=52308.84 perDay=302.36
+TRIPS 6 normal 180d kornfeld-tiel n=11 kmMean=100.00 kmMax=100 legsMax=1 days=51 daysMean=4.64 profit=16079.00 perDay=315.27
+TRIPS 6 normal 180d tiel-kornfeld n=10 kmMean=100.00 kmMax=100 legsMax=1 days=44 daysMean=4.40 profit=16552.56 perDay=376.19
+TRIPS 6 normal 180d tiel-salzbrueck n=3 kmMean=125.00 kmMax=125 legsMax=1 days=17 daysMean=5.67 profit=7700.33 perDay=452.96
+TRIPS 6 normal 180d salzbrueck-kornfeld n=3 kmMean=125.00 kmMax=125 legsMax=1 days=17 daysMean=5.67 profit=4792.74 perDay=281.93
+TRIPS 6 normal 180d eisenburg-tiel n=2 kmMean=150.00 kmMax=150 legsMax=1 days=16 daysMean=8.00 profit=2842.76 perDay=177.67
+TRIPS 6 normal 180d kornfeld-salzbrueck n=2 kmMean=125.00 kmMax=125 legsMax=1 days=11 daysMean=5.50 profit=1635.44 perDay=148.68
+TRIPS 6 normal 180d salzbrueck-tiel n=2 kmMean=125.00 kmMax=125 legsMax=1 days=11 daysMean=5.50 profit=1720.20 perDay=156.38
+TRIPS 6 normal 180d tiel-eisenburg n=1 kmMean=150.00 kmMax=150 legsMax=1 days=6 daysMean=6.00 profit=985.83 perDay=164.31
+ASSETS 6 normal 720d worth=1386009 cash=1017916 horses=265 wagons=64 hungerDays=9 trips=127 seed=2026
+TRIPS 6 normal 720d all n=127 kmMean=118.11 kmMax=150 legsMax=1 days=714 daysMean=5.62 profit=1384273.74 perDay=1938.76
+TRIPS 6 normal 720d kornfeld-tiel n=31 kmMean=100.00 kmMax=100 legsMax=1 days=151 daysMean=4.87 profit=267219.94 perDay=1769.67
+TRIPS 6 normal 720d tiel-kornfeld n=27 kmMean=100.00 kmMax=100 legsMax=1 days=129 daysMean=4.78 profit=244745.76 perDay=1897.25
+TRIPS 6 normal 720d tiel-salzbrueck n=14 kmMean=125.00 kmMax=125 legsMax=1 days=83 daysMean=5.93 profit=153923.20 perDay=1854.50
+TRIPS 6 normal 720d salzbrueck-kornfeld n=13 kmMean=125.00 kmMax=125 legsMax=1 days=77 daysMean=5.92 profit=90852.45 perDay=1179.90
+TRIPS 6 normal 720d eisenburg-tiel n=12 kmMean=150.00 kmMax=150 legsMax=1 days=86 daysMean=7.17 profit=373010.11 perDay=4337.33
+TRIPS 6 normal 720d tiel-eisenburg n=11 kmMean=150.00 kmMax=150 legsMax=1 days=76 daysMean=6.91 profit=118151.49 perDay=1554.62
+TRIPS 6 normal 720d salzbrueck-tiel n=10 kmMean=125.00 kmMax=125 legsMax=1 days=59 daysMean=5.90 profit=78772.85 perDay=1335.13
+TRIPS 6 normal 720d kornfeld-salzbrueck n=9 kmMean=125.00 kmMax=125 legsMax=1 days=53 daysMean=5.89 profit=57597.93 perDay=1086.75
+ASSETS 6 hard 180d worth=73940 cash=6471 horses=54 wagons=13 hungerDays=8 trips=36 seed=2026
+TRIPS 6 hard 180d all n=36 kmMean=107.64 kmMax=150 legsMax=1 days=177 daysMean=4.92 profit=70559.17 perDay=398.64
+TRIPS 6 hard 180d tiel-kornfeld n=13 kmMean=100.00 kmMax=100 legsMax=1 days=57 daysMean=4.38 profit=28164.18 perDay=494.11
+TRIPS 6 hard 180d kornfeld-tiel n=13 kmMean=100.00 kmMax=100 legsMax=1 days=58 daysMean=4.46 profit=17031.81 perDay=293.65
+TRIPS 6 hard 180d tiel-salzbrueck n=3 kmMean=125.00 kmMax=125 legsMax=1 days=17 daysMean=5.67 profit=10848.80 perDay=638.16
+TRIPS 6 hard 180d salzbrueck-kornfeld n=2 kmMean=125.00 kmMax=125 legsMax=1 days=11 daysMean=5.50 profit=2367.79 perDay=215.25
+TRIPS 6 hard 180d kornfeld-salzbrueck n=2 kmMean=125.00 kmMax=125 legsMax=1 days=12 daysMean=6.00 profit=5345.37 perDay=445.45
+TRIPS 6 hard 180d salzbrueck-tiel n=2 kmMean=125.00 kmMax=125 legsMax=1 days=12 daysMean=6.00 profit=6551.37 perDay=545.95
+TRIPS 6 hard 180d eisenburg-tiel n=1 kmMean=150.00 kmMax=150 legsMax=1 days=10 daysMean=10.00 profit=249.85 perDay=24.98
+ASSETS 6 hard 720d worth=1461355 cash=1103903 horses=269 wagons=67 hungerDays=8 trips=129 seed=2026
+TRIPS 6 hard 720d all n=129 kmMean=116.47 kmMax=150 legsMax=1 days=716 daysMean=5.55 profit=1457679.26 perDay=2035.86
+TRIPS 6 hard 720d kornfeld-tiel n=33 kmMean=100.00 kmMax=100 legsMax=1 days=158 daysMean=4.79 profit=268636.49 perDay=1700.23
+TRIPS 6 hard 720d tiel-kornfeld n=30 kmMean=100.00 kmMax=100 legsMax=1 days=142 daysMean=4.73 profit=264009.35 perDay=1859.22
+TRIPS 6 hard 720d tiel-salzbrueck n=17 kmMean=125.00 kmMax=125 legsMax=1 days=101 daysMean=5.94 profit=192238.94 perDay=1903.36
+TRIPS 6 hard 720d salzbrueck-tiel n=13 kmMean=125.00 kmMax=125 legsMax=1 days=78 daysMean=6.00 profit=116134.77 perDay=1488.91
+TRIPS 6 hard 720d eisenburg-tiel n=10 kmMean=150.00 kmMax=150 legsMax=1 days=73 daysMean=7.30 profit=372551.34 perDay=5103.44
+TRIPS 6 hard 720d salzbrueck-kornfeld n=10 kmMean=125.00 kmMax=125 legsMax=1 days=59 daysMean=5.90 profit=81937.51 perDay=1388.77
+TRIPS 6 hard 720d tiel-eisenburg n=9 kmMean=150.00 kmMax=150 legsMax=1 days=63 daysMean=7.00 profit=112849.85 perDay=1791.27
+TRIPS 6 hard 720d kornfeld-salzbrueck n=7 kmMean=125.00 kmMax=125 legsMax=1 days=42 daysMean=6.00 profit=49321.01 perDay=1174.31
+ASSETS 6 master 180d worth=80978 cash=15671 horses=52 wagons=12 hungerDays=8 trips=37 seed=2026
+TRIPS 6 master 180d all n=37 kmMean=104.05 kmMax=150 legsMax=1 days=178 daysMean=4.81 profit=77957.93 perDay=437.97
+TRIPS 6 master 180d tiel-kornfeld n=16 kmMean=100.00 kmMax=100 legsMax=1 days=71 daysMean=4.44 profit=34412.46 perDay=484.68
+TRIPS 6 master 180d kornfeld-tiel n=16 kmMean=100.00 kmMax=100 legsMax=1 days=73 daysMean=4.56 profit=26512.87 perDay=363.19
+TRIPS 6 master 180d tiel-salzbrueck n=2 kmMean=125.00 kmMax=125 legsMax=1 days=12 daysMean=6.00 profit=10000.78 perDay=833.40
+TRIPS 6 master 180d salzbrueck-tiel n=2 kmMean=125.00 kmMax=125 legsMax=1 days=12 daysMean=6.00 profit=6781.97 perDay=565.16
+TRIPS 6 master 180d eisenburg-tiel n=1 kmMean=150.00 kmMax=150 legsMax=1 days=10 daysMean=10.00 profit=249.85 perDay=24.98
+ASSETS 6 master 720d worth=1641836 cash=1251248 horses=275 wagons=68 hungerDays=8 trips=129 seed=2026
+TRIPS 6 master 720d all n=129 kmMean=116.67 kmMax=150 legsMax=1 days=718 daysMean=5.57 profit=1638763.28 perDay=2282.40
+TRIPS 6 master 720d tiel-kornfeld n=35 kmMean=100.00 kmMax=100 legsMax=1 days=166 daysMean=4.74 profit=289526.72 perDay=1744.14
+TRIPS 6 master 720d kornfeld-tiel n=35 kmMean=100.00 kmMax=100 legsMax=1 days=168 daysMean=4.80 profit=269035.93 perDay=1601.40
+TRIPS 6 master 720d tiel-salzbrueck n=16 kmMean=125.00 kmMax=125 legsMax=1 days=96 daysMean=6.00 profit=194779.63 perDay=2028.95
+TRIPS 6 master 720d salzbrueck-tiel n=16 kmMean=125.00 kmMax=125 legsMax=1 days=96 daysMean=6.00 profit=176762.34 perDay=1841.27
+TRIPS 6 master 720d eisenburg-tiel n=14 kmMean=150.00 kmMax=150 legsMax=1 days=101 daysMean=7.21 profit=544408.90 perDay=5390.19
+TRIPS 6 master 720d tiel-eisenburg n=13 kmMean=150.00 kmMax=150 legsMax=1 days=91 daysMean=7.00 profit=164249.77 perDay=1804.94

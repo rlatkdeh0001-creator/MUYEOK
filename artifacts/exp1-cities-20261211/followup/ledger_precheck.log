@@ -1,0 +1,9 @@
+c67e5e1, seed 2026; completed trip entries, E-S = Eisenburg / Schneefeld both directions
+hard 180d all n=43 kmMean=79.07 kmMax=150 days=176 daysMean=4.09 profit=85881.54 perDay=487.96
+hard 180d E-S n=4 kmMean=75.00 kmMax=75 days=18 daysMean=4.50 profit=1340.85 perDay=74.49
+hard 720d all n=154 kmMean=90.42 kmMax=150 days=718 daysMean=4.66 profit=1411098.16 perDay=1965.32
+hard 720d E-S n=7 kmMean=75.00 kmMax=75 days=30 daysMean=4.29 profit=33930.47 perDay=1131.02
+master 180d all n=33 kmMean=77.27 kmMax=150 days=178 daysMean=5.39 profit=53092.86 perDay=298.27
+master 180d E-S n=26 kmMean=75.00 kmMax=75 days=141 daysMean=5.42 profit=27805.29 perDay=197.20
+master 720d all n=147 kmMean=87.41 kmMax=150 days=714 daysMean=4.86 profit=1265891.29 perDay=1772.96
+master 720d E-S n=28 kmMean=75.00 kmMax=75 days=149 daysMean=5.32 profit=41915.64 perDay=281.31

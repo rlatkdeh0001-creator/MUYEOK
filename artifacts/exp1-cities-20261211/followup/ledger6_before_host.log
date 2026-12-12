@@ -1,0 +1,2 @@
+ledger6_before start=2026-12-12T10:52:47+09:00 exit=0 wall=1.760s hostCPUmean=24.1% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 23.17,25.00

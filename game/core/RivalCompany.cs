@@ -18,7 +18,7 @@ public sealed record RivalLevel([property: JsonPropertyName("ko")] string Name, 
 /// <summary>One AI company at the chosen difficulty.</summary>
 public sealed record RivalRules(string Id, string Name, string StartCity, decimal StartingCash, double PriceError,
     decimal Reserve, double Ambition, int ReachLegs = 0, bool Depth = true, double MemoryFadeDays = 30, int LedgerKeep = 1000,
-    string Rob = "calc");
+    string Rob = "calc", bool PlanResupply = false);
 
 /// <summary>
 /// A rival company (P2). It is a full <see cref="Simulation"/> on the same market, stables and rules as the player
@@ -292,6 +292,17 @@ public sealed class RivalCompany
     private bool SellsFood(string city) =>
         Sim.Rules.Goods.Any(g => Sim.Rules.FoodRule.Classes.Contains(g.Value.Class) && Sim.Market.CanBuy(city, g.Key));
 
+    // Without provisions, arriving at another foodless town still leaves a slow trip to a supplier.
+    // Only the road network and the towns' products are known, not their current stocks or prices.
+    private double DaysToResupply(string city)
+    {
+        var nearest = double.PositiveInfinity;
+        foreach (var supplier in Sim.Rules.Cities.Keys)
+            if (SellsFood(supplier) && Sim.RouteBetween(city, supplier) is { } route)
+                nearest = Math.Min(nearest, DaysOn(route));
+        return double.IsFinite(nearest) ? nearest / Sim.Rules.Supply.StarveSpeedMult : 0;
+    }
+
     /// <summary>Take the road's food along where the city sells food (cheaper than inns at 3×).</summary>
     private int ProvisionFor(double days)
     {
@@ -316,6 +327,7 @@ public sealed class RivalCompany
         var cargo = live ? Sim.CargoSummary() : new Dictionary<string, CargoLine>();
         var carried = TradeGoods(cargo);
         var foreignHere = Tariff(origin);
+        var checkSupply = live && Data.PlanResupply && !SellsFood(origin);
         Plan? best = null;
         foreach (var dest in rules.Cities.Keys)
         {
@@ -341,6 +353,8 @@ public sealed class RivalCompany
                     if (units > 0 && profit > lot) { pick = good; pickUnits = units; lot = profit; }
                 }
             if (held + lot <= 0) continue;
+            if (checkSupply && !SellsFood(dest) && Sim.ProvisionNeed(days) > 0)
+                days += DaysToResupply(dest);
             var score = (held + lot) / (days + PlanTimePadding);
             if (best is null || score > best.Score) best = new Plan(pick, dest, pickUnits, score, held > 0);
         }

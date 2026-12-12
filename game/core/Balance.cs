@@ -192,7 +192,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     {
         if (!RivalLevels.TryGetValue(level, out var l)) throw new ArgumentException("Unknown difficulty", nameof(level));
         return this with { RivalDifficulty = level, Rivals = RivalCompanies.Select(b => new RivalRules(b.Id, b.Name, b.StartCity,
-            Player.StartingCash, l.PriceError, b.Reserve, l.Ambition, l.ReachLegs, l.Depth, RivalMemoryFadeDays, RivalLedgerKeep, l.Rob)).ToArray() };
+            Player.StartingCash, l.PriceError, b.Reserve, l.Ambition, l.ReachLegs, l.Depth, RivalMemoryFadeDays, RivalLedgerKeep,
+            l.Rob, PlanResupply: level == "master")).ToArray() };
     }
 
     public static Balance Load(string path)

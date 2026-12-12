@@ -1,0 +1,57 @@
+CHOICE day=1 eisenburg->tiel good=iron lot=330.12 days=6.00 score=50.79 food=0 shortage=3 stranded=False
+CHOICE day=1 eisenburg->kornfeld good=iron lot=329.40 days=10.00 score=31.37 food=0 shortage=5 stranded=False
+CHOICE day=1 eisenburg->salzbrueck good=iron lot=329.40 days=11.00 score=28.64 food=0 shortage=5 stranded=False
+CHOICE day=1 eisenburg->lamarche good=iron_ore lot=6.96 days=6.00 score=1.07 food=0 shortage=3 stranded=True
+CHOICE day=1 eisenburg->tamast good=iron lot=126.56 days=14.00 score=8.73 food=0 shortage=6 stranded=True
+CHOICE day=1 eisenburg->weidenfeld good=iron lot=329.40 days=9.00 score=34.67 food=0 shortage=5 stranded=False
+CHOICE day=1 eisenburg->holzhafen good=iron lot=329.40 days=7.00 score=43.92 food=0 shortage=4 stranded=False
+CHOICE day=1 eisenburg->schneefeld good=iron lot=329.40 days=3.00 score=94.11 food=0 shortage=2 stranded=True
+CHOICE day=1 eisenburg->sandburg good=iron lot=329.40 days=14.00 score=22.72 food=0 shortage=6 stranded=False
+CHOICE day=1 eisenburg->beaumarche good=iron lot=126.56 days=10.00 score=12.05 food=0 shortage=5 stranded=False
+CHOICE day=5 schneefeld->tiel good=herbs lot=268.08 days=9.00 score=28.22 food=0 shortage=5 stranded=False
+CHOICE day=5 schneefeld->kornfeld good=cloth lot=335.05 days=13.00 score=24.82 food=0 shortage=6 stranded=False
+CHOICE day=5 schneefeld->eisenburg good=cloth lot=335.05 days=3.00 score=95.73 food=0 shortage=2 stranded=True
+CHOICE day=5 schneefeld->salzbrueck good=cloth lot=335.05 days=9.00 score=35.27 food=0 shortage=5 stranded=False
+CHOICE day=5 schneefeld->tamast good=wool lot=54.28 days=17.00 score=3.10 food=0 shortage=7 stranded=True
+CHOICE day=5 schneefeld->weidenfeld good=cloth lot=335.05 days=12.00 score=26.80 food=0 shortage=6 stranded=False
+CHOICE day=5 schneefeld->holzhafen good=cloth lot=335.05 days=4.00 score=74.45 food=0 shortage=3 stranded=False
+CHOICE day=5 schneefeld->sandburg good=cloth lot=335.05 days=12.00 score=26.80 food=0 shortage=6 stranded=False
+CHOICE day=5 schneefeld->montroche good=wool lot=54.28 days=9.00 score=5.71 food=0 shortage=5 stranded=True
+CHOICE day=5 schneefeld->beaumarche good=wool lot=54.28 days=13.00 score=4.02 food=0 shortage=6 stranded=False
+CHOICE day=38 eisenburg->tiel good=sword lot=1059.66 days=6.00 score=163.02 food=0 shortage=7 stranded=False
+CHOICE day=38 eisenburg->kornfeld good=iron lot=981.26 days=10.00 score=93.45 food=0 shortage=10 stranded=False
+CHOICE day=38 eisenburg->salzbrueck good=iron lot=981.26 days=11.00 score=85.33 food=0 shortage=10 stranded=False
+CHOICE day=38 eisenburg->lamarche good=iron_ore lot=6.96 days=6.00 score=1.07 food=0 shortage=7 stranded=True
+CHOICE day=38 eisenburg->tamast good=iron lot=374.52 days=14.00 score=25.83 food=0 shortage=13 stranded=True
+CHOICE day=38 eisenburg->weidenfeld good=iron lot=981.26 days=9.00 score=103.29 food=0 shortage=9 stranded=False
+CHOICE day=38 eisenburg->holzhafen good=iron lot=981.26 days=7.00 score=130.84 food=0 shortage=7 stranded=False
+CHOICE day=38 eisenburg->schneefeld good=iron lot=946.72 days=3.00 score=270.49 food=0 shortage=4 stranded=True
+CHOICE day=38 eisenburg->sandburg good=iron lot=981.26 days=14.00 score=67.67 food=0 shortage=13 stranded=False
+CHOICE day=38 eisenburg->beaumarche good=iron lot=374.52 days=10.00 score=35.67 food=0 shortage=10 stranded=False
+ASSETS 12 master 180d worth=56109 cash=796 horses=43 wagons=10 hungerDays=123 trips=33 seed=2026
+TRIPS 12 master 180d all n=33 kmMean=77.27 kmMax=150 legsMax=1 days=178 daysMean=5.39 profit=53092.87 perDay=298.27
+TRIPS 12 master 180d eisenburg-schneefeld n=13 kmMean=75.00 kmMax=75 legsMax=1 days=72 daysMean=5.54 profit=16278.59 perDay=226.09
+TRIPS 12 master 180d schneefeld-eisenburg n=13 kmMean=75.00 kmMax=75 legsMax=1 days=69 daysMean=5.31 profit=11526.72 perDay=167.05
+TRIPS 12 master 180d tiel-weidenfeld n=2 kmMean=75.00 kmMax=75 legsMax=1 days=8 daysMean=4.00 profit=7781.49 perDay=972.69
+TRIPS 12 master 180d weidenfeld-tiel n=2 kmMean=75.00 kmMax=75 legsMax=1 days=8 daysMean=4.00 profit=4788.05 perDay=598.51
+TRIPS 12 master 180d eisenburg-tiel n=1 kmMean=150.00 kmMax=150 legsMax=1 days=13 daysMean=13.00 profit=6689.24 perDay=514.56
+TRIPS 12 master 180d weidenfeld-kornfeld n=1 kmMean=75.00 kmMax=75 legsMax=1 days=4 daysMean=4.00 profit=2419.39 perDay=604.85
+TRIPS 12 master 180d kornfeld-weidenfeld n=1 kmMean=75.00 kmMax=75 legsMax=1 days=4 daysMean=4.00 profit=3609.39 perDay=902.35
+ASSETS 12 master 720d worth=1267926 cash=966203 horses=211 wagons=52 hungerDays=143 trips=147 seed=2026
+TRIPS 12 master 720d all n=147 kmMean=87.41 kmMax=150 legsMax=1 days=714 daysMean=4.86 profit=1265891.30 perDay=1772.96
+TRIPS 12 master 720d tiel-weidenfeld n=21 kmMean=75.00 kmMax=75 legsMax=1 days=84 daysMean=4.00 profit=239013.36 perDay=2845.40
+TRIPS 12 master 720d weidenfeld-tiel n=21 kmMean=75.00 kmMax=75 legsMax=1 days=84 daysMean=4.00 profit=149652.25 perDay=1781.57
+TRIPS 12 master 720d schneefeld-eisenburg n=15 kmMean=75.00 kmMax=75 legsMax=1 days=77 daysMean=5.13 profit=25637.07 perDay=332.95
+TRIPS 12 master 720d eisenburg-schneefeld n=13 kmMean=75.00 kmMax=75 legsMax=1 days=72 daysMean=5.54 profit=16278.59 perDay=226.09
+TRIPS 12 master 720d tiel-kornfeld n=13 kmMean=100.00 kmMax=100 legsMax=1 days=65 daysMean=5.00 profit=159094.37 perDay=2447.61
+TRIPS 12 master 720d kornfeld-tiel n=13 kmMean=100.00 kmMax=100 legsMax=1 days=65 daysMean=5.00 profit=133670.73 perDay=2056.47
+TRIPS 12 master 720d weidenfeld-kornfeld n=11 kmMean=75.00 kmMax=75 legsMax=1 days=44 daysMean=4.00 profit=60438.04 perDay=1373.59
+TRIPS 12 master 720d kornfeld-weidenfeld n=11 kmMean=75.00 kmMax=75 legsMax=1 days=44 daysMean=4.00 profit=75352.88 perDay=1712.57
+TRIPS 12 master 720d tiel-salzbrueck n=6 kmMean=125.00 kmMax=125 legsMax=1 days=36 daysMean=6.00 profit=90018.35 perDay=2500.51
+TRIPS 12 master 720d salzbrueck-tiel n=6 kmMean=125.00 kmMax=125 legsMax=1 days=36 daysMean=6.00 profit=60953.58 perDay=1693.15
+TRIPS 12 master 720d eisenburg-tiel n=4 kmMean=150.00 kmMax=150 legsMax=1 days=44 daysMean=11.00 profit=144263.27 perDay=3278.71
+TRIPS 12 master 720d salzbrueck-sandburg n=4 kmMean=75.00 kmMax=75 legsMax=1 days=16 daysMean=4.00 profit=26908.11 perDay=1681.76
+TRIPS 12 master 720d sandburg-salzbrueck n=4 kmMean=75.00 kmMax=75 legsMax=1 days=16 daysMean=4.00 profit=32043.90 perDay=2002.74
+TRIPS 12 master 720d tiel-holzhafen n=2 kmMean=150.00 kmMax=150 legsMax=1 days=14 daysMean=7.00 profit=32102.48 perDay=2293.03
+TRIPS 12 master 720d holzhafen-schneefeld n=2 kmMean=100.00 kmMax=100 legsMax=1 days=10 daysMean=5.00 profit=6135.70 perDay=613.57
+TRIPS 12 master 720d tiel-eisenburg n=1 kmMean=150.00 kmMax=150 legsMax=1 days=7 daysMean=7.00 profit=14328.65 perDay=2046.95
