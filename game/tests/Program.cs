@@ -1432,6 +1432,8 @@ ExpansionMeasure.Run(live);
 var draftSchedule = configured.Schedule with { Enabled = true };
 PerformanceTest.Schedule(live, draftSchedule);
 PerformanceTest.CompareYear("schedule", live, live with { Schedule = draftSchedule });
+PerformanceTest.CompareYear("npc", live, live with { Schedule = draftSchedule with { FulfillmentDays = 1 } });
+PerformanceTest.CompareYear("monthly", live, live with { Schedule = draftSchedule with { NpcDays = 1 } });
 return 0;
 
 static void Require(bool condition, string message)

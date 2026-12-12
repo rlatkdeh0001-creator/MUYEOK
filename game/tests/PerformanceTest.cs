@@ -90,6 +90,8 @@ internal static class PerformanceTest
         var before = new double[cities.Length];
         var after = new double[cities.Length];
         double MeanPrice(Market market, string city) => daily.Goods.Keys.Where(g => market.HasListing(city, g)).Average(g => market.Price(city, g));
+        string Band(Market market, string city) => market.Fulfillment(city) >= daily.Population.GrowAt ? "grow"
+            : market.Fulfillment(city) < daily.Population.ShrinkBelow ? "shrink" : "hold";
         for (var day = 0; day < year; day++)
         {
             reference.CatchUp(1);
@@ -104,7 +106,9 @@ internal static class PerformanceTest
         {
             var c = cities[i];
             var a = reference.Market; var b = candidate.Market;
-            Console.WriteLine(FormattableString.Invariant($"MEASURE PERF {mode} {c} days={year} pop={a.Population(c)}:{b.Population(c)} price={before[i]/year:F6}:{after[i]/year:F6} pct={100*(after[i]/before[i]-1):R} fulfillment={a.Fulfillment(c):F8}:{b.Fulfillment(c):F8}"));
+            var changesA = a.GrowthLog.Count(x => x.City == c);
+            var changesB = b.GrowthLog.Count(x => x.City == c);
+            Console.WriteLine(FormattableString.Invariant($"MEASURE PERF {mode} {c} days={year} pop={a.Population(c)}:{b.Population(c)} price={before[i]/year:F6}:{after[i]/year:F6} pct={100*(after[i]/before[i]-1):R} fulfillment={a.Fulfillment(c):F8}:{b.Fulfillment(c):F8} band={Band(a,c)}:{Band(b,c)} changes={changesA}:{changesB}"));
         }
         Console.WriteLine(FormattableString.Invariant($"MEASURE PERF {mode} rival days={year} worth={reference.Rivals[0].Worth:F2}:{candidate.Rivals[0].Worth:F2} cash={reference.Rivals[0].Sim.Cash:F2}:{candidate.Rivals[0].Sim.Cash:F2}"));
     }
