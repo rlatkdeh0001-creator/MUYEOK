@@ -40,6 +40,8 @@ python -B tools/map/verify_terrain.py <같은 폴더>
 
 ## 시안·촬영
 
-`map_view.gd`의 `map_style` 하나로 1 판화풍(기본), 2 자연색, 3 나라색 강조를 바꾼다. `show_regions = false`는 지형은 그대로 두고 경계와 나라색만 끈다. 런타임에서 `_map.map_style`과 `_map.show_regions`도 직접 바꿀 수 있다. 사용자 선택 전에는 세 시안을 유지한다.
+`map_view.gd`의 `map_style`은 **3 나라색 강조가 기본**이다. 1 판화풍과 2 자연색도 설정 가능하다. 도시 관할에 별도 색을 섞지 않는다. 국경은 폭 3표본, 같은 나라 안의 관할선은 1표본·약 30% 강도(초안)다. `show_regions = false`는 지형을 유지하고 나라색과 두 종류의 선을 모두 끈다. 높이맵 가장자리 바깥은 같은 바다 재질의 고리 메시로 잇는다.
 
-공유 슬롯 확보 후 Debug 게임 DLL을 빌드하고 승인된 Godot 콘솔에 `--path game --script res://map3d/terrain_check.gd --resolution 1280x720 --disable-vsync`를 넘긴다. 실제 저장을 끈 뒤 일시정지하고 동일한 52° 기울기에서 전체·티엘을 각각 찍는다. FPS는 렌더 완료 90프레임의 실경과 기준이며 draw는 HUD를 제외한 지도 SubViewport의 visible draw calls 평균이다. `visible`은 거리별로 넘긴 인스턴스 수이지 카메라 안 픽셀 수가 아니다. 결과 위치는 `artifacts/map3d-terrain-20261212/`다.
+지도 첫 진입 시 HUD 사이에 도시들이 들어오도록 원근을 고려해 카메라를 맞춘다. 이름표는 도시 → 행상 → 거리 순으로 자리를 확보하고, 겹치거나 HUD 안으로 들어가는 표기는 숨긴다. 실제 도시·행상 모델의 위치나 경로는 바꾸지 않는다.
+
+공유 슬롯 확보 후 Debug 게임 DLL을 빌드하고 승인된 Godot 콘솔에 `--path game --script res://map3d/regions_check.gd --resolution 1280x720 --disable-vsync`를 넘긴다. 실제 저장을 끈 뒤 일시정지하고 동일한 52° 기울기에서 전체·티엘·전체 덮개 끔을 찍는다. 최대 축소도 따로 검사한다. FPS는 렌더 완료 90프레임의 실경과 기준이며 draw는 HUD를 제외한 지도 SubViewport의 visible draw calls 평균이다. `visible`은 거리별로 넘긴 인스턴스 수이지 카메라 안 픽셀 수가 아니다. 결과 위치는 `artifacts/map3d-terrain-20261212/regions/`다. 기존 `terrain_check.gd` 단독 실행은 이전 기본값 1을 검사하는 최초 시안용이므로 해당 버전(`5493fc9`)에서만 사용한다.

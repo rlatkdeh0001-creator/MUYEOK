@@ -28,7 +28,7 @@ const PITCH_DEG := 52.0
 
 var _terrain: Terrain
 var _environment: Environment
-@export_enum("판화풍:1", "자연색:2", "나라색 강조:3") var map_style: int = 1:
+@export_enum("판화풍:1", "자연색:2", "나라색 강조:3") var map_style: int = 3:
 	set(value):
 		map_style = clampi(value, 1, 3)
 		_apply_style()
@@ -57,6 +57,9 @@ var _camera: Camera3D
 var _world: Node3D
 var _journey: MeshInstance3D
 var _labels: Control
+var _top_hud: PanelContainer
+var _bottom_hud: PanelContainer
+var _framed := false
 var _status: Label
 var _summary: Label
 var _manual: Button
@@ -112,6 +115,7 @@ func _ready() -> void:
 
 func _build_hud() -> void:
 	var top := _panel()
+	_top_hud = top
 	add_child(top)
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.offset_left = 16
@@ -143,6 +147,7 @@ func _build_hud() -> void:
 	_summary = _label(lines, "", 15, MUTED)
 	_summary.clip_text = true
 	var bottom := _panel()
+	_bottom_hud = bottom
 	add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.offset_left = 16
@@ -179,7 +184,10 @@ func update_state(state: Dictionary) -> void:
 			tag = "출발 · " if _state.traveling else "현재 · "
 		elif destination:
 			tag = "목적 · "
-		button.text = tag + city.city
+		var caption: String = tag + city.city
+		if button.text != caption:
+			button.text = caption
+			button.reset_size()
 		button.add_theme_color_override("font_color", ACCENT if current or destination else INK)
 		_set_tooltip(button, city, _state.previews.get(city.id, ""))
 	for road: Dictionary in _road_list:
@@ -199,6 +207,8 @@ func update_state(state: Dictionary) -> void:
 func _process(_delta: float) -> void:
 	if not visible or not _built or not map_state.is_valid():
 		return
+	if not _framed:
+		_fit_cities()
 	_live = map_state.call()
 	_place_caravan("me", _live.me, PLAYER_COLOR, "나 (말 %d)" % _live.me.animals, 0, false)
 	var meeting := false
@@ -398,8 +408,9 @@ func _place_caravan(id: String, spot: Dictionary, color: Color, text: String, in
 	node3.set_meta("in_town", in_town)
 	node3.scale = Vector3.ONE * (1.35 if meeting else 1.0)
 	var tag: Label = _tags[id]
-	tag.visible = true
-	tag.text = text
+	if tag.text != text:
+		tag.text = text
+		tag.reset_size()
 	tag.add_theme_color_override("font_color", Color("ffe08a") if meeting else color)
 
 
@@ -420,14 +431,36 @@ func _draw_journey() -> void:
 	_journey.mesh = _ribbon(points, ROAD_WIDTH * 1.7, 0.16) if points.size() >= 2 else null
 
 
+func _usable_area() -> Rect2:
+	var top := _top_hud.get_rect().end.y
+	var bottom := _bottom_hud.get_rect().position.y
+	return Rect2(0, top, _labels.size.x, maxf(0.0, bottom - top)).grow(-8.0)
+
+
+## Reserve space in order: city buttons, caravan captions, road distances.
 func _pin_labels() -> void:
 	var occupied: Array[Rect2] = []
+	var screen := _usable_area()
 	for id in _cities:
 		var button: Button = _cities[id]
-		_pin(button, _city_points[id] + Vector3(0, 10, 0), Vector2(0, -12))
-		if button.visible:
-			occupied.append(button.get_rect().grow(2))
-	var screen := Rect2(Vector2.ZERO, _labels.size)
+		var point: Vector3 = _city_points[id] + Vector3(0, 10, 0)
+		var placed := false
+		var shift := button.size.x * 0.45
+		for offset in [Vector2(0, -12), Vector2(0, -15), Vector2(0, -9), Vector2(shift, -12), Vector2(-shift, -12)]:
+			if _reserve(button, point, offset, screen, occupied):
+				placed = true
+				break
+		button.visible = placed
+	for id in _caravans:
+		var caravan: Node3D = _caravans[id]
+		var tag: Label = _tags[id]
+		if not caravan.visible:
+			tag.hide()
+			continue
+		var below: bool = id == "me" or caravan.get_meta("in_town", false)
+		var anchor := caravan.position + (Vector3.ZERO if below else Vector3(0, 9, 0))
+		var offset := Vector2(0, 16 if below else -4)
+		tag.visible = _reserve(tag, anchor, offset, screen, occupied)
 	for i in _spans.size():
 		var road: Dictionary = _road_list[i]
 		var label := _spans[i]
@@ -438,35 +471,59 @@ func _pin_labels() -> void:
 			var side := (b - a).orthogonal().normalized()
 			if side.y > 0:
 				side = -side
-			for offset in [13.0, -13.0, 23.0, -23.0]:
-				_pin(label, _along(road.a, road.b, share), side * offset)
-				var rect := label.get_rect()
-				if label.visible and screen.encloses(rect) and not occupied.any(func(other: Rect2): return other.intersects(rect)):
-					occupied.append(rect.grow(2))
+			var point := _along(road.a, road.b, share)
+			for offset in [13.0, -13.0, 23.0, -23.0, 32.0, -32.0]:
+				if _reserve(label, point, side * offset, screen, occupied):
 					placed = true
 					break
 			if placed:
 				break
 		label.visible = placed
-	for id in _caravans:
-		if _caravans[id].visible:
-			# The player's tag hangs below its caravan; a rival's sits above on the road and below in town
-			# (where the city's name is above), so two caravans side by side never share a line.
-			var below: bool = id == "me" or _caravans[id].get_meta("in_town", false)
-			_pin(_tags[id], _caravans[id].position + (Vector3.ZERO if below else Vector3(0, 9, 0)), Vector2(0, 16 if below else -4))
 
 
-## Centre a 2D control over a 3D point (plus a pixel offset); hide it when the point is behind the camera.
-func _pin(item: Control, point: Vector3, offset: Vector2) -> void:
+func _reserve(item: Control, point: Vector3, offset: Vector2, screen: Rect2, occupied: Array[Rect2]) -> bool:
 	if _camera.is_position_behind(point):
-		item.visible = false
-		return
-	item.visible = true
-	var screen := _camera.unproject_position(point)
-	item.position = (screen + offset - item.size / 2).round()
+		return false
+	var pos := (_camera.unproject_position(point) + offset - item.size / 2).round()
+	var rect := Rect2(pos, item.size)
+	if not screen.encloses(rect):
+		return false
+	for other in occupied:
+		if other.intersects(rect):
+			return false
+	item.position = pos
+	# 행상·거리에는 글자 외곽선도 있다. 도시 버튼끼리는 여백만 둔다.
+	occupied.append(rect.grow(3 if item is Button else 5))
+	return true
 
 
 # ── camera ──────────────────────────────────────────────────────────────
+## Fit the initial view once, after the HUD is laid out. Ground rays account for
+## the perspective difference between the north and south edges of the map.
+func _fit_cities() -> void:
+	var first: Vector3 = _city_points.values().front()
+	var bounds := Rect2(Vector2(first.x, first.z), Vector2.ZERO)
+	var label_size := Vector2.ZERO
+	for id in _city_points:
+		var p: Vector3 = _city_points[id]
+		bounds = bounds.expand(Vector2(p.x, p.z))
+		var button: Button = _cities[id]
+		label_size = label_size.max(button.get_combined_minimum_size())
+	var area := _usable_area().grow_individual(-label_size.x, -label_size.y - 26.0, -label_size.x, -36.0)
+	if not area.has_area() or _viewport.size.y < 2:
+		return
+	var north := _ground_at(area.position) - _focus
+	var south := _ground_at(area.end) - _focus
+	var scale_z := bounds.size.y / (south.z - north.z)
+	var scale_x := bounds.size.x / (2.0 * absf(south.x))
+	var distance := clampf(_distance * maxf(scale_z, scale_x), 140.0, 1100.0)
+	var center := bounds.get_center()
+	_focus = Vector3(center.x, 0, center.y - (north.z + south.z) * 0.5 * distance / _distance)
+	_distance = distance
+	_place_camera()
+	_framed = true
+
+
 func _place_camera() -> void:
 	var pitch := deg_to_rad(PITCH_DEG)
 	_camera.position = _focus + Vector3(0, sin(pitch), cos(pitch)) * _distance

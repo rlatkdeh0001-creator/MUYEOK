@@ -14,6 +14,22 @@ DATA = json.loads((ROOT / 'balance-data/p0_economy.json').read_text('utf8'))
 OUT = ROOT / 'game/map3d/terrain'
 
 
+def check_regions(biomes, borders):
+    w, h = borders.size
+    country, district, lines = (c.tobytes() for c in borders.split())
+    kind = biomes.getchannel(0).tobytes()
+    assert set(lines) == {0, round(255*.30), 255}, sorted(set(lines))
+    # 폭 3의 국경과 같은 나라의 폭 1 시군선만 허용한다. 물 둘레에는 선이 없다.
+    for i in range(w*h):
+        x, z = i % w, i // w
+        if min(x, z, w-1-x, h-1-z) < 4:
+            assert kind[i] == 6 and lines[i] == 0
+        if lines[i] == round(255*.30):
+            assert district[i] and country[i] == country[i-1] == country[i-w]
+            assert district[i-1] and district[i-w] and (district[i] != district[i-1] or district[i] != district[i-w])
+    print('PASS sea perimeter; country / district line samples', lines.count(255), lines.count(round(255*.30)))
+
+
 def check(other):
     assert other.resolve() != OUT.resolve()
     for name in ('layout.json', 'heights.r16', 'biomes.png', 'borders.png', 'props.json'):
@@ -34,6 +50,7 @@ def check(other):
     territory = borders.tobytes()
     assert set(classes) == set(range(8))
     assert borders.getchannel(2).getextrema() == (0, 255)
+    check_regions(biomes, borders)
     values = {p[0] for p in struct.iter_unpack('<H', heights)}
     assert min(values) == 0 and len(values) > 256 and 3 <= max(values)/10000 - .5 <= 5.001
     print('r16 samples', w, h, 'levels', len(values), 'range', -.5, max(values)/10000-.5)

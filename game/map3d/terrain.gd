@@ -43,7 +43,7 @@ func _ready() -> void:
 	_material.set_shader_parameter("country_colors", ImageTexture.create_from_image(palette))
 	_build_land()
 	_build_props()
-	set_appearance(1, true)
+	set_appearance(3, true)
 
 
 func _mask(filename: String) -> ImageTexture:
@@ -85,6 +85,7 @@ func _build_land() -> void:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var extent := (_size - Vector2i.ONE) / _density
+	_build_sea(Vector2(_origin), Vector2(_origin + extent))
 	for z in range(_origin.y, _origin.y + extent.y, _chunk):
 		for x in range(_origin.x, _origin.x + extent.x, _chunk):
 			var vertices := PackedVector3Array()
@@ -102,6 +103,33 @@ func _build_land() -> void:
 			piece.material_override = _material
 			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			$Chunks.add_child(piece)
+
+
+## 높이맵 외곽은 전부 바다다. 같은 재질과 높이로 네 변을 카메라 원경 밖까지
+## 잇는다. 마스크는 가장자리 표본으로 고정되고 파도는 월드 좌표를 계속 쓴다.
+func _build_sea(lo: Vector2, hi: Vector2) -> void:
+	var vertices := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for ring in [Rect2(lo, hi - lo), Rect2(lo, hi - lo).grow(5000.0)]:
+		var a: Vector2 = ring.position
+		var b: Vector2 = ring.end
+		for point: Vector2 in [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]:
+			vertices.append(Vector3(point.x, -0.5, point.y))
+	for i in 4:
+		var j := (i + 1) % 4
+		indices.append_array(PackedInt32Array([i, i+4, j, j, i+4, j+4]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var ocean := MeshInstance3D.new()
+	ocean.name = "OpenSea"
+	ocean.mesh = mesh
+	ocean.material_override = _material
+	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ocean)
 
 
 func _placeholder(kind: String, variant: int) -> Mesh:

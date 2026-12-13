@@ -160,8 +160,13 @@ def boundaries(state, out):
     regions = Image.frombytes('L', SIZE, bytes(country))
     cities = Image.frombytes('L', SIZE, bytes(district))
     coast = state.point(lambda n: 255 if n in (world.SEA, world.LAKE) else 0).filter(ImageFilter.MaxFilter(5))
-    edges = ImageChops.lighter(world.edges(regions).filter(ImageFilter.MaxFilter(3)),
-                               world.edges(cities).point(lambda n: n//2))
+    # 국경은 이전과 같은 3표본 폭. 양쪽에 관할이 있고 같은 나라인 곳에만
+    # 원래의 1표본 경계를 30%로 찍는다. 교차점에서는 국경이 우선한다.
+    frontier = world.edges(regions).filter(ImageFilter.MaxFilter(3))
+    internal = world.edges(cities)
+    assigned = cities.point(lambda n: 255 if n else 0).filter(ImageFilter.MinFilter(3))
+    thin = ImageChops.darker(internal, assigned).point(lambda n: round(n * .30))
+    edges = ImageChops.lighter(frontier, thin)
     Image.merge('RGB', (regions, cities, ImageChops.subtract(edges, coast))).save(out/'borders.png')
     return dict(origin=[X, Z], samples=SIZE, density=R, chunk=CHUNK, realms=realms, colors=colors,
                 districts=list(MAP['cities']))

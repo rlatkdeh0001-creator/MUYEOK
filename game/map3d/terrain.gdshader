@@ -6,7 +6,7 @@ render_mode unshaded, cull_disabled;
 uniform sampler2D biomes : filter_nearest, repeat_disable;
 uniform vec2 origin_km;
 uniform float density = 2.0;
-uniform int map_style = 1;
+uniform int map_style = 3;
 varying vec3 terrain_point;
 
 void vertex() {
@@ -67,8 +67,8 @@ void fragment() {
 		float coast = 1.0-smoothstep(0.48, 0.97, field.b);
 		float rings = smoothstep(0.80, 0.99, cos(49.0 * (field.b - 0.5)));
 		color = mix(color, vec3(0.58,0.73,0.79), coast * (0.10 + 0.42 * rings));
-		float fade = smoothstep(0.0, 30.0, min(min(km.x, km.y), min(dims.x/density-km.x, dims.y/density-km.y)));
-		color += (arc_mark(km, 17.0) * 0.052 + grain * 0.012) * fade;
+		// 바깥 고리도 같은 월드 좌표로 물결을 이어 그린다.
+		color += arc_mark(km, 17.0) * 0.052 + grain * 0.012;
 	} else {
 		if (map_style == 3) { color = mix(color, paper, 0.62); }
 		if (show_regions) { color = overlay_regions(color, uv, map_style); }
