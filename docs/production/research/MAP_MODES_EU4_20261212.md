@@ -52,6 +52,9 @@
 
 정할 것(사용자): A/B/C, 지형 보기의 모양(자연색/판화풍).
 
+## 사용자 답 (2026-12-12)
+- 사용자: "정치,지형,에 외교 정도까지만보여주면되겠는데 특정국가누르면 그 국가랑 동맹[파랑],일반[칠하지않음],적[빨강] 으로 색칠한거보여주게 3가지로" → 정치(기본)·지형·외교 3가지. 외교: 동맹 파랑, 일반 칠하지 않음, 적 빨강. 4장의 교역·산지·길·라이벌은 넣지 않는다.
+
 ## 출처
 - EU4 공식 설명서(Paradox) PDF: https://forumcontent.paradoxplaza.com/public/79250/EuropaUniversalisIV_Manual.pdf (검색 요약으로 해당 장 확인)
 - EU4 Wiki "Map" (본문 확인): https://eu4.paradoxwikis.com/Maps
