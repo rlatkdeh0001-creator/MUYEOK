@@ -19,6 +19,7 @@ balance-data/p0_economy.json을 읽어 다음을 출력한다.
 실행: python tools/p0_econ_check.py
 """
 import json
+import math
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -54,7 +55,6 @@ def needs_of(c):
 
 def group_need(pop, opens_at):
     # 탭 하나의 하루 수요: 열릴 때 100, 인구 10배마다 +100 (사용자 확정 2026-12-04)
-    import math
     return POP["need_per_group"]["per_decade"] * (1 + math.log10(pop / opens_at))
 
 
@@ -80,8 +80,22 @@ def level(cid, g):
 
 
 # 시장 만들기
+def ingredients(output, formula):
+    if "inputs" in formula and ("input" in formula or "units_per_output" in formula):
+        raise ValueError(f"Ambiguous recipe: {output}")
+    result = {}
+    for item in formula.get("inputs", [formula]):
+        raw, ratio = item["input"], item["units_per_output"]
+        if raw not in goods or raw in result or not math.isfinite(ratio) or ratio <= 0:
+            raise ValueError(f"Invalid ingredient: {output}/{raw}")
+        result[raw] = ratio
+    if not result:
+        raise ValueError(f"Missing inputs: {output}")
+    return result
+
+
 producers, pools, side, workshops, plans = {}, {}, {}, {}, {}
-recipes = {g: f for g, f in data.get("processing", {}).items() if isinstance(f, dict)}
+recipes = {g: ingredients(g, f) for g, f in data.get("processing", {}).items() if isinstance(f, dict)}
 for cid, c in cities.items():
     sc = scale_of(c)
     needs = needs_of(c)
@@ -113,7 +127,8 @@ for cid, c in cities.items():
         if g in visiting:
             raise ValueError(f"Workshop cycle: {cid}/{g}")
         visiting.add(g)
-        add(recipes[g]["input"])
+        for raw in recipes[g]:
+            add(raw)
         visiting.remove(g)
         order.append(g)
     for g in recipes:
@@ -121,10 +136,9 @@ for cid, c in cities.items():
     if order:
         plans[cid] = (local, order)
     for g in order:
-        f = recipes[g]
-        raw = f["input"]
-        m = workshops.setdefault((cid, raw), {"target": 0, "stock": 0, "net": 0, "e": elasticity_of(raw)})
-        m["target"] += TD * local[g]["daily"] * f["units_per_output"]
+        for raw, ratio in recipes[g].items():
+            m = workshops.setdefault((cid, raw), {"target": 0, "stock": 0, "net": 0, "e": elasticity_of(raw)})
+            m["target"] += TD * local[g]["daily"] * ratio
 
 # 1) 묶음별 균형
 print("[1] 필요 묶음별 균형 (하루 기준)")
@@ -140,15 +154,23 @@ for _ in range(pm["warmup_days"]):
         made = {g: 0 if g in recipes else m["daily"] for g, m in local.items()}
         use = dict.fromkeys(local, 0)
         for g in order:
-            raw, ratio = recipes[g]["input"], recipes[g]["units_per_output"]
-            needed = local[g]["daily"] * ratio
-            own = min(needed, max(0, local[raw]["stock"] + made[raw] - use[raw])) if raw in local else 0
-            if raw in local:
-                use[raw] += own
-            warehouse = workshops[cid, raw]
-            imported = min(needed - own, warehouse["stock"])
-            warehouse["stock"] -= imported
-            made[g] = (own + imported) / ratio
+            # 모든 원료의 한도를 먼저 구하고 실제 산출량만큼만 차감한다.
+            own = {r: max(0, local[r]["stock"] + made[r] - use[r]) if r in local else 0 for r in recipes[g]}
+            quantity = local[g]["daily"]
+            if len(recipes[g]) > 1:
+                for raw, ratio in recipes[g].items():
+                    quantity = min(quantity, (own[raw] + workshops[cid, raw]["stock"]) / ratio)
+            for raw, ratio in recipes[g].items():
+                needed = quantity * ratio
+                used = min(needed, own[raw])
+                if raw in local:
+                    use[raw] += used
+                warehouse = workshops[cid, raw]
+                imported = min(needed - used, warehouse["stock"])
+                warehouse["stock"] -= imported
+                if len(recipes[g]) == 1:
+                    quantity = (used + imported) / ratio
+            made[g] = quantity
         household = {}
         for g, m in local.items():
             consumed = min(m["household"], max(0, m["stock"] + made[g] - use[g]))

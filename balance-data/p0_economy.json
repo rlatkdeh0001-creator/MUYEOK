@@ -695,6 +695,28 @@
       "class": "공예품",
       "base": 90,
       "_comment": "EXP2 분류·기준가 임시 대입: 시계·목각 공예와 같은 값. 확정 전."
+    },
+    "arquebus": {
+      "ko": "화승총",
+      "de": "Hakenbüchse",
+      "category": 3,
+      "class": "총포류",
+      "base": 160
+    },
+    "dyed_cloth": {
+      "ko": "염색 모직물",
+      "de": "Färbertuch",
+      "category": 2,
+      "class": "직물",
+      "base": 85
+    },
+    "sweets": {
+      "ko": "과자",
+      "de": "Gebäck",
+      "category": 2,
+      "class": "기호품",
+      "base": 95,
+      "shelf_life_days": 120
     }
   },
   "processing": {
@@ -766,6 +788,24 @@
     "furniture": {
       "input": "wood",
       "units_per_output": 1
+    },
+    "arquebus": {
+      "inputs": [
+        { "input": "iron", "units_per_output": 1 },
+        { "input": "powder", "units_per_output": 1 }
+      ]
+    },
+    "dyed_cloth": {
+      "inputs": [
+        { "input": "cloth", "units_per_output": 1 },
+        { "input": "woad", "units_per_output": 1 }
+      ]
+    },
+    "sweets": {
+      "inputs": [
+        { "input": "honey", "units_per_output": 1 },
+        { "input": "spice", "units_per_output": 1 }
+      ]
     }
   },
   "cities": {
@@ -775,7 +815,9 @@
       "prod": {
         "cloth": 1.5,
         "grain": 0.1,
-        "craft": 0.4
+        "craft": 0.4,
+        "dyed_cloth": 0.4,
+        "arquebus": 0.4
       },
       "pop": 100000,
       "realm": "tiel_empire",
@@ -1018,7 +1060,8 @@
       "prod": {
         "saltpeter": 10,
         "powder": 6,
-        "spirits": 2
+        "spirits": 2,
+        "sweets": 2
       }
     },
     "westheim": {

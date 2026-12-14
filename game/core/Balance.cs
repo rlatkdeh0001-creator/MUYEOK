@@ -56,7 +56,22 @@ public sealed record Route(string A, string B, double Km, string Tier = RoadTier
     public Route Reverse() => this with { A = B, B = A };
 }
 public sealed record FoodRule(string[] Classes);
-public sealed record Recipe(string Input, double UnitsPerOutput);
+public sealed record Ingredient(string Input, double UnitsPerOutput);
+public sealed record Recipe(Ingredient[] Inputs)
+{
+    // Keep the single-input API for the frozen 12-city tests. Never discard a second material.
+    [JsonIgnore] public string Input => Inputs.Single().Input;
+    [JsonIgnore] public double UnitsPerOutput => Inputs.Single().UnitsPerOutput;
+
+    internal static Recipe Read(JsonElement row, JsonSerializerOptions options)
+    {
+        if (!row.TryGetProperty("inputs", out var list))
+            return new([row.Deserialize<Ingredient>(options)!]);
+        if (list.ValueKind != JsonValueKind.Array || row.TryGetProperty("input", out _) || row.TryGetProperty("units_per_output", out _))
+            throw new InvalidDataException("Choose either input or inputs for a workshop");
+        return new(list.Deserialize<Ingredient[]>(options)!);
+    }
+}
 
 public sealed record SupplyRules(int PerPersonMonth, int PerHorseMonth, double StarveSpeedMult, string ForcedFoodGood, decimal InnMultiplier);
 public sealed record FinanceRules(decimal InterestMonthlyBase, decimal InterestStep, decimal InterestMax,
@@ -284,7 +299,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             balance = balance with { AutoTrade = auto.Deserialize<AutoTradeRules>(options)! };
         if (root.TryGetProperty("processing", out var processing))
             balance = balance with { Processing = processing.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
-                .ToDictionary(p => p.Name, p => p.Value.Deserialize<Recipe>(options)!) };
+                .ToDictionary(p => p.Name, p => Recipe.Read(p.Value, options)) };
         var version = root.TryGetProperty("save_version", out var schema) ? schema.GetInt32() : 3;
         if (version != balance.SaveVersion || (version == 3 && (balance.Travel.Dirt != null || balance.Travel.Offroad != null)))
             throw new InvalidDataException("Road tiers require a v4 world with travel.links");
