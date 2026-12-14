@@ -1,0 +1,1 @@
+CASE scenario=master cities=12 days=21600 seconds=9.877780 cpu=10.140625 bytes=2157366664 gen0=257 gen1=8 gen2=1 pauseMs=105.5420 pausePct=1.06848 server=False latency=Interactive rivals=1 active=1 laps=0 growth=0 sha=F1E87A564FF0406500AD2A5E3A39F7BCC69D19C3B8E70EDFFF613D7ABB40743F

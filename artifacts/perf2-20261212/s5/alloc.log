@@ -1,0 +1,21 @@
+gc-verbose entire probe including warmup/save, ticks=1877
+samples=1203 tickBytes=142802880 type=UnitPrice[]
+samples=218 tickBytes=23150800 type=Entry[System.String,System.Double][]
+samples=135 tickBytes=14398016 type=System.Func`2[System.Double,System.Double]
+samples=50 tickBytes=5319152 type=System.Int32[]
+samples=47 tickBytes=5042816 type=Muyeok.Core.SimEvent
+samples=36 tickBytes=3834032 type=Muyeok.Core.LedgerYear
+samples=33 tickBytes=3491424 type=System.Collections.Generic.Dictionary`2[System.String,System.Double]
+samples=24 tickBytes=2559960 type=<>c__DisplayClass40_0
+samples=23 tickBytes=2437080 type=Muyeok.Core.LedgerEntry
+samples=13 tickBytes=1379464 type=Muyeok.Core.MarketMemory
+samples=9 tickBytes=3142160 type=System.Byte[]
+samples=9 tickBytes=1016696 type=Muyeok.Core.SimEvent[]
+samples=9 tickBytes=957272 type=<>c__DisplayClass39_0
+samples=7 tickBytes=746752 type=Lot
+samples=5 tickBytes=1717040 type=System.String
+samples=4 tickBytes=425680 type=System.Reflection.CustomAttributeRecord[]
+samples=3 tickBytes=315808 type=System.Reflection.RuntimeParameterInfo
+samples=3 tickBytes=320352 type=Muyeok.Core.SaveLot
+samples=3 tickBytes=319800 type=System.RuntimeType[]
+samples=2 tickBytes=212688 type=System.Object[]

@@ -46,7 +46,13 @@ public sealed partial class Simulation
     /// <summary>Km per day along <see cref="RoadSpot.Road"/> (signed; 0 when stopped or in a city).</summary>
     private double Velocity => Spot is { } s ? s.Heading * TravelRate * Rules.Travel.BaseKmPerDay : 0;
 
-    private bool WatchingRoads => _owner && Rules.RivalMeet is not null && ActiveJourney is not null && _rivals.Any(r => !r.Bankrupt);
+    private bool HasActiveRival()
+    {
+        foreach (var r in _rivals) if (!r.Bankrupt) return true;
+        return false;
+    }
+
+    private bool WatchingRoads => _owner && Rules.RivalMeet is not null && ActiveJourney is not null && HasActiveRival();
 
     /// <summary>After every step of the clock the rivals live up to the same moment, then the roads are checked.
     /// The clock never passes a day boundary without its day tick, and the rivals finish their day there (TickRivals).</summary>
@@ -66,7 +72,7 @@ public sealed partial class Simulation
         {
             var id = rival.Id;
             var them = rival.Bankrupt ? null : rival.Sim.Spot;
-            if (me is not { } a || them is not { } b || a.Road != b.Road)
+            if (me is not { } a || them is not { } b || !((a.A == b.A && a.B == b.B) || (a.A == b.B && a.B == b.A)))
             {
                 _meetGaps.Remove(id);
                 if (_meetContacts.Contains(id)) EndContact(rival);
@@ -332,6 +338,7 @@ public sealed partial class Simulation
     {
         _horses.Clear();
         for (var i = 0; i < count; i++) _horses.Add(breed);
+        RecountHorses();
         UpdateTravelDaysLeft();
     }
 }

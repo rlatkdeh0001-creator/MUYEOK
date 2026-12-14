@@ -1,0 +1,80 @@
+using Muyeok.Core;
+using System.Text.Json;
+var data = Balance.Load("balance-data/p0_economy.json") with { Rivals = [] };
+var game = new Simulation(data, "kornfeld", 7);
+static long Alloc(Action action)
+{
+    for (int i = 0; i < 10; i++) action();
+    long start = GC.GetAllocatedBytesForCurrentThread();
+    for (int i = 0; i < 100; i++) action();
+    return GC.GetAllocatedBytesForCurrentThread() - start;
+}
+static void Check(bool ok, string message) { if (!ok) throw new Exception(message); }
+var cls = data.Goods["grain"].Class;
+if (args[0] == "1")
+{
+    var tl = data.TradeLevel;
+    var threshold = tl.XpBase * (Math.Pow(tl.Growth, 1) - 1);
+    game.SkillXp[cls] = threshold;
+    Check(game.TotalTradeLevel == 1, "public XP threshold");
+    game.SkillXp[cls] = Math.BitDecrement(threshold);
+    Check(game.TotalTradeLevel == 0, "public XP just below");
+    game.DebugHorses(51,"camel");
+    Check(game.Camels == 51 && game.DesertBonus == 0.5, "camel count");
+    var restored = Simulation.Load(data, game.Save());
+    Check(restored.Capacity==game.Capacity && restored.DesertBonus==game.DesertBonus, "restore transport");
+    double total = 0;
+    var n=Alloc(()=>total += game.SpeedForEstimate+game.DesertBonus+game.Capacity+(double)game.UpkeepPerMonth);
+    Console.WriteLine($"transport: allocated={n} sum={total}");
+    Check(n==0,"movement queries allocate");
+}
+if (args[0].StartsWith("2"))
+{
+    var before=game.Save();
+    Check(game.Quote("grain",true,16).Allowed && !game.Trade("grain",true,21).Allowed && before==game.Save(),"quote or failed trade mutated state");
+    if(args[0]=="2a")
+    {
+        var one=Alloc(()=>game.Quote("grain",true,1));
+        var more=Alloc(()=>game.Quote("grain",true,16));
+        var fail=Alloc(()=>game.Trade("grain",true,21));
+        Console.WriteLine($"buy quote one={one} sixteen={more} failed={fail}");
+        Check(one==more && fail==one,"purchase enquiry or failed trade constructs per-unit objects");
+    }
+    else
+    {
+        var save=JsonSerializer.Deserialize<SaveData>(before)!;
+        var items=Enumerable.Range(0,10).Select(i=>new SaveLot("grain","tiel",0,i%2==0?100000m:0m,0.125m)).ToList();
+        var s=Simulation.Load(data, JsonSerializer.Serialize(save with {Cargo=items}));
+        var sale=s.Trade("grain",false,4);
+        Check(sale.Allowed && sale.Cost == 0m && JsonSerializer.Deserialize<SaveData>(s.Save())!.Cargo.SequenceEqual(items.Where((_,i)=>i%2==0 || i==9)),"non-contiguous sale within one batch");
+        Check(game.Trade("grain",true,16).Allowed,"buy");
+        var cargo=JsonSerializer.Deserialize<SaveData>(game.Save())!.Cargo;
+        Check(cargo.Count==16 && cargo.All(l=>l.Batch==null) && Simulation.Load(data,game.Save()).Save()==game.Save(),"expanded save");
+        var list=(System.Collections.ICollection)typeof(Simulation).GetField("_cargo",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)!.GetValue(game)!;
+        Console.WriteLine($"16 units stored in {list.Count} purchase lots");
+        Check(list.Count==1,"expected one purchase batch retaining all prices");
+    }
+}
+if (args[0]=="3")
+{
+    game.DebugRemember("tiel");
+    var memory=game.LastSeen["tiel"];
+    var prices=memory.Prices.ToArray();
+    var allowed=Alloc(()=>GC.KeepAlive(new MarketMemory(0,new Dictionary<string,double>(prices.Length))));
+    var actual=Alloc(()=>game.DebugRemember("tiel"));
+    Check(memory.Prices.SequenceEqual(prices) && !ReferenceEquals(memory.Prices,game.LastSeen["tiel"].Prices),"snapshot alias");
+    Console.WriteLine($"remember: actual={actual} snapshot={allowed}");
+    Check(actual<=allowed,"extra listing allocations");
+}
+if (args[0]=="4")
+{
+    game.DrainEvents();var n=Alloc(()=>game.DrainEvents());
+    Console.WriteLine($"empty drain allocated={n}"); Check(n==0,"empty event list allocated");
+}
+if (args[0]=="5")
+{
+    var before=JsonSerializer.Serialize(game.Stables.Export());var n=Alloc(()=>game.Stables.AdvanceDay());
+    Check(before==JsonSerializer.Serialize(game.Stables.Export()),"full stable changed");
+    Console.WriteLine($"full stables allocated={n}"); Check(n==0,"full stable allocations");
+}
+Console.WriteLine("PASS focus " + args[0]);

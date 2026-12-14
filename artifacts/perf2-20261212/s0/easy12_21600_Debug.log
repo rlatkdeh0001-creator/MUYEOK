@@ -1,0 +1,1 @@
+CASE scenario=easy cities=12 days=21600 seconds=7.151264 cpu=7.515625 bytes=1005237952 gen0=120 gen1=0 gen2=0 pauseMs=51.3030 pausePct=0.71740 server=False latency=Interactive rivals=1 active=1 laps=0 growth=0 sha=D83FF0350BF16B148415DC24819A78E0765FFF62FA980A6BE778168C29415158

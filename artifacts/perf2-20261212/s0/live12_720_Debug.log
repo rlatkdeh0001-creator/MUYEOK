@@ -1,0 +1,1 @@
+CASE scenario=live cities=12 days=720 seconds=0.523920 cpu=0.625000 bytes=66723280 gen0=8 gen1=0 gen2=0 pauseMs=5.7740 pausePct=1.10208 server=False latency=Interactive rivals=1 active=1 laps=0 growth=109 sha=5B5D23B663C8EE1F2D6EC41B05CBC8AC21A1179A1900D632F48A32105E7DC00E

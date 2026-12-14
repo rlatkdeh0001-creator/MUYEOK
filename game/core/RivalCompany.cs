@@ -37,6 +37,13 @@ public sealed class RivalCompany
     private int _tripStartDay = -1;
     private string _tripFrom = "";
     private bool _lastTripFull;
+    private readonly decimal _grain;
+    private readonly Dictionary<string, CargoLine> _cargo = new();
+    private readonly List<(string Good, int Units)> _carried = new();
+    private readonly List<(string Id, decimal Price, double Ratio)> _horses = new();
+    private readonly Dictionary<(string From, bool Mountain), (string City, Journey Route)[]> _destinations = new();
+    private readonly Dictionary<(string From, bool Mountain), double> _supplierKm = new();
+    private int _revision;
     /// <summary>Profit per day of recent trips (moving average), used to decide whether to grow.</summary>
     public double ProfitPerDay { get; private set; }
 
@@ -44,6 +51,9 @@ public sealed class RivalCompany
     {
         Data = rules;
         Sim = sim;
+        _grain = sim.Rules.Goods.Values.Where(g => sim.Rules.FoodRule.Classes.Contains(g.Class))
+            .Select(g => (decimal)g.Base).DefaultIfEmpty(10).Min();
+        _buys = new BuySide[sim.Rules.Goods.Count];
         _rng = seed == 0 ? 1 : seed;
         Books = new Ledger(sim.Cash, rules.LedgerKeep, sim.Rules.Time.GameDaysPerMonth);
         sim.CashBook = (kind, city, subject, units, amount) => Books.Book(sim.Day, kind, city, subject, units, amount, sim.Cash);
@@ -176,7 +186,8 @@ public sealed class RivalCompany
     private List<(string Good, int Units)> TradeGoods(Dictionary<string, CargoLine> cargo)
     {
         var keepFood = (int)Math.Ceiling(Sim.FoodPerMonth * 0.5);
-        var list = new List<(string Good, int Units)>();
+        var list = _carried;
+        list.Clear();
         foreach (var good in Sim.Rules.Goods.Keys)
         {
             if (!cargo.TryGetValue(good, out var line)) continue;
@@ -196,7 +207,7 @@ public sealed class RivalCompany
     /// falls as units go in, so the first and the last unit decide most cases without quoting the whole lot.</summary>
     private void SellWhatPays()
     {
-        var cargo = Sim.CargoSummary();
+        var cargo = Sim.CargoSummary(_cargo);
         var m = Sim.Market;
         var keep = 1 - Tariff(Sim.CityId);
         foreach (var (good, units) in TradeGoods(cargo))
@@ -227,27 +238,35 @@ public sealed class RivalCompany
     {
         if (!_lastTripFull || Sim.Cash <= Data.Reserve) return;
         var monthDays = (decimal)Sim.Rules.Time.GameDaysPerMonth;
-        var grain = Sim.Rules.Goods.Values.Where(g => Sim.Rules.FoodRule.Classes.Contains(g.Class)).Select(g => (decimal)g.Base).DefaultIfEmpty(10).Min();
+        var grain = _grain;
         var foodPerDay = Sim.FoodPerMonth / monthDays * grain * 1.5m;
         var upkeepPerDay = Sim.UpkeepPerMonth / monthDays;
         var perCapacityDay = (decimal)ProfitPerDay / Math.Max(1, Sim.Capacity);
         var keep = Data.Reserve + (foodPerDay + upkeepPerDay) * 90;
         var budget = (Sim.Cash - keep) * (decimal)Data.Ambition;
         if (budget <= 0 || perCapacityDay <= 0) return;
-        var wagon = Sim.Offers().FirstOrDefault(o => o.Kind == "wagon");
-        while (wagon is { Allowed: true } && budget >= wagon.Price && Sim.Purchase("wagon", "wagon") == PurchaseFailure.None)
+        var wagon = Sim.Rules.Transport.Wagon;
+        if (Sim.Rules.HasFacility(Sim.CityId, "wagon"))
+            while (budget >= wagon.Price && Sim.PurchaseForRival("wagon", "wagon", wagon.Price) == PurchaseFailure.None)
+                budget -= wagon.Price;
+        // Stable descending order, including ties between local breeds.
+        _horses.Clear();
+        foreach (var id in Sim.Stables.BreedsAt(Sim.CityId))
         {
-            budget -= wagon.Price;
-            wagon = Sim.Offers().FirstOrDefault(o => o.Kind == "wagon");
+            var b = Sim.Rules.Transport.Breeds[id];
+            if (b.Price is not { } price || Sim.CheckPurchase("horse", id, price) != PurchaseFailure.None) continue;
+            var ratio = b.Pack / (double)price;
+            var i = _horses.Count;
+            while (i > 0 && ratio > _horses[i - 1].Ratio) i--;
+            _horses.Insert(i, (id, price, ratio));
         }
         // A horse eats 2 food a month (plus any upkeep): worth it only if its carry earns at least twice that.
-        foreach (var offer in Sim.Offers().Where(o => o.Kind == "horse" && o.Allowed)
-                     .OrderByDescending(o => Sim.Rules.Transport.Breeds[o.Id].Pack / (double)o.Price))
+        foreach (var offer in _horses)
         {
             var breed = Sim.Rules.Transport.Breeds[offer.Id];
             var cost = Sim.Rules.Supply.PerHorseMonth / monthDays * grain * 1.5m + breed.UpkeepMonth / monthDays;
             if (perCapacityDay * breed.Pack < cost * 2) continue;
-            while (budget >= offer.Price && Sim.Animals < Sim.FreeAnimals && Sim.Purchase("horse", offer.Id) == PurchaseFailure.None)
+            while (budget >= offer.Price && Sim.Animals < Sim.FreeAnimals && Sim.PurchaseForRival("horse", offer.Id, offer.Price) == PurchaseFailure.None)
                 budget -= offer.Price;
         }
     }
@@ -256,7 +275,20 @@ public sealed class RivalCompany
     internal const double ProvisionPaddingDays = 2;
     internal const double PlanMargin = 0.05;
     internal const double PlanTimePadding = 0.5;
-    private sealed record Plan(string Good, string Destination, int Units, double Score, bool Held);
+    private readonly record struct Plan(string Good, string Destination, int Units, double Score, bool Held);
+    private readonly record struct BuySide(string Good, double Stock, double Usual, Func<double, double>? Curve);
+    private readonly BuySide[] _buys;
+
+    private (string City, Journey Route)[] Destinations(string origin)
+    {
+        var key = (origin, Sim.AllowMountain);
+        if (_destinations.TryGetValue(key, out var found)) return found;
+        var reachable = new List<(string, Journey)>();
+        foreach (var dest in Sim.Rules.Cities.Keys)
+            if (dest != origin && Sim.RouteBetween(origin, dest) is { } route && InReach(route))
+                reachable.Add((dest, route));
+        return _destinations[key] = reachable.ToArray();
+    }
 
     private bool InReach(Journey route) => Data.ReachLegs <= 0 || route.Legs.Count <= Data.ReachLegs;
     private double EstimatedKmPerDay => Sim.Rules.Travel.BaseKmPerDay * Math.Max(0.01, Sim.SpeedForEstimate);
@@ -268,7 +300,7 @@ public sealed class RivalCompany
         return c.Foreign ? (double)Sim.Rules.ForeignTrade.Tariff * Sim.Market.TariffMult(c.Realm) : 0;
     }
     /// <summary>A city that asks for the good and does not make it (a trader would not plan to sell elsewhere).</summary>
-    private bool Sells(string city, string good) => Sim.Market.Accepts(city, good) && !Sim.Market.CanBuy(city, good);
+    private bool Sells(string city, string good) => Sim.Market.WantsImport(city, good);
 
     /// <summary>The price it expects in a city it is not standing in: what it saw there, taken as drifting back to the
     /// city's usual price (half way after MemoryFadeDays), or the usual price if it has never seen it.</summary>
@@ -278,8 +310,7 @@ public sealed class RivalCompany
 
     private bool PlanTrip()
     {
-        var best = BestPlan(Sim.CityId, live: true);
-        if (best is null) return false;
+        if (BestPlan(Sim.CityId, live: true) is not { } best) return false;
         ProvisionFor(DaysTo(best.Destination) * (SellsFood(best.Destination) ? 1 : 2));
         var units = best.Good.Length == 0 ? 0 : Math.Min(best.Units, Sim.Capacity - Sim.CargoCount);
         _lastTripFull = units > 0 && units >= Sim.Capacity - Sim.CargoCount - 1;
@@ -289,18 +320,27 @@ public sealed class RivalCompany
     }
 
     /// <summary>Where nobody sells food, a merchant brings food for the way back too.</summary>
-    private bool SellsFood(string city) =>
-        Sim.Rules.Goods.Any(g => Sim.Rules.FoodRule.Classes.Contains(g.Value.Class) && Sim.Market.CanBuy(city, g.Key));
+    private bool SellsFood(string city) => !Sim.Market.FoodForSale(city).IsEmpty;
 
     // Without provisions, arriving at another foodless town still leaves a slow trip to a supplier.
     // Only the road network and the towns' products are known, not their current stocks or prices.
     private double DaysToResupply(string city)
     {
-        var nearest = double.PositiveInfinity;
-        foreach (var supplier in Sim.Rules.Cities.Keys)
-            if (SellsFood(supplier) && Sim.RouteBetween(city, supplier) is { } route)
-                nearest = Math.Min(nearest, DaysOn(route));
-        return double.IsFinite(nearest) ? nearest / Sim.Rules.Supply.StarveSpeedMult : 0;
+        if (_revision != Sim.Market.SupplierRevision)
+        {
+            _supplierKm.Clear();
+            _revision = Sim.Market.SupplierRevision;
+        }
+        var key = (city, Sim.AllowMountain);
+        if (!_supplierKm.TryGetValue(key, out var nearest))
+        {
+            nearest = double.PositiveInfinity;
+            foreach (var supplier in Sim.Rules.Cities.Keys)
+                if (SellsFood(supplier) && Sim.RouteBetween(city, supplier) is { } route)
+                    nearest = Math.Min(nearest, route.TotalKm);
+            _supplierKm[key] = nearest;
+        }
+        return double.IsFinite(nearest) ? nearest / EstimatedKmPerDay / Sim.Rules.Supply.StarveSpeedMult : 0;
     }
 
     /// <summary>Take the road's food along where the city sells food (cheaper than inns at 3×).</summary>
@@ -308,8 +348,13 @@ public sealed class RivalCompany
     {
         var need = Sim.ProvisionNeed(days);
         if (need <= 0) return 0;
-        var food = Sim.Rules.Goods.Where(g => Sim.Rules.FoodRule.Classes.Contains(g.Value.Class) && Sim.Market.CanBuy(Sim.CityId, g.Key))
-            .OrderBy(g => Sim.Market.BuyPrice(Sim.CityId, g.Key)).Select(g => g.Key).FirstOrDefault();
+        string? food = null;
+        var cheapest = double.PositiveInfinity;
+        foreach (var id in Sim.Market.FoodForSale(Sim.CityId))
+        {
+            var price = Sim.Market.BuyPrice(Sim.CityId, id);
+            if (food is null || price < cheapest) { cheapest = price; food = id; }
+        }
         if (food is null) return 0;
         need = Math.Min(need, Sim.Capacity - Sim.CargoCount);
         while (need > 0 && Sim.Trade(food, true, need).Units == 0) need /= 2;
@@ -321,23 +366,25 @@ public sealed class RivalCompany
     /// stands (<paramref name="live"/>); everything else is what the rival expects.</summary>
     private Plan? BestPlan(string origin, bool live)
     {
-        var rules = Sim.Rules;
         var free = Sim.Capacity - Sim.CargoCount;
         var cash = (double)(Sim.Cash - Data.Reserve);
-        var cargo = live ? Sim.CargoSummary() : new Dictionary<string, CargoLine>();
+        var cargo = _cargo;
+        if (live) Sim.CargoSummary(cargo); else cargo.Clear();
         var carried = TradeGoods(cargo);
         var foreignHere = Tariff(origin);
         var checkSupply = live && Data.PlanResupply && !SellsFood(origin);
         // The caravan and origin stay fixed while comparing destinations. Keep the rules' goods order
         // so that the same lots receive the same random price errors.
         var kmPerDay = EstimatedKmPerDay;
-        var available = rules.Goods.Keys.Where(g => Sim.Market.CanBuy(origin, g)).ToArray();
+        var count = 0;
+        var market = Sim.Market;
+        if (free > 0 && cash > 0)
+            foreach (var good in market.Available(origin))
+                _buys[count++] = live ? new(good, market.BuyStock(origin, good), 0, market.BuyCurve(origin, good))
+                    : new(good, market.NormalStock(origin, good), ExpectBuy(origin, good), null);
         Plan? best = null;
-        foreach (var dest in rules.Cities.Keys)
+        foreach (var (dest, route) in Destinations(origin))
         {
-            if (dest == origin) continue;
-            var route = Sim.RouteBetween(origin, dest);
-            if (route is null || !InReach(route)) continue;
             var days = route.TotalKm / kmPerDay;
             var foreignThere = Tariff(dest);
             var held = 0.0;
@@ -349,37 +396,35 @@ public sealed class RivalCompany
                 held += Math.Max(0, sell - (double)(cargo[good].Cost / cargo[good].Units)) * units;
             }
             var pick = ""; var pickUnits = 0; var lot = 0.0;
-            if (free > 0 && cash > 0)
-                foreach (var good in available)
-                {
-                    if (!Sells(dest, good)) continue;
-                    var (units, profit) = LotFor(origin, dest, good, free, cash, foreignHere, foreignThere, live);
-                    if (units > 0 && profit > lot) { pick = good; pickUnits = units; lot = profit; }
-                }
+            foreach (ref readonly var side in _buys.AsSpan(0, count))
+            {
+                if (!Sells(dest, side.Good)) continue;
+                var (units, profit) = LotFor(origin, dest, side, free, cash, foreignHere, foreignThere);
+                if (units > 0 && profit > lot) { pick = side.Good; pickUnits = units; lot = profit; }
+            }
             if (held + lot <= 0) continue;
             if (checkSupply && !SellsFood(dest) && Sim.ProvisionNeed(days) > 0)
                 days += DaysToResupply(dest);
             var score = (held + lot) / (days + PlanTimePadding);
-            if (best is null || score > best.Score) best = new Plan(pick, dest, pickUnits, score, held > 0);
+            if (best is null || score > best.Value.Score) best = new Plan(pick, dest, pickUnits, score, held > 0);
         }
         return best;
     }
 
-    /// <summary>How many units of <paramref name="good"/> to buy at origin for dest, and the expected profit: add units
+    /// <summary>How many units of the offered good to buy at origin for dest, and the expected profit: add units
     /// while one more still pays 5% over its price. Where the caravan stands the buying side is live (each unit bought
     /// raises the price); elsewhere both sides are expected. With depth the rival also counts on its own lot moving the
     /// prices it expects (draft: easy does not, so it overbuys). Big caravans add units in chunks priced at the chunk's
     /// last unit and halve the chunk at the margin.</summary>
-    private (int Units, double Profit) LotFor(string origin, string dest, string good, int free, double cash,
-        double foreignHere, double foreignThere, bool live)
+    private (int Units, double Profit) LotFor(string origin, string dest, in BuySide side, int free, double cash,
+        double foreignHere, double foreignThere)
     {
         var m = Sim.Market;
         var seen = 1 + Data.PriceError * Gaussian();
+        var (good, stock, buyUsual, buyCurve) = side;
         var food = IsFood(good);
-        var stock = live ? m.BuyStock(origin, good) : m.NormalStock(origin, good);
-        var buyUsual = live ? 0 : ExpectBuy(origin, good);
         var sellUsual = ExpectSell(dest, good);
-        var buyCurve = live ? m.BuyCurve(origin, good) : null;
+
         var sellDepth = Data.Depth ? m.SellDepthCurve(dest, good) : null;
         var units = 0; double profit = 0, spent = 0;
         var step = Math.Max(1, free / 32);
@@ -407,11 +452,9 @@ public sealed class RivalCompany
     private bool Relocate()
     {
         string? target = null; double bestScore = 0;
-        foreach (var city in Sim.Rules.Cities.Keys)
+        foreach (var (city, route) in Destinations(Sim.CityId))
         {
-            if (city == Sim.CityId) continue;
-            var route = Sim.RouteBetween(Sim.CityId, city);
-            if (route is null || !InReach(route) || BestPlan(city, live: false) is not { } plan) continue;
+            if (BestPlan(city, live: false) is not { } plan) continue;
             var score = plan.Score / (1 + DaysOn(route) / 10);
             if (score > bestScore) { bestScore = score; target = city; }
         }
