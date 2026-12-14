@@ -32,6 +32,7 @@ const TRAVEL_HINT := "도시 클릭: 최단 경로로 출발 (이동 중이면 �
 const RELATIONS_HINT := "나라·도시 클릭: 기준국 선택  ·  빈 땅: 선택 해제  ·  금색 테두리: 선택국  ·  빨강: 적  ·  파랑: 동맹  ·  나머지: 지형색"
 
 var _terrain: Terrain
+var _km := 1.0  # 시안 한 칸의 월드 거리. 입력 좌표와 실제 이동 거리는 이미 km다.
 var _environment: Environment
 @export_enum("판화풍:1", "자연색:2", "나라색 강조:3") var map_style: int = 3:
 	set(value):
@@ -329,8 +330,8 @@ func _process(_delta: float) -> void:
 		meeting = meeting or rival.meeting
 	# A meeting brings the camera to the player (left of centre: the meeting window sits on the right).
 	if meeting and not _meet_focus:
-		_focus = _spot_point(_live.me) + Vector3(40, 0, 0)
-		_distance = minf(_distance, 170.0)
+		_focus = _spot_point(_live.me) + Vector3(40, 0, 0) * _km
+		_distance = minf(_distance, 170.0 * _km)
 		_place_camera()
 	_meet_focus = meeting
 	_draw_journey()
@@ -358,7 +359,12 @@ func _build_world() -> void:
 	_built = true
 	_terrain = TerrainScene.instantiate()
 	_world.add_child(_terrain)
-	_terrain.set_camera_height(_camera.position.y)
+	_km = _terrain.km_per_unit
+	_camera.near *= _km
+	_camera.far *= _km
+	_focus *= _km
+	_distance *= _km
+	_place_camera()
 	_apply_style()
 	for city: Dictionary in data.cities:
 		var point := Vector3(city.x, _terrain.height_at(city.x, city.z), city.z)
@@ -368,6 +374,7 @@ func _build_world() -> void:
 		marker.position = point
 		if city.capital:
 			marker.scale = Vector3(1.45, 1.6, 1.45)
+		marker.scale *= _km
 		_world.add_child(marker)
 		var button := Button.new()
 		button.text = city.name
@@ -383,7 +390,7 @@ func _build_world() -> void:
 		_remember_road(road.a, road.b, points)
 		_road_list.append(road)
 		var mesh := MeshInstance3D.new()
-		mesh.mesh = _ribbon(points, ROAD_WIDTH, 0.08)
+		mesh.mesh = _ribbon(points, ROAD_WIDTH * _km, 0.08 * _km)
 		mesh.material_override = _flat(ROAD_COLORS.get(road.kind, ROAD_COLORS.normal))
 		_world.add_child(mesh)
 		_road_meshes[road.a + "|" + road.b] = mesh
@@ -398,14 +405,14 @@ func _build_world() -> void:
 	_world.add_child(_journey)
 
 
-## The first spot along the road (middle first) at least 35 km from every km label placed so far.
+## The first spot at least 35 draft units from earlier distance labels.
 func _free_share(a: String, b: String) -> float:
 	for share in [0.5, 0.35, 0.65, 0.25, 0.75]:
 		var point := _along(a, b, share)
 		var free := true
 		for i in _span_shares.size():
 			var road: Dictionary = _road_list[i]
-			if point.distance_to(_along(road.a, road.b, _span_shares[i])) < 35.0:
+			if point.distance_to(_along(road.a, road.b, _span_shares[i])) < 35.0 * _km:
 				free = false
 		if free:
 			return share
@@ -511,11 +518,11 @@ func _place_caravan(id: String, spot: Dictionary, color: Color, text: String, in
 	var in_town: bool = spot.has("city")
 	if in_town:
 		# Waiting in town: stand beside the city (player to the east, rivals to the west).
-		point += Vector3(11, 0, 8) if id == "me" else Vector3(-11 - 8 * (index - 1), 0, 8)
+		point += (Vector3(11, 0, 8) if id == "me" else Vector3(-11 - 8 * (index - 1), 0, 8)) * _km
 	point.y = _terrain.height_at(point.x, point.z)
 	node3.position = point
 	node3.set_meta("in_town", in_town)
-	node3.scale = Vector3.ONE * (1.35 if meeting else 1.0)
+	node3.scale = Vector3.ONE * _km * (1.35 if meeting else 1.0)
 	var tag: Label = _tags[id]
 	if tag.text != text:
 		tag.text = text
@@ -537,7 +544,7 @@ func _draw_journey() -> void:
 		if not points.is_empty() and not part.is_empty():
 			part.remove_at(0)
 		points.append_array(part)
-	_journey.mesh = _ribbon(points, ROAD_WIDTH * 1.7, 0.16) if points.size() >= 2 else null
+	_journey.mesh = _ribbon(points, ROAD_WIDTH * 1.7 * _km, 0.16 * _km) if points.size() >= 2 else null
 
 
 func _usable_area() -> Rect2:
@@ -552,7 +559,7 @@ func _pin_labels() -> void:
 	var screen := _usable_area()
 	for id in _cities:
 		var button: Button = _cities[id]
-		var point: Vector3 = _city_points[id] + Vector3(0, 10, 0)
+		var point: Vector3 = _city_points[id] + Vector3(0, 10, 0) * _km
 		var placed := false
 		var shift := button.size.x * 0.45
 		for offset in [Vector2(0, -12), Vector2(0, -15), Vector2(0, -9), Vector2(shift, -12), Vector2(-shift, -12)]:
@@ -567,7 +574,7 @@ func _pin_labels() -> void:
 			tag.hide()
 			continue
 		var below: bool = id == "me" or caravan.get_meta("in_town", false)
-		var anchor := caravan.position + (Vector3.ZERO if below else Vector3(0, 9, 0))
+		var anchor := caravan.position + (Vector3.ZERO if below else Vector3(0, 9, 0) * _km)
 		var offset := Vector2(0, 16 if below else -4)
 		tag.visible = _reserve(tag, anchor, offset, screen, occupied)
 	for i in _spans.size():
@@ -625,7 +632,7 @@ func _fit_cities() -> void:
 	var south := _ground_at(area.end) - _focus
 	var scale_z := bounds.size.y / (south.z - north.z)
 	var scale_x := bounds.size.x / (2.0 * absf(south.x))
-	var distance := clampf(_distance * maxf(scale_z, scale_x), 140.0, 1100.0)
+	var distance := clampf(_distance * maxf(scale_z, scale_x), 140.0 * _km, 1100.0 * _km)
 	var center := bounds.get_center()
 	_focus = Vector3(center.x, 0, center.y - (north.z + south.z) * 0.5 * distance / _distance)
 	_distance = distance
@@ -664,10 +671,10 @@ func _realm_under(screen: Vector2) -> String:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			_distance = clampf(_distance * 0.88, 140.0, 1100.0)
+			_distance = clampf(_distance * 0.88, 140.0 * _km, 1100.0 * _km)
 			_place_camera()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			_distance = clampf(_distance * 1.12, 140.0, 1100.0)
+			_distance = clampf(_distance * 1.12, 140.0 * _km, 1100.0 * _km)
 			_place_camera()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
@@ -686,8 +693,8 @@ func _gui_input(event: InputEvent) -> void:
 		var now := _ground_at(event.position)
 		var from: Vector3 = _drag_from
 		_focus += from - now
-		_focus.x = clampf(_focus.x, -260.0, 250.0)
-		_focus.z = clampf(_focus.z, -260.0, 280.0)
+		_focus.x = clampf(_focus.x, -260.0 * _km, 250.0 * _km)
+		_focus.z = clampf(_focus.z, -260.0 * _km, 280.0 * _km)
 		_place_camera()
 		accept_event()
 

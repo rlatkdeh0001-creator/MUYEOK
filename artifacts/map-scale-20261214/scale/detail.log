@@ -1,0 +1,19 @@
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:13.81
+OBS 03 day=4 target=kornfeld kmLeft=275
+OBS 05 day=30 target=kornfeld kmLeft=525.5 sale=InTransit
+OBS 06 km=938 via=tiel
+OBS 07 remaining=325km
+OBS 09 day=7 debt=7 kmLeft=275 shownDays=22
+OBS 11 day=5 target=salzbrueck kmLeft=344
+OBS 13 base=15 days manualExact=7.5
+OBS 17 day=4 target=kornfeld kmLeft=275 sale=InTransit
+OBS 18 day=6 kmLeft=413 gauge=0
+OBS 23 day=4 coverLeft=275 twinLeft=275 grain=20
+OBS 24 day=5 kmLeft=344 grain=20
+OBS 26 day=45 laps=1 horses=18->18 wagons=0->0
+OBS 37 day=4 target=tiel left=275 loot=1
+OBS 41 empireAllies=north_duchy enemies=aquitania,morkia

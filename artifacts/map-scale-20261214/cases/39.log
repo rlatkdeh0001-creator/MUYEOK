@@ -1,0 +1,40 @@
+PASS 39 Schedule: 0/1 daily parity, staggered weekly flow, monthly fulfillment, growth and midweek reload.
+MEASURE PERF schedule tiel days=360 pop=100000:100000 price=54.434224:55.487968 pct=1.935810386405512 fulfillment=0.65192988:0.66054247 band=hold:hold changes=0:0
+MEASURE PERF schedule kornfeld days=360 pop=1000:1011 price=41.634829:41.952919 pct=0.7639992568785114 fulfillment=0.67266029:0.68595615 band=hold:hold changes=0:2
+MEASURE PERF schedule eisenburg days=360 pop=1000:1000 price=41.898644:42.142315 pct=0.5815721989571143 fulfillment=0.61309527:0.60873288 band=hold:hold changes=0:0
+MEASURE PERF schedule salzbrueck days=360 pop=1101:1094 price=38.479823:39.230194 pct=1.950037691354356 fulfillment=0.76115124:0.65434303 band=grow:hold changes=12:11
+MEASURE PERF schedule lamarche days=360 pop=100:100 price=29.407518:29.294087 pct=-0.3857203952504107 fulfillment=0.62083333:0.65642785 band=hold:hold changes=0:0
+MEASURE PERF schedule tamast days=360 pop=964:960 price=46.906509:45.545882 pct=-2.9007217928121 fulfillment=0.15525285:0.14870823 band=shrink:shrink changes=3:4
+MEASURE PERF schedule weidenfeld days=360 pop=1084:1067 price=36.922420:37.616972 pct=1.8811124454527262 fulfillment=0.73214821:0.69221360 band=grow:hold changes=12:9
+MEASURE PERF schedule holzhafen days=360 pop=1060:1037 price=45.274800:45.529730 pct=0.5630724792096142 fulfillment=0.70200896:0.63484761 band=grow:hold changes=12:6
+MEASURE PERF schedule schneefeld days=360 pop=1000:1012 price=34.028336:34.101114 pct=0.21387369979739557 fulfillment=0.68005953:0.63236199 band=hold:hold changes=0:2
+MEASURE PERF schedule sandburg days=360 pop=1084:1070 price=41.502272:42.249595 pct=1.8006785483346333 fulfillment=0.73204530:0.72472145 band=grow:grow changes=12:10
+MEASURE PERF schedule montroche days=360 pop=1000:1021 price=39.254338:40.065926 pct=2.067511366009156 fulfillment=0.67261905:0.66703274 band=hold:hold changes=0:4
+MEASURE PERF schedule beaumarche days=360 pop=1060:1043 price=41.952254:42.300274 pct=0.829562612370971 fulfillment=0.70200896:0.70692361 band=grow:grow changes=12:7
+MEASURE PERF schedule rival days=360 worth=10759.49:7196.44 cash=1821.49:1804.26 unitDays=7934 batchDays=7934
+MEASURE PERF npc tiel days=360 pop=100000:100000 price=54.434224:54.833459 pct=0.7334267314077048 fulfillment=0.65192988:0.65093056 band=hold:hold changes=0:0
+MEASURE PERF npc kornfeld days=360 pop=1000:1000 price=41.634829:42.048153 pct=0.9927357359753808 fulfillment=0.67266029:0.67454924 band=hold:hold changes=0:0
+MEASURE PERF npc eisenburg days=360 pop=1000:1000 price=41.898644:42.219348 pct=0.7654260191754414 fulfillment=0.61309527:0.61515496 band=hold:hold changes=0:0
+MEASURE PERF npc salzbrueck days=360 pop=1101:1101 price=38.479823:38.805298 pct=0.8458321175760952 fulfillment=0.76115124:0.76040661 band=grow:grow changes=12:12
+MEASURE PERF npc lamarche days=360 pop=100:100 price=29.407518:29.397219 pct=-0.03502200695166824 fulfillment=0.62083333:0.62194746 band=hold:hold changes=0:0
+MEASURE PERF npc tamast days=360 pop=964:964 price=46.906509:47.112544 pct=0.43924488321769317 fulfillment=0.15525285:0.15774747 band=shrink:shrink changes=3:3
+MEASURE PERF npc weidenfeld days=360 pop=1084:1081 price=36.922420:37.205507 pct=0.7667092947313492 fulfillment=0.73214821:0.73293129 band=grow:grow changes=12:12
+MEASURE PERF npc holzhafen days=360 pop=1060:1040 price=45.274800:45.340287 pct=0.14464318890159422 fulfillment=0.70200896:0.70377558 band=grow:grow changes=12:8
+MEASURE PERF npc schneefeld days=360 pop=1000:1000 price=34.028336:34.197922 pct=0.49836595829855224 fulfillment=0.68005953:0.67659177 band=hold:hold changes=0:0
+MEASURE PERF npc sandburg days=360 pop=1084:1082 price=41.502272:41.907785 pct=0.9770842470226526 fulfillment=0.73204530:0.72904998 band=grow:grow changes=12:12
+MEASURE PERF npc montroche days=360 pop=1000:1000 price=39.254338:39.666477 pct=1.0499191249105921 fulfillment=0.67261905:0.67358101 band=hold:hold changes=0:0
+MEASURE PERF npc beaumarche days=360 pop=1060:1040 price=41.952254:42.520338 pct=1.3541215966324183 fulfillment=0.70200896:0.70373297 band=grow:grow changes=12:8
+MEASURE PERF npc rival days=360 worth=10759.49:11285.75 cash=1821.49:1704.12 unitDays=9538 batchDays=9538
+MEASURE PERF monthly tiel days=360 pop=100000:100000 price=54.434224:54.657870 pct=0.41085430025193936 fulfillment=0.65192988:0.65188811 band=hold:hold changes=0:0
+MEASURE PERF monthly kornfeld days=360 pop=1000:1000 price=41.634829:41.450213 pct=-0.44341724537420024 fulfillment=0.67266029:0.67262893 band=hold:hold changes=0:0
+MEASURE PERF monthly eisenburg days=360 pop=1000:1000 price=41.898644:41.714368 pct=-0.4398143649779196 fulfillment=0.61309527:0.61309530 band=hold:hold changes=0:0
+MEASURE PERF monthly salzbrueck days=360 pop=1101:1101 price=38.479823:38.789679 pct=0.8052423993004432 fulfillment=0.76115124:0.76138007 band=grow:grow changes=12:12
+MEASURE PERF monthly lamarche days=360 pop=100:100 price=29.407518:29.313585 pct=-0.319417971179925 fulfillment=0.62083333:0.62083333 band=hold:hold changes=0:0
+MEASURE PERF monthly tamast days=360 pop=964:963 price=46.906509:46.540911 pct=-0.7794194126081733 fulfillment=0.15525285:0.14407245 band=shrink:shrink changes=3:3
+MEASURE PERF monthly weidenfeld days=360 pop=1084:1084 price=36.922420:37.170288 pct=0.6713224539080409 fulfillment=0.73214821:0.73195551 band=grow:grow changes=12:12
+MEASURE PERF monthly holzhafen days=360 pop=1060:1060 price=45.274800:45.458504 pct=0.40575295543401335 fulfillment=0.70200896:0.70201073 band=grow:grow changes=12:12
+MEASURE PERF monthly schneefeld days=360 pop=1000:1000 price=34.028336:34.207583 pct=0.5267569400606131 fulfillment=0.68005953:0.68005953 band=hold:hold changes=0:0
+MEASURE PERF monthly sandburg days=360 pop=1084:1084 price=41.502272:41.220510 pct=-0.6789081482008408 fulfillment=0.73204530:0.73215203 band=grow:grow changes=12:12
+MEASURE PERF monthly montroche days=360 pop=1000:1000 price=39.254338:39.406672 pct=0.3880672514957162 fulfillment=0.67261905:0.67261905 band=hold:hold changes=0:0
+MEASURE PERF monthly beaumarche days=360 pop=1060:1060 price=41.952254:41.640313 pct=-0.7435613438974253 fulfillment=0.70200896:0.70201073 band=grow:grow changes=12:12
+MEASURE PERF monthly rival days=360 worth=10759.49:10112.66 cash=1821.49:2338.90 unitDays=8935 batchDays=8935

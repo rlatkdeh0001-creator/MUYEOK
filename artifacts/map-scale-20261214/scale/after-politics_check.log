@@ -1,0 +1,17 @@
+script map3d/politics_check.gd
+=== 60 exit=0 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+LABELS start cities/tags/km=[12, 2, 20] height_share=0.863 distance=1922.0799651051 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+LABELS world cities/tags/km=[12, 2, 9] height_share=0.437 distance=3937.5 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+PIXELS political=true samples={ "tiel_empire": 2198, "aquitania": 1373, "morkia": 455, "north_duchy": 690, "ska": 789 } matches={ "tiel_empire": 1023, "aquitania": 1132, "morkia": 0, "north_duchy": 0, "ska": 696 } wrong={ "tiel_empire": 0, "aquitania": 0, "morkia": 0, "north_duchy": 0, "ska": 0 }
+CAPTURE political_world (1280, 720)
+LABELS tiel cities/tags/km=[9, 1, 19] height_share=0.922 distance=1181.25 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+CAPTURE political_tiel (1280, 720)
+CAPTURE aquitania_wild (1280, 720)
+GROUND (418.0, 155.0) -> north_duchy
+DIPLOMACY: { "name": "티엘 제국", "enemies": ["aquitania", "morkia"], "allies": ["north_duchy"] } day=90
+PIXELS political=false samples={ "tiel_empire": 4574, "aquitania": 2851, "morkia": 1061, "north_duchy": 1257, "ska": 235 } matches={ "tiel_empire": 0, "aquitania": 2166, "morkia": 840, "north_duchy": 1014, "ska": 0 } wrong={ "tiel_empire": 30, "aquitania": 0, "morkia": 0, "north_duchy": 2, "ska": 3 }
+CAPTURE diplomacy_empire (1280, 720)
+PASS UI politics: world, Tiel, monster land, two enemies and a cityless ally

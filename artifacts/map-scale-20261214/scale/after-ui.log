@@ -1,0 +1,73 @@
+script tests/p1a_playthrough.gd
+=== 60 exit=0 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+after sell-back cash 265.42
+PASS UI P1a | capacity 20 | credit lock | horse unaffordable at 265.42
+script tests/p1b_playthrough.gd
+=== 60 exit=1 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+ERROR: Expected a 4-day trip to Tiel
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/p1b_playthrough.gd:61)
+       [1] _play (res://tests/p1b_playthrough.gd:19)
+script tests/p1d_capital.gd
+=== 60 exit=1 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+ERROR: Inn rumours must be heard in Tiel
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _play (res://tests/p1d_capital.gd:20)
+script tests/p2_rival_book.gd
+=== 60 exit=0 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI P2b | rival books open | 17 lines | 하르트만 상단  —  현금 168 · 말 5 · 마차 0 · 자산 약 3,000
+script tests/p2c_map3d.gd
+=== 60 exit=1 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+ERROR: Arriving should close the map and show the market (traveling=true, map=true)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/p2c_map3d.gd:12)
+       [1] _play (res://tests/p2c_map3d.gd:135)
+FAIL UI p2c: Arriving should close the map and show the market (traveling=true, map=true)
+script tests/p2d_policy_store.gd
+=== 60 exit=1 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+ERROR: Should be in Tiel with grain left (city kornfeld, grain 8)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/p2d_policy_store.gd:14)
+       [1] _play (res://tests/p2d_policy_store.gd:146)
+       [2] _shot (res://tests/p2d_policy_store.gd:28)
+FAIL UI p2d: Should be in Tiel with grain left (city kornfeld, grain 8)
+script tests/p2d_route.gd
+=== 60 exit=1 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+ERROR: Offline progress did not fill the lap book: 완료 0바퀴 · 매출 0.00 · 매입 0.00 · 식량 0.00 · 순손익 0
+아직 끝낸 바퀴가 없습니다.
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/p2d_route.gd:84)
+       [1] _play (res://tests/p2d_route.gd:65)
+       [2] _shot (res://tests/p2d_route.gd:81)
+script tests/exp1_cities.gd
+=== 60 exit=0 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS UI exp1: 12 map labels and 20 km markers do not overlap; every city is selectable; barley shown

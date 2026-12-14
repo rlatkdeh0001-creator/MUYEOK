@@ -1,0 +1,55 @@
+LOCK 무역지피티 축척 전후 19번 및 3D 렌더 비교 2026-12-14T12:41:55+09:00
+CASE before 2026-12-14T12:41:55+09:00
+BUILD_DIR=SCRATCH/cases/run-jt7bocem
+RESULT_DIR=SCRATCH/cases/run-jt7bocem/results-w5y3ussp
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 148 arrivals over 8 cities, 148 trips in its books, worth 3000 → 1379292 (cash 1043595, horses 5 → 250, wagons 61); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 19.9s (offline rival 580 horses; 2 years 0.9s).
+DIAGNOSTIC: 1 cases, 0 failures: -
+CASE after 2026-12-14T12:42:18+09:00
+BUILD_DIR=SCRATCH/cases/run-kd48w0k9
+RESULT_DIR=SCRATCH/cases/run-kd48w0k9/results-5u1ll94n
+PASS 19 Rival: 하르트만 상단 shares the market and stables and starts like the player, 2 years alone → 51 arrivals over 5 cities, 51 trips in its books, worth 3000 → 65566 (cash 4817, horses 5 → 58, wagons 13); books balance, yearly summaries add up; no peeking at far live prices; save/load continues the same; 360 days in debt → bankrupt → victory; a real month offline with the rival 7.4s (offline rival 374 horses; 2 years 0.3s).
+DIAGNOSTIC: 1 cases, 0 failures: -
+MAP qa1 2026-12-14T12:42:28+09:00
+qa1 7d3b62d4b62107b481a9f7d05c98f24b3aeef030 ['scale_perf']
+map3d/scale_perf.gd 0 PASS 3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+LABELS opening cities/tags/km=[12, 2, 20] height_share=0.863 distance=512.554574064308 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP opening frames=90 usec=920019 calls=13230 fps=97.82 draw=147.00 distance=512.555 focus=(-23.0, 0.0, 24.74045)
+MAP tiel frames=90 usec=857279 calls=7200 fps=104.98 draw=80.00 distance=315.000 focus=(0.0, 0.15, 0.0)
+LABELS tiel cities/tags/km=[9, 1, 19] height_share=0.922 distance=315.0 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP farthest frames=90 usec=1645465 calls=18540 fps=54.70 draw=206.00 distance=1100.000 focus=(25.0, 0.0, 38.0)
+LABELS farthest cities/tags/km=[12, 2, 7] height_share=0.423 distance=1100.0 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+PASS UI comparable paused map samples
+
+failed []
+matched game 68
+matched balance-data 2
+MAP qa2 2026-12-14T12:42:38+09:00
+qa2 e334776e6094fa70f28b8d333216f2db6a3c69bc ['scale_perf', 'diplomacy_check']
+map3d/scale_perf.gd 0 PASS A 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+LABELS opening cities/tags/km=[12, 2, 20] height_share=0.863 distance=1922.0799651051 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP opening frames=90 usec=395760 calls=13230 fps=227.41 draw=147.00 distance=1922.080 focus=(-86.25, 0.0, 92.77663)
+MAP tiel frames=90 usec=423059 calls=7200 fps=212.74 draw=80.00 distance=1181.250 focus=(0.0, 0.5625, 0.0)
+LABELS tiel cities/tags/km=[9, 1, 19] height_share=0.922 distance=1181.25 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP farthest frames=90 usec=681622 calls=18540 fps=132.04 draw=206.00 distance=4125.000 focus=(93.75, 0.0, 142.5)
+LABELS farthest cities/tags/km=[12, 2, 7] height_share=0.423 distance=4125.0 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+PASS UI comparable paused map samples
+
+failed []
+map3d/diplomacy_check.gd 1 FAIL Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PLACEMENT a_upper_left [P: (16.0, 100.0), S: (234.0, 34.0)]
+LABELS a_upper_left cities/tags/km=[12, 2, 20] height_share=0.863 distance=1922.0799651051 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+ERROR: Terrain button
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://map3d/terrain_check.gd:15)
+       [1] _play (res://map3d/diplomacy_check.gd:102)
+       [2] _click (res://map3d/views_check.gd:25)
+
+failed ['map3d/diplomacy_check.gd']
+matched game 68
+matched balance-data 2
+END 2026-12-14T12:42:48+09:00

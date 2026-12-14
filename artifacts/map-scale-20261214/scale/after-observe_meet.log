@@ -1,0 +1,11 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+OBS before failure day=19 place=코른펠트 → 티엘 이동 중 · 9일 남음 speed=1 encounter=true meet=false remaining days=9
+ERROR: Arriving should close the map and show the market (traveling=true, map=true)
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://tests/p2c_map3d.gd:12)
+       [1] _fail (res://observe_meet.gd:8)
+       [2] _play (res://tests/p2c_map3d.gd:135)
+FAIL UI p2c: Arriving should close the map and show the market (traveling=true, map=true)

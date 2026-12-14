@@ -1,0 +1,40 @@
+PASS 40 Cargo batches and offline markets: merge boundaries, loss, expiry, physical units, save/load and daily rivals.
+MEASURE PERF merge tiel days=360 pop=100000:100000 price=54.434224:54.434224 pct=0 fulfillment=0.65192988:0.65192988 band=hold:hold changes=0:0
+MEASURE PERF merge kornfeld days=360 pop=1000:1000 price=41.634829:41.634829 pct=0 fulfillment=0.67266029:0.67266029 band=hold:hold changes=0:0
+MEASURE PERF merge eisenburg days=360 pop=1000:1000 price=41.898644:41.898644 pct=0 fulfillment=0.61309527:0.61309527 band=hold:hold changes=0:0
+MEASURE PERF merge salzbrueck days=360 pop=1101:1101 price=38.479823:38.479823 pct=0 fulfillment=0.76115124:0.76115124 band=grow:grow changes=12:12
+MEASURE PERF merge lamarche days=360 pop=100:100 price=29.407518:29.407518 pct=0 fulfillment=0.62083333:0.62083333 band=hold:hold changes=0:0
+MEASURE PERF merge tamast days=360 pop=964:964 price=46.906509:46.906509 pct=0 fulfillment=0.15525285:0.15525285 band=shrink:shrink changes=3:3
+MEASURE PERF merge weidenfeld days=360 pop=1084:1084 price=36.922420:36.922420 pct=0 fulfillment=0.73214821:0.73214821 band=grow:grow changes=12:12
+MEASURE PERF merge holzhafen days=360 pop=1060:1060 price=45.274800:45.274800 pct=0 fulfillment=0.70200896:0.70200896 band=grow:grow changes=12:12
+MEASURE PERF merge schneefeld days=360 pop=1000:1000 price=34.028336:34.028336 pct=0 fulfillment=0.68005953:0.68005953 band=hold:hold changes=0:0
+MEASURE PERF merge sandburg days=360 pop=1084:1084 price=41.502272:41.502272 pct=0 fulfillment=0.73204530:0.73204530 band=grow:grow changes=12:12
+MEASURE PERF merge montroche days=360 pop=1000:1000 price=39.254338:39.254338 pct=0 fulfillment=0.67261905:0.67261905 band=hold:hold changes=0:0
+MEASURE PERF merge beaumarche days=360 pop=1060:1060 price=41.952254:41.952254 pct=0 fulfillment=0.70200896:0.70200896 band=grow:grow changes=12:12
+MEASURE PERF merge rival days=360 worth=10759.49:10759.49 cash=1821.49:1821.49 unitDays=9220 batchDays=718
+MEASURE PERF offline tiel days=360 pop=100000:100000 price=54.434224:55.487968 pct=1.935810386405512 fulfillment=0.65192988:0.66054247 band=hold:hold changes=0:0
+MEASURE PERF offline kornfeld days=360 pop=1000:1011 price=41.634829:41.952919 pct=0.7639992568785114 fulfillment=0.67266029:0.68595615 band=hold:hold changes=0:2
+MEASURE PERF offline eisenburg days=360 pop=1000:1000 price=41.898644:42.142315 pct=0.5815721989571143 fulfillment=0.61309527:0.60873288 band=hold:hold changes=0:0
+MEASURE PERF offline salzbrueck days=360 pop=1101:1094 price=38.479823:39.230194 pct=1.950037691354356 fulfillment=0.76115124:0.65434303 band=grow:hold changes=12:11
+MEASURE PERF offline lamarche days=360 pop=100:100 price=29.407518:29.294087 pct=-0.3857203952504107 fulfillment=0.62083333:0.65642785 band=hold:hold changes=0:0
+MEASURE PERF offline tamast days=360 pop=964:960 price=46.906509:45.545882 pct=-2.9007217928121 fulfillment=0.15525285:0.14870823 band=shrink:shrink changes=3:4
+MEASURE PERF offline weidenfeld days=360 pop=1084:1067 price=36.922420:37.616972 pct=1.8811124454527262 fulfillment=0.73214821:0.69221360 band=grow:hold changes=12:9
+MEASURE PERF offline holzhafen days=360 pop=1060:1037 price=45.274800:45.529730 pct=0.5630724792096142 fulfillment=0.70200896:0.63484761 band=grow:hold changes=12:6
+MEASURE PERF offline schneefeld days=360 pop=1000:1012 price=34.028336:34.101114 pct=0.21387369979739557 fulfillment=0.68005953:0.63236199 band=hold:hold changes=0:2
+MEASURE PERF offline sandburg days=360 pop=1084:1070 price=41.502272:42.249595 pct=1.8006785483346333 fulfillment=0.73204530:0.72472145 band=grow:grow changes=12:10
+MEASURE PERF offline montroche days=360 pop=1000:1021 price=39.254338:40.065926 pct=2.067511366009156 fulfillment=0.67261905:0.66703274 band=hold:hold changes=0:4
+MEASURE PERF offline beaumarche days=360 pop=1060:1043 price=41.952254:42.300274 pct=0.829562612370971 fulfillment=0.70200896:0.70692361 band=grow:grow changes=12:7
+MEASURE PERF offline rival days=360 worth=10759.49:7196.44 cash=1821.49:1804.26 unitDays=7934 batchDays=7934
+MEASURE PERF combined tiel days=360 pop=100000:100000 price=54.434224:55.487968 pct=1.935810386405512 fulfillment=0.65192988:0.66054247 band=hold:hold changes=0:0
+MEASURE PERF combined kornfeld days=360 pop=1000:1011 price=41.634829:41.952919 pct=0.7639992568785114 fulfillment=0.67266029:0.68595615 band=hold:hold changes=0:2
+MEASURE PERF combined eisenburg days=360 pop=1000:1000 price=41.898644:42.142315 pct=0.5815721989571143 fulfillment=0.61309527:0.60873288 band=hold:hold changes=0:0
+MEASURE PERF combined salzbrueck days=360 pop=1101:1094 price=38.479823:39.230194 pct=1.950037691354356 fulfillment=0.76115124:0.65434303 band=grow:hold changes=12:11
+MEASURE PERF combined lamarche days=360 pop=100:100 price=29.407518:29.294087 pct=-0.3857203952504107 fulfillment=0.62083333:0.65642785 band=hold:hold changes=0:0
+MEASURE PERF combined tamast days=360 pop=964:960 price=46.906509:45.545882 pct=-2.9007217928121 fulfillment=0.15525285:0.14870823 band=shrink:shrink changes=3:4
+MEASURE PERF combined weidenfeld days=360 pop=1084:1067 price=36.922420:37.616972 pct=1.8811124454527262 fulfillment=0.73214821:0.69221360 band=grow:hold changes=12:9
+MEASURE PERF combined holzhafen days=360 pop=1060:1037 price=45.274800:45.529730 pct=0.5630724792096142 fulfillment=0.70200896:0.63484761 band=grow:hold changes=12:6
+MEASURE PERF combined schneefeld days=360 pop=1000:1012 price=34.028336:34.101114 pct=0.21387369979739557 fulfillment=0.68005953:0.63236199 band=hold:hold changes=0:2
+MEASURE PERF combined sandburg days=360 pop=1084:1070 price=41.502272:42.249595 pct=1.8006785483346333 fulfillment=0.73204530:0.72472145 band=grow:grow changes=12:10
+MEASURE PERF combined montroche days=360 pop=1000:1021 price=39.254338:40.065926 pct=2.067511366009156 fulfillment=0.67261905:0.66703274 band=hold:hold changes=0:4
+MEASURE PERF combined beaumarche days=360 pop=1060:1043 price=41.952254:42.300274 pct=0.829562612370971 fulfillment=0.70200896:0.70692361 band=grow:grow changes=12:7
+MEASURE PERF combined rival days=360 worth=10759.49:7196.44 cash=1821.49:1804.26 unitDays=7934 batchDays=601

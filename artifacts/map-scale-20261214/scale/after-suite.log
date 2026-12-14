@@ -1,0 +1,6 @@
+=== . exit=3762504530 ===
+PASS 01 Stable prices: 188 listings within ±0.2 of reference [2].
+PASS 02 Market impact: buying 200 Kornfeld grain changes price by +0.13% (+0% rounded, reference [4]).
+Unhandled exception. System.Exception: Travel did not take four days
+   at Program.<<Main>$>g__Require|0_129(Boolean condition, String message) in SCRATCH\qa2\game\tests\Program.cs:line 1450
+   at Program.<Main>$(String[] args) in SCRATCH\qa2\game\tests\Program.cs:line 78

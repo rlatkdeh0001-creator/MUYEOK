@@ -15,6 +15,12 @@
 - 모델의 기준점은 바닥 한가운데. 도시 상자는 가로·세로 8, 높이 6(수도는 1.45배), 행상은 지름 8, 높이 6 정도로 보이게 만든다.
 - 도시 위치와 길의 꺾이는 점은 `balance-data/p0_economy.json`의 `map`에 있다. 길이 실제로 걸리는 거리는 `routes_km`이고 그림의 길이와 달라도 된다.
 
+## 3.75배 실험 (feature/map-scale)
+
+도로 연결·순서와 하루 25km는 유지한다. `routes_km`만 반올림(양수 .5 올림)하고 도시·꺾임점은 소수 km를 보존한다. 세계 시안의 정수 격자는 유지하고 `layout.scale`을 지형 루트에 한 번 적용한다. 월드 1단위는 여전히 1km다. 메시·셰이더는 로컬 좌표를 쓰고, 바깥에서의 높이·나라 조회와 소품 좌표는 km다. 아래 높이식과 모델 치수는 **로컬 기준**이다.
+
+원점·조각·소품 간격·카메라·표식도 같은 비율로 늘린다. 땅의 범위는 3,600 × 2,640km, 조각 240km, 밀도 2/3.75 표본/km, 메시 간격 7.5km다. 원본 마스크·R16을 유지해 지형과 격자 수준의 평탄화를 보존한다. 도시와 길의 평탄화 반경은 각각 60km, 22.5km다. 확대·축소는 525~4,125km이며 HUD는 그대로다. 축척 전 마스크 검사는 `feature/map3d-terrain`에서 실행한다.
+
 ## 지형 재생성
 
 저장소 루트에서 Python 3.11 이상과 Pillow 10.4 이상으로 실행한다. 재현 검사는 같은 Python·Pillow 버전에서 한다. 시안 파일을 실행하거나 내용을 복사하지 않는다. 세계 시안은 옛 나라 키 `south_desert`를 읽으므로 import할 때만 현재 타마스트의 나라 색을 그 키에도 연결한다. 원본 시안과 밸런스 파일은 수정하지 않는다.
@@ -22,7 +28,7 @@
 ```text
 python -B tools/map/build_terrain.py
 python -B tools/map/build_terrain.py --out <저장소 밖의 빈 폴더>
-python -B tools/map/verify_terrain.py <같은 폴더>
+python -B tools/map/verify_scale.py <축척 전 저장소 사본> <같은 폴더>
 ```
 
 - `terrain/layout.json`: 좌상단 원점, 표본 수, km당 픽셀 수, 조각 크기, 색과 도시 번호표. 행은 북→남, 열은 서→동이다.
@@ -44,4 +50,4 @@ python -B tools/map/verify_terrain.py <같은 폴더>
 
 지도 첫 진입 시 HUD 사이에 도시들이 들어오도록 원근을 고려해 카메라를 맞춘다. 이름표는 도시 → 행상 → 거리 순으로 자리를 확보하고, 겹치거나 HUD 안으로 들어가는 표기는 숨긴다. 실제 도시·행상 모델의 위치나 경로는 바꾸지 않는다.
 
-공유 슬롯 확보 후 Debug 게임 DLL을 빌드하고 승인된 Godot 콘솔에 `--path game --script res://map3d/regions_check.gd --resolution 1280x720 --disable-vsync`를 넘긴다. 실제 저장을 끈 뒤 일시정지하고 동일한 52° 기울기에서 전체·티엘·전체 덮개 끔을 찍는다. 최대 축소도 따로 검사한다. FPS는 렌더 완료 90프레임의 실경과 기준이며 draw는 HUD를 제외한 지도 SubViewport의 visible draw calls 평균이다. `visible`은 거리별로 넘긴 인스턴스 수이지 카메라 안 픽셀 수가 아니다. 결과 위치는 `artifacts/map3d-terrain-20261212/regions/`다. 기존 `terrain_check.gd` 단독 실행은 이전 기본값 1을 검사하는 최초 시안용이므로 해당 버전(`5493fc9`)에서만 사용한다.
+Debug 게임 DLL 빌드와 그림만 찍는 작업은 측정 잠금 없이 진행한다. **수치 측정만** `D:/tools/bench_lock/bench_lock.py run` 안에서 승인된 Godot 콘솔에 `--path game --script res://map3d/scale_perf.gd --resolution 1280x720 --disable-vsync`를 넘긴다. 저장을 끄고 일시정지한 채 시작·티엘·최대 축소에서 렌더 완료 90프레임의 실경과 FPS와 지도 SubViewport의 visible draw calls 평균을 잰다. `politics_check.gd`는 축척 전과 동일한 경로에 그림을 쓰므로 반드시 별도 사본에서 실행한다. `regions_check.gd` 단독 실행은 옛 고정 카메라·높이 기준의 검사용이다.

@@ -1,0 +1,13 @@
+LOCK 무역지피티 축척 교차 렌더 및 기존 외교 UI 단독 재실행 2026-12-14T12:45:02.400843+09:00
+qa2 old_diplomacy_retry 1 ['ERROR: Empire selection and rendered enemies']
+qa2 scale_perf2 0 ['MAP opening frames=90 usec=357747 calls=13230 fps=251.57 draw=147.00 distance=1922.080 focus=(-86.25, 0.0, 92.77663)', 'MAP tiel frames=90 usec=317766 calls=7200 fps=283.23 draw=80.00 distance=1181.250 focus=(0.0, 0.5625, 0.0)', 'MAP farthest frames=90 usec=678883 calls=18540 fps=132.57 draw=206.00 distance=4125.000 focus=(93.75, 0.0, 142.5)', 'PASS UI comparable paused map samples']
+qa1 scale_perf2 0 ['MAP opening frames=90 usec=496686 calls=13230 fps=181.20 draw=147.00 distance=512.555 focus=(-23.0, 0.0, 24.74045)', 'MAP tiel frames=90 usec=424426 calls=7200 fps=212.05 draw=80.00 distance=315.000 focus=(0.0, 0.15, 0.0)', 'MAP farthest frames=90 usec=777926 calls=18540 fps=115.69 draw=206.00 distance=1100.000 focus=(25.0, 0.0, 38.0)', 'PASS UI comparable paused map samples']
+qa1 scale_perf3 0 ['MAP opening frames=90 usec=343807 calls=13230 fps=261.77 draw=147.00 distance=512.555 focus=(-23.0, 0.0, 24.74045)', 'MAP tiel frames=90 usec=292136 calls=7200 fps=308.08 draw=80.00 distance=315.000 focus=(0.0, 0.15, 0.0)', 'MAP farthest frames=90 usec=699468 calls=18540 fps=128.67 draw=206.00 distance=1100.000 focus=(25.0, 0.0, 38.0)', 'PASS UI comparable paused map samples']
+qa2 scale_perf3 0 ['MAP opening frames=90 usec=404009 calls=13230 fps=222.77 draw=147.00 distance=1922.080 focus=(-86.25, 0.0, 92.77663)', 'MAP tiel frames=90 usec=357973 calls=7200 fps=251.42 draw=80.00 distance=1181.250 focus=(0.0, 0.5625, 0.0)', 'MAP farthest frames=90 usec=726134 calls=18540 fps=123.94 draw=206.00 distance=4125.000 focus=(93.75, 0.0, 142.5)', 'PASS UI comparable paused map samples']
+qa1 opening [(97.82, 147.0), (181.2, 147.0), (261.77, 147.0)] median FPS draw 181.2 147.0
+qa1 tiel [(104.98, 80.0), (212.05, 80.0), (308.08, 80.0)] median FPS draw 212.05 80.0
+qa1 farthest [(54.7, 206.0), (115.69, 206.0), (128.67, 206.0)] median FPS draw 115.69 206.0
+qa2 opening [(227.41, 147.0), (251.57, 147.0), (222.77, 147.0)] median FPS draw 227.41 147.0
+qa2 tiel [(212.74, 80.0), (283.23, 80.0), (251.42, 80.0)] median FPS draw 251.42 80.0
+qa2 farthest [(132.04, 206.0), (132.57, 206.0), (123.94, 206.0)] median FPS draw 132.04 206.0
+END 2026-12-14T12:45:25.045521+09:00

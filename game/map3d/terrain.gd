@@ -3,7 +3,7 @@ extends Node3D
 
 const ROOT := "res://map3d/terrain/"
 const LAND := preload("res://map3d/terrain.gdshader")
-const STEP := 2  # 메시 격자 간격(km). 높이맵은 0.5 km 간격.
+const STEP := 2  # 로컬 격자 2칸(4표본). 월드 간격은 STEP × km_per_unit.
 const FAR_HEIGHT := 600.0
 const PROP_COLORS := [
 	{"tree": "a1b984", "peak": "dfcfaa", "rock": "c8ab79"},
@@ -15,6 +15,7 @@ const PROP_COLORS := [
 @export var peak_models: Array[Mesh] = []
 @export var rock_models: Array[Mesh] = []
 
+var km_per_unit: float
 var _origin: Vector2i
 var _size: Vector2i
 var _density: int
@@ -30,10 +31,13 @@ var _relation_texture: ImageTexture
 
 func _ready() -> void:
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROOT + "layout.json"))
-	_origin = Vector2i(int(layout.origin[0]), int(layout.origin[1]))
+	# R16과 셰이더는 시안의 정수 격자를 유지한다. Node3D 변환은 한 번만 적용한다.
+	km_per_unit = layout.scale
+	scale = Vector3.ONE * km_per_unit
+	_origin = Vector2i(roundi(layout.origin[0] / km_per_unit), roundi(layout.origin[1] / km_per_unit))
 	_size = Vector2i(int(layout.samples[0]), int(layout.samples[1]))
-	_density = int(layout.density)
-	_chunk = int(layout.chunk)
+	_density = roundi(layout.density * km_per_unit)
+	_chunk = roundi(layout.chunk / km_per_unit)
 	_bytes = FileAccess.get_file_as_bytes(ROOT + "heights.r16")
 	assert(_bytes.size() == _size.x * _size.y * 2)
 	_material.shader = LAND
@@ -73,7 +77,8 @@ func _mask(filename: String) -> ImageTexture:
 
 
 func realm_at(point: Vector3) -> String:
-	var sample_at := Vector2i(((Vector2(point.x, point.z) - Vector2(_origin)) * _density).round())
+	var local := Vector2(point.x, point.z) / km_per_unit
+	var sample_at := Vector2i(((local - Vector2(_origin)) * _density).round())
 	if not Rect2i(Vector2i.ZERO, _size).has_point(sample_at):
 		return ""
 	return _realm_ids.get(_countries.get_pixelv(sample_at).r8, "")
@@ -102,6 +107,10 @@ func _sample(x: int, z: int) -> float:
 
 
 func height_at(x: float, z: float) -> float:
+	return _local_height(x / km_per_unit, z / km_per_unit) * km_per_unit
+
+
+func _local_height(x: float, z: float) -> float:
 	# 그려진 두 삼각형의 대각선을 기준으로 보간한다. 산비탈의 소품도 지면에 선다.
 	var x0 := floori((x - _origin.x) / STEP) * STEP + _origin.x
 	var z0 := floori((z - _origin.y) / STEP) * STEP + _origin.y
@@ -220,11 +229,11 @@ func _batch(kind: String, variant: int, shape: Mesh, sites: Array) -> void:
 	var foot := shape.get_aabb().position.y
 	for i in sites.size():
 		var site: Array = sites[i]
-		var x := float(site[0])
-		var z := float(site[1])
+		var x := float(site[0]) / km_per_unit
+		var z := float(site[1]) / km_per_unit
 		var size_factor := float(site[4])
 		var basis := Basis(Vector3.UP, float(site[3])).scaled(Vector3.ONE * size_factor)
-		var pos := Vector3(x, height_at(x, z) - foot * size_factor, z)
+		var pos := Vector3(x, _local_height(x, z) - foot * size_factor, z)
 		batch.set_instance_transform(i, Transform3D(basis, pos))
 	var node := MultiMeshInstance3D.new()
 	node.name = "%s_%d" % [kind, variant]
@@ -236,7 +245,7 @@ func _batch(kind: String, variant: int, shape: Mesh, sites: Array) -> void:
 func set_camera_height(height: float) -> void:
 	for node: MultiMeshInstance3D in $Props.get_children():
 		var batch := node.multimesh
-		batch.visible_instance_count = ceili(batch.instance_count * 0.25) if height >= FAR_HEIGHT else batch.instance_count
+		batch.visible_instance_count = ceili(batch.instance_count * 0.25) if height >= FAR_HEIGHT * km_per_unit else batch.instance_count
 
 
 func set_appearance(style: int, regions: bool) -> void:

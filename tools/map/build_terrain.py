@@ -16,14 +16,24 @@ sys.path.insert(0, str(ROOT / 'tools/mockups'))
 tm = import_module('terrain_mockups')
 
 # EXP1에서 south_desert가 morkia로 바뀌었다. 옛 그림의 색 키만 import 동안 연결한다.
-MAP = tm.MAP
-colors = MAP['realm_colors']
+# 시안 좌표계에 투영해 같은 산맥·해안·도로 여백을 그린다. 출력만 실제 km로 돌린다.
+SCALE = 3.75
+
+
+def to_draft(point):
+    return [round(v / SCALE, 6) for v in point]
+
+
+MAP = dict(tm.MAP,
+           cities={k: to_draft(pt) for k, pt in tm.MAP['cities'].items()},
+           roads={k: [to_draft(pt) for pt in line] for k, line in tm.MAP['roads'].items()})
+colors = tm.MAP['realm_colors']
 if 'south_desert' not in colors:
-    MAP['realm_colors'] = dict(colors, south_desert=colors[tm.DATA['cities']['tamast']['realm']])
+    tm.MAP['realm_colors'] = dict(colors, south_desert=colors[tm.DATA['cities']['tamast']['realm']])
 try:
     world = import_module('world_map_mockup')
 finally:
-    MAP['realm_colors'] = colors
+    tm.MAP['realm_colors'] = colors
 
 SEED = 20261212
 R = world.R
@@ -179,7 +189,8 @@ def boundaries(state, out):
     edges = ImageChops.lighter(frontier, thin)
     Image.merge('RGB', (regions, cities, ImageChops.subtract(edges, coast))).save(out/'borders.png')
     political = {i: MAP['political_colors'][name] for i, name in realms.items() if name in MAP['political_colors']}
-    return dict(origin=[X, Z], samples=SIZE, density=R, chunk=CHUNK, realms=realms, colors=colors,
+    return dict(origin=[X*SCALE, Z*SCALE], samples=SIZE, density=R/SCALE, chunk=CHUNK*SCALE,
+                scale=SCALE, realms=realms, colors=colors,
                 political_colors=political,
                 districts=list(MAP['cities']))
 
@@ -199,7 +210,7 @@ def placements(kinds, flat):
                 at = row*W + col
                 if kinds[at] != biome or flat[at] > 8:
                     continue
-                result.append([x, z, name,
+                result.append([round(x*SCALE, 6), round(z*SCALE, 6), name,
                                round(rng.random()*math.tau, 5), round(rng.uniform(.72, 1.22), 3)])
     # 각 묶음의 앞부분만 그리는 먼 거리에서도 한쪽으로 몰리지 않게 한다.
     rng.shuffle(result)
