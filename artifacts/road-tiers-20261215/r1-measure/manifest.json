@@ -1,0 +1,15 @@
+{
+  "files": {
+    "start.input.json": "67f1b5d13036efb124926c8d7ff2809cbc722cd2654219e1be876163b33efbaf",
+    "start.json": "309650589aaa137d2e6e0a4273481a288a8b10b4876dabda9742cfc00988e123",
+    "imperial.input.json": "4f84437f5fb74359af5bc926df40b169530f736a628c7704033eee1ea74865c8",
+    "imperial.json": "f5b33308c66eb1eae4a5778e47760713d775b1618bfe80bdc4dfbf29b0a7a509",
+    "start.19.json": "8e30a72656fc13b88d5c32730205bd284c82bb2019aa6879c8ffdf4b48e46698",
+    "imperial.19.json": "4e62f3ee059a21b3707be76fa327f05d73238dad474837f91b2f3f53b62bab73"
+  },
+  "exit19": {
+    "start": 0,
+    "imperial": 0
+  },
+  "dll": "37c746b6d5815359858e300bd82f0caf31573fff792add91498fbf109df2dfb6"
+}

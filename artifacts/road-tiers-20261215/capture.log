@@ -1,0 +1,16 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+LAYOUT start cities/caravans/distances=[28, 2, 23] hidden=[]
+EXAMPLE none lindenau|ostheim center=(862.2405, 296.6751)
+EXAMPLE dirt tiel|nordheim center=(651.0482, 237.153)
+EXAMPLE gravel tiel|westheim center=(555.4301, 287.0249)
+EXAMPLE paved tiel|mittelfeld center=(619.191, 411.6064)
+EXAMPLE imperial tiel|ostheim center=(776.2002, 339.3961)
+LAYOUT style1 cities/caravans/distances=[14, 0, 25] hidden=["kornfeld", "eisenburg", "tamast", "holzhafen", "schneefeld", "sandburg", "montroche", "beaumarche", "kaltenbrunn", "nordwald", "marktdorf", "bergstadt", "frostheim", "suedufer"]
+LAYOUT style2 cities/caravans/distances=[14, 0, 25] hidden=["kornfeld", "eisenburg", "tamast", "holzhafen", "schneefeld", "sandburg", "montroche", "beaumarche", "kaltenbrunn", "nordwald", "marktdorf", "bergstadt", "frostheim", "suedufer"]
+LAYOUT style3 cities/caravans/distances=[14, 0, 25] hidden=["kornfeld", "eisenburg", "tamast", "holzhafen", "schneefeld", "sandburg", "montroche", "beaumarche", "kaltenbrunn", "nordwald", "marktdorf", "bergstadt", "frostheim", "suedufer"]
+CAPTURE D:/project/muyeok-road-1215/r1d/artifacts/road-tiers-20261215/variants/road_tiers_1.png (1280, 720) pose=[X: (1.0, 0.0, 0.0), Y: (0.0, 0.615661, -0.788011), Z: (0.0, 0.788011, 0.615661), O: (0.0, 576.2329, 490.2025)]
+CAPTURE D:/project/muyeok-road-1215/r1d/artifacts/road-tiers-20261215/variants/road_tiers_2.png (1280, 720) pose=[X: (1.0, 0.0, 0.0), Y: (0.0, 0.615661, -0.788011), Z: (0.0, 0.788011, 0.615661), O: (0.0, 576.2329, 490.2025)]
+CAPTURE D:/project/muyeok-road-1215/r1d/artifacts/road-tiers-20261215/variants/road_tiers_3.png (1280, 720) pose=[X: (1.0, 0.0, 0.0), Y: (0.0, 0.615661, -0.788011), Z: (0.0, 0.788011, 0.615661), O: (0.0, 576.2329, 490.2025)]
+PASS R1 three road styles, five tiers, same paused camera: captures

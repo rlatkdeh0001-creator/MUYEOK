@@ -1,0 +1,4 @@
+# Keep input, raw .NET output and exact report bytes as verified by road.py.
+*.json -text
+*.19.json -text whitespace=cr-at-eol
+R1.md -text

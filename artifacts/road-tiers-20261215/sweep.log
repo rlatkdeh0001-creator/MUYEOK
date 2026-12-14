@@ -1,0 +1,15 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+tier=dirt style=1 pairs=67 reversed=0 min_clearance=0.52493528366089 worst=bergstadt|montroche (-342.7329, 7.3494, -287.2671)
+tier=dirt style=2 pairs=67 reversed=0 min_clearance=0.52493098983766 worst=bergstadt|montroche (-279.1778, 4.7729, -268.3223)
+tier=dirt style=3 pairs=67 reversed=0 min_clearance=0.52493281631471 worst=bergstadt|montroche (-279.8269, 5.255, -267.6731)
+tier=gravel style=1 pairs=67 reversed=0 min_clearance=0.52493281631471 worst=bergstadt|montroche (-279.8269, 5.255, -267.6731)
+tier=gravel style=2 pairs=67 reversed=0 min_clearance=0.52491517562867 worst=bergstadt|montroche (-281.1253, 6.2193, -266.3748)
+tier=gravel style=3 pairs=67 reversed=0 min_clearance=0.5249256149292 worst=beaumarche|lerchenfeld (-292.3041, 12.0675, 322.5)
+tier=paved style=1 pairs=67 reversed=0 min_clearance=0.52492831115721 worst=bergstadt|montroche (-280.3353, 5.58296, -266.6192)
+tier=paved style=2 pairs=67 reversed=0 min_clearance=0.52493525924681 worst=bergstadt|montroche (-279.9572, 7.362401, -281.9654)
+tier=paved style=3 pairs=67 reversed=0 min_clearance=0.5249256149292 worst=beaumarche|lerchenfeld (-292.3041, 12.0675, 322.5)
+tier=imperial style=1 pairs=67 reversed=0 min_clearance=0.52490825881956 worst=bergstadt|montroche (-273.2409, 2.7215, -281.7592)
+tier=imperial style=2 pairs=67 reversed=0 min_clearance=0.52493381958008 worst=torburg|weidenfeld (-250.4588, 7.372, 7.5)
+tier=imperial style=3 pairs=67 reversed=0 min_clearance=0.52493648910523 worst=bergstadt|montroche (-282.1685, 7.03565, -259.0962)
+PASS R1 ribbon sweep: 804 grade/style/link combinations; 10 samples per triangle

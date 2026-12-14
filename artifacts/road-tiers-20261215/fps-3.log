@@ -1,0 +1,18 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+LAYOUT start cities/caravans/distances=[28, 2, 23] hidden=[]
+GPU=NVIDIA GeForce RTX 2070 SUPER renderer=gl_compatibility size=(1280, 720) vsync=off speed=0 style=2
+LAYOUT start_opening cities/caravans/distances=[28, 2, 23] hidden=[]
+MAP start_opening frames=90 usec=547966 calls=19170 fps=164.24 draw=213.00 distance=2062.240 focus=(-58.75, 0.0, 58.52371)
+LAYOUT start_tiel cities/caravans/distances=[24, 1, 35] hidden=["eisenburg", "tamast", "schneefeld", "frostheim"]
+MAP start_tiel frames=90 usec=302142 calls=12870 fps=297.87 draw=143.00 distance=1181.250 focus=(0.0, 0.5625, 0.0)
+LAYOUT start_farthest cities/caravans/distances=[15, 1, 7] hidden=["kaltenbrunn", "mittelfeld", "ostheim", "waldheim", "seeheim", "nordwald", "marktdorf", "westheim", "torburg", "bergstadt", "wiesental", "lerchenfeld", "suedufer"]
+MAP start_farthest frames=90 usec=624498 calls=24210 fps=144.12 draw=269.00 distance=4125.000 focus=(93.75, 0.0, 142.5)
+LAYOUT imperial36_opening cities/caravans/distances=[28, 2, 23] hidden=[]
+MAP imperial36_opening frames=90 usec=549055 calls=19170 fps=163.92 draw=213.00 distance=2062.240 focus=(-58.75, 0.0, 58.52371)
+LAYOUT imperial36_tiel cities/caravans/distances=[24, 1, 35] hidden=["eisenburg", "tamast", "schneefeld", "frostheim"]
+MAP imperial36_tiel frames=90 usec=312703 calls=12870 fps=287.81 draw=143.00 distance=1181.250 focus=(0.0, 0.5625, 0.0)
+LAYOUT imperial36_farthest cities/caravans/distances=[15, 1, 7] hidden=["kaltenbrunn", "mittelfeld", "ostheim", "waldheim", "seeheim", "nordwald", "marktdorf", "westheim", "torburg", "bergstadt", "wiesental", "lerchenfeld", "suedufer"]
+MAP imperial36_farthest frames=90 usec=618994 calls=24210 fps=145.40 draw=269.00 distance=4125.000 focus=(93.75, 0.0, 142.5)
+PASS R1 start vs 36 imperial, 31 unchanged crossings: bench

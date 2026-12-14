@@ -1,0 +1,6 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+Dash gap 6/7, projected offset px=0.45329228043556
+Projected gap=(762.657, 343.7689) focus distance=2062.24034990014
+PASS R1 centreline fallback: actual opening-scale gap + promotes only lindenau|ostheim
+PASS R1 HUD: hover changed from road to top panel; minus does not alter any road

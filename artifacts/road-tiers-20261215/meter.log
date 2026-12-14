@@ -1,0 +1,14 @@
+test_functional (__main__.Core.test_functional) ... ok
+test_exact_promotion (__main__.Inputs.test_exact_promotion) ... ok
+test_reject_wrong_inputs (__main__.Inputs.test_reject_wrong_inputs) ... ok
+test_full_pair_replay_without_timer (__main__.Runner.test_full_pair_replay_without_timer) ... ok
+test_table_and_coverage (__main__.Table.test_table_and_coverage) ... ok
+test_auto_contacts (__main__.Validation.test_auto_contacts) ... ok
+test_covered_west (__main__.Validation.test_covered_west) ... ok
+test_independent_19 (__main__.Validation.test_independent_19) ... ok
+test_multileg_speed_and_distance (__main__.Validation.test_multileg_speed_and_distance) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.006s
+
+OK
