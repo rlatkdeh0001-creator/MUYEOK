@@ -890,6 +890,12 @@
       "beaumarche"
     ]
   ],
+  "war_cycle": {
+    "tension_days": 90,
+    "war_days": 360,
+    "postwar_days": 60,
+    "auto": false
+  },
   "background_trade": {
     "_comment": "Fable 해결안 A(4) 채택. 도시별 NPC 유통률 = price_model.background_trade_rate × 열린 길 비율 × 전쟁 계수. NPC 유통은 식료품 게이지를 채우지 않는다",
     "road_openness": {

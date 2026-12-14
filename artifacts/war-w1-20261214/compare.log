@@ -1,0 +1,4 @@
+PASS bade7d3 vs W1: 01-40 incl 12/17, same ordered lines except 13/19 elapsed fields: 211 MEASURE: 171
+seconds: ['0.68', '7.1', '0.2'] normalized sha256: c2f703257383d016bb5581b5fca9722b6f1eb209df3e3df6589afda031f04a08
+seconds: ['0.66', '7.4', '0.2'] normalized sha256: c2f703257383d016bb5581b5fca9722b6f1eb209df3e3df6589afda031f04a08
+PASS 41-44 appended; existing test source unchanged apart from one entry point call

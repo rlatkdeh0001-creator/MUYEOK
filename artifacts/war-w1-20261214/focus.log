@@ -1,0 +1,4 @@
+PASS 41 War records: neighbours only, symmetric, simultaneous fronts, enemies and empty alliances.
+PASS 42 Cycle: days 89/90, 449/450, 509/510; entire-realm war and rebuilding events.
+PASS 43 Shared fronts: war > tension > rebuilding, last war controls national transition.
+PASS 44 Save: legacy v3 unchanged, no auto-start, two records on days 89/449/509, exact offline continuation through day 511.

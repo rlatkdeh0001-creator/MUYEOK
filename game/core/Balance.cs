@@ -188,6 +188,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     public AutoTradeRules? AutoTrade { get; init; }
     public Dictionary<string, Recipe> Processing { get; init; } = new();
     public TickSchedule Schedule { get; init; } = new();
+    public WarCycleRules? WarCycle { get; init; }
     public CargoMergeRules CargoMerge { get; init; } = new();
 
     /// <summary>Same world with the rivals at another difficulty (easy, normal, hard, master). Every level starts like the
@@ -231,6 +232,13 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("offline").Deserialize<OfflineRules>(options)!,
             root.GetProperty("travel").Deserialize<TravelRules>(options)!,
             root.GetProperty("trade_level").Deserialize<TradeLevelRules>(options)!);
+        if (root.TryGetProperty("war_cycle", out var cycle))
+        {
+            var war = cycle.Deserialize<WarCycleRules>(options);
+            if (war is not { TensionDays: > 0, WarDays: > 0, PostwarDays: > 0, Auto: false })
+                throw new InvalidDataException("W1 requires positive phase lengths and manual starts only");
+            balance = balance with { WarCycle = war };
+        }
         if (root.TryGetProperty("tick_schedule", out var schedule))
             balance = balance with { Schedule = schedule.Deserialize<TickSchedule>(options)! };
         if (root.TryGetProperty("cargo_merge", out var merge))
