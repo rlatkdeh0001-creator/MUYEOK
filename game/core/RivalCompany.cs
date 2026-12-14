@@ -44,6 +44,7 @@ public sealed class RivalCompany
     private readonly Dictionary<(string From, bool Mountain), (string City, Journey Route)[]> _destinations = new();
     private readonly Dictionary<(string From, bool Mountain), double> _supplierKm = new();
     private int _revision;
+    private int _routeRevision;
     /// <summary>Profit per day of recent trips (moving average), used to decide whether to grow.</summary>
     public double ProfitPerDay { get; private set; }
 
@@ -281,6 +282,13 @@ public sealed class RivalCompany
 
     private (string City, Journey Route)[] Destinations(string origin)
     {
+        var revision = Sim.RouteCostRevision;
+        if (revision != _routeRevision)
+        {
+            _routeRevision = revision;
+            _destinations.Clear();
+            _supplierKm.Clear();
+        }
         var key = (origin, Sim.AllowMountain);
         if (_destinations.TryGetValue(key, out var found)) return found;
         var reachable = new List<(string, Journey)>();
@@ -292,7 +300,7 @@ public sealed class RivalCompany
 
     private bool InReach(Journey route) => Data.ReachLegs <= 0 || route.Legs.Count <= Data.ReachLegs;
     private double EstimatedKmPerDay => Sim.Rules.Travel.BaseKmPerDay * Math.Max(0.01, Sim.SpeedForEstimate);
-    private double DaysOn(Journey route) => route.TotalKm / EstimatedKmPerDay;
+    private double DaysOn(Journey route) => Sim.EffectiveKm(route) / EstimatedKmPerDay;
     private double DaysTo(string city) => Sim.RouteBetween(Sim.CityId, city) is { } route ? DaysOn(route) : 0;
     private double Tariff(string city)
     {
@@ -337,7 +345,7 @@ public sealed class RivalCompany
             nearest = double.PositiveInfinity;
             foreach (var supplier in Sim.Rules.Cities.Keys)
                 if (SellsFood(supplier) && Sim.RouteBetween(city, supplier) is { } route)
-                    nearest = Math.Min(nearest, route.TotalKm);
+                    nearest = Math.Min(nearest, Sim.EffectiveKm(route));
             _supplierKm[key] = nearest;
         }
         return double.IsFinite(nearest) ? nearest / EstimatedKmPerDay / Sim.Rules.Supply.StarveSpeedMult : 0;
@@ -385,7 +393,7 @@ public sealed class RivalCompany
         Plan? best = null;
         foreach (var (dest, route) in Destinations(origin))
         {
-            var days = route.TotalKm / kmPerDay;
+            var days = Sim.EffectiveKm(route) / kmPerDay;
             var foreignThere = Tariff(dest);
             var held = 0.0;
             foreach (var (good, units) in carried)

@@ -9,7 +9,8 @@ if (args.Length != 1)
 }
 
 var root = args[0];
-var configured = Balance.Load(Path.Combine(root, "balance-data", "p0_economy.json"));
+// 01–44 keep their original 12-city world (e8cf5d9). Run tools/exp2/checks for the live map.
+var configured = Balance.Load(Path.Combine(root, "game", "tests", "fixtures", "exp1-12.json"));
 var live = configured with { Schedule = new(), CargoMerge = new() }; // 01–38 always use the original daily rules
 // Tests 01–15 check the supply model against the hand-calculated reference, so daily price noise and national
 // events are switched off there. Test 16 checks noise and events with the live data.

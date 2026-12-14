@@ -745,6 +745,118 @@
       },
       "pop": 1000,
       "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "nordheim": {
+      "ko": "노르트하임",
+      "de": "Nordheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "kaltenbrunn": {
+      "ko": "칼텐브룬",
+      "de": "Kaltenbrunn",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "mittelfeld": {
+      "ko": "미텔펠트",
+      "de": "Mittelfeld",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "ostheim": {
+      "ko": "오스트하임",
+      "de": "Ostheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "lindenau": {
+      "ko": "린데나우",
+      "de": "Lindenau",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "waldheim": {
+      "ko": "발트하임",
+      "de": "Waldheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "seeheim": {
+      "ko": "제하임",
+      "de": "Seeheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "nordwald": {
+      "ko": "노르트발트",
+      "de": "Nordwald",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "marktdorf": {
+      "ko": "마르크트도르프",
+      "de": "Marktdorf",
+      "pop": 1000,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "westheim": {
+      "ko": "베스트하임",
+      "de": "Westheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "torburg": {
+      "ko": "토어부르크",
+      "de": "Torburg",
+      "pop": 1000,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "bergstadt": {
+      "ko": "베르크슈타트",
+      "de": "Bergstadt",
+      "pop": 1000,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "wiesental": {
+      "ko": "비젠탈",
+      "de": "Wiesental",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "lerchenfeld": {
+      "ko": "레르헨펠트",
+      "de": "Lerchenfeld",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "frostheim": {
+      "ko": "프로스트하임",
+      "de": "Frostheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
+    },
+    "suedufer": {
+      "ko": "쥐트우퍼",
+      "de": "Südufer",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {}
     }
   },
   "food_rule": {
@@ -757,7 +869,7 @@
     "note": "초안. 가치 = 기준 가치 × 신선도 계수. 유통기한이 지나면 팔 수 없거나 헐값이 된다 (docs/design/ECONOMY.md 3.2)",
     "curve": "미정"
   },
-  "cities_note": "사용자 확정 2026-12-11: 티엘 제국 8곳·아퀴타니아 3곳·모르키아 타마스트 1곳, 아부스는 도시 없음. 인구·생산 가중치·길 거리·굴곡·색은 초안이다. 티엘 곡물 생산은 수도 주변 농촌 몫이다(초안). 수도라 곡물을 살 수 있지만 코른펠트보다 비싸다",
+  "cities_note": "사용자 확정 2026-12-14: 티엘 제국 24곳·아퀴타니아 3곳·모르키아 타마스트 1곳, 아부스는 도시 없음. 인구·생산 가중치·길 거리·굴곡·색은 초안이다. 티엘 곡물 생산은 수도 주변 농촌 몫이다(초안). 수도라 곡물을 살 수 있지만 코른펠트보다 비싸다",
   "supply": {
     "_comment": "사용자 확정 2026-12-04: 사람 월 1, 말 월 2. 이동 중이 아니어도 먹는다. 식료품이 떨어지면 이동속도 -50%. 다음 마을에서 부족분을 해결한다: 곡물 시장이 있으면 시세와 상관없이 곡물을 강제로 사고, 없으면 여관에서 곡물 기준가의 3배를 낸다",
     "per_person_month": 1,
@@ -879,6 +991,14 @@
   "mountain_routes": [
     [
       "eisenburg",
+      "bergstadt"
+    ],
+    [
+      "bergstadt",
+      "lamarche"
+    ],
+    [
+      "weidenfeld",
       "lamarche"
     ],
     [
@@ -1014,38 +1134,168 @@
   "routes_km": [
     [
       "tiel",
-      "kornfeld",
-      375
+      "nordheim",
+      187.5
     ],
     [
-      "tiel",
-      "salzbrueck",
-      469
+      "nordheim",
+      "kaltenbrunn",
+      187.5
     ],
     [
-      "tiel",
+      "kaltenbrunn",
       "eisenburg",
-      563
+      187.5
     ],
     [
       "tiel",
-      "lamarche",
-      656
+      "mittelfeld",
+      187.5
     ],
     [
+      "mittelfeld",
       "kornfeld",
+      187.5
+    ],
+    [
+      "tiel",
+      "ostheim",
+      234.375
+    ],
+    [
+      "ostheim",
       "salzbrueck",
-      469
+      234.375
+    ],
+    [
+      "tiel",
+      "lindenau",
+      187.5
+    ],
+    [
+      "lindenau",
+      "waldheim",
+      187.5
+    ],
+    [
+      "waldheim",
+      "holzhafen",
+      187.5
+    ],
+    [
+      "tiel",
+      "wiesental",
+      168.75
+    ],
+    [
+      "wiesental",
+      "weidenfeld",
+      112.5
     ],
     [
       "kornfeld",
-      "lamarche",
-      563
+      "lerchenfeld",
+      168.75
+    ],
+    [
+      "lerchenfeld",
+      "weidenfeld",
+      112.5
+    ],
+    [
+      "kornfeld",
+      "marktdorf",
+      234.375
+    ],
+    [
+      "marktdorf",
+      "salzbrueck",
+      234.375
+    ],
+    [
+      "marktdorf",
+      "sandburg",
+      225
+    ],
+    [
+      "salzbrueck",
+      "suedufer",
+      140.625
+    ],
+    [
+      "suedufer",
+      "sandburg",
+      140.625
+    ],
+    [
+      "salzbrueck",
+      "seeheim",
+      234.375
+    ],
+    [
+      "seeheim",
+      "holzhafen",
+      234.375
+    ],
+    [
+      "holzhafen",
+      "nordwald",
+      187.5
+    ],
+    [
+      "nordwald",
+      "schneefeld",
+      187.5
     ],
     [
       "eisenburg",
+      "frostheim",
+      140.625
+    ],
+    [
+      "frostheim",
+      "schneefeld",
+      140.625
+    ],
+    [
+      "tiel",
+      "westheim",
+      217
+    ],
+    [
+      "westheim",
+      "torburg",
+      217
+    ],
+    [
+      "torburg",
       "lamarche",
+      222.25
+    ],
+    [
+      "eisenburg",
+      "bergstadt",
+      281.25
+    ],
+    [
+      "bergstadt",
+      "lamarche",
+      281.25
+    ],
+    [
+      "weidenfeld",
+      "lamarche",
+      400
+    ],
+    [
+      "eisenburg",
+      "montroche",
       563
+    ],
+    [
+      "weidenfeld",
+      "beaumarche",
+      469
     ],
     [
       "kornfeld",
@@ -1053,74 +1303,100 @@
       375
     ],
     [
-      "tiel",
-      "weidenfeld",
-      281
-    ],
-    [
-      "kornfeld",
-      "weidenfeld",
-      281
-    ],
-    [
-      "tiel",
-      "holzhafen",
-      563
-    ],
-    [
-      "salzbrueck",
-      "holzhafen",
-      469
-    ],
-    [
-      "eisenburg",
-      "schneefeld",
-      281
-    ],
-    [
-      "holzhafen",
-      "schneefeld",
-      375
-    ],
-    [
-      "kornfeld",
-      "sandburg",
-      469
-    ],
-    [
-      "salzbrueck",
-      "sandburg",
-      281
-    ],
-    [
       "lamarche",
       "montroche",
       375
     ],
     [
-      "eisenburg",
-      "montroche",
-      563
-    ],
-    [
       "lamarche",
       "beaumarche",
       375
-    ],
-    [
-      "weidenfeld",
-      "beaumarche",
-      469
     ]
   ],
   "travel": {
-    "_comment": "사용자 확정 2026-12-04: 도시 사이는 거리(km)로 정하고 기본 속도는 하루 25km다. 패널티 없이 끌 수 있는 한도 = 100 + 종합 교역 레벨 × 5. 한도를 넘는 1마리마다 이동속도 −1%이고, 속도가 1%가 되는 지점(한도 + 99마리)부터는 말·낙타를 더 살 수 없다",
+    "_comment": "사용자 확정 2026-12-04: 도시 사이는 거리(km)로 정하고 기본 속도는 하루 25km다. 패널티 없이 끌 수 있는 한도 = 100 + 종합 교역 레벨 × 5. 한도를 넘는 1마리마다 이동속도 −1%이고, 속도가 1%가 되는 지점(한도 + 99마리)부터는 말·낙타를 더 살 수 없다 · EXP2: links는 면이 맞닿은 쌍. 흙길(dirt)은 routes_km의 거리, 길 없음(none)은 직선 거리 × offroad.distance_mult. 승급과 게이지는 미적용.",
     "base_km_per_day": 25,
     "size_penalty": {
       "free_animals": 100,
       "penalty_per_extra": 0.01,
       "min_mult": 0.01
-    }
+    },
+    "dirt": {
+      "speed_mult": 1.0
+    },
+    "offroad": {
+      "distance_mult": 1.2,
+      "speed_mult": 0.5
+    },
+    "links": [
+      { "a": "tiel", "b": "nordheim", "tier": "dirt" },
+      { "a": "nordheim", "b": "kaltenbrunn", "tier": "dirt" },
+      { "a": "kaltenbrunn", "b": "eisenburg", "tier": "dirt" },
+      { "a": "tiel", "b": "mittelfeld", "tier": "dirt" },
+      { "a": "mittelfeld", "b": "kornfeld", "tier": "dirt" },
+      { "a": "tiel", "b": "ostheim", "tier": "dirt" },
+      { "a": "ostheim", "b": "salzbrueck", "tier": "dirt" },
+      { "a": "tiel", "b": "lindenau", "tier": "dirt" },
+      { "a": "lindenau", "b": "waldheim", "tier": "dirt" },
+      { "a": "waldheim", "b": "holzhafen", "tier": "dirt" },
+      { "a": "tiel", "b": "wiesental", "tier": "dirt" },
+      { "a": "wiesental", "b": "weidenfeld", "tier": "dirt" },
+      { "a": "kornfeld", "b": "lerchenfeld", "tier": "dirt" },
+      { "a": "lerchenfeld", "b": "weidenfeld", "tier": "dirt" },
+      { "a": "kornfeld", "b": "marktdorf", "tier": "dirt" },
+      { "a": "marktdorf", "b": "salzbrueck", "tier": "dirt" },
+      { "a": "marktdorf", "b": "sandburg", "tier": "dirt" },
+      { "a": "salzbrueck", "b": "suedufer", "tier": "dirt" },
+      { "a": "suedufer", "b": "sandburg", "tier": "dirt" },
+      { "a": "salzbrueck", "b": "seeheim", "tier": "dirt" },
+      { "a": "seeheim", "b": "holzhafen", "tier": "dirt" },
+      { "a": "holzhafen", "b": "nordwald", "tier": "dirt" },
+      { "a": "nordwald", "b": "schneefeld", "tier": "dirt" },
+      { "a": "eisenburg", "b": "frostheim", "tier": "dirt" },
+      { "a": "frostheim", "b": "schneefeld", "tier": "dirt" },
+      { "a": "tiel", "b": "westheim", "tier": "dirt" },
+      { "a": "westheim", "b": "torburg", "tier": "dirt" },
+      { "a": "torburg", "b": "lamarche", "tier": "dirt" },
+      { "a": "eisenburg", "b": "bergstadt", "tier": "dirt" },
+      { "a": "bergstadt", "b": "lamarche", "tier": "dirt" },
+      { "a": "weidenfeld", "b": "lamarche", "tier": "dirt" },
+      { "a": "eisenburg", "b": "montroche", "tier": "dirt" },
+      { "a": "weidenfeld", "b": "beaumarche", "tier": "dirt" },
+      { "a": "kornfeld", "b": "tamast", "tier": "dirt" },
+      { "a": "lamarche", "b": "montroche", "tier": "dirt" },
+      { "a": "lamarche", "b": "beaumarche", "tier": "dirt" },
+      { "a": "beaumarche", "b": "lerchenfeld", "tier": "none" },
+      { "a": "beaumarche", "b": "tamast", "tier": "none" },
+      { "a": "bergstadt", "b": "kaltenbrunn", "tier": "none" },
+      { "a": "bergstadt", "b": "montroche", "tier": "none" },
+      { "a": "bergstadt", "b": "nordheim", "tier": "none" },
+      { "a": "bergstadt", "b": "torburg", "tier": "none" },
+      { "a": "bergstadt", "b": "westheim", "tier": "none" },
+      { "a": "frostheim", "b": "kaltenbrunn", "tier": "none" },
+      { "a": "kaltenbrunn", "b": "nordwald", "tier": "none" },
+      { "a": "kaltenbrunn", "b": "schneefeld", "tier": "none" },
+      { "a": "kaltenbrunn", "b": "waldheim", "tier": "none" },
+      { "a": "lerchenfeld", "b": "mittelfeld", "tier": "none" },
+      { "a": "lerchenfeld", "b": "tamast", "tier": "none" },
+      { "a": "lerchenfeld", "b": "wiesental", "tier": "none" },
+      { "a": "lindenau", "b": "nordheim", "tier": "none" },
+      { "a": "lindenau", "b": "ostheim", "tier": "none" },
+      { "a": "marktdorf", "b": "mittelfeld", "tier": "none" },
+      { "a": "marktdorf", "b": "ostheim", "tier": "none" },
+      { "a": "marktdorf", "b": "tamast", "tier": "none" },
+      { "a": "mittelfeld", "b": "ostheim", "tier": "none" },
+      { "a": "mittelfeld", "b": "wiesental", "tier": "none" },
+      { "a": "nordheim", "b": "waldheim", "tier": "none" },
+      { "a": "nordheim", "b": "westheim", "tier": "none" },
+      { "a": "nordwald", "b": "waldheim", "tier": "none" },
+      { "a": "ostheim", "b": "seeheim", "tier": "none" },
+      { "a": "ostheim", "b": "waldheim", "tier": "none" },
+      { "a": "salzbrueck", "b": "sandburg", "tier": "none" },
+      { "a": "seeheim", "b": "waldheim", "tier": "none" },
+      { "a": "torburg", "b": "weidenfeld", "tier": "none" },
+      { "a": "torburg", "b": "wiesental", "tier": "none" },
+      { "a": "westheim", "b": "wiesental", "tier": "none" }
+    ]
   },
   "trade_level": {
     "_comment": "사용자 확정 2026-12-04 (Fable A안): 분류별 하위 교역 레벨 0~10. Lv n 누적 경험치 = xp_base × (growth^n − 1). 경험치는 실적(merit). 종합 레벨 = 하위 레벨 합. 종합 1당 패널티 없는 한도 +5마리(사용자 확정 2026-12-04). 하위 레벨의 효과는 따로 정한다. 후계자는 모든 레벨 1부터 시작한다. 새끼 행상의 실적은 행상과 상단주에게 5:5로 쌓이고 관리 레벨도 오른다(새끼 행상 구현 때 적용)",
@@ -1338,7 +1614,7 @@
     ]
   },
   "map": {
-    "_comment": "3D 지도 (사용자 확정 2026-12-10: 점과 선으로 된 가벼운 3D로 만들고 애셋은 나중에 끼워 넣는다). 1 = 1km, +x 동쪽, +z 남쪽(화면 아래쪽). cities = 도시 위치 [x, z], roads = 길의 꺾이는 점(양 끝 도시는 빼고 routes_km의 순서대로), realm_colors = 나라별 바닥 색. 위치와 꺾임점은 초안(예전 2D 지도 배치를 따름). 실제로 걸리는 거리는 routes_km이고 그림의 길이와 달라도 된다 확장 1단계 새 좌표·굴곡·나라 색은 시안의 초안.",
+    "_comment": "1단위 = 1km. cities [x, z]는 동쪽·남쪽이 +. roads와 offroad_bends는 두 도시를 잇는 선의 표시용 꺾임점(양 끝 제외). 흙길 거리는 routes_km, 길 없음은 두 도시 직선 거리 × travel.offroad.distance_mult.",
     "cities": {
       "tiel": [
         0,
@@ -1387,71 +1663,140 @@
       "beaumarche": [
         -562.5,
         195
+      ],
+      "nordheim": [
+        17,
+        -159
+      ],
+      "kaltenbrunn": [
+        5,
+        -315
+      ],
+      "mittelfeld": [
+        -28,
+        169
+      ],
+      "ostheim": [
+        195,
+        34
+      ],
+      "lindenau": [
+        131,
+        -71
+      ],
+      "waldheim": [
+        261,
+        -144
+      ],
+      "seeheim": [
+        445,
+        -30
+      ],
+      "nordwald": [
+        304,
+        -338
+      ],
+      "marktdorf": [
+        165,
+        278
+      ],
+      "westheim": [
+        -125,
+        -56
+      ],
+      "torburg": [
+        -255,
+        -75
+      ],
+      "bergstadt": [
+        -216,
+        -262
+      ],
+      "wiesental": [
+        -103,
+        112
+      ],
+      "lerchenfeld": [
+        -126,
+        248
+      ],
+      "frostheim": [
+        90,
+        -463
+      ],
+      "suedufer": [
+        440,
+        244
       ]
     },
     "roads": {
-      "tiel|kornfeld": [],
-      "tiel|salzbrueck": [
-        [
-          195,
-          33.75
-        ]
-      ],
-      "tiel|eisenburg": [
+      "tiel|nordheim": [],
+      "nordheim|kaltenbrunn": [
         [
           26.25,
           -238.125
         ]
       ],
-      "tiel|lamarche": [
+      "kaltenbrunn|eisenburg": [],
+      "tiel|mittelfeld": [],
+      "mittelfeld|kornfeld": [
         [
-          -189,
-          -84
+          -50.625,
+          326.25
         ]
       ],
-      "kornfeld|salzbrueck": [
+      "tiel|ostheim": [
         [
-          165.375,
-          277.875
+          99.375,
+          22.5
         ]
       ],
-      "kornfeld|lamarche": [
-        [
-          -264.75,
-          174.75
-        ]
-      ],
-      "eisenburg|lamarche": [
-        [
-          -170.625,
-          -343.5
-        ],
-        [
-          -260.625,
-          -181.5
-        ]
-      ],
-      "tiel|weidenfeld": [],
-      "kornfeld|weidenfeld": [],
-      "tiel|holzhafen": [
+      "ostheim|salzbrueck": [],
+      "tiel|lindenau": [],
+      "lindenau|waldheim": [
         [
           206.25,
           -112.5
         ]
       ],
-      "salzbrueck|holzhafen": [],
-      "eisenburg|schneefeld": [],
-      "holzhafen|schneefeld": [],
-      "kornfeld|sandburg": [],
-      "salzbrueck|sandburg": [],
-      "lamarche|montroche": [],
-      "eisenburg|montroche": [
+      "waldheim|holzhafen": [],
+      "tiel|wiesental": [],
+      "wiesental|weidenfeld": [],
+      "kornfeld|lerchenfeld": [],
+      "lerchenfeld|weidenfeld": [],
+      "kornfeld|marktdorf": [],
+      "marktdorf|salzbrueck": [],
+      "marktdorf|sandburg": [],
+      "salzbrueck|suedufer": [],
+      "suedufer|sandburg": [],
+      "salzbrueck|seeheim": [],
+      "seeheim|holzhafen": [],
+      "holzhafen|nordwald": [],
+      "nordwald|schneefeld": [],
+      "eisenburg|frostheim": [],
+      "frostheim|schneefeld": [],
+      "tiel|westheim": [],
+      "westheim|torburg": [
         [
-          -262.5,
-          -420
+          -189,
+          -84
         ]
       ],
-      "lamarche|beaumarche": [],
+      "torburg|lamarche": [],
+      "eisenburg|bergstadt": [
+        [
+          -170.625,
+          -343.5
+        ]
+      ],
+      "bergstadt|lamarche": [],
+      "weidenfeld|lamarche": [],
+      "eisenburg|montroche": [
+        [
+          -221.25,
+          -446.25
+        ]
+      ],
       "weidenfeld|beaumarche": [
         [
           -307.5,
@@ -1460,10 +1805,12 @@
       ],
       "kornfeld|tamast": [
         [
-          -150,
-          442.5
+          -151.875,
+          425.625
         ]
-      ]
+      ],
+      "lamarche|montroche": [],
+      "lamarche|beaumarche": []
     },
     "political_colors": {
       "tiel_empire": "#f2efe6",
@@ -1475,6 +1822,81 @@
       "morkia": "#d69660",
       "aquitania": "#7896d2",
       "abus": "#c4b06e"
+    },
+    "offroad_bends": {
+      "beaumarche|lerchenfeld": [
+        [
+          -303.75,
+          337.5
+        ]
+      ],
+      "kaltenbrunn|nordwald": [
+        [
+          225.0,
+          -324.375
+        ]
+      ],
+      "kaltenbrunn|schneefeld": [
+        [
+          150.0,
+          -330.0
+        ]
+      ],
+      "kaltenbrunn|waldheim": [
+        [
+          148.125,
+          -245.625
+        ]
+      ],
+      "lerchenfeld|tamast": [
+        [
+          -270.0,
+          470.625
+        ]
+      ],
+      "lerchenfeld|wiesental": [
+        [
+          -101.25,
+          181.875
+        ]
+      ],
+      "marktdorf|tamast": [
+        [
+          88.125,
+          375
+        ],
+        [
+          75,
+          393.75
+        ],
+        [
+          -100,
+          423.75
+        ],
+        [
+          -150,
+          435
+        ]
+      ],
+      "nordheim|waldheim": [
+        [
+          142.5,
+          -204.375
+        ]
+      ],
+      "torburg|weidenfeld": [
+        [
+          -232.5,
+          65.625
+        ]
+      ],
+      "torburg|wiesental": [
+        [
+          -204.375,
+          43.125
+        ]
+      ]
     }
-  }
+  },
+  "save_version": 4
 }

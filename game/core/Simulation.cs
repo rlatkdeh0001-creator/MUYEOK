@@ -40,9 +40,9 @@ public sealed partial class Simulation
     private readonly List<(int Left, int Day, int Index, int Count)> _mealBatches = new();
     private double _timeDays;
     private readonly RoutePlanner _routes;
-    private double _journeyPos;     // road-days travelled along the active plan
+    private double _journeyPos;     // km travelled along the active plan
     private int _legIndex;
-    private double _legEndOffset;   // road-days from plan start to the end of the current leg
+    private double _legEndOffset;   // km from plan start to the end of the current leg
     private readonly Dictionary<string, MarketMemory> _memory = new();
     private readonly HashSet<string> _foodClasses;
     private readonly List<string> _horses = new();
@@ -73,7 +73,7 @@ public sealed partial class Simulation
     {
         if (!rules.Cities.ContainsKey(startCity)) throw new ArgumentException("Unknown starting city", nameof(startCity));
         Rules = rules;
-        _routes = new RoutePlanner(rules);
+        _routes = new RoutePlanner(this);
         _foodClasses = new(rules.FoodRule.Classes, StringComparer.Ordinal);
         _tradeClasses = rules.Goods.Values.Select(g => g.Class).Distinct().ToArray();
         var tl = rules.TradeLevel;
@@ -118,7 +118,7 @@ public sealed partial class Simulation
     /// <summary>Km travelled on the current leg.</summary>
     public double LegKmElapsed => ActiveJourney is { } journey
         ? Math.Clamp(journey.Legs[_legIndex].Km - (_legEndOffset - _journeyPos), 0, journey.Legs[_legIndex].Km) : 0;
-    /// <summary>Remaining road-days on the plan (not adjusted for speed).</summary>
+    /// <summary>Remaining physical distance, independent of speed.</summary>
     public double RemainingKm => ActiveJourney is { } active ? Math.Max(0, active.TotalKm - _journeyPos) : 0;
     public int TravelDaysLeft { get; private set; }
     public int Day { get; private set; }
@@ -281,8 +281,8 @@ public sealed partial class Simulation
     }
 
     // ── routes ─────────────────────────────────────────────────────────────
-    public IEnumerable<(string City, int Km)> Connections() => _routes.Direct(CityId, AllowMountain)
-        .Select(leg => (leg.B, leg.Km));
+    public IEnumerable<Route> DirectRoutes() => _routes.Direct(CityId, AllowMountain);
+    public IEnumerable<(string City, double Km)> Connections() => DirectRoutes().Select(leg => (leg.B, leg.Km));
 
     public Journey? FindRoute(string destination) => _routes.Find(CityId, destination, AllowMountain);
 
@@ -290,7 +290,7 @@ public sealed partial class Simulation
 
     public bool BeginDirectTravel(string city)
     {
-        var leg = _routes.Direct(CityId, AllowMountain).FirstOrDefault(r => r.B == city);
+        var leg = DirectRoutes().FirstOrDefault(r => r.B == city);
         return !AutoTradeRunning && leg is not null && StartJourney(new Journey(Array.AsReadOnly(new[] { leg })));
     }
 
@@ -306,12 +306,15 @@ public sealed partial class Simulation
     {
         if (ActiveJourney is not { } active) return null;
         var leg = active.Legs[_legIndex];
-        // Distance from A in road-days is p × road duration, including any earlier reroute.
+        // Physical offset from A, including any earlier reroute.
         var fromA = leg.StartOffset + LegKmElapsed;
         var goingForward = Via(new TravelLeg(leg.Road, fromA), city);
-        var goingBack = Via(new TravelLeg(new Route(leg.B, leg.A, leg.Road.Km), leg.Road.Km - fromA), city);
-        return goingForward is not null && (goingBack is null || goingForward.TotalKm <= goingBack.TotalKm)
-            ? goingForward : goingBack;
+        var goingBack = Via(new TravelLeg(leg.Road.Reverse(), leg.Road.Km - fromA), city);
+        if (goingForward is null) return goingBack;
+        if (goingBack is null) return goingForward;
+        var forward = Rules.Travel.Offroad is null ? goingForward.TotalKm <= goingBack.TotalKm
+            : EstimateDays(goingForward) <= EstimateDays(goingBack);
+        return forward ? goingForward : goingBack;
     }
 
     private TravelPlan? Via(TravelLeg first, string city)
@@ -342,28 +345,59 @@ public sealed partial class Simulation
     /// <summary>Speed multiplier on the current leg (× base km per day).</summary>
     public double TravelRate => _stallDays > 0 ? 0 : MovingRate;
 
-    private double MovingRate
+    private double MovingRate => ActiveJourney is { } j
+        ? RoadRate(j.Legs[_legIndex].Road, SpeedForEstimate, Hungry)
+        : SpeedForEstimate * (Hungry ? Rules.Supply.StarveSpeedMult : 1);
+
+    internal double RoadRate(Route road, double rate = 1, bool hungry = false)
     {
-        get
-        {
-            var rate = Wagons > 0 ? WagonRule.Speed : 1.0;
-            if (Manual) rate *= Rules.ManualTravel.SpeedMult;
-            rate *= SizeMult;
-            if (ActiveJourney is { } j)
-            {
-                var terrain = _routes.Terrain(j.Legs[_legIndex].Road);
-                if (terrain.Desert) rate *= 1 + DesertBonus;
-                if (Wagons > 0 && terrain.Mountain) rate *= WagonRule.Mountain;
-            }
-            if (Hungry) rate *= Rules.Supply.StarveSpeedMult;
-            if (ActiveJourney is { } road) rate *= Market.SpeedMult(road.Legs[_legIndex].A, road.Legs[_legIndex].B);   // cold winter, heat wave
-            return rate;
-        }
+        var terrain = _routes.Terrain(road);
+        if (terrain.Desert) rate *= 1 + DesertBonus;
+        if (Wagons > 0 && terrain.Mountain) rate *= WagonRule.Mountain;
+        if (Rules.Travel.Links is not null)
+            rate *= road.Offroad ? Rules.Travel.Offroad!.SpeedMult : Rules.Travel.Dirt!.SpeedMult;
+        if (hungry) rate *= Rules.Supply.StarveSpeedMult;
+        return rate * Market.SpeedMult(road.A, road.B);
     }
+
+    private double DaysOn(Route road, double km, bool hungry = false)
+    {
+        var speed = RoadRate(road, SpeedForEstimate, hungry) * Rules.Travel.BaseKmPerDay;
+        return speed > 0 ? km / speed : double.PositiveInfinity;
+    }
+
+    /// <summary>Fractional days at the caravan's current pace and the current weather, without future delays.</summary>
+    public double EstimateDays(Route road) => DaysOn(road, road.Km);
+    internal int RouteCostRevision => _routes.RefreshCosts();
+    internal double EffectiveKm(Journey path)
+    {
+        if (Rules.Travel.Links is null) return path.TotalKm;
+        var km = 0.0;
+        foreach (var road in path.Legs) km += road.Km / RoadRate(road);
+        return km;
+    }
+    public double EstimateDays(TravelLeg leg) => DaysOn(leg.Road, leg.Km);
+    public double EstimateDays(TravelPlan plan) => PlanDays(plan, 0, plan.Legs[0].Km);
+
+    // Hunger ends at the next town; delays count down on day ticks, not on road distance.
+    private double PlanDays(TravelPlan plan, int index, double firstKm)
+    {
+        var days = Math.Max(0, _stallDays - (_timeDays - Day)) + DaysOn(plan.Legs[index].Road, firstKm, Hungry);
+        for (var i = index + 1; i < plan.Legs.Count; i++) days += EstimateDays(plan.Legs[i]);
+        return days;
+    }
+
+    public double RemainingTravelDays => ActiveJourney is { } plan
+        ? PlanDays(plan, _legIndex, Math.Max(0, _legEndOffset - _journeyPos)) : 0;
 
     private void UpdateTravelDaysLeft()
     {
         if (ActiveJourney is null) { TravelDaysLeft = 0; return; }
+        if (Rules.Travel.Offroad is not null)
+        {
+            TravelDaysLeft = (int)Math.Ceiling(RemainingTravelDays - 1e-9);
+            return;
+        }
         var rate = MovingRate;
         TravelDaysLeft = rate <= 0 ? 0 : (int)Math.Ceiling(RemainingKm / (rate * Rules.Travel.BaseKmPerDay) - 1e-9) + _stallDays;
     }
@@ -570,7 +604,7 @@ public sealed partial class Simulation
             if ((pick -= weight) < 0) break;
         }
         var tier = e.Tiers[tierId];
-        var near = LegKmElapsed <= leg.Km / 2 ? leg.A : leg.B;
+        var near = leg.StartOffset + LegKmElapsed <= leg.Road.Km / 2 ? leg.A : leg.B;
         if (tier.Avoids && Power >= e.AvoidRatio * tier.Power)
         {
             _events.Add(new SimEvent("monster_avoided", near, 0, 0) { Detail = tier.Name });
@@ -611,7 +645,7 @@ public sealed partial class Simulation
     {
         if (ActiveJourney is null || PendingEncounter is not null || !Rules.Encounters.Tiers.TryGetValue(tierId, out var tier)) return false;
         var leg = ActiveJourney.Legs[_legIndex];
-        PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), LegKmElapsed <= leg.Km / 2 ? leg.A : leg.B);
+        PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), leg.StartOffset + LegKmElapsed <= leg.Road.Km / 2 ? leg.A : leg.B);
         _events.Add(new SimEvent("encounter", PendingEncounter.NearCity, 0, 0) { Detail = tier.Name });
         return true;
     }
@@ -1067,7 +1101,7 @@ public sealed partial class Simulation
     private void RecordMerit(string good, string origin, int units)
     {
         var m = Rules.Merit;
-        var km = origin == CityId ? 0 : _routes.Find(origin, CityId)?.TotalKm ?? 0;
+        var km = _routes.ShortestKm(origin, CityId);
         var merit = Rules.Goods[good].Base * Math.Clamp(km / m.RefKm, 0, m.DistCap);
         if (merit <= 0) return;
         var cls = Rules.Goods[good].Class;

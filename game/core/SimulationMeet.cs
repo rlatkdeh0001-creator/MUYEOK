@@ -1,7 +1,7 @@
 namespace Muyeok.Core;
 
 /// <summary>Where a caravan is on a road: the leg's cities in travel order and the km from the first one.</summary>
-public readonly record struct RoadSpot(string A, string B, double Km, int RoadKm)
+public readonly record struct RoadSpot(string A, string B, double Km, double RoadKm)
 {
     private bool Forward => string.CompareOrdinal(A, B) <= 0;
     /// <summary>The road with its cities in a fixed order, so two caravans on one road can be compared.</summary>
@@ -315,7 +315,7 @@ public sealed partial class Simulation
         var rival = _rivals[index].Sim;
         var start = Math.Clamp(me.RoadKm - (me.Km + km), 0, me.RoadKm);
         rival.CityId = me.B;
-        rival.SetPlan(new TravelPlan(new[] { new TravelLeg(new Route(me.B, me.A, me.RoadKm), start) }));
+        rival.SetPlan(new TravelPlan(new[] { new TravelLeg(ActiveJourney!.Legs[_legIndex].Road.Reverse(), start) }));
         rival._timeDays = _timeDays;
         var id = _rivals[index].Id;
         _meetGaps.Remove(id);

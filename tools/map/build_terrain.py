@@ -134,8 +134,8 @@ def ground(state, out):
 
 
 def boundaries(state, out):
-    # 기존 지형의 나라 밖으로 무한히 뻗지 않도록 도시가 있는 옛 구역 안에서만 나눈다.
-    # EXP1의 서부 3도시와 이동한 타마스트는 현재 도시 소속을 우선한다.
+    # 시안의 EMPIRE에는 서부 왕국도 들어 있다. 국경을 먼저 확정한 뒤 나라 안에서만
+    # 관할을 나눠야 토어부르크·베르크슈타트가 생겨도 산맥 서쪽을 잠식하지 않는다.
     country = bytearray(state.tobytes())
     district = bytearray(len(country))
     groups = {}
@@ -149,34 +149,43 @@ def boundaries(state, out):
         else:
             col = world.COLOR[n]
         colors[n] = '#%02x%02x%02x' % col
-    for i, (city, (x, z)) in enumerate(MAP['cities'].items(), 1):
+    for i, (city, (x, z)) in enumerate(tm.MAP['cities'].items(), 1):
         realm = tm.DATA['cities'][city]['realm']
         key = 128 + list(MAP['realm_colors']).index(realm)
         realms[key] = realm
         colors[key] = MAP['realm_colors'][realm]
-        groups.setdefault(world.realm_at(x, z), []).append((x, z, i, key))
-    # 초안: 서부 도시에서 라마르슈–몽로셰 사이의 직선거리 이내인 마물 지대만 편입.
-    # 원래 지형, 도시 관할과 마물 지대의 나머지 부분은 건드리지 않는다.
-    west = [s for seeds in groups.values() for s in seeds if realms[s[3]] == 'aquitania']
+        groups.setdefault(key, []).append((x, z, i))
+    ids = {name: key for key, name in realms.items()}
+    west_id = ids['aquitania']
+    # expansion_mockup.WEST_P의 동쪽 변(산맥의 틈도 연결). 외곽은 원래 대륙으로 자른다.
+    north, south = tm.RIDGES
+    divide = [(-45, Z), (-45, -152), *north[1:], *south, (-84, Z+H/R)]
+    west_mask = blank()
+    ImageDraw.Draw(west_mask).polygon(raster([(X, Z), *divide, (X, Z+H/R)]), fill=1)
+    west_side = west_mask.tobytes()
+    morkia = world.realm_at(*MAP['cities']['tamast'])
+    # map-scale의 마물 지대 편입 범위와 굴곡은 그대로 둔다. 관할 거리에는 굴곡을 쓰지 않는다.
+    west = [MAP['cities'][cid] for cid in MAP['cities'] if tm.DATA['cities'][cid]['realm'] == 'aquitania']
     reach = math.dist(MAP['cities']['lamarche'], MAP['cities']['montroche'])
-    west_id = west[0][3]
-    # 관할구역 시안 2의 좌표 굴곡과 도시 순서 동률 처리. 게임 소유권과 무관한 표시용이다.
     for j in range(H):
         z = Z+j/R
         dx = 4*math.sin(z/7)
         for i in range(W):
             at = j*W+i
-            if country[at] == world.MIJI:
+            if country[at] == world.EMPIRE:
+                country[at] = west_id if west_side[at] else ids['tiel_empire']
+            elif country[at] == morkia:
+                country[at] = ids['morkia']
+            elif country[at] == world.MIJI:
                 x = X+i/R
-                if any((x+dx-u)**2 + (z+4*math.cos(x/8)-v)**2 <= reach**2 for u, v, _, _ in west):
+                if any((x+dx-u)**2 + (z+4*math.cos(x/8)-v)**2 <= reach**2 for u, v in west):
                     country[at] = west_id
-                continue
             seeds = groups.get(country[at])
             if not seeds:
                 continue
-            x = X+i/R
-            wx, wz = x+dx, z+4*math.cos(x/8)
-            _, _, district[at], country[at] = min(seeds, key=lambda s: (s[0]-wx)**2 + (s[1]-wz)**2)
+            # 원본 km 좌표로 계산한다. 시안 좌표 반올림을 거치면 동거리 판정이 달라진다.
+            wx, wz = (X+i/R)*SCALE, z*SCALE
+            _, _, district[at] = min(seeds, key=lambda s: (s[0]-wx)**2 + (s[1]-wz)**2)
     regions = Image.frombytes('L', SIZE, bytes(country))
     cities = Image.frombytes('L', SIZE, bytes(district))
     coast = state.point(lambda n: 255 if n in (world.SEA, world.LAKE) else 0).filter(ImageFilter.MaxFilter(5))

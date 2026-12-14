@@ -50,7 +50,11 @@ public sealed record Good([property: JsonPropertyName("ko")] string Name, int Ca
 public sealed record City([property: JsonPropertyName("ko")] string Name,
     Dictionary<string, double> Prod, int Pop = 100, bool Foreign = false, string? Language = null,
     string Realm = "tiel_empire", Dictionary<string, double>? PriceLevel = null, bool Capital = false);
-public sealed record Route(string A, string B, int Km);
+public sealed record Route(string A, string B, double Km, string Tier = RoadTier.Dirt)
+{
+    public bool Offroad => Tier == RoadTier.None;
+    public Route Reverse() => this with { A = B, B = A };
+}
 public sealed record FoodRule(string[] Classes);
 public sealed record Recipe(string Input, double UnitsPerOutput);
 
@@ -136,7 +140,7 @@ public sealed record RivalMeetRules(double ContactKm, double RobShare, double Ch
 /// <summary>The 3D map (user decision 2026-12-10: a light map of dots and lines; models come later). 1 = 1 km, +x east,
 /// +z south. Roads list only their bends, in the order of <c>routes_km</c>.</summary>
 public sealed record MapLayout(Dictionary<string, double[]> Cities, Dictionary<string, double[][]> Roads,
-    Dictionary<string, string> RealmColors);
+    Dictionary<string, string> RealmColors, Dictionary<string, double[][]>? OffroadBends = null);
 /// <summary>A 상행 원칙 (user decision 2026-12-10, GROWTH.md 1.1): what the player's own caravan does about a sale at a
 /// loss (avoid / allow), a monster (always_flee / fight_if_likely / always_fight) and a rival caravan (ignore / share_ok /
 /// attack) when nobody chooses on screen.</summary>
@@ -156,7 +160,10 @@ public sealed record GeneralStore(Potion[] Potions);
 public sealed record ManualTravel(double SpeedMult);
 public sealed record OfflineRules(bool PauseOnCloseDefault);
 public sealed record SizePenalty(int FreeAnimals, double PenaltyPerExtra, double MinMult);
-public sealed record TravelRules(double BaseKmPerDay, SizePenalty SizePenalty);
+public sealed record SurfaceRules(double SpeedMult);
+public sealed record OffroadRules(double DistanceMult, double SpeedMult);
+public sealed record TravelRules(double BaseKmPerDay, SizePenalty SizePenalty, OffroadRules? Offroad = null,
+    SurfaceRules? Dirt = null, RoadLink[]? Links = null);
 public sealed record TradeLevelRules(double XpBase, double Growth, int MaxLevel, int FreeAnimalsPerTotalLevel);
 
 public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules PriceModel,
@@ -179,8 +186,13 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     public int RivalLedgerKeep { get; init; } = 1000;
     /// <summary>Meeting rival caravans on the road; null switches meetings off.</summary>
     public RivalMeetRules? RivalMeet { get; init; }
-    /// <summary>Where the cities and roads are drawn on the 3D map (the view only).</summary>
+    /// <summary>Positions in km and bends for the built roads.</summary>
     public MapLayout? Map { get; init; }
+    // A copied Balance with new coordinates or roads must not reuse the old graph.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Balance, Route[]> TravelMaps = new();
+    public int SaveVersion => Travel.Links is null ? 3 : 4;
+    public Route[] TravelRoutes => Travel.Links is null ? Routes : TravelMaps.GetValue(this, RoadNetwork.Build);
+
     /// <summary>The 상행 원칙 (P2d-1); null keeps the rules from before it (fight at 50% offline, let rivals pass).</summary>
     public TradePolicyRules? PolicyRules { get; init; }
     /// <summary>The general store and its potions (P2d-1); null means no store.</summary>
@@ -214,7 +226,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             root.GetProperty("cities").Deserialize<Dictionary<string, City>>(options)!,
             root.GetProperty("food_rule").Deserialize<FoodRule>(options)!,
             root.GetProperty("routes_km").EnumerateArray()
-                .Select(r => new Route(r[0].GetString()!, r[1].GetString()!, r[2].GetInt32())).ToArray(),
+                .Select(r => new Route(r[0].GetString()!, r[1].GetString()!, r[2].GetDouble())).ToArray(),
             root.GetProperty("supply").Deserialize<SupplyRules>(options)!,
             root.GetProperty("finance").Deserialize<FinanceRules>(options)!,
             LoadTransport(root.GetProperty("transport"), options),
@@ -273,6 +285,10 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
         if (root.TryGetProperty("processing", out var processing))
             balance = balance with { Processing = processing.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
                 .ToDictionary(p => p.Name, p => p.Value.Deserialize<Recipe>(options)!) };
+        var version = root.TryGetProperty("save_version", out var schema) ? schema.GetInt32() : 3;
+        if (version != balance.SaveVersion || (version == 3 && (balance.Travel.Dirt != null || balance.Travel.Offroad != null)))
+            throw new InvalidDataException("Road tiers require a v4 world with travel.links");
+        _ = balance.TravelRoutes; // Validate the network before building the market or map.
         return balance;
     }
 

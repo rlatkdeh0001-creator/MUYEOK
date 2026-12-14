@@ -228,7 +228,12 @@ func _build() -> void:
 
 	var travel := _row(body, 8)
 	_label(travel, "교역로", 18, ACCENT)
-	_routes = _row(travel, 6)
+	var route_scroll := ScrollContainer.new()
+	route_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	route_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	route_scroll.custom_minimum_size.y = 52
+	travel.add_child(route_scroll)
+	_routes = _row(route_scroll, 6)
 	_routes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_manual = _button(travel, "", 190, 36)
 	_manual.pressed.connect(func() -> void: bridge.call("SetManual", not _state.manual))
@@ -633,7 +638,8 @@ func _refresh() -> void:
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.pressed.connect(_travel_to.bind(id, true))
 			_move_buttons[id] = button
-		_move_buttons[id].text = "%s · %dkm · 약 %d일" % [route.name, route.km, route.days]
+		var tier := "길 없음" if route.tier == "none" else "흙길"
+		_move_buttons[id].text = "%s · %s · %skm · 약 %d일" % [route.name, tier, String.num(route.km, 1), route.days]
 	for id in _move_buttons.keys():
 		if id not in route_ids:
 			_move_buttons[id].queue_free()

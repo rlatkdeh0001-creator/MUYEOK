@@ -28,7 +28,7 @@ const PITCH_DEG := 52.0
 const POLITICAL := 3  # 기존 시안 번호. 단축키 번호와 다르다.
 const NATURAL := 2
 const DIPLOMACY := 4
-const TRAVEL_HINT := "도시 클릭: 최단 경로로 출발 (이동 중이면 목적지 변경)  ·  마우스 올리기: 경로와 마지막 시세  ·  끌기: 지도 이동  ·  휠: 확대/축소"
+const TRAVEL_HINT := "실선: 흙길  ·  점선: 길 없음  |  도시 클릭: 빠른 경로로 출발·목적지 변경  ·  올리기: 경로와 시세  ·  끌기: 이동  ·  휠: 확대/축소"
 const RELATIONS_HINT := "나라·도시 클릭: 기준국 선택  ·  빈 땅: 선택 해제  ·  금색 테두리: 선택국  ·  빨강: 적  ·  파랑: 동맹  ·  나머지: 지형색"
 
 var _terrain: Terrain
@@ -73,6 +73,7 @@ var _city_points: Dictionary = {}   # id -> Vector3
 var _roads: Dictionary = {}         # "a|b" (both directions) -> {points, cum, total}
 var _road_meshes: Dictionary = {}   # "a|b" (data order) -> MeshInstance3D
 var _road_list: Array = []
+var _span_roads: Array[Dictionary] = []
 var _spans: Array[Label] = []
 var _span_shares: Array[float] = []  # where along its road each km label sits (kept apart from the others)
 var _caravans: Dictionary = {}      # "me" or rival id -> Node3D
@@ -298,7 +299,7 @@ func update_state(state: Dictionary) -> void:
 	for road: Dictionary in _road_list:
 		var nearby: bool = not _state.traveling and (road.a == _state.city_id or road.b == _state.city_id)
 		var mesh: MeshInstance3D = _road_meshes[road.a + "|" + road.b]
-		var color: Color = ROAD_COLORS.get(road.kind, ROAD_COLORS.normal)
+		var color := _road_color(road)
 		(mesh.material_override as StandardMaterial3D).albedo_color = color.lightened(0.25) if nearby else color
 	for speed in _speed_buttons:
 		_speed_buttons[speed].disabled = speed == _state.speed
@@ -386,15 +387,25 @@ func _build_world() -> void:
 	for road: Dictionary in data.roads:
 		var points := PackedVector3Array()
 		for p: Vector2 in road.points:
+			if road.tier == "none" and not points.is_empty():
+				# Unbuilt links follow the relief; only built roads are levelled by the generator.
+				var start := Vector2(points[-1].x, points[-1].z)
+				var steps := ceili(start.distance_to(p) / _km)
+				for j in range(1, steps):
+					var at := start.lerp(p, float(j) / steps)
+					points.append(Vector3(at.x, _terrain.height_at(at.x, at.y), at.y))
 			points.append(Vector3(p.x, _terrain.height_at(p.x, p.y), p.y))
 		_remember_road(road.a, road.b, points)
 		_road_list.append(road)
 		var mesh := MeshInstance3D.new()
-		mesh.mesh = _ribbon(points, ROAD_WIDTH * _km, 0.08 * _km)
-		mesh.material_override = _flat(ROAD_COLORS.get(road.kind, ROAD_COLORS.normal))
+		mesh.mesh = _dashes(road) if road.tier == "none" else _ribbon(points, ROAD_WIDTH * _km, 0.08 * _km)
+		mesh.material_override = _flat(_road_color(road))
 		_world.add_child(mesh)
 		_road_meshes[road.a + "|" + road.b] = mesh
-		var span := _label(_labels, "%dkm" % road.km, 13, INK)
+		if road.tier == "none":
+			continue
+		_span_roads.append(road)
+		var span := _label(_labels, String.num(road.km, 1) + "km", 13, INK)
 		_span_shares.append(_free_share(road.a, road.b))
 		span.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		span.add_theme_color_override("font_outline_color", BACKDROP)
@@ -411,7 +422,7 @@ func _free_share(a: String, b: String) -> float:
 		var point := _along(a, b, share)
 		var free := true
 		for i in _span_shares.size():
-			var road: Dictionary = _road_list[i]
+			var road: Dictionary = _span_roads[i]
 			if point.distance_to(_along(road.a, road.b, _span_shares[i])) < 35.0 * _km:
 				free = false
 		if free:
@@ -461,10 +472,24 @@ func _path(a: String, b: String, from_share: float) -> PackedVector3Array:
 	return out
 
 
-func _ribbon(points: PackedVector3Array, width: float, height: float) -> Mesh:
+func _road_color(road: Dictionary) -> Color:
+	return Color("b5824d") if road.tier == "none" else ROAD_COLORS.get(road.kind, ROAD_COLORS.normal)
+
+
+func _dashes(road: Dictionary) -> Mesh:
+	var length: float = _roads[road.a + "|" + road.b].total
+	var count := maxi(2, roundi(length / (5.0 * _km)))
+	var points := PackedVector3Array()
+	for i in count:
+		points.append(_along(road.a, road.b, (i + 0.28) / count))
+		points.append(_along(road.a, road.b, (i + 0.72) / count))
+	return _ribbon(points, 1.25 * _km, 0.38 * _km, true)
+
+
+func _ribbon(points: PackedVector3Array, width: float, height: float, dashed := false) -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in range(1, points.size()):
+	for i in range(1, points.size(), 2 if dashed else 1):
 		var p0 := points[i - 1]
 		var p1 := points[i]
 		var dir := (p1 - p0)
@@ -475,8 +500,9 @@ func _ribbon(points: PackedVector3Array, width: float, height: float) -> Mesh:
 		var side := Vector3(-dir.z, 0, dir.x) * width * 0.5
 		var lift := Vector3(0, height, 0)
 		# Extend each piece by half a width so bends have no gaps.
-		var a := p0 - dir * width * 0.5 + lift
-		var b := p1 + dir * width * 0.5 + lift
+		var extension := Vector3.ZERO if dashed else dir * width * 0.5
+		var a := p0 - extension + lift
+		var b := p1 + extension + lift
 		for v in [a - side, b - side, b + side, a - side, b + side, a + side]:
 			st.set_normal(Vector3.UP)
 			st.add_vertex(v)
@@ -578,7 +604,7 @@ func _pin_labels() -> void:
 		var offset := Vector2(0, 16 if below else -4)
 		tag.visible = _reserve(tag, anchor, offset, screen, occupied)
 	for i in _spans.size():
-		var road: Dictionary = _road_list[i]
+		var road: Dictionary = _span_roads[i]
 		var label := _spans[i]
 		var placed := false
 		for share in [_span_shares[i], 0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]:
