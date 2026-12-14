@@ -1,0 +1,10 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+LAYOUT opening cities/caravans/distances=[28, 2, 23] hidden=[]
+MAP opening frames=90 usec=576449 calls=19170 fps=156.13 draw=213.00 distance=2062.240 focus=(-58.75, 0.0, 58.52371)
+LAYOUT tiel cities/caravans/distances=[24, 1, 35] hidden=["eisenburg", "tamast", "schneefeld", "frostheim"]
+MAP tiel frames=90 usec=324534 calls=12870 fps=277.32 draw=143.00 distance=1181.250 focus=(0.0, 0.5625, 0.0)
+LAYOUT farthest cities/caravans/distances=[15, 1, 7] hidden=["kaltenbrunn", "mittelfeld", "ostheim", "waldheim", "seeheim", "nordwald", "marktdorf", "westheim", "torburg", "bergstadt", "wiesental", "lerchenfeld", "suedufer"]
+MAP farthest frames=90 usec=621112 calls=24210 fps=144.90 draw=269.00 distance=4125.000 focus=(93.75, 0.0, 142.5)
+PASS EXP2 paused map bench

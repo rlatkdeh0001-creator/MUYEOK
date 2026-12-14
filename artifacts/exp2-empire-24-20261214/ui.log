@@ -1,0 +1,28 @@
+[headless-market.log]
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS EXP2 market: all 6 adjacent routes reachable; real click takes direct unbuilt Mittelfeld-Ostheim
+
+[headless-tiers.log]
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS EXP2 tier bridge and map: { "none": 31, "dirt": 36 } with correct ETA and separate offroad geometry
+
+[render-map.log]
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+LAYOUT opening cities/caravans/distances=[28, 2, 23] hidden=[]
+CAPTURE political_opening (1280, 720)
+LAYOUT tiel cities/caravans/distances=[24, 1, 35] hidden=["eisenburg", "tamast", "schneefeld", "frostheim"]
+CAPTURE political_tiel (1280, 720)
+LAYOUT offroad cities/caravans/distances=[11, 0, 18] hidden=["kornfeld", "eisenburg", "lamarche", "tamast", "holzhafen", "schneefeld", "sandburg", "montroche", "beaumarche", "nordheim", "kaltenbrunn", "waldheim", "nordwald", "torburg", "bergstadt", "frostheim", "suedufer"]
+CAPTURE political_offroad (1280, 720)
+PASS opening click: frostheim
+PASS EXP2 paused map captures
+
+[render-market.log]
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PASS EXP2 market: all 6 adjacent routes reachable; real click takes direct unbuilt Mittelfeld-Ostheim
