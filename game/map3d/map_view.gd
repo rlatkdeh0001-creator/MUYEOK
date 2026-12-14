@@ -25,6 +25,8 @@ const BACKDROP := Color("101c1a")
 const ROAD_COLORS := {"normal": Color("7f9786"), "mountain": Color("a3846a"), "desert": Color("d9bf86")}
 const ROAD_WIDTH := 2.4
 const PITCH_DEG := 52.0
+const POLITICAL := 3  # 기존 시안 번호. 단축키 번호와 다르다.
+const NATURAL := 2
 
 var _terrain: Terrain
 var _environment: Environment
@@ -36,6 +38,16 @@ var _environment: Environment
 	set(value):
 		show_regions = value
 		_apply_style()
+
+var _view_dock: BoxContainer
+var _political_button: Button
+var _terrain_button: Button
+@export_enum("왼쪽 위", "오른쪽 가운데", "오른쪽 아래") var view_position := 0:
+	set(value):
+		view_position = clampi(value, 0, 2)
+		if _view_dock:
+			_view_dock.vertical = view_position == 1
+			_position_views()
 
 var _auto_button: Button
 var preview_route: Callable
@@ -110,6 +122,7 @@ func _ready() -> void:
 	add_child(_labels)
 	_labels.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_hud()
+	_build_views()
 	hide()
 
 
@@ -158,6 +171,68 @@ func _build_hud() -> void:
 	bottom.add_child(column)
 	_status = _label(column, "", 17, ACCENT)
 	_label(column, "도시 클릭: 최단 경로로 출발 (이동 중이면 목적지 변경)  ·  마우스 올리기: 경로와 마지막 시세  ·  끌기: 지도 이동  ·  휠: 확대/축소", 13, MUTED)
+
+
+func _build_views() -> void:
+	_view_dock = BoxContainer.new()
+	_view_dock.name = "ViewModes"
+	_view_dock.vertical = view_position == 1
+	_view_dock.add_theme_constant_override("separation", 3)
+	add_child(_view_dock)
+	_political_button = _view_button("1  정치")
+	_terrain_button = _view_button("2  지형")
+	var diplomacy := _view_button("3  외교")
+	diplomacy.disabled = true
+	diplomacy.tooltip_text = "외교 보기는 준비 중입니다."
+	_political_button.pressed.connect(_select_view.bind(POLITICAL))
+	_terrain_button.pressed.connect(_select_view.bind(NATURAL))
+	_view_dock.minimum_size_changed.connect(_position_views)
+	_top_hud.item_rect_changed.connect(_position_views)
+	_bottom_hud.item_rect_changed.connect(_position_views)
+	_position_views()
+	_apply_style()
+
+
+func _view_button(caption: String) -> Button:
+	var button := _button(_view_dock, caption, 76)
+	button.toggle_mode = true
+	var colors := {"normal": "162b29", "hover": "304a42", "pressed": "afd7a5", "hover_pressed": "c5e5b8", "disabled": "1d2c2b"}
+	for state: String in colors:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(colors[state])
+		style.set_corner_radius_all(5)
+		button.add_theme_stylebox_override(state, style)
+	button.add_theme_color_override("font_color", INK)
+	button.add_theme_color_override("font_pressed_color", BACKDROP)
+	button.add_theme_color_override("font_hover_pressed_color", BACKDROP)
+	button.add_theme_color_override("font_disabled_color", Color("81938e"))
+	return button
+
+
+func _position_views() -> void:
+	var area := _usable_area()
+	_view_dock.reset_size()
+	var far := area.end - _view_dock.size
+	match view_position:
+		0: _view_dock.position = Vector2(_top_hud.position.x, area.position.y)
+		1: _view_dock.position = Vector2(far.x - 8, (area.position.y + far.y) * 0.5).round()
+		2: _view_dock.position = Vector2(far.x - 8, far.y)
+
+
+func _select_view(style: int) -> void:
+	map_style = style
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.get_modifiers_mask() != 0:
+		return
+	match event.keycode:
+		KEY_1: _select_view(POLITICAL)
+		KEY_2: _select_view(NATURAL)
+		_: return
+	get_viewport().set_input_as_handled()
 
 
 func close_map() -> void:
@@ -235,6 +310,9 @@ func _process(_delta: float) -> void:
 
 # ── building ────────────────────────────────────────────────────────────
 func _apply_style() -> void:
+	if _political_button and _terrain_button:
+		_political_button.set_pressed_no_signal(map_style == POLITICAL)
+		_terrain_button.set_pressed_no_signal(map_style == NATURAL)
 	if _environment:
 		_environment.background_color = OCEANS[map_style - 1]
 	if _terrain:
@@ -439,7 +517,7 @@ func _usable_area() -> Rect2:
 
 ## Reserve space in order: city buttons, caravan captions, road distances.
 func _pin_labels() -> void:
-	var occupied: Array[Rect2] = []
+	var occupied: Array[Rect2] = [_view_dock.get_rect().grow(5)]
 	var screen := _usable_area()
 	for id in _cities:
 		var button: Button = _cities[id]
