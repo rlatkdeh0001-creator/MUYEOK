@@ -1,0 +1,19 @@
+test_bad_arguments (__main__.LockTests.test_bad_arguments) ... ok
+test_concurrent_runs (__main__.LockTests.test_concurrent_runs) ... 대기: A 첫 측정 2026-12-14T10:35:32.727247+09:00 → A 종료 → B entered
+ok
+test_ctrl_c (__main__.LockTests.test_ctrl_c) ... Ctrl+C exit=130, released: nt child ignores: False
+ok
+test_ctrl_c_when_command_ignores_it (__main__.LockTests.test_ctrl_c_when_command_ignores_it) ... Ctrl+C exit=130, released: nt child ignores: True
+ok
+test_dead_pid (__main__.LockTests.test_dead_pid) ... dead PID 31464 → next → released
+ok
+test_expired_same_owner_is_not_released_by_old_run (__main__.LockTests.test_expired_same_owner_is_not_released_by_old_run) ... ok
+test_failure_and_bad_command (__main__.LockTests.test_failure_and_bad_command) ... exit=23 / missing=127; both released
+ok
+test_manual_owner_status (__main__.LockTests.test_manual_owner_status) ... ok
+test_manual_release_cannot_unlock_run (__main__.LockTests.test_manual_release_cannot_unlock_run) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 13.960s
+
+OK

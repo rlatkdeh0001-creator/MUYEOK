@@ -1,0 +1,41 @@
+test_old_manual_release_cannot_unlock_a_replacement (__main__.LockTests.test_old_manual_release_cannot_unlock_a_replacement) ... FAIL
+test_interrupted_lock_publication (__main__.LockTests.test_interrupted_lock_publication) ... FAIL
+test_wrapper_crash_cannot_overlap_an_orphan (__main__.LockTests.test_wrapper_crash_cannot_overlap_an_orphan) ... FAIL
+
+======================================================================
+FAIL: test_old_manual_release_cannot_unlock_a_replacement (__main__.LockTests.test_old_manual_release_cannot_unlock_a_replacement)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\wlgml\MUYEOK\tools\bench_lock\test_bench_lock.py", line 178, in test_old_manual_release_cannot_unlock_a_replacement
+    self.invoke('release', '--owner', 'same', code=1)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wlgml\MUYEOK\tools\bench_lock\test_bench_lock.py", line 29, in invoke
+    self.assertEqual(p.returncode, code, (p.stdout, p.stderr))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : ('풂: same\n', '')
+
+======================================================================
+FAIL: test_interrupted_lock_publication (__main__.LockTests.test_interrupted_lock_publication)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\wlgml\MUYEOK\tools\bench_lock\test_bench_lock.py", line 188, in test_interrupted_lock_publication
+    self.invoke('acquire', '--owner', 'recovered')
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wlgml\MUYEOK\tools\bench_lock\test_bench_lock.py", line 29, in invoke
+    self.assertEqual(p.returncode, code, (p.stdout, p.stderr))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : ('', '측정 잠금 오류: Expecting value: line 1 column 1 (char 0)\n')
+
+======================================================================
+FAIL: test_wrapper_crash_cannot_overlap_an_orphan (__main__.LockTests.test_wrapper_crash_cannot_overlap_an_orphan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\wlgml\MUYEOK\tools\bench_lock\test_bench_lock.py", line 209, in test_wrapper_crash_cannot_overlap_an_orphan
+    self.assertIn('사용 중:', info, 'An active command must still be protected')
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '사용 중:' not found in '사용 가능(PID 종료): crash child 2026-12-14T10:54:53.498389+09:00 PID=20800 만료=2026-12-14T11:54:53.498389+09:00' : An active command must still be protected
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.302s
+
+FAILED (failures=3)
