@@ -245,6 +245,9 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             balance = balance with { CargoMerge = merge.Deserialize<CargoMergeRules>(options)! };
         if (root.TryGetProperty("realms", out var realms))
             balance = balance with { Realms = realms.Deserialize<Dictionary<string, string>>(options)! };
+        foreach (var pair in balance.WarCycle?.InitialAlliances ?? [])
+            if (pair is not [string a, string b] || a == b || !balance.Realms.ContainsKey(a) || !balance.Realms.ContainsKey(b))
+                throw new InvalidDataException("Each initial alliance requires two different known realms");
         if (root.TryGetProperty("rivals", out var rivals))
         {
             balance = balance with {

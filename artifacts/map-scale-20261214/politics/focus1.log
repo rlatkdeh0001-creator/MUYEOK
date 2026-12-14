@@ -1,0 +1,17 @@
+BUILD_DIR=SCRATCH/cases/run-jt7bocem
+  Determining projects to restore...
+  Restored SCRATCH\cases\run-jt7bocem\game\tests\Economy.Tests.csproj (in 150 ms).
+  Economy.Tests -> SCRATCH\cases\run-jt7bocem\game\tests\bin\Debug\net10.0\Economy.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:15.41
+
+RESULT_DIR=SCRATCH/cases/run-jt7bocem/results-421f41n4
+FAIL 41 System.InvalidOperationException: Pair-specific enemies and empty alliances WarTest.cs:9 -> WarTest.cs:24 -> Program.cs:1445
+PASS 42 Cycle: days 89/90, 449/450, 509/510; entire-realm war and rebuilding events.
+PASS 43 Shared fronts: war > tension > rebuilding, last war controls national transition.
+PASS 44 Save: legacy v3 unchanged, no auto-start, two records on days 89/449/509, exact offline continuation through day 511.
+DIAGNOSTIC: 4 cases, 1 failures: 41

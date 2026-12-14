@@ -894,7 +894,8 @@
     "tension_days": 90,
     "war_days": 360,
     "postwar_days": 60,
-    "auto": false
+    "auto": false,
+    "initial_alliances": [["tiel_empire", "north_duchy"]]
   },
   "background_trade": {
     "_comment": "Fable 해결안 A(4) 채택. 도시별 NPC 유통률 = price_model.background_trade_rate × 열린 길 비율 × 전쟁 계수. NPC 유통은 식료품 게이지를 채우지 않는다",
@@ -1187,7 +1188,9 @@
     "tiel_empire": "티엘 제국",
     "morkia": "모르키아",
     "aquitania": "아퀴타니아",
-    "abus": "아부스"
+    "abus": "아부스",
+    "north_duchy": "북부 공국",
+    "ska": "스카 왕국"
   },
   "rumors": {
     "_comment": "사용자 확정 2026-12-04: 여관에서 술 한 잔을 사면 소문 하나(사건 하나 또는 시세 하나)를 듣는다. 시세 소문은 길 하나로 바로 이어진 도시만, 같은 분류는 한 줄. 지금 있는 도시는 빼다. 사건 소문은 내 나라만. 예외: 국경 도시(다른 나라 도시와 길이 바로 이어진 도시)는 그 이웃 나라 사건도, 수도는 무작위로(capital_world_chance) 전 세계 사건도 듣는다. 사건은 '막 시작됐대요 / 한창이래요 / 끝나간대요'로 말한다. 평소 시세보다 threshold(30%) 넘게 벗어나면 품귀/폭락 소문. 술값·수도 확률은 초안",
@@ -1461,6 +1464,11 @@
           118
         ]
       ]
+    },
+    "political_colors": {
+      "tiel_empire": "#f2efe6",
+      "aquitania": "#7a4fb0",
+      "ska": "#7ec8f0"
     },
     "realm_colors": {
       "tiel_empire": "#24392f",

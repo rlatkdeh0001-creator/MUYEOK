@@ -48,9 +48,17 @@ func _ready() -> void:
 	_relation_texture = ImageTexture.create_from_image(_relations)
 	_material.set_shader_parameter("relations", _relation_texture)
 	var palette := Image.create(256, 1, false, Image.FORMAT_RGB8)
+	var political := Image.create(256, 1, false, Image.FORMAT_RGB8)
 	for key: String in layout.colors:
-		palette.set_pixel(int(key), 0, Color.from_string(layout.colors[key], Color.MAGENTA))
+		var base := Color.from_string(layout.colors[key], Color.MAGENTA)
+		palette.set_pixel(int(key), 0, base)
+		# 기존 정치 잉크 변환은 별도 지정색이 없는 나라에만 적용한다.
+		var ink := (base * 1.7 + Color(0.03, 0.03, 0.03)).clamp()
+		if layout.political_colors.has(key):
+			ink = Color.from_string(layout.political_colors[key], Color.MAGENTA)
+		political.set_pixel(int(key), 0, ink)
 	_material.set_shader_parameter("country_colors", ImageTexture.create_from_image(palette))
+	_material.set_shader_parameter("political_colors", ImageTexture.create_from_image(political))
 	_build_land()
 	_build_props()
 	set_appearance(3, true)

@@ -1,6 +1,7 @@
 namespace Muyeok.Core;
 
-public sealed record WarCycleRules(int TensionDays, int WarDays, int PostwarDays, bool Auto);
+public sealed record WarCycleRules(int TensionDays, int WarDays, int PostwarDays, bool Auto,
+    string[][]? InitialAlliances = null);
 public enum WarPhase { Peace, Tension, War, Postwar }
 public sealed record WarRecord(string A, string B, WarPhase Phase, int DaysLeft, IReadOnlyList<string> FrontCities);
 
@@ -18,7 +19,11 @@ public sealed partial class Market
     public string[] EnemiesOf(string realm) => _warPairs.Values
         .Where(w => (w.A == realm || w.B == realm) && w.Phase is WarPhase.Tension or WarPhase.War)
         .Select(w => w.A == realm ? w.B : w.A).Order(StringComparer.Ordinal).ToArray();
-    public string[] AlliesOf(string realm) => Array.Empty<string>(); // No alliance rules in W1.
+
+    // Starting relations only: a realm need not have a city, and allies never join a war here.
+    public string[] AlliesOf(string realm) => (_balance.WarCycle?.InitialAlliances ?? [])
+        .Where(pair => pair[0] == realm || pair[1] == realm)
+        .Select(pair => pair[0] == realm ? pair[1] : pair[0]).Distinct().Order(StringComparer.Ordinal).ToArray();
 
     // Draft: both ends of every direct cross-border road, not all cities in the two realms.
     private string[] FrontCities((string A, string B) pair) => _balance.Routes

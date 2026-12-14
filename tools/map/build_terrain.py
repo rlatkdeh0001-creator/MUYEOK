@@ -129,7 +129,7 @@ def boundaries(state, out):
     country = bytearray(state.tobytes())
     district = bytearray(len(country))
     groups = {}
-    realms = {}
+    realms = {world.NORTH: 'north_duchy', world.SKA: 'ska'}
     colors = {}
     for n in sorted(set(country)):
         if n >= world.NE_STATE:
@@ -145,12 +145,22 @@ def boundaries(state, out):
         realms[key] = realm
         colors[key] = MAP['realm_colors'][realm]
         groups.setdefault(world.realm_at(x, z), []).append((x, z, i, key))
+    # 초안: 서부 도시에서 라마르슈–몽로셰 사이의 직선거리 이내인 마물 지대만 편입.
+    # 원래 지형, 도시 관할과 마물 지대의 나머지 부분은 건드리지 않는다.
+    west = [s for seeds in groups.values() for s in seeds if realms[s[3]] == 'aquitania']
+    reach = math.dist(MAP['cities']['lamarche'], MAP['cities']['montroche'])
+    west_id = west[0][3]
     # 관할구역 시안 2의 좌표 굴곡과 도시 순서 동률 처리. 게임 소유권과 무관한 표시용이다.
     for j in range(H):
         z = Z+j/R
         dx = 4*math.sin(z/7)
         for i in range(W):
             at = j*W+i
+            if country[at] == world.MIJI:
+                x = X+i/R
+                if any((x+dx-u)**2 + (z+4*math.cos(x/8)-v)**2 <= reach**2 for u, v, _, _ in west):
+                    country[at] = west_id
+                continue
             seeds = groups.get(country[at])
             if not seeds:
                 continue
@@ -168,7 +178,9 @@ def boundaries(state, out):
     thin = ImageChops.darker(internal, assigned).point(lambda n: round(n * .30))
     edges = ImageChops.lighter(frontier, thin)
     Image.merge('RGB', (regions, cities, ImageChops.subtract(edges, coast))).save(out/'borders.png')
+    political = {i: MAP['political_colors'][name] for i, name in realms.items() if name in MAP['political_colors']}
     return dict(origin=[X, Z], samples=SIZE, density=R, chunk=CHUNK, realms=realms, colors=colors,
+                political_colors=political,
                 districts=list(MAP['cities']))
 
 

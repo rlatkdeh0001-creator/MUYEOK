@@ -1,0 +1,10 @@
+layout.json 969 27a0b41907dc8cc0df8ab5e1caf4ddc68ea5b9310ae04c11655d51c285590316 MATCH
+heights.r16 5413378 edbdfb19e23a7034558b93da0f77709da71e1e0c21b439e1f8ab88861ec6c3b6 MATCH
+biomes.png 1332529 1eddc9098ea5d9ed9f3c927a685e21aefda5abf052fa8a2c5bc37f16f160e9d0 MATCH
+borders.png 51242 2e1d1529c764a14d8b4417ac5bd2b81d89c482b56ef84cffde8ee3eae9404ff7 MATCH
+props.json 80054 64ffddf5d0fcbaf7660b7eff4839b68302f6c2f8299010f7ba2fde14c8b7f338 MATCH
+PASS sea perimeter; country / district line samples 40058 2235
+r16 samples 1921 1409 levels 31585 range -0.5 5.0
+PASS cities 12 roads 20 flat probes 23517 props 2066 {'tree': 616, 'peak': 944, 'rock': 506}
+PASS original base colours, relief, terrain, props and districts unchanged
+Country changes Counter({(7, 130): 24683}) monster biome by owner Counter({7: 210741, 130: 23017}) north 82833
