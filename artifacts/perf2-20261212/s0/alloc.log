@@ -1,0 +1,21 @@
+gc-verbose entire probe including warmup/save, ticks=9616
+samples=3873 tickBytes=412924168 type=Lot
+samples=2535 tickBytes=272811840 type=Lot[]
+samples=689 tickBytes=73441648 type=Entry[System.String][]
+samples=379 tickBytes=40401296 type=Entry[System.String,System.Double][]
+samples=355 tickBytes=37847320 type=System.Int32[]
+samples=220 tickBytes=23464520 type=System.Func`2[System.Double,System.Double]
+samples=116 tickBytes=12361224 type=System.Func`2[System.String[],System.Boolean]
+samples=114 tickBytes=12152944 type=<>c__DisplayClass101_0
+samples=112 tickBytes=11930704 type=System.Func`2[System.String,System.Int32]
+samples=102 tickBytes=10874024 type=System.Collections.Generic.HashSet`1[System.String]
+samples=98 tickBytes=10448624 type=<>c__DisplayClass37_0
+samples=92 tickBytes=9807568 type=Enumerator[System.String,Muyeok.Core.Good]
+samples=87 tickBytes=9277784 type=DistinctIterator`1[System.String]
+samples=83 tickBytes=8850240 type=IEnumerableSelectIterator`2[Muyeok.Core.Good,System.String]
+samples=57 tickBytes=6072152 type=Muyeok.Core.SimEvent
+samples=43 tickBytes=4583224 type=Muyeok.Core.LedgerYear
+samples=36 tickBytes=3837608 type=<>c__DisplayClass161_0
+samples=33 tickBytes=3517776 type=<>c__DisplayClass36_1
+samples=31 tickBytes=3305104 type=System.Collections.Generic.Dictionary`2[System.String,System.Double]
+samples=29 tickBytes=3091056 type=<>c__DisplayClass160_0

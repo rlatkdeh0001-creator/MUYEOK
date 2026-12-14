@@ -1,0 +1,24 @@
+auto12_720_Debug start=2026-12-12T16:13:37+09:00 exit=0 wall=1.191s hostCPUmean=9.7% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 9.23,10.23
+live12_720_Debug start=2026-12-12T16:13:39+09:00 exit=0 wall=0.902s hostCPUmean=11.2% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 11.21
+easy12_720_Debug start=2026-12-12T16:13:40+09:00 exit=0 wall=0.658s hostCPUmean=11.0% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 11.01
+normal12_720_Debug start=2026-12-12T16:13:42+09:00 exit=0 wall=0.685s hostCPUmean=9.7% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 9.66
+hard12_720_Debug start=2026-12-12T16:13:43+09:00 exit=0 wall=0.696s hostCPUmean=13.3% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 13.33
+master12_720_Debug start=2026-12-12T16:13:44+09:00 exit=0 wall=0.683s hostCPUmean=8.8% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 8.81
+five12_720_Debug start=2026-12-12T16:13:45+09:00 exit=0 wall=1.325s hostCPUmean=9.7% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 10.80,8.55
+cargo start=2026-12-12T16:13:47+09:00 exit=0 wall=0.873s hostCPUmean=14.0% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 13.95
+suite start=2026-12-12T16:13:48+09:00 exit=0 wall=25.900s hostCPUmean=10.5% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 13.57,8.17,14.26,8.79,9.62,13.96,18.65,10.55,11.15,15.04,8.01,7.50,9.57,7.81,12.40,8.98,9.42,9.18,7.81,10.87,11.04,12.88,9.67,8.79,8.94,7.31
+base6_21600_Debug start=2026-12-12T16:14:15+09:00 exit=0 wall=5.954s hostCPUmean=8.1% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 8.30,10.19,7.13,7.32,8.65,7.20
+base12_21600_Debug start=2026-12-12T16:14:21+09:00 exit=0 wall=5.613s hostCPUmean=10.6% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 12.88,9.28,8.20,7.60,8.40,17.23
+base40_21600_Debug start=2026-12-12T16:14:27+09:00 exit=0 wall=6.055s hostCPUmean=7.9% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 8.27,9.18,7.69,7.03,9.52,7.23,6.25

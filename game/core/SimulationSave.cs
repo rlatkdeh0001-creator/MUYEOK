@@ -31,7 +31,7 @@ public sealed partial class Simulation
 
     /// <summary>shared = a rival's caravan only (no market, stables or rivals).</summary>
     private SaveData BuildSave(bool shared) => new(SaveVersion, CityId, Day, _timeDays, Cash, _rng,
-        _cargo.Select(SaveCargoLot).ToList(), _horses.ToList(), Wagons,
+        SaveCargo(), _horses.ToList(), Wagons,
         _foodPortion, Hungry, HungerDebt, NegativeDays, _positiveStreak, Bankrupt, _stallDays, PendingEncounter,
         ActiveJourney?.Legs.Select(l => new SaveLeg(l.A, l.B, l.Road.Km, l.StartOffset)).ToList(),
         _journeyPos, _legIndex, _legEndOffset, new(SkillXp), new(Invest), new(FoodGauge),
@@ -85,6 +85,7 @@ public sealed partial class Simulation
         _rng = s.Rng;
         _horses.Clear();
         _horses.AddRange(s.Horses);
+        RecountHorses();
         RestoreCargo(s.Cargo);
         _foodPortion = s.FoodPortion;
         _positiveStreak = s.PositiveStreak;

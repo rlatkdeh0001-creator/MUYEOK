@@ -1,0 +1,50 @@
+auto12_720_Debug start=2026-12-12T16:37:31+09:00 exit=0 wall=0.845s hostCPUmean=8.1% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 8.10
+live12_720_Debug start=2026-12-12T16:37:32+09:00 exit=0 wall=0.531s hostCPUmean=7.9% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 7.90
+easy12_720_Debug start=2026-12-12T16:37:33+09:00 exit=0 wall=0.456s hostCPUmean=11.0% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 10.99
+normal12_720_Debug start=2026-12-12T16:37:34+09:00 exit=0 wall=0.461s hostCPUmean=7.9% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 7.92
+hard12_720_Debug start=2026-12-12T16:37:35+09:00 exit=0 wall=0.476s hostCPUmean=13.7% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 13.71
+master12_720_Debug start=2026-12-12T16:37:36+09:00 exit=0 wall=0.492s hostCPUmean=12.9% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 12.89
+five12_720_Debug start=2026-12-12T16:37:37+09:00 exit=0 wall=0.739s hostCPUmean=9.7% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 9.71
+cargo start=2026-12-12T16:37:38+09:00 exit=0 wall=0.780s hostCPUmean=7.8% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 7.75
+suite start=2026-12-12T16:37:39+09:00 exit=0 wall=11.995s hostCPUmean=10.6% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 14.90,8.20,11.92,9.28,7.21,11.72,8.65,13.67,9.57,11.35,10.16,10.06
+base6_21600_Debug start=2026-12-12T16:37:51+09:00 exit=0 wall=4.280s hostCPUmean=8.5% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 11.63,8.30,7.40,7.23,7.81
+base12_21600_Debug start=2026-12-12T16:37:56+09:00 exit=0 wall=3.039s hostCPUmean=7.8% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 9.52,8.30,7.13,6.25
+base40_21600_Debug start=2026-12-12T16:38:00+09:00 exit=0 wall=3.422s hostCPUmean=10.0% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 10.87,8.89,13.48,6.97
+base6_21600_Release start=2026-12-12T16:38:03+09:00 exit=0 wall=3.464s hostCPUmean=10.2% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 12.50,11.91,9.57,6.90
+base12_21600_Release start=2026-12-12T16:38:07+09:00 exit=0 wall=2.450s hostCPUmean=10.2% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 13.46,10.29,6.94
+base40_21600_Release start=2026-12-12T16:38:10+09:00 exit=0 wall=2.667s hostCPUmean=11.3% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 10.87,10.45,12.50
+base12_21600_ExportRelease start=2026-12-12T16:38:13+09:00 exit=0 wall=2.858s hostCPUmean=10.5% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 7.52,10.55,13.30
+auto12_21600_Debug start=2026-12-12T16:38:17+09:00 exit=0 wall=5.732s hostCPUmean=9.1% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 10.19,9.04,8.20,8.56,10.84,7.53
+live12_21600_Debug start=2026-12-12T16:38:23+09:00 exit=0 wall=3.638s hostCPUmean=8.2% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 7.71,8.94,8.89,7.34
+easy12_21600_Debug start=2026-12-12T16:38:27+09:00 exit=0 wall=2.912s hostCPUmean=8.4% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 10.29,7.62,7.35
+normal12_21600_Debug start=2026-12-12T16:38:30+09:00 exit=0 wall=3.050s hostCPUmean=8.0% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 8.37,8.30,9.23,6.25
+hard12_21600_Debug start=2026-12-12T16:38:34+09:00 exit=0 wall=3.527s hostCPUmean=9.5% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 9.23,13.87,7.21,7.81
+master12_21600_Debug start=2026-12-12T16:38:38+09:00 exit=0 wall=5.388s hostCPUmean=9.1% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 11.92,9.67,7.13,7.60,7.81,10.60
+five12_21600_Debug start=2026-12-12T16:38:44+09:00 exit=0 wall=11.238s hostCPUmean=8.8% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 13.17,8.20,7.13,9.90,8.89,9.13,7.32,7.13,10.38,11.13,7.31,6.25
+trace start=2026-12-12T16:38:55+09:00 exit=0 wall=3.342s hostCPUmean=8.9% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 8.46,7.88,13.67,5.63
+alloc start=2026-12-12T16:38:59+09:00 exit=0 wall=0.144s hostCPUmean=7.6% godotStartEnd=False,False lostarkStartEnd=False,False
+CPU sample % ~1s: 7.64

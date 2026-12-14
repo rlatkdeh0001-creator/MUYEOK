@@ -2,7 +2,7 @@ namespace Muyeok.Core;
 
 public sealed partial class Simulation
 {
-    // Only opted-in caravans compress inventory. Never merge different loss exemptions, or extend
+    // Only opted-in caravans average prices. Never merge different loss exemptions, or extend
     // the permitted price/date range by comparing a new unit to a moving average.
     private void AddUnit(Lot incoming)
     {
@@ -38,15 +38,50 @@ public sealed partial class Simulation
         public int LastDay;
     }
 
-    private static SaveLot SaveCargoLot(Lot lot) => new(lot.Good, lot.Origin, lot.Day, lot.Cost, lot.Tax, lot.LossOk,
-        lot.Range is { } range ? new SaveBatch(lot.Units, range.Low, range.High, range.LastDay) : null);
+    private List<SaveLot> SaveCargo()
+    {
+        var saved = new List<SaveLot>(CargoBatches);
+        foreach (var l in _cargo)
+        {
+            if (l.Range is { } r)
+            {
+                saved.Add(new(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk, new(l.Units, r.Low, r.High, r.LastDay)));
+                continue;
+            }
+            for (var i = 0; i < l.Units; i++)
+            {
+                var p = l.Price(i);
+                saved.Add(new(l.Good, l.Origin, l.Day, p.Cost, p.Tax, l.LossOk));
+            }
+        }
+        return saved;
+    }
 
     private void RestoreCargo(List<SaveLot> saved)
     {
         _cargo.Clear();
-        foreach (var l in saved)
+        for (var i = 0; i < saved.Count; i++)
         {
+            var l = saved[i];
             var lot = new Lot(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk);
+            if (l.Batch is null && !Rules.CargoMerge.Enabled)
+            {
+                var start = i;
+                while (i + 1 < saved.Count)
+                {
+                    var next = saved[i + 1];
+                    if (next.Batch != null || next.Good != l.Good || next.Origin != l.Origin || next.Day != l.Day || next.LossOk != l.LossOk) break;
+                    i++;
+                }
+                lot.Units = i - start + 1;
+                if (lot.Units > 1)
+                {
+                    lot.Prices = new UnitPrice[lot.Units];
+                    for (var k = 0; k < lot.Units; k++) lot.Prices[k] = new(saved[start + k].Cost, saved[start + k].Tax);
+                }
+                _cargo.Add(lot);
+                continue;
+            }
             if (l.Batch is not { } b) { AddUnit(lot); continue; }
             if (b.Units <= 0 || b.Low > b.High || b.LastDay < l.Day || b.Units > Capacity - CargoCount)
                 throw new InvalidDataException("Invalid saved cargo batch");
@@ -59,25 +94,31 @@ public sealed partial class Simulation
             else
             {
                 // Switching off cannot undo averaging, but it must preserve every unit.
-                for (var i = 0; i < b.Units; i++) _cargo.Add(new Lot(l.Good, l.Origin, l.Day, l.Cost, l.Tax, l.LossOk));
+                lot.Units = b.Units;
+                lot.Prices = Enumerable.Repeat(new UnitPrice(l.Cost, l.Tax), b.Units).ToArray();
+                _cargo.Add(lot);
             }
         }
     }
 
-    private void RemoveUnits(int index, int units)
+    private void RemoveUnits(int index, int units, int offset = 0)
     {
         var lot = _cargo[index];
-        if (units == lot.Units) _cargo.RemoveAt(index);
-        else lot.Units -= units;
+        if (units == lot.Units) { _cargo.RemoveAt(index); return; }
+        if (lot.Prices is { } p)
+        {
+            if (offset == 0) lot.Start += units;
+            else Array.Copy(p, lot.Start + offset + units, p, lot.Start + offset, lot.Units - offset - units);
+        }
+        lot.Units -= units;
     }
 
     private void DropRandomUnit()
     {
         var index = (int)(NextRandom() * CargoCount);
-        if (!Rules.CargoMerge.Enabled) { _cargo.RemoveAt(index); return; }
         for (var i = 0; i < _cargo.Count; i++)
         {
-            if (index < _cargo[i].Units) { RemoveUnits(i, 1); return; }
+            if (index < _cargo[i].Units) { RemoveUnits(i, 1, index); return; }
             index -= _cargo[i].Units;
         }
     }

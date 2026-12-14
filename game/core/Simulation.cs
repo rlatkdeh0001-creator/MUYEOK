@@ -36,16 +36,6 @@ public sealed record Offer(string Kind, string Id, string Label, decimal Price, 
 
 public sealed partial class Simulation
 {
-    /// <summary>LossOk: food that may be sold at a loss — bought in the capital or while an event was on in that country
-    /// (user decision 2026-12-04: the no-loss rule holds only in ordinary times).</summary>
-    private sealed class Lot(string good, string origin, int day, decimal cost, decimal tax = 0, bool lossOk = false)
-    {
-        public readonly string Good = good, Origin = origin;
-        public int Day = day, Units = 1;
-        public decimal Cost = cost, Tax = tax;
-        public BatchRange? Range;
-        public readonly bool LossOk = lossOk;
-    }
     private readonly List<Lot> _cargo = new();
     private readonly List<(int Left, int Day, int Index, int Count)> _mealBatches = new();
     private double _timeDays;
@@ -56,6 +46,10 @@ public sealed partial class Simulation
     private readonly Dictionary<string, MarketMemory> _memory = new();
     private readonly HashSet<string> _foodClasses;
     private readonly List<string> _horses = new();
+    private readonly string[] _tradeClasses;
+    private readonly double[] _levelThresholds;
+    private int _horseCapacity;
+    private decimal _horseUpkeep;
     private int _foodPortion;       // consumption counted in 1/30 of a food unit
     private int _positiveStreak;
     private readonly List<SimEvent> _events = new();
@@ -81,12 +75,18 @@ public sealed partial class Simulation
         Rules = rules;
         _routes = new RoutePlanner(rules);
         _foodClasses = new(rules.FoodRule.Classes, StringComparer.Ordinal);
+        _tradeClasses = rules.Goods.Values.Select(g => g.Class).Distinct().ToArray();
+        var tl = rules.TradeLevel;
+        _levelThresholds = new double[tl.MaxLevel];
+        for (var i = 0; i < _levelThresholds.Length; i++)
+            _levelThresholds[i] = tl.XpBase * (Math.Pow(tl.Growth, i + 1) - 1);
         _owner = market is null;
         Market = market ?? new Market(rules, seed ^ 0xD1B54A32D192ED03UL);
         CityId = startCity;
         Cash = cash;
         var party = rules.Player.StartParty ?? new StartParty(new[] { "normal" }, 0);
         _horses.AddRange(party.Horses);
+        RecountHorses();
         Wagons = party.Wagons;
         Stables = stables ?? new Stables(rules.Transport);
         _rng = seed == 0 ? 1 : seed;
@@ -135,8 +135,17 @@ public sealed partial class Simulation
     /// <summary>Called after every change of cash (kind, city, subject, units, amount): a company's books listen here
     /// (user decision 2026-12-10: a rival's trades must leave a record).</summary>
     internal Action<string, string, string, int, decimal>? CashBook { get; set; }
-    public int CargoCount => Rules.CargoMerge.Enabled ? _cargo.Sum(l => l.Units) : _cargo.Count;
-    internal int CargoBatches => _cargo.Count;
+    public int CargoCount
+    {
+        get
+        {
+            var total = 0;
+            foreach (var lot in _cargo) total += lot.Units;
+            return total;
+        }
+    }
+    // The experimental merge metric counts logical lots in the save, not storage arrays.
+    internal int CargoBatches => Rules.CargoMerge.Enabled ? _cargo.Count : CargoCount;
     public IReadOnlyDictionary<string, MarketMemory> LastSeen => _memory;
 
     // ── party, supply, finance ─────────────────────────────────────────────
@@ -160,15 +169,24 @@ public sealed partial class Simulation
     public bool AutoResolve { get; set; }
     public Encounter? PendingEncounter { get; private set; }
     public int StallDays => _stallDays;
-    public int Camels => _horses.Count(h => Rules.Transport.Breeds[h].DesertSpeedPerHead is not null);
+    public int Camels { get; private set; }
     /// <summary>Desert speed bonus from camels: +1% per head up to 50 (user decision 2026-12-04).</summary>
-    public double DesertBonus
+    public double DesertBonus { get; private set; }
+
+    private void RecountHorses()
     {
-        get
+        var breeds = Rules.Transport.Breeds;
+        _horseCapacity = Camels = 0;
+        _horseUpkeep = 0m;
+        foreach (var id in _horses)
         {
-            var camel = Rules.Transport.Breeds.Values.FirstOrDefault(b => b.DesertSpeedPerHead is not null);
-            return camel is null ? 0 : Math.Min(Camels, camel.DesertSpeedCapHeads ?? int.MaxValue) * camel.DesertSpeedPerHead!.Value;
+            var breed = breeds[id];
+            _horseCapacity = checked(_horseCapacity + breed.Pack);
+            _horseUpkeep += breed.UpkeepMonth;
+            if (breed.DesertSpeedPerHead.HasValue) Camels++;
         }
+        var camel = breeds.Values.FirstOrDefault(b => b.DesertSpeedPerHead.HasValue);
+        DesertBonus = camel is null ? 0 : Math.Min(Camels, camel.DesertSpeedCapHeads ?? int.MaxValue) * camel.DesertSpeedPerHead!.Value;
     }
     public int Animals => _horses.Count;
     /// <summary>Speed multiplier for route estimates in town (no road-specific effects).</summary>
@@ -177,14 +195,22 @@ public sealed partial class Simulation
     /// <summary>Sub level per goods class: Lv n needs xp_base × (growth^n − 1) cumulative merit, capped.</summary>
     public int TradeLevel(string goodsClass)
     {
-        var tl = Rules.TradeLevel;
         var xp = SkillXp.GetValueOrDefault(goodsClass);
         var level = 0;
-        while (level < tl.MaxLevel && xp >= tl.XpBase * (Math.Pow(tl.Growth, level + 1) - 1)) level++;
+        while (level < _levelThresholds.Length && xp >= _levelThresholds[level]) level++;
         return level;
     }
 
-    public int TotalTradeLevel => Rules.Goods.Values.Select(g => g.Class).Distinct().Sum(TradeLevel);
+    public int TotalTradeLevel
+    {
+        get
+        {
+            // SkillXp is writable by callers. Cache only rules, never the level itself.
+            var sum = 0;
+            foreach (var cls in _tradeClasses) sum = checked(sum + TradeLevel(cls));
+            return sum;
+        }
+    }
     /// <summary>Animals that travel without a size penalty: 100 + total trade level.</summary>
     public int FreeAnimals => Rules.Travel.SizePenalty.FreeAnimals + TotalTradeLevel * Rules.TradeLevel.FreeAnimalsPerTotalLevel;
     /// <summary>Speed reaches 1% at free + 99; no more animals can be bought beyond that (user decision 2026-12-04).</summary>
@@ -214,7 +240,7 @@ public sealed partial class Simulation
         }
     }
     public double WinChance(string tier) => Power / (Power + Rules.Encounters.Tiers[tier].Power);
-    public bool OnDesertRoad => ActiveJourney is { } j && Rules.IsDesert(j.Legs[_legIndex].A, j.Legs[_legIndex].B);
+    public bool OnDesertRoad => ActiveJourney is { } j && _routes.Terrain(j.Legs[_legIndex].Road).Desert;
     public bool IsForeign(string city) => Rules.Cities[city].Foreign;
 
     public bool SetManual(bool on)
@@ -226,34 +252,29 @@ public sealed partial class Simulation
     }
 
     public int Capacity => Rules.Player.CargoCapacity
-        ?? Wagons * WagonRule.Cargo + _horses.Sum(h => Rules.Transport.Breeds[h].Pack);
+        ?? Wagons * WagonRule.Cargo + _horseCapacity;
     public int FoodPerMonth => People * Rules.Supply.PerPersonMonth + _horses.Count * Rules.Supply.PerHorseMonth;
-    public decimal UpkeepPerMonth => _horses.Sum(h => Rules.Transport.Breeds[h].UpkeepMonth) + Wagons * WagonRule.UpkeepMonth;
+    public decimal UpkeepPerMonth => _horseUpkeep + Wagons * WagonRule.UpkeepMonth;
     public int FoodCarried
     {
         get
         {
-            if (Rules.CargoMerge.Enabled) return _cargo.Where(l => IsFood(l.Good) && Remaining(l) != 0).Sum(l => l.Units);
             var units = 0;
-            for (var start = 0; start < _cargo.Count;)
-            {
-                var first = _cargo[start];
-                var end = EndOfBatch(start, first);
-                if (IsFood(first.Good) && Remaining(first) != 0) units += end - start;
-                start = end;
-            }
+            foreach (var lot in _cargo)
+                if (IsFood(lot.Good) && Remaining(lot) != 0) units += lot.Units;
             return units;
         }
     }
     public decimal MonthlyInterestRate => Math.Min(Rules.Finance.InterestMonthlyBase
         + Rules.Finance.InterestStep * (NegativeDays / Rules.Time.GameDaysPerMonth), Rules.Finance.InterestMax);
-    private bool AllowMountain => Wagons == 0 || WagonRule.Mountain > 0;
+    internal bool AllowMountain => Wagons == 0 || WagonRule.Mountain > 0;
     private bool EventIn(string realm) => Market.ActiveEvents.Keys.Any(k => k.Realm == realm);
 
     private bool IsFood(string good) => _foodClasses.Contains(Rules.Goods[good].Class);
 
     public IReadOnlyList<SimEvent> DrainEvents()
     {
+        if (_events.Count == 0) return Array.Empty<SimEvent>();
         var copy = _events.ToList();
         _events.Clear();
         return copy;
@@ -328,8 +349,12 @@ public sealed partial class Simulation
             var rate = Wagons > 0 ? WagonRule.Speed : 1.0;
             if (Manual) rate *= Rules.ManualTravel.SpeedMult;
             rate *= SizeMult;
-            if (OnDesertRoad) rate *= 1 + DesertBonus;
-            if (Wagons > 0 && ActiveJourney is { } j && _routes.IsMountain(j.Legs[_legIndex].Road)) rate *= WagonRule.Mountain;
+            if (ActiveJourney is { } j)
+            {
+                var terrain = _routes.Terrain(j.Legs[_legIndex].Road);
+                if (terrain.Desert) rate *= 1 + DesertBonus;
+                if (Wagons > 0 && terrain.Mountain) rate *= WagonRule.Mountain;
+            }
             if (Hungry) rate *= Rules.Supply.StarveSpeedMult;
             if (ActiveJourney is { } road) rate *= Market.SpeedMult(road.Legs[_legIndex].A, road.Legs[_legIndex].B);   // cold winter, heat wave
             return rate;
@@ -338,8 +363,9 @@ public sealed partial class Simulation
 
     private void UpdateTravelDaysLeft()
     {
+        if (ActiveJourney is null) { TravelDaysLeft = 0; return; }
         var rate = MovingRate;
-        TravelDaysLeft = ActiveJourney is null || rate <= 0 ? 0 : (int)Math.Ceiling(RemainingKm / (rate * Rules.Travel.BaseKmPerDay) - 1e-9) + _stallDays;
+        TravelDaysLeft = rate <= 0 ? 0 : (int)Math.Ceiling(RemainingKm / (rate * Rules.Travel.BaseKmPerDay) - 1e-9) + _stallDays;
     }
 
     // ── time ───────────────────────────────────────────────────────────────
@@ -434,13 +460,14 @@ public sealed partial class Simulation
     /// <summary>Rivals live the same day on the shared market, then decide (P2).</summary>
     private void TickRivals()
     {
-        foreach (var rival in _rivals.Where(r => !r.Bankrupt))
+        foreach (var rival in _rivals)
         {
+            if (rival.Bankrupt) continue;
             rival.Sim.AdvanceTo(_timeDays); // the rest of its day: it moved along with the player during the day
             rival.Act();
             if (rival.Bankrupt) _events.Add(new SimEvent("rival_bankrupt", rival.Sim.CityId, 0, rival.Sim.Cash) { Detail = rival.Name });
         }
-        if (!Victory && _rivals.Count > 0 && _rivals.All(r => r.Bankrupt))
+        if (!Victory && _rivals.Count > 0 && !HasActiveRival())
         {
             Victory = true;
             _events.Add(new SimEvent("victory", CityId, 0, Cash));
@@ -533,7 +560,7 @@ public sealed partial class Simulation
     {
         var e = Rules.Encounters;
         var leg = ActiveJourney!.Legs[_legIndex];
-        var risk = e.Risk(leg.A, leg.B);
+        var risk = _routes.Terrain(leg.Road).Risk;
         if (NextRandom() >= e.ChancePerDay.GetValueOrDefault(risk) * Market.EncounterMult(leg.A, leg.B)) return;
         var pick = NextRandom();
         var tierId = "small";
@@ -651,19 +678,6 @@ public sealed partial class Simulation
     }
 
     // ── supply ────────────────────────────────────────────────────────────
-    // Classification and expiration depend on good and day alone, not on the cost of each unit.
-    private int EndOfBatch(int start, Lot first)
-    {
-        var end = start + 1;
-        while (end < _cargo.Count)
-        {
-            var next = _cargo[end];
-            if (next.Day != first.Day || next.Good != first.Good) break;
-            end++;
-        }
-        return end;
-    }
-
     private void ConsumeFood()
     {
         _foodPortion += FoodPerMonth;
@@ -678,15 +692,12 @@ public sealed partial class Simulation
         // Consecutive lots of one good and day share expiry, but keep their original order and costs.
         var batches = _mealBatches;
         batches.Clear();
-        var merged = Rules.CargoMerge.Enabled;
-        for (var i = 0; i < _cargo.Count;)
+        for (var i = 0; i < _cargo.Count; i++)
         {
-            var start = i;
-            var first = _cargo[start];
-            i = merged ? start + 1 : EndOfBatch(start, first);
+            var first = _cargo[i];
             if (!IsFood(first.Good)) continue;
             var left = Remaining(first) ?? int.MaxValue;
-            if (left > 0) batches.Add((left, first.Day, start, merged ? first.Units : i - start));
+            if (left > 0) batches.Add((left, first.Day, i, first.Units));
         }
         batches.Sort(); // soonest to spoil, then oldest purchase, then earliest in cargo
         var used = 0;
@@ -705,8 +716,7 @@ public sealed partial class Simulation
         }
         for (var i = used - 1; i >= 0; i--)
         {
-            if (merged) RemoveUnits(batches[i].Index, batches[i].Count);
-            else _cargo.RemoveRange(batches[i].Index, batches[i].Count);
+            RemoveUnits(batches[i].Index, batches[i].Count);
         }
         for (var i = 0; i < due; i++)
         {
@@ -799,7 +809,7 @@ public sealed partial class Simulation
     private Offer MakeOffer(string kind, string id, string label, decimal price) =>
         new(kind, id, label, price, CheckPurchase(kind, id, price));
 
-    private PurchaseFailure CheckPurchase(string kind, string id, decimal price)
+    internal PurchaseFailure CheckPurchase(string kind, string id, decimal price)
     {
         if (Bankrupt) return PurchaseFailure.Bankrupt;
         if (ActiveJourney is not null) return PurchaseFailure.InTransit;
@@ -917,15 +927,28 @@ public sealed partial class Simulation
         var offer = Offers().FirstOrDefault(o => o.Kind == kind && o.Id == id);
         if (offer is null) return ActiveJourney is not null ? PurchaseFailure.InTransit : PurchaseFailure.NoFacility;
         if (!offer.Allowed) return offer.Failure;
+        return CompletePurchase(kind, id, offer.Price);
+    }
+
+    // Rivals enumerate valid local offers without constructing display strings.
+    internal PurchaseFailure PurchaseForRival(string kind, string id, decimal price)
+    {
+        var failure = CheckPurchase(kind, id, price);
+        return failure == PurchaseFailure.None ? CompletePurchase(kind, id, price) : failure;
+    }
+
+    private PurchaseFailure CompletePurchase(string kind, string id, decimal price)
+    {
         if (kind == "horse")
         {
             if (!Stables.Take(CityId, id)) return PurchaseFailure.SoldOut;
             _horses.Add(id);
+            RecountHorses();
         }
         else
             Wagons++;
-        Cash -= offer.Price;
-        CashBook?.Invoke(kind, CityId, id, 1, -offer.Price);
+        Cash -= price;
+        CashBook?.Invoke(kind, CityId, id, 1, -price);
         CheckAutoTradeUnlock();
         return PurchaseFailure.None;
     }
@@ -949,15 +972,22 @@ public sealed partial class Simulation
     // ── market memory and cargo ────────────────────────────────────────────
     private void RememberCity() => Remember(CityId);
 
-    private void Remember(string city) => _memory[city] = new MarketMemory(Day, Rules.Goods.Keys
-        .Where(g => Market.HasListing(city, g)).ToDictionary(g => g, g => Market.Price(city, g)));
+    private void Remember(string city)
+    {
+        // LearnFrom shares old observations, not a reusable price buffer.
+        var goods = Market.Listings(city);
+        var prices = new Dictionary<string, double>(goods.Length);
+        foreach (var good in goods) prices.Add(good, Market.Price(city, good));
+        _memory[city] = new MarketMemory(Day, prices);
+    }
 
     public int Quantity(string good) => _cargo.Sum(l => l.Good == good ? l.Units : 0);
     /// <summary>Units, total cost and the earliest purchase day of every good carried, in one pass over the cargo
     /// (big rival caravans carry thousands of lots).</summary>
-    public Dictionary<string, CargoLine> CargoSummary()
+    public Dictionary<string, CargoLine> CargoSummary() => CargoSummary(new());
+    internal Dictionary<string, CargoLine> CargoSummary(Dictionary<string, CargoLine> lines)
     {
-        var lines = new Dictionary<string, CargoLine>();
+        lines.Clear();
         for (var i = 0; i < _cargo.Count;)
         {
             var good = _cargo[i].Good;
@@ -970,7 +1000,7 @@ public sealed partial class Simulation
                 var lot = _cargo[i++];
                 first = Math.Min(first, lot.Day);
                 units += lot.Units;
-                cost += lot.Units == 1 ? lot.Cost : lot.Cost * lot.Units;
+                cost = lot.AddCost(cost);
             } while (i < _cargo.Count && _cargo[i].Good == good);
             lines[good] = new CargoLine(units, cost, first);
         }
@@ -984,7 +1014,7 @@ public sealed partial class Simulation
         {
             if (lot.Good != good) continue;
             units += lot.Units;
-            cost += lot.Cost * lot.Units;
+            cost = lot.AddCost(cost);
         }
         return units == 0 ? 0 : cost / units;
     }
@@ -1003,17 +1033,18 @@ public sealed partial class Simulation
     // allowLoss: food may be sold below what it cost (user decision 2026-12-10: under the 손실 허용 policy, a manual route's
     // sale order and a sale in the market). Off by default: then food is never sold at a loss in ordinary times.
     public TradeQuote Quote(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false) =>
-        Plan(good, buy, units, allowLoss, protectOtherGoods, out _);
+        Plan(good, buy, units, allowLoss, protectOtherGoods, false, out _);
 
     public TradeQuote Trade(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false)
     {
-        var quote = Plan(good, buy, units, allowLoss, protectOtherGoods, out var fills);
+        _purchase.Clear();
+        _sale.Clear();
+        var quote = Plan(good, buy, units, allowLoss, protectOtherGoods, true, out var lossOk);
         if (!quote.Allowed) return quote;
         if (buy)
         {
             Market.RemoveStock(CityId, good, quote.Units);
-            if (Rules.CargoMerge.Enabled) foreach (var lot in fills) AddUnit(lot);
-            else _cargo.AddRange(fills);
+            StorePurchase(good, lossOk);
             Cash -= quote.Total;
             CashBook?.Invoke("buy", CityId, good, quote.Units, -quote.Total);
             if (IsFood(good)) FoodGauge[CityId] = Math.Max(0, FoodGauge.GetValueOrDefault(CityId) - quote.Units);
@@ -1021,31 +1052,15 @@ public sealed partial class Simulation
         else
         {
             var publicUnits = Market.AddStock(CityId, good, quote.Units);
-            // Plan emits an ordered subsequence, even when it skips expired or loss-making lots.
-            var sold = 0;
-            _cargo.RemoveAll(lot =>
-            {
-                if (sold == fills.Count || !ReferenceEquals(lot, fills[sold])) return false;
-                var start = sold++;
-                while (sold < fills.Count && ReferenceEquals(lot, fills[sold])) sold++;
-                lot.Units -= sold - start;
-                return lot.Units == 0;
-            });
-            // Merit is the same for every unit of one good from one origin: book it per origin, not per unit.
-            foreach (var group in fills.GroupBy(l => l.Origin)) RecordMerit(good, group.Key, group.Count());
-            if (IsFood(good) && publicUnits > 0)
-            {
-                // Only household food from another city counts toward the tier-growth gauge.
-                var delivered = fills.Skip(fills.Count - publicUnits).Count(l => l.Origin != CityId);
-                FoodGauge[CityId] = FoodGauge.GetValueOrDefault(CityId) + delivered;
-                Market.DeliverFood(CityId, delivered);
-            }
+            SettleSale(good, publicUnits);
+            _sale.Clear();
             Cash += quote.Total;
             CashBook?.Invoke("sell", CityId, good, quote.Units, quote.Total);
         }
         RememberCity();
         return quote;
     }
+
 
     /// <summary>Merit only from selling goods carried from another city (Fable fix A(2)), for <paramref name="units"/>
     /// units of one good from one origin.</summary>
@@ -1062,10 +1077,10 @@ public sealed partial class Simulation
 
     }
 
-    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, bool protectOtherGoods, out List<Lot> fills)
+    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, bool protectOtherGoods, bool commit, out bool lossOkHere)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(units);
-        fills = new();
+        lossOkHere = false;
         if (Bankrupt) return new(0, 0, TradeFailure.Bankrupt);
         if (Destination is not null) return new(0, 0, TradeFailure.InTransit);
         // Cities buy goods they do not request too, only cheaper; those cannot be bought there (user decision 2026-12-04).
@@ -1094,24 +1109,25 @@ public sealed partial class Simulation
         // Fixed for the whole trade (hoisted out of the per-unit loop; big rival caravans trade thousands of units).
         var here = Rules.Cities[CityId];
         var eventNow = events && EventIn(here.Realm);
-        var lossOkHere = here.Capital || eventNow;
+        lossOkHere = here.Capital || eventNow;
         var room = buy ? Capacity - CargoCount : 0;   // counted once, not once per unit
         var skipped = TradeFailure.NoCargo;
         var nextLot = 0;
         var picked = 0;
-        while (units == 0 || fills.Count < units)
+        var count = 0;
+        var cost = 0m;
+        while (units == 0 || count < units)
         {
             // Quote each unit against its resulting stock, including the prior fills.
             var nextStock = stock + (buy ? -1 : 1);
             var raw = (decimal)curve(nextStock);
             var price = raw * tariff;
-            Lot lot;
             if (buy)
             {
                 // Goods may be bought on credit without limit (cash may go negative).
                 if (nextStock < 0) { failure = TradeFailure.NoStock; break; }
-                if (fills.Count >= room) { failure = TradeFailure.NoSpace; break; }
-                lot = new Lot(good, CityId, Day, price, price - raw, lossOkHere);
+                if (count >= room) { failure = TradeFailure.NoSpace; break; }
+                if (commit) _purchase.Add(new UnitPrice(price, price - raw));
             }
             else
             {
@@ -1124,7 +1140,7 @@ public sealed partial class Simulation
                 // The scan only moves forward: lots passed over stay unsellable because the price only falls as the
                 // city's stock rises (one pass instead of rescanning and shifting the list for every unit).
                 // Retain the failure for unsold matching lots: any fresh refusal takes precedence over expiry.
-                Lot? selected = null;
+                var selected = false;
                 while (nextLot < _cargo.Count)
                 {
                     var l = _cargo[nextLot];
@@ -1135,26 +1151,27 @@ public sealed partial class Simulation
                         if (skipped == TradeFailure.NoCargo) skipped = TradeFailure.Expired;
                         continue;
                     }
-                    if (allowLoss || (food
-                        ? l.Origin == CityId || l.LossOk || eventNow || EventFrom(l.Origin) || raw >= l.Cost - l.Tax
-                        : !protectOtherGoods || raw >= l.Cost - l.Tax))
+                    var unit = l.Price(picked);
+                    var allowed = allowLoss || (food
+                        ? l.Origin == CityId || l.LossOk || eventNow || EventFrom(l.Origin) || raw >= unit.Cost - unit.Tax
+                        : !protectOtherGoods || raw >= unit.Cost - unit.Tax);
+                    if (allowed)
                     {
-                        selected = l;
-                        if (++picked == l.Units) { nextLot++; picked = 0; }
-                        break;
+                        cost += unit.Cost;
+                        if (commit) _sale.Add((nextLot, picked));
+                        selected = true;
                     }
-                    nextLot++;
-                    picked = 0;
+                    if (++picked == l.Units) { nextLot++; picked = 0; }
+                    if (selected) break;
                     skipped = TradeFailure.Loss;
                 }
-                if (selected is null) { failure = skipped; break; }
-                lot = selected;
+                if (!selected) { failure = skipped; break; }
             }
-            fills.Add(lot);
+            count++;
             total += price;
             stock = nextStock;
         }
-        if (fills.Count == 0 || (units > 0 && fills.Count != units)) return new(0, 0, failure);
-        return new(fills.Count, total, TradeFailure.None) { Cost = buy ? total : fills.Sum(l => l.Cost) };
+        if (count == 0 || (units > 0 && count != units)) return new(0, 0, failure);
+        return new(count, total, TradeFailure.None) { Cost = buy ? total : cost };
     }
 }
