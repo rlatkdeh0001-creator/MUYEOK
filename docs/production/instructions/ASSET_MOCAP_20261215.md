@@ -44,7 +44,7 @@
 - 성능 숫자를 남길 때는 측정 잠금(`D:/tools/bench_lock/`)을 쓴다.
 
 ## 5. 저장소와 보고
-- 저장소: `D:/project/muyeok`. 무역지피티가 그 폴더에서 `feature/exp2-empire-24` 작업 중이니 **건드리지 않는다**. 별도 worktree를 만든다: `git -C D:/project/muyeok worktree add D:/project/muyeok-asset -b feature/asset-mocap main`.
+- 저장소: `D:/project/muyeok`. 무역지피티가 그 폴더에서 `feature/exp2-empire-24` 작업 중이니 **건드리지 않는다**. 별도 worktree를 만든다: `git -C D:/project/muyeok worktree add D:/project/muyeok-asset -b assets/mocap-20261215 main`.
 - 로컬 커밋만 한다. 커밋 메시지 끝에 "(by 무역애셋)"을 붙인다.
 - 끝나면 무역클로드에게 보고한다. 보고할 것은 다음과 같다.
   - 고른 소스와 라이선스(원문 링크)
