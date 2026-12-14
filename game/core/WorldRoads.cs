@@ -9,6 +9,15 @@ internal sealed class WorldRoads
     internal IReadOnlyList<Route> Routes { get; }
     internal int Revision { get; private set; }
     internal event Action? Changed;
+    internal RoadProgress? Progress { get; }
+    internal event Action<RoadUpgrade>? Upgraded;
+    internal int Index(string a, string b) => _indices[(a, b)];
+
+    internal void Promote(Route road, int day)
+    {
+        if (Step(road.A, road.B, 1))
+            Upgraded?.Invoke(new RoadUpgrade(day, road.A, road.B, _roads[Index(road.A, road.B)].Tier));
+    }
 
     internal WorldRoads(Balance rules)
     {
@@ -22,11 +31,13 @@ internal sealed class WorldRoads
             _indices.Add((road.A, road.B), i);
             _indices.Add((road.B, road.A), i);
         }
+        if (_travel.Progression is { } p) Progress = new RoadProgress(this, rules, p);
     }
 
     internal bool Step(string a, string b, int step)
     {
         if (!_indices.TryGetValue((a, b), out var i) || RoadTier.Step(_roads[i].Tier, step) is not { } tier) return false;
+        Progress?.ClearPassages(i);
         _roads[i] = _roads[i] with { Tier = tier };
         Revision++;
         Changed?.Invoke();

@@ -71,6 +71,8 @@ public sealed partial class Market
     /// noise and recovery; new listings start at their usual level.</summary>
     private void BuildCity(string cityId)
     {
+        var oldPoolCount = _pools.Count;
+        var oldSideCount = _side.Count;
         _dailyPiles = null; // population changes can add, remove or reorder listings
         var city = _balance.Cities[cityId];
         var pop = _balance.Population;
@@ -123,6 +125,13 @@ public sealed partial class Market
             }
         }
         BuildWorkshops(cityId, built);
+        // Workshop inputs replace temporary side listings. Free dictionary slots are not in a save:
+        // later growth would reuse them differently and change the price-noise and NPC traversal order.
+        if (old.Count > 0 && Roads.Progress != null)
+        {
+            if (_side.Count < oldSideCount || _workshops.ContainsKey(cityId)) Compact(_side);
+            if (_pools.Count < oldPoolCount) Compact(_pools);
+        }
         foreach (var (_, pile) in built) pile.CityIndex = _phase[cityId];
         IndexCity(cityId);
         // Preserve the dictionary's summation order, including when population changes rebuild the city.
@@ -143,6 +152,13 @@ public sealed partial class Market
             else s.Stock = usualStock;
         }
         UpdateEventMults();
+    }
+
+    private static void Compact(Dictionary<(string, string), Stockpile> piles)
+    {
+        var entries = piles.ToArray();
+        piles.Clear();
+        foreach (var (key, pile) in entries) piles.Add(key, pile);
     }
 
     private void ExportGrowth(Dictionary<string, double> d)

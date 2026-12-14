@@ -8,7 +8,9 @@ public sealed record SaveLot(string Good, string Origin, int Day, decimal Cost, 
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SaveBatch? Batch = null);
 public sealed record SaveBatch(int Units, decimal Low, decimal High, int LastDay);
 public sealed record SaveLeg(string A, string B, double Km, double StartOffset,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Tier = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Tier = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Returning = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool DirectionUnknown = false);
 /// <summary>A rival company: its caravan state (the market and stables are shared and saved with the player).</summary>
 public sealed record RivalSave(string Id, SaveData State, ulong Rng, RivalMind? Mind = null, LedgerSave? Books = null);
 /// <summary>The rival brain's memory between trips.</summary>
@@ -24,7 +26,8 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     RivalMeet? Meet = null, List<string>? MeetContacts = null, Dictionary<string, double>? MeetGaps = null,
     TradePolicy? Policy = null, Dictionary<string, int>? Potions = null, AutoTradeSave? AutoTrade = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WarRecord[]? Wars = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadLink[]? RoadTiers = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadLink[]? RoadTiers = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadProgressSave? RoadProgress = null);
 
 public sealed partial class Simulation
 {
@@ -35,7 +38,7 @@ public sealed partial class Simulation
         SaveCargo(), _horses.ToList(), Wagons,
         _foodPortion, Hungry, HungerDebt, NegativeDays, _positiveStreak, Bankrupt, _stallDays, PendingEncounter,
         ActiveJourney?.Legs.Select(l => new SaveLeg(l.A, l.B, l.Road.Km, l.StartOffset,
-            Rules.Travel.Links is null ? null : l.Road.Tier)).ToList(),
+            Rules.Travel.Links is null ? null : l.Road.Tier, l.Returning, l.DirectionUnknown)).ToList(),
         _journeyPos, _legIndex, _legEndOffset, new(SkillXp), new(Invest), new(FoodGauge),
         new(_memory), shared ? new() : Market.ExportStock(), shared ? new() : Stables.Export(),
         shared ? null : Market.ExportFulfillment(), shared ? null : Market.RngState,
@@ -46,7 +49,8 @@ public sealed partial class Simulation
         // The 상행 원칙 and the potions are the player's own (P2d-1): a rival's caravan saves neither.
         shared ? null : Policy,
         shared || _potions.Count == 0 ? null : _potions.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
-        shared ? null : SaveAutoTrade(), shared ? null : Market.ExportWars(), shared ? null : Market.Roads.Export());
+        shared ? null : SaveAutoTrade(), shared ? null : Market.ExportWars(), shared ? null : Market.Roads.Export(),
+        shared ? null : Market.Roads.Progress?.Export());
 
     // Version check precedes deserialization: an old cargo/road schema may not even be readable today.
     // Without a world, identify either supported schema. The bridge and Load always require a specific world.
@@ -67,11 +71,19 @@ public sealed partial class Simulation
         if (s.Version != rules.SaveVersion) throw new InvalidDataException($"Unsupported save version {s.Version} for this world");
         var sim = new Simulation(rules, s.CityId);
         sim.Market.Roads.Restore(s.RoadTiers);
-        sim.Apply(s, shared: false);
+        // Earlier v4 worlds carry tiers but no logistics. Their first day under R2 starts at zero.
+        if (s.RoadProgress != null)
+        {
+            var progress = sim.Market.Roads.Progress ?? throw new InvalidDataException("Unexpected road progress");
+            progress.Restore(s.RoadProgress);
+        }
+        // Only the root can distinguish pre-R2 saves: rival states always omit road progress.
+        var legacyTurns = s.Version == 4 && s.RoadProgress is null && sim.Market.Roads.Progress != null;
+        sim.Apply(s, shared: false, legacyTurns);
         foreach (var saved in s.Rivals ?? new List<RivalSave>())
             if (sim._rivals.FirstOrDefault(r => r.Id == saved.Id) is { } rival)
             {
-                rival.Sim.Apply(saved.State, shared: true);
+                rival.Sim.Apply(saved.State, shared: true, legacyTurns);
                 rival.RngState = saved.Rng;
                 if (saved.Mind is { } mind) rival.Mind = mind;
                 if (saved.Books is { } books) rival.BooksSave = books;
@@ -79,7 +91,7 @@ public sealed partial class Simulation
         return sim;
     }
 
-    private TravelLeg RestoreLeg(SaveLeg leg)
+    private TravelLeg RestoreLeg(SaveLeg leg, bool inferReturn)
     {
         if (Rules.Travel.Links is null) return new TravelLeg(new Route(leg.A, leg.B, leg.Km), leg.StartOffset);
         if (leg is not { A: string origin, B: string destination } || !Rules.Cities.ContainsKey(origin))
@@ -87,12 +99,21 @@ public sealed partial class Simulation
         var road = _routes.Direct(origin).FirstOrDefault(r => r.B == destination);
         if (road is null || road.Km != leg.Km || road.Tier != leg.Tier || leg.StartOffset < 0 || leg.StartOffset > road.Km)
             throw new InvalidDataException($"Saved leg does not match the road network: {leg.A}–{leg.B}");
-        return new TravelLeg(road, leg.StartOffset);
+        if (!inferReturn || leg.StartOffset == 0)
+            return new TravelLeg(road, leg.StartOffset, leg.Returning, leg.DirectionUnknown);
+
+        // R1 kept CityId at the trip's departure but remembered every waypoint.
+        // Only a single remembered endpoint identifies the last stop on this leg.
+        var originKnown = _memory.ContainsKey(origin);
+        var destinationKnown = _memory.ContainsKey(destination);
+        if (originKnown == destinationKnown)
+            return new TravelLeg(road, leg.StartOffset, DirectionUnknown: true);
+        return new TravelLeg(road, leg.StartOffset, Returning: destinationKnown);
     }
 
-    private void Apply(SaveData s, bool shared)
+    private void Apply(SaveData s, bool shared, bool legacyTurns)
     {
-        if (s.Version != Rules.SaveVersion || shared && s.RoadTiers != null)
+        if (s.Version != Rules.SaveVersion || shared && (s.RoadTiers != null || s.RoadProgress != null))
             throw new InvalidDataException("Incompatible caravan save");
         CityId = s.CityId;
         Day = s.Day; Cash = s.Cash; Wagons = s.Wagons; Hungry = s.Hungry; HungerDebt = s.HungerDebt;
@@ -124,14 +145,14 @@ public sealed partial class Simulation
             _potions.Clear();
             foreach (var (k, v) in s.Potions ?? new()) if (v > 0) _potions[k] = v;
             Market.ImportStock(s.MarketStock);
-            Market.ImportWars(s.Wars, s.MarketStock);
+            Market.ImportWars(s.Wars, s.MarketStock, legacySurvey: s.RoadProgress is null);
             Market.ImportFulfillment(s.Fulfillment);
             if (s.MarketRng is { } mr) Market.RngState = mr;
             Stables.Import(s.Stables);
         }
         _rumorDay = s.RumorDay; _rumorCity = s.RumorCity ?? ""; _rumorIndex = s.RumorIndex;
         ActiveJourney = s.Legs is { Count: > 0 } legs
-            ? new TravelPlan(legs.Select(RestoreLeg).ToArray())
+            ? new TravelPlan(legs.Select((leg, i) => RestoreLeg(leg, legacyTurns && i == s.LegIndex)).ToArray())
             : null;
         _journeyPos = s.JourneyPos;
         _legIndex = s.LegIndex;

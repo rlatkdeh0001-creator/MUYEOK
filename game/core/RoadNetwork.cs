@@ -21,7 +21,7 @@ internal static class RoadNetwork
     private static (string, string) Pair(string a, string b) => string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a);
     private static bool Positive(double n) => double.IsFinite(n) && n > 0;
 
-    // routes_km is the physical road survey, still used independently by terrain, wars and NPC supply.
+    // routes_km is the physical road survey. The live road graph determines current connectivity.
     // travel.links covers all borders, including unbuilt crossings with no surveyed road length.
     internal static Route[] Build(Balance rules)
     {
@@ -32,6 +32,12 @@ internal static class RoadNetwork
         if (rules.Travel.Tiered && (!Positive(rules.Travel.Gravel?.SpeedMult ?? 0) ||
             !Positive(rules.Travel.Paved?.SpeedMult ?? 0) || !Positive(rules.Travel.Imperial?.SpeedMult ?? 0)))
             throw new InvalidDataException("Missing or invalid upper-tier speeds");
+        if (rules.Travel.Progression is { } p && (!rules.Travel.Tiered || p.OpenPassages <= 0 || p.CheckDays <= 0 ||
+            !Positive(p.Gravel) || !Positive(p.Paved) || !Positive(p.Imperial) || p.Gravel >= p.Paved || p.Paved >= p.Imperial ||
+            !Positive(p.OrdinaryPoints) || !Positive(p.MaterialPoints) || !double.IsFinite(p.NpcPoints) || p.NpcPoints < 0 ||
+            p.Materials is not { Length: > 0 } || p.Materials.Distinct().Count() != p.Materials.Length ||
+            p.Materials.Any(id => id == null || !rules.Goods.ContainsKey(id))))
+            throw new InvalidDataException("Invalid road progression rules");
         foreach (var road in rules.Routes)
             if (!Positive(road.Km) || road.Tier != RoadTier.Dirt || !roads.TryAdd(Pair(road.A, road.B), road))
                 throw new InvalidDataException($"Invalid or duplicate built road: {road.A}–{road.B}");

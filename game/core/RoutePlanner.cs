@@ -6,8 +6,9 @@ public sealed record Journey(IReadOnlyList<Route> Legs)
     public string Destination => Legs[^1].B;
 }
 
-public sealed record TravelLeg(Route Road, double StartOffset = 0)
+public sealed record TravelLeg(Route Road, double StartOffset = 0, bool Returning = false, bool DirectionUnknown = false)
 {
+    internal bool CountsPassage => Road.Offroad && !Returning && !DirectionUnknown;
     public string A => Road.A;
     public string B => Road.B;
     public double Km => Road.Km - StartOffset;

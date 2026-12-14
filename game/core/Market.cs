@@ -54,7 +54,8 @@ public sealed partial class Market
     private readonly Dictionary<string, double> _fulfillment = new();
     private readonly Dictionary<string, Stockpile[]> _cityPools = new();
     private readonly Dictionary<string, string[]> _listings = new();
-    private readonly Dictionary<string, Route[]> _cityRoads = new();
+    private readonly Dictionary<string, (string A, string B)[]> _cityRoads = new();
+    private (string A, string B)[] _builtRoads = [];
     private readonly (double Rate, int Days)[] _flowRates;
     private readonly double[] _cityRates;
     private readonly string[] _orderedCities;
@@ -74,16 +75,18 @@ public sealed partial class Market
         _orderedCities = balance.Cities.Keys.Order(StringComparer.Ordinal).ToArray();
         _flowRates = new (double, int)[_orderedCities.Length];
         _cityRates = new double[_orderedCities.Length];
-        Array.Fill(_cityRates, double.NaN);
         InitEventTables();
+        RefreshRoads();
+        if (balance.Travel.Tiered) Roads.Changed += RefreshRoads;
         for (var i = 0; i < _orderedCities.Length; i++) _phase[_orderedCities[i]] = i;
         _rng = seed == 0 ? 1 : seed;
         foreach (var (cityId, city) in balance.Cities)
         {
             _pop[cityId] = city.Pop;
-            _cityRoads[cityId] = balance.Routes.Where(r => r.A == cityId || r.B == cityId).ToArray();
             BuildCity(cityId);
         }
+        // Preserve the R1 initialization order; normalize free slots only after the last workshop.
+        if (Roads.Progress != null) Compact(_side);
         // Warm-up settles the stocks only: no noise, no events (the game starts on day 0 of year 1).
         _warming = true;
         for (var day = 0; day < _rules.WarmupDays; day++)
@@ -94,6 +97,22 @@ public sealed partial class Market
             var (lo, hi) = _rules.Band(s.Producer);
             s.Usual = s.BasePrice * Math.Clamp(Math.Pow(s.Target / Math.Max(s.Stock, 1.0), s.Elasticity), lo, hi);
         }
+    }
+
+    internal ReadOnlySpan<(string A, string B)> CityRoads(string city) => _cityRoads[city];
+
+    private void RefreshRoads()
+    {
+        // Stable survey order: only crossing the offroad boundary changes adjacency.
+        var built = Roads.Routes.Where(r => !r.Offroad).Select(r => (r.A, r.B));
+        if (_cityRoads.Count != 0 && _builtRoads.SequenceEqual(built)) return;
+        _builtRoads = built.ToArray();
+        foreach (var city in _orderedCities)
+            _cityRoads[city] = _builtRoads.Where(r => r.A == city || r.B == city).ToArray();
+        Array.Fill(_cityRates, double.NaN);
+        if (EventData != null)
+            foreach (var realm in _realms) _neighbors[realm] = NeighborRealms(realm).ToArray();
+        RefreshWarRoads();
     }
 
     // ── what can be traded ─────────────────────────────────────────────────
@@ -420,6 +439,7 @@ public sealed partial class Market
         var cap = noise is null ? 0 : Math.Log(1 + noise.Max);
         var floor = noise is null ? 0 : Math.Log(1 - noise.Max);
         var quiet = _active.Count == 0;
+        var logistics = _warming ? null : Roads.Progress;
         foreach (var s in _dailyPiles ??= AllPiles().ToArray())
         {
             // Noise is independent of the stock update. Keep exactly one draw per pile, even at rest.
@@ -428,7 +448,12 @@ public sealed partial class Market
             var (rate, span) = rates[s.CityIndex];
             var net = s.EffectiveNet;
             var canRest = npcDays == 1 && quiet && !s.Processed && !s.Workshop && s.Used == 0 && s.RecoverDays == 0 && s.EventMult == 1;
-            if (canRest && s.Stock == s.RestStock && net == s.RestNet && rate == s.RestRate) continue;
+            if (canRest && s.Stock == s.RestStock && net == s.RestNet && rate == s.RestRate)
+            {
+                // Stable stock is not zero traffic: today's delivery can exactly offset consumption.
+                if (s.Target > s.Stock) logistics?.Import(s.City, (s.Target - s.Stock) * rate);
+                continue;
+            }
             var flowTarget = s.Processed ? s.Target * (s.Made / s.Daily) : s.Target;
             // Event pull: the stock settles where the price is EventMult × usual (stock fraction m^(−1/e) of its usual level).
             // Usual level = target + net ÷ rate, so the extra daily drain is (1 − f) × (target × rate + net).
@@ -448,6 +473,7 @@ public sealed partial class Market
                 _ => (flowTarget - s.Stock + (span - 1) * (net - s.Used) / 2) * rate * span
             };
             var delta = net - drain + flow;
+            if (flow > 0) logistics?.Import(s.City, s.RecoverDays > 0 ? flow * s.RecoverMult : flow);
             if (s.RecoverDays > 0) { delta *= s.RecoverMult; s.RecoverDays--; }
             var next = Math.Max(s.Workshop || s.Processed || s.Used > 0 ? 0 : 1.0, s.Stock + delta - s.Used);
             if (canRest && next == s.Stock) (s.RestStock, s.RestNet, s.RestRate) = (next, net, rate);

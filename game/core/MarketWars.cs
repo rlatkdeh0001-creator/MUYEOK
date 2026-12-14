@@ -25,10 +25,26 @@ public sealed partial class Market
         .Where(pair => pair[0] == realm || pair[1] == realm)
         .Select(pair => pair[0] == realm ? pair[1] : pair[0]).Distinct().Order(StringComparer.Ordinal).ToArray();
 
+    private (string A, string B) RealmPair(string a, string b) => Pair(_balance.Cities[a].Realm, _balance.Cities[b].Realm);
+
     // Draft: both ends of every direct cross-border road, not all cities in the two realms.
-    private string[] FrontCities((string A, string B) pair) => _balance.Routes
-        .Where(r => Pair(_balance.Cities[r.A].Realm, _balance.Cities[r.B].Realm) == pair)
+    private string[] FrontCities((string A, string B) pair, IEnumerable<(string A, string B)>? roads = null) =>
+        (roads ?? _builtRoads).Where(r => RealmPair(r.A, r.B) == pair)
         .SelectMany(r => new[] { r.A, r.B }).Distinct().Order(StringComparer.Ordinal).ToArray();
+
+    private void RefreshWarRoads()
+    {
+        HashSet<string>? changed = null;
+        foreach (var (pair, war) in _warPairs)
+        {
+            var cities = FrontCities(pair);
+            if (cities.SequenceEqual(war.FrontCities)) continue;
+            _warPairs[pair] = war with { FrontCities = Array.AsReadOnly(cities) };
+            (changed ??= new()).UnionWith(war.FrontCities);
+            changed.UnionWith(cities);
+        }
+        if (changed != null) RefreshFronts(changed);
+    }
 
     /// <summary>Tests/debug only. One undirected record per pair, including during rebuilding.</summary>
     public bool TryStartTension(string a, string b)
@@ -45,12 +61,24 @@ public sealed partial class Market
     internal WarRecord[]? ExportWars() => _warPairs.Count == 0 ? null : _warPairs.Values
         .OrderBy(w => w.A, StringComparer.Ordinal).ThenBy(w => w.B, StringComparer.Ordinal).ToArray();
 
-    // A newly loaded shared market already has its events and RNG. Do not start or roll events again.
-    internal void ImportWars(WarRecord[]? saved, Dictionary<string, double> stock)
+    private bool ValidFronts(WarRecord war, string[] cities, bool legacySurvey)
     {
-        // The saved national war history survives the last postwar day. Restore its market
-        // order as well, without inventing a pair or changing the normal peace-only load path.
-        if (saved is null && _lastWarDay.Count == 0) return;
+        if (war.FrontCities is null) return false;
+        var pair = (war.A, war.B);
+        // Debug can close the last link mid-cycle, but the realms must still share a border.
+        if (cities.SequenceEqual(war.FrontCities))
+            return cities.Length > 0 || _balance.Travel.Tiered && Roads.Routes.Any(r => RealmPair(r.A, r.B) == pair);
+        // R1 v4 saved the exact survey front even after a tier edit. Restore today's front instead.
+        return legacySurvey && _balance.Travel.Tiered && war.FrontCities.Count > 0 &&
+            FrontCities(pair, _balance.Routes.Select(r => (r.A, r.B))).SequenceEqual(war.FrontCities);
+    }
+
+    // A newly loaded shared market already has its events and RNG. Do not start or roll events again.
+    internal void ImportWars(WarRecord[]? saved, Dictionary<string, double> stock, bool legacySurvey)
+    {
+        // The no-war early return is safe for historical fixtures only. In the expanding world,
+        // population rebuilds can reorder listings even in peace, changing RNG draws and NPC totals.
+        if (saved is null && _lastWarDay.Count == 0 && Roads.Progress == null) return;
         foreach (var w in saved ?? Array.Empty<WarRecord>())
         {
             if (w is null || _balance.WarCycle is null || string.CompareOrdinal(w.A, w.B) >= 0 || w.DaysLeft <= 0
@@ -58,7 +86,7 @@ public sealed partial class Market
                 throw new InvalidDataException("Invalid war record");
             var pair = (w.A, w.B);
             var cities = FrontCities(pair);
-            if (cities.Length == 0 || w.FrontCities == null || !cities.SequenceEqual(w.FrontCities)
+            if (!ValidFronts(w, cities, legacySurvey)
                 || !_warPairs.TryAdd(pair, w with { FrontCities = Array.AsReadOnly(cities) }))
                 throw new InvalidDataException("Invalid border or duplicate war record");
         }

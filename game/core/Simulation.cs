@@ -326,8 +326,13 @@ public sealed partial class Simulation
         var leg = active.Legs[_legIndex];
         // Physical offset from A, including any earlier reroute.
         var fromA = leg.StartOffset + LegKmElapsed;
-        var goingForward = Via(new TravelLeg(leg.Road, fromA), city);
-        var goingBack = Via(new TravelLeg(leg.Road.Reverse(), leg.Road.Km - fromA), city);
+        // A second reversal restores eligibility only when the last waypoint was known.
+        var goingForward = Via(leg with { StartOffset = fromA }, city);
+        var goingBack = Via(leg with
+        {
+            Road = leg.Road.Reverse(), StartOffset = leg.Road.Km - fromA,
+            Returning = Market.Roads.Progress != null && !leg.DirectionUnknown && !leg.Returning
+        }, city);
         if (goingForward is null) return goingBack;
         if (goingBack is null) return goingForward;
         var forward = Rules.Travel.Offroad is null ? goingForward.TotalKm <= goingBack.TotalKm
@@ -425,6 +430,44 @@ public sealed partial class Simulation
 
     public bool AdvanceTime(double days) => AdvanceTo(_timeDays + days);
 
+    private double WaypointTime(double rate) => ActiveJourney is null || rate <= 0
+        ? double.PositiveInfinity
+        : _timeDays + Math.Max(0, _legEndOffset - _journeyPos) / (rate * Rules.Travel.BaseKmPerDay);
+
+    private bool SharesTravelClock(Simulation sim) => sim.ActiveJourney is not null &&
+        !sim.Bankrupt && sim.PendingEncounter is null && sim._timeDays == _timeDays;
+
+    // A day tick can change the weather even when no road can open. Stop at the first
+    // waypoint or new day and recompute speeds after the events there, never across legs.
+    private double SharedBoundary(double waypoint, int nextDay)
+    {
+        if (!_owner || _rivals.Count == 0 || Market.Roads.Progress is null)
+            return double.PositiveInfinity;
+
+        var first = Math.Min(waypoint, nextDay);
+        foreach (var rival in _rivals)
+        {
+            var sim = rival.Sim;
+            if (SharesTravelClock(sim)) first = Math.Min(first, sim.WaypointTime(sim.TravelRate));
+        }
+        return first;
+    }
+
+    private void MoveRivalsToBoundary(double time)
+    {
+        foreach (var rival in _rivals)
+        {
+            var sim = rival.Sim;
+            if (!SharesTravelClock(sim)) continue;
+            var rate = sim.TravelRate;
+            // Snap the due endpoint: rounding the distance back into a time must not defer
+            // this arrival or schedule the same zero-duration boundary forever.
+            if (sim.WaypointTime(rate) == time) sim._journeyPos = sim._legEndOffset;
+            else sim.Move(time - sim._timeDays, rate);
+            sim._timeDays = time;
+        }
+    }
+
     /// <summary>Runs the clock up to the given world time (rivals are kept at the same moment as the player).</summary>
     internal bool AdvanceTo(double target)
     {
@@ -440,11 +483,17 @@ public sealed partial class Simulation
             if (PendingEncounter is not null) break; // the world waits for the player's choice
             var nextDay = Day + 1;
             var rate = TravelRate;
-            var waypoint = ActiveJourney is null || rate <= 0
-                ? double.PositiveInfinity
-                : _timeDays + Math.Max(0, _legEndOffset - _journeyPos) / (rate * Rules.Travel.BaseKmPerDay);
+            var waypoint = WaypointTime(rate);
             var watch = WatchingRoads ? _timeDays + Rules.RivalMeet!.CheckDays : double.PositiveInfinity;
             var next = Math.Min(Math.Min(nextDay, waypoint), watch);
+            var boundary = SharedBoundary(waypoint, nextDay);
+            if (boundary <= next && boundary <= target)
+            {
+                // Move only. DayTick/AfterStep still own the events at this instant, in the
+                // usual order, so neither new weather nor a new tier can apply retroactively.
+                MoveRivalsToBoundary(boundary);
+                if (boundary < target) next = boundary;
+            }
             if (next > target)
             {
                 Move(target - _timeDays, rate);
@@ -454,12 +503,14 @@ public sealed partial class Simulation
             }
             Move(next - _timeDays, rate);
             _timeDays = next;
-            if (nextDay <= waypoint && nextDay <= watch)
+            if (next == nextDay)
                 DayTick(nextDay);
-            else if (waypoint <= watch && ActiveJourney is { } journey)
+            else if (next == waypoint && ActiveJourney is { } journey)
             {
                 _journeyPos = _legEndOffset;
-                var city = journey.Legs[_legIndex].B;
+                var leg = journey.Legs[_legIndex];
+                var city = leg.B;
+                if (leg.CountsPassage) Market.Roads.Progress?.Cross(leg.A, city, Day);
                 Remember(city);
                 passedCity = true;
                 if (HungerDebt > 0) ForcedFood(city);
@@ -506,7 +557,11 @@ public sealed partial class Simulation
         ApplyFinance();
         if (ActiveJourney is null) RememberCity();
         else if (!Bankrupt && _stallDays == 0) RollEncounter();
-        if (_owner) TickRivals();
+        if (_owner)
+        {
+            TickRivals();
+            Market.Roads.Progress?.CheckDay(Day);
+        }
     }
 
     /// <summary>Rivals live the same day on the shared market, then decide (P2).</summary>
@@ -542,7 +597,7 @@ public sealed partial class Simulation
         var r = Rules.Rumors;
         var here = Rules.Cities[CityId];
         var realms = new List<string> { here.Realm };
-        foreach (var route in Rules.Routes.Where(x => x.A == CityId || x.B == CityId))
+        foreach (var route in Market.CityRoads(CityId))
         {
             var other = Rules.Cities[route.A == CityId ? route.B : route.A].Realm;
             if (!realms.Contains(other)) realms.Add(other);
@@ -559,7 +614,7 @@ public sealed partial class Simulation
                 list.Add(new Rumor("coming", rr, id, 0, 0));
         }
         var prices = new List<Rumor>();
-        foreach (var route in Rules.Routes.Where(x => x.A == CityId || x.B == CityId))
+        foreach (var route in Market.CityRoads(CityId))
         {
             var city = route.A == CityId ? route.B : route.A;
             foreach (var cls in Rules.Goods.Where(g => Market.HasListing(city, g.Key)).GroupBy(g => g.Value.Class))

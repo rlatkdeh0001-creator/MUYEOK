@@ -179,7 +179,7 @@ public sealed record SurfaceRules(double SpeedMult);
 public sealed record OffroadRules(double DistanceMult, double SpeedMult);
 public sealed record TravelRules(double BaseKmPerDay, SizePenalty SizePenalty, OffroadRules? Offroad = null,
     SurfaceRules? Dirt = null, RoadLink[]? Links = null, SurfaceRules? Gravel = null,
-    SurfaceRules? Paved = null, SurfaceRules? Imperial = null)
+    SurfaceRules? Paved = null, SurfaceRules? Imperial = null, RoadProgressRules? Progression = null)
 {
     internal bool Tiered => Gravel != null || Paved != null || Imperial != null;
     internal double Speed(string tier) => tier switch
@@ -314,7 +314,8 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             balance = balance with { Processing = processing.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
                 .ToDictionary(p => p.Name, p => Recipe.Read(p.Value, options)) };
         var version = root.TryGetProperty("save_version", out var schema) ? schema.GetInt32() : 3;
-        if (version != balance.SaveVersion || (version == 3 && (balance.Travel.Dirt != null || balance.Travel.Offroad != null || balance.Travel.Tiered)))
+        if (version != balance.SaveVersion || (version == 3 && (balance.Travel.Dirt != null || balance.Travel.Offroad != null ||
+            balance.Travel.Tiered || balance.Travel.Progression != null)))
             throw new InvalidDataException("Road tiers require a v4 world with travel.links");
         _ = balance.TravelRoutes; // Validate the network before building the market or map.
         return balance;

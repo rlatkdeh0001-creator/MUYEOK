@@ -1696,6 +1696,13 @@
     "gravel": { "speed_mult": 1.25 },
     "paved": { "speed_mult": 1.5 },
     "imperial": { "speed_mult": 2.0 },
+    "progression": {
+      "_comment": "초안: 미건설은 양방향 합산 편도 30회에 즉시 개통. 30일마다 양 끝 누적 합이 다음 문턱을 넘으면 한 단계만 오른다. 판매는 외지 물량, NPC는 예열 뒤 양수 유입량만 센다.",
+      "open_passages": 30, "check_days": 30,
+      "gravel": 40000, "paved": 200000, "imperial": 1000000,
+      "ordinary_points": 1, "material_points": 5, "npc_points": 0.01,
+      "materials": ["silica", "logs", "wood", "stone", "lime", "clay", "brick"]
+    },
     "offroad": {
       "distance_mult": 1.2,
       "speed_mult": 0.5
