@@ -1,0 +1,19 @@
+[tier2.log]
+PASS EXP2 merit: shortest km for both direct crossing and faster detour
+PASS tiers: 36 dirt and 31 none, idle save, malformed saves and v3 isolation
+PASS tiers: both directions, active legs, speed, offline continuation and inconsistent leg rejection
+PASS EXP2 routes: only declared borders, both directions and physical km
+PASS EXP2 routes: malformed border data rejected; roads stay separate
+PASS EXP2 routes: travel time, manual, offline, mixed ETA, rerouting, encounter, terrain and weather
+
+[tier2-mask.log]
+PASS sites 28 (empire 24), names, population and realms
+PASS 36 roads, 13 split totals, 5 mountain, 1 desert
+PASS nearest city, water, district IDs and lines, biomes, Aquitania wild 23017
+PASS all shared borders and tiers: {'dirt': 36, 'none': 31}
+PASS built roads and offroad polylines: no third district
+
+[headless-tiers-2.log]
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS EXP2 tier bridge and map: { "none": 31, "dirt": 36 } with correct ETA and separate offroad geometry
