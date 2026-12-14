@@ -1,0 +1,4 @@
+PASS legacy R1 resumed rival=False scenario=via crossings=1 sha256=c7447da8856c9493ef359e6cd4410e41b296e30ec3dd0a04a47703f107e2baae
+PASS legacy R1 resumed rival=False scenario=again crossings=1 sha256=2c3b44fbcf99164462e947d6de99fe7e308e1e0f416d6466916c4022206de9a5
+PASS legacy R1 resumed rival=True scenario=via crossings=1 sha256=3779b200f114de5da6ae7246257a7dd4a29cf375f9454a3a6c96fd39c91ca5e3
+PASS legacy R1 resumed rival=True scenario=again crossings=1 sha256=5f322f7eade3832d3f95ffc3736106f6c09f5eee4872da400064e9473be98753

@@ -1,0 +1,11 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+60-year UI run: actual tier steps=82 report=82 log=82
+PASS R3 60 years: exact pair/tier rows, scroll to last, dismiss, no repeat or gauge
+PASS R3 live: 20 changes, one line each, no popup or offline report
+PASS R3 mouse inn: [2041일차] 미텔펠트 여관 (술값 5): "미텔펠트–오스트하임 사이로 오가는 이가 많아 흙길을 낸대요."
+ERROR: Inn road hint wraps in the log: [2041일차] 미텔펠트 여관 (술값 5): "미텔펠트–오스트하임 사이로 오가는 이가 많아 흙길을 낸대요."
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://map3d/terrain_check.gd:15)
+       [1] _play (res://tests/road_news.gd:141)

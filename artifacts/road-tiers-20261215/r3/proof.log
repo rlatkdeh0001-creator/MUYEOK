@@ -1,0 +1,7 @@
+base ec2e72a7876ce4e6512ba8ce00ef42e6c596082b
+tree 2f2b707e15289a5390c3cbe08ce07f8d756a52b4
+git diff --binary SHA256 36c18d77ac09222fee38add6abbeb021b2f0257302e479888389aec2703e4d42
+PASS 137 Git archive blobs / sources.sha256
+PASS 01-44 fixture and baseline except elapsed fields
+PASS DebugRoadTier present only in Debug DLL
+PASS checks {'R3': 8, 'R2': 20, 'R1': 12, 'EXP2': 11}

@@ -1,0 +1,9 @@
+PASS 0 {'none': 31, 'dirt': 33, 'gravel': 3, 'paved': 0, 'imperial': 0} changes 0
+PASS 360 {'none': 31, 'dirt': 33, 'gravel': 3, 'paved': 0, 'imperial': 0} changes 0
+PASS 720 {'none': 31, 'dirt': 28, 'gravel': 8, 'paved': 0, 'imperial': 0} changes 5
+PASS 21600 {'none': 31, 'dirt': 0, 'gravel': 0, 'paved': 23, 'imperial': 13} changes 82
+PASS growth: every row/day/pair and event in table; single/split digest 73fb03b010626e59b3ce6f0eb46768136e9bca64b83f144fdae0ce3b2b165d99
+control {'startingCash': 500, 'targetDay': 21600, 'day': 509, 'marketDay': 509, 'cash': -2007.803152148535, 'bankrupt': True}
+changes Counter({'paved': 36, 'gravel': 33, 'imperial': 13})
+first {'day': 450, 'a': 'tiel', 'b': 'nordheim', 'tier': 'gravel'} last {'day': 21420, 'a': 'lindenau', 'b': 'waldheim', 'tier': 'paved'}
+input SHA256 5de7a188cbac684d08687ae87202e5d3ee205d7e3046d4d8530da23cde5b5d67

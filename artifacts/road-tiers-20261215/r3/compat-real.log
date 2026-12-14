@@ -1,0 +1,3 @@
+PASS R1 v4 -> current opened War 360 [kornfeld,lerchenfeld,tamast] and continuation
+PASS R1 v4 -> current swapped War 360 [lerchenfeld,tamast] and continuation
+PASS R1 v4 -> current closed War 360 [] and continuation

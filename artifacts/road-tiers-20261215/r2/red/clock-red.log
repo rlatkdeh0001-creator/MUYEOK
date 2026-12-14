@@ -1,0 +1,8 @@
+R2 clock rivalFirst=False steps=1 kmLeft=21.60208323287364 expected=43.20416646574726 eta=0.06250000000000003
+R2 clock rivalFirst=False steps=40 kmLeft=43.204166465747306 expected=43.20416646574726 eta=0.12500000000000014
+R2 clock rivalFirst=True steps=1 kmLeft=64.80624969862089 expected=43.20416646574726 eta=0.1875
+R2 clock rivalFirst=True steps=40 kmLeft=45.90442686985652 expected=43.20416646574726 eta=0.13281250000000017
+Unhandled exception. System.InvalidOperationException: R1: rivalFirst=False steps=1 R1: follower distance: 21.60208323287364 != 43.20416646574726; rivalFirst=True steps=1 R1: follower distance: 64.80624969862089 != 43.20416646574726; rivalFirst=True steps=40 R1: follower distance: 45.90442686985652 != 43.20416646574726
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\fix-time\tools\road\checks\TierTests.cs:line 12
+   at TierTests.OpeningClocks(Balance live) in D:\project\muyeok-road-1215\fix-time\tools\road\checks\OpeningClockTests.cs:line 54
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\fix-time\tools\road\checks\Program.cs:line 8

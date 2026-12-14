@@ -1,0 +1,5 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS R1 market keyboard +/-: five names, ETA from bridge and bounds
+PASS R1 geometry: gaps, five widths, increasing rims, same fill, label add/remove, unchanged neighbour
+PASS R1 revision-only redraw, crossing bends, map pointer +/- without travel or camera movement

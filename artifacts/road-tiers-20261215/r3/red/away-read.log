@@ -1,0 +1,7 @@
+PASS R2->R3 away 0: 8/8 post-open, in-transit, arrival reload combinations; sha256=6a14e4a7053b99e25599e5bd2cfee48ec5edc52508d435009a7849ffcab025f1
+FAIL R2->R3 away 1: 0/8 post-open, in-transit, arrival reload combinations; sha256=357781966c9592303f5cab21a7976a780e0ec15b29a100fd0de0f56612e23f82
+FAIL R2->R3 away 3: 0/8 post-open, in-transit, arrival reload combinations; sha256=2de01b55106f4aeadb293cfa385d6598567d0aa278df84889cffb91b343366a3
+FAIL R2->R3 away -1: 0/8 post-open, in-transit, arrival reload combinations; sha256=96048c3737dfe66d18e977f1cd61ccbb96180faa5da132ba39dec1b2433da727
+Unhandled exception. System.IO.InvalidDataException: wrong replies in 24 combinations after away migration
+   at Program.<<Main>$>g__Require|0_0(Boolean ok, String message) in D:\project\muyeok-road-1215\away-check-d\.away-qa\Cases.cs:line 6
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\away-check-d\.away-qa\Cases.cs:line 69

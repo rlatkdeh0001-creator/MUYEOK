@@ -1,0 +1,2 @@
+PASS R3 old cursor with unknown inn: load and save safely, new inn uses its first topic
+PASS R3 old cursor with empty inn: load and save safely, new inn uses its first topic

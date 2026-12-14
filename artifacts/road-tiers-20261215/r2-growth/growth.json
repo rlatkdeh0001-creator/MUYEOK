@@ -1,0 +1,3161 @@
+{
+  "dataSha256": "5de7a188cbac684d08687ae87202e5d3ee205d7e3046d4d8530da23cde5b5d67",
+  "startCity": "kornfeld",
+  "seed": 2026,
+  "difficulty": "normal",
+  "rival": "하르트만 상단",
+  "cityNames": {
+    "tiel": "티엘",
+    "kornfeld": "코른펠트",
+    "eisenburg": "아이젠부르크",
+    "salzbrueck": "잘츠브뤼크",
+    "lamarche": "라마르슈",
+    "tamast": "타마스트",
+    "weidenfeld": "바이덴펠트",
+    "holzhafen": "홀츠하펜",
+    "schneefeld": "슈네펠트",
+    "sandburg": "잔트부르크",
+    "montroche": "몽로셰",
+    "beaumarche": "보마르셰",
+    "nordheim": "노르트하임",
+    "kaltenbrunn": "칼텐브룬",
+    "mittelfeld": "미텔펠트",
+    "ostheim": "오스트하임",
+    "lindenau": "린데나우",
+    "waldheim": "발트하임",
+    "seeheim": "제하임",
+    "nordwald": "노르트발트",
+    "marktdorf": "마르크트도르프",
+    "westheim": "베스트하임",
+    "torburg": "토어부르크",
+    "bergstadt": "베르크슈타트",
+    "wiesental": "비젠탈",
+    "lerchenfeld": "레르헨펠트",
+    "frostheim": "프로스트하임",
+    "suedufer": "쥐트우퍼"
+  },
+  "baseline": {
+    "startingCash": 500,
+    "targetDay": 21600,
+    "day": 509,
+    "marketDay": 509,
+    "cash": -2007.8031521485348815499314084,
+    "bankrupt": true
+  },
+  "split": {
+    "points": [
+      {
+        "day": 0,
+        "marketDay": 0,
+        "cash": 1000000,
+        "bankrupt": false,
+        "rivalCash": 500,
+        "rivalBankrupt": false,
+        "changeCount": 0,
+        "links": [
+          {
+            "a": "tiel",
+            "b": "nordheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "nordheim",
+            "b": "kaltenbrunn",
+            "tier": "dirt"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "eisenburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "mittelfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "kornfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "ostheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "ostheim",
+            "b": "salzbrueck",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "lindenau",
+            "tier": "dirt"
+          },
+          {
+            "a": "lindenau",
+            "b": "waldheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "waldheim",
+            "b": "holzhafen",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "wiesental",
+            "tier": "dirt"
+          },
+          {
+            "a": "wiesental",
+            "b": "weidenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "lerchenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "weidenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "marktdorf",
+            "tier": "dirt"
+          },
+          {
+            "a": "marktdorf",
+            "b": "salzbrueck",
+            "tier": "dirt"
+          },
+          {
+            "a": "marktdorf",
+            "b": "sandburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "suedufer",
+            "tier": "dirt"
+          },
+          {
+            "a": "suedufer",
+            "b": "sandburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "seeheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "seeheim",
+            "b": "holzhafen",
+            "tier": "dirt"
+          },
+          {
+            "a": "holzhafen",
+            "b": "nordwald",
+            "tier": "dirt"
+          },
+          {
+            "a": "nordwald",
+            "b": "schneefeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "eisenburg",
+            "b": "frostheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "frostheim",
+            "b": "schneefeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "westheim",
+            "tier": "gravel"
+          },
+          {
+            "a": "westheim",
+            "b": "torburg",
+            "tier": "gravel"
+          },
+          {
+            "a": "torburg",
+            "b": "lamarche",
+            "tier": "gravel"
+          },
+          {
+            "a": "eisenburg",
+            "b": "bergstadt",
+            "tier": "dirt"
+          },
+          {
+            "a": "bergstadt",
+            "b": "lamarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "lamarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "eisenburg",
+            "b": "montroche",
+            "tier": "dirt"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "beaumarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "tamast",
+            "tier": "dirt"
+          },
+          {
+            "a": "lamarche",
+            "b": "montroche",
+            "tier": "dirt"
+          },
+          {
+            "a": "lamarche",
+            "b": "beaumarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "beaumarche",
+            "b": "lerchenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "beaumarche",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "montroche",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "torburg",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "frostheim",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "nordwald",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "schneefeld",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordwald",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "seeheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "sandburg",
+            "tier": "none"
+          },
+          {
+            "a": "seeheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "weidenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "westheim",
+            "b": "wiesental",
+            "tier": "none"
+          }
+        ],
+        "counts": {
+          "none": 31,
+          "dirt": 33,
+          "gravel": 3,
+          "paved": 0,
+          "imperial": 0
+        }
+      },
+      {
+        "day": 360,
+        "marketDay": 360,
+        "cash": 998926.79786409462624,
+        "bankrupt": false,
+        "rivalCash": 15287.5388798573647097,
+        "rivalBankrupt": false,
+        "changeCount": 0,
+        "links": [
+          {
+            "a": "tiel",
+            "b": "nordheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "nordheim",
+            "b": "kaltenbrunn",
+            "tier": "dirt"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "eisenburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "mittelfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "kornfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "ostheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "ostheim",
+            "b": "salzbrueck",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "lindenau",
+            "tier": "dirt"
+          },
+          {
+            "a": "lindenau",
+            "b": "waldheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "waldheim",
+            "b": "holzhafen",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "wiesental",
+            "tier": "dirt"
+          },
+          {
+            "a": "wiesental",
+            "b": "weidenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "lerchenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "weidenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "marktdorf",
+            "tier": "dirt"
+          },
+          {
+            "a": "marktdorf",
+            "b": "salzbrueck",
+            "tier": "dirt"
+          },
+          {
+            "a": "marktdorf",
+            "b": "sandburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "suedufer",
+            "tier": "dirt"
+          },
+          {
+            "a": "suedufer",
+            "b": "sandburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "seeheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "seeheim",
+            "b": "holzhafen",
+            "tier": "dirt"
+          },
+          {
+            "a": "holzhafen",
+            "b": "nordwald",
+            "tier": "dirt"
+          },
+          {
+            "a": "nordwald",
+            "b": "schneefeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "eisenburg",
+            "b": "frostheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "frostheim",
+            "b": "schneefeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "westheim",
+            "tier": "gravel"
+          },
+          {
+            "a": "westheim",
+            "b": "torburg",
+            "tier": "gravel"
+          },
+          {
+            "a": "torburg",
+            "b": "lamarche",
+            "tier": "gravel"
+          },
+          {
+            "a": "eisenburg",
+            "b": "bergstadt",
+            "tier": "dirt"
+          },
+          {
+            "a": "bergstadt",
+            "b": "lamarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "lamarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "eisenburg",
+            "b": "montroche",
+            "tier": "dirt"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "beaumarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "tamast",
+            "tier": "dirt"
+          },
+          {
+            "a": "lamarche",
+            "b": "montroche",
+            "tier": "dirt"
+          },
+          {
+            "a": "lamarche",
+            "b": "beaumarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "beaumarche",
+            "b": "lerchenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "beaumarche",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "montroche",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "torburg",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "frostheim",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "nordwald",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "schneefeld",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordwald",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "seeheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "sandburg",
+            "tier": "none"
+          },
+          {
+            "a": "seeheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "weidenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "westheim",
+            "b": "wiesental",
+            "tier": "none"
+          }
+        ],
+        "counts": {
+          "none": 31,
+          "dirt": 33,
+          "gravel": 3,
+          "paved": 0,
+          "imperial": 0
+        }
+      },
+      {
+        "day": 720,
+        "marketDay": 720,
+        "cash": 997858.39087520600776,
+        "bankrupt": false,
+        "rivalCash": 208074.5030354795893897,
+        "rivalBankrupt": false,
+        "changeCount": 5,
+        "links": [
+          {
+            "a": "tiel",
+            "b": "nordheim",
+            "tier": "gravel"
+          },
+          {
+            "a": "nordheim",
+            "b": "kaltenbrunn",
+            "tier": "dirt"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "eisenburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "mittelfeld",
+            "tier": "gravel"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "kornfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "ostheim",
+            "tier": "gravel"
+          },
+          {
+            "a": "ostheim",
+            "b": "salzbrueck",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "lindenau",
+            "tier": "gravel"
+          },
+          {
+            "a": "lindenau",
+            "b": "waldheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "waldheim",
+            "b": "holzhafen",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "wiesental",
+            "tier": "gravel"
+          },
+          {
+            "a": "wiesental",
+            "b": "weidenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "lerchenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "weidenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "marktdorf",
+            "tier": "dirt"
+          },
+          {
+            "a": "marktdorf",
+            "b": "salzbrueck",
+            "tier": "dirt"
+          },
+          {
+            "a": "marktdorf",
+            "b": "sandburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "suedufer",
+            "tier": "dirt"
+          },
+          {
+            "a": "suedufer",
+            "b": "sandburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "seeheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "seeheim",
+            "b": "holzhafen",
+            "tier": "dirt"
+          },
+          {
+            "a": "holzhafen",
+            "b": "nordwald",
+            "tier": "dirt"
+          },
+          {
+            "a": "nordwald",
+            "b": "schneefeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "eisenburg",
+            "b": "frostheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "frostheim",
+            "b": "schneefeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "westheim",
+            "tier": "gravel"
+          },
+          {
+            "a": "westheim",
+            "b": "torburg",
+            "tier": "gravel"
+          },
+          {
+            "a": "torburg",
+            "b": "lamarche",
+            "tier": "gravel"
+          },
+          {
+            "a": "eisenburg",
+            "b": "bergstadt",
+            "tier": "dirt"
+          },
+          {
+            "a": "bergstadt",
+            "b": "lamarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "lamarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "eisenburg",
+            "b": "montroche",
+            "tier": "dirt"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "beaumarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "tamast",
+            "tier": "dirt"
+          },
+          {
+            "a": "lamarche",
+            "b": "montroche",
+            "tier": "dirt"
+          },
+          {
+            "a": "lamarche",
+            "b": "beaumarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "beaumarche",
+            "b": "lerchenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "beaumarche",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "montroche",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "torburg",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "frostheim",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "nordwald",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "schneefeld",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordwald",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "seeheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "sandburg",
+            "tier": "none"
+          },
+          {
+            "a": "seeheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "weidenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "westheim",
+            "b": "wiesental",
+            "tier": "none"
+          }
+        ],
+        "counts": {
+          "none": 31,
+          "dirt": 28,
+          "gravel": 8,
+          "paved": 0,
+          "imperial": 0
+        }
+      },
+      {
+        "day": 21600,
+        "marketDay": 21600,
+        "cash": 928802.76317663538458,
+        "bankrupt": false,
+        "rivalCash": 43399491.5923022388840797,
+        "rivalBankrupt": false,
+        "changeCount": 82,
+        "links": [
+          {
+            "a": "tiel",
+            "b": "nordheim",
+            "tier": "imperial"
+          },
+          {
+            "a": "nordheim",
+            "b": "kaltenbrunn",
+            "tier": "paved"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "eisenburg",
+            "tier": "paved"
+          },
+          {
+            "a": "tiel",
+            "b": "mittelfeld",
+            "tier": "imperial"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "kornfeld",
+            "tier": "paved"
+          },
+          {
+            "a": "tiel",
+            "b": "ostheim",
+            "tier": "imperial"
+          },
+          {
+            "a": "ostheim",
+            "b": "salzbrueck",
+            "tier": "imperial"
+          },
+          {
+            "a": "tiel",
+            "b": "lindenau",
+            "tier": "imperial"
+          },
+          {
+            "a": "lindenau",
+            "b": "waldheim",
+            "tier": "paved"
+          },
+          {
+            "a": "waldheim",
+            "b": "holzhafen",
+            "tier": "paved"
+          },
+          {
+            "a": "tiel",
+            "b": "wiesental",
+            "tier": "imperial"
+          },
+          {
+            "a": "wiesental",
+            "b": "weidenfeld",
+            "tier": "paved"
+          },
+          {
+            "a": "kornfeld",
+            "b": "lerchenfeld",
+            "tier": "paved"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "weidenfeld",
+            "tier": "paved"
+          },
+          {
+            "a": "kornfeld",
+            "b": "marktdorf",
+            "tier": "imperial"
+          },
+          {
+            "a": "marktdorf",
+            "b": "salzbrueck",
+            "tier": "imperial"
+          },
+          {
+            "a": "marktdorf",
+            "b": "sandburg",
+            "tier": "imperial"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "suedufer",
+            "tier": "imperial"
+          },
+          {
+            "a": "suedufer",
+            "b": "sandburg",
+            "tier": "imperial"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "seeheim",
+            "tier": "imperial"
+          },
+          {
+            "a": "seeheim",
+            "b": "holzhafen",
+            "tier": "paved"
+          },
+          {
+            "a": "holzhafen",
+            "b": "nordwald",
+            "tier": "paved"
+          },
+          {
+            "a": "nordwald",
+            "b": "schneefeld",
+            "tier": "paved"
+          },
+          {
+            "a": "eisenburg",
+            "b": "frostheim",
+            "tier": "paved"
+          },
+          {
+            "a": "frostheim",
+            "b": "schneefeld",
+            "tier": "paved"
+          },
+          {
+            "a": "tiel",
+            "b": "westheim",
+            "tier": "imperial"
+          },
+          {
+            "a": "westheim",
+            "b": "torburg",
+            "tier": "paved"
+          },
+          {
+            "a": "torburg",
+            "b": "lamarche",
+            "tier": "paved"
+          },
+          {
+            "a": "eisenburg",
+            "b": "bergstadt",
+            "tier": "paved"
+          },
+          {
+            "a": "bergstadt",
+            "b": "lamarche",
+            "tier": "paved"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "lamarche",
+            "tier": "paved"
+          },
+          {
+            "a": "eisenburg",
+            "b": "montroche",
+            "tier": "paved"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "beaumarche",
+            "tier": "paved"
+          },
+          {
+            "a": "kornfeld",
+            "b": "tamast",
+            "tier": "paved"
+          },
+          {
+            "a": "lamarche",
+            "b": "montroche",
+            "tier": "paved"
+          },
+          {
+            "a": "lamarche",
+            "b": "beaumarche",
+            "tier": "paved"
+          },
+          {
+            "a": "beaumarche",
+            "b": "lerchenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "beaumarche",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "montroche",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "torburg",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "frostheim",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "nordwald",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "schneefeld",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordwald",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "seeheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "sandburg",
+            "tier": "none"
+          },
+          {
+            "a": "seeheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "weidenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "westheim",
+            "b": "wiesental",
+            "tier": "none"
+          }
+        ],
+        "counts": {
+          "none": 31,
+          "dirt": 0,
+          "gravel": 0,
+          "paved": 23,
+          "imperial": 13
+        }
+      }
+    ],
+    "changes": [
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "nordheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "mittelfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "ostheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "lindenau",
+        "tier": "gravel"
+      },
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "wiesental",
+        "tier": "gravel"
+      },
+      {
+        "day": 1140,
+        "a": "kornfeld",
+        "b": "marktdorf",
+        "tier": "gravel"
+      },
+      {
+        "day": 1170,
+        "a": "kornfeld",
+        "b": "tamast",
+        "tier": "gravel"
+      },
+      {
+        "day": 1260,
+        "a": "marktdorf",
+        "b": "salzbrueck",
+        "tier": "gravel"
+      },
+      {
+        "day": 1350,
+        "a": "weidenfeld",
+        "b": "beaumarche",
+        "tier": "gravel"
+      },
+      {
+        "day": 1380,
+        "a": "marktdorf",
+        "b": "sandburg",
+        "tier": "gravel"
+      },
+      {
+        "day": 1410,
+        "a": "salzbrueck",
+        "b": "suedufer",
+        "tier": "gravel"
+      },
+      {
+        "day": 1440,
+        "a": "eisenburg",
+        "b": "montroche",
+        "tier": "gravel"
+      },
+      {
+        "day": 1500,
+        "a": "eisenburg",
+        "b": "bergstadt",
+        "tier": "gravel"
+      },
+      {
+        "day": 1560,
+        "a": "wiesental",
+        "b": "weidenfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 1680,
+        "a": "mittelfeld",
+        "b": "kornfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 1680,
+        "a": "tiel",
+        "b": "wiesental",
+        "tier": "paved"
+      },
+      {
+        "day": 1680,
+        "a": "suedufer",
+        "b": "sandburg",
+        "tier": "gravel"
+      },
+      {
+        "day": 1710,
+        "a": "tiel",
+        "b": "ostheim",
+        "tier": "paved"
+      },
+      {
+        "day": 1710,
+        "a": "kornfeld",
+        "b": "lerchenfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 1710,
+        "a": "tiel",
+        "b": "westheim",
+        "tier": "paved"
+      },
+      {
+        "day": 1710,
+        "a": "weidenfeld",
+        "b": "lamarche",
+        "tier": "gravel"
+      },
+      {
+        "day": 1740,
+        "a": "tiel",
+        "b": "nordheim",
+        "tier": "paved"
+      },
+      {
+        "day": 1740,
+        "a": "tiel",
+        "b": "mittelfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 1740,
+        "a": "ostheim",
+        "b": "salzbrueck",
+        "tier": "gravel"
+      },
+      {
+        "day": 1740,
+        "a": "tiel",
+        "b": "lindenau",
+        "tier": "paved"
+      },
+      {
+        "day": 1740,
+        "a": "salzbrueck",
+        "b": "seeheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 1800,
+        "a": "lerchenfeld",
+        "b": "weidenfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 2040,
+        "a": "lamarche",
+        "b": "montroche",
+        "tier": "gravel"
+      },
+      {
+        "day": 2190,
+        "a": "bergstadt",
+        "b": "lamarche",
+        "tier": "gravel"
+      },
+      {
+        "day": 2220,
+        "a": "kaltenbrunn",
+        "b": "eisenburg",
+        "tier": "gravel"
+      },
+      {
+        "day": 2220,
+        "a": "eisenburg",
+        "b": "frostheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 2490,
+        "a": "frostheim",
+        "b": "schneefeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 2520,
+        "a": "lamarche",
+        "b": "beaumarche",
+        "tier": "gravel"
+      },
+      {
+        "day": 2580,
+        "a": "waldheim",
+        "b": "holzhafen",
+        "tier": "gravel"
+      },
+      {
+        "day": 2580,
+        "a": "nordwald",
+        "b": "schneefeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 2610,
+        "a": "seeheim",
+        "b": "holzhafen",
+        "tier": "gravel"
+      },
+      {
+        "day": 2640,
+        "a": "holzhafen",
+        "b": "nordwald",
+        "tier": "gravel"
+      },
+      {
+        "day": 3660,
+        "a": "marktdorf",
+        "b": "salzbrueck",
+        "tier": "paved"
+      },
+      {
+        "day": 3720,
+        "a": "kornfeld",
+        "b": "marktdorf",
+        "tier": "paved"
+      },
+      {
+        "day": 4200,
+        "a": "salzbrueck",
+        "b": "suedufer",
+        "tier": "paved"
+      },
+      {
+        "day": 4320,
+        "a": "marktdorf",
+        "b": "sandburg",
+        "tier": "paved"
+      },
+      {
+        "day": 4350,
+        "a": "wiesental",
+        "b": "weidenfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 4530,
+        "a": "nordheim",
+        "b": "kaltenbrunn",
+        "tier": "gravel"
+      },
+      {
+        "day": 4590,
+        "a": "weidenfeld",
+        "b": "beaumarche",
+        "tier": "paved"
+      },
+      {
+        "day": 4710,
+        "a": "ostheim",
+        "b": "salzbrueck",
+        "tier": "paved"
+      },
+      {
+        "day": 4740,
+        "a": "lindenau",
+        "b": "waldheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 4830,
+        "a": "kornfeld",
+        "b": "tamast",
+        "tier": "paved"
+      },
+      {
+        "day": 5070,
+        "a": "suedufer",
+        "b": "sandburg",
+        "tier": "paved"
+      },
+      {
+        "day": 5160,
+        "a": "salzbrueck",
+        "b": "seeheim",
+        "tier": "paved"
+      },
+      {
+        "day": 5400,
+        "a": "weidenfeld",
+        "b": "lamarche",
+        "tier": "paved"
+      },
+      {
+        "day": 5550,
+        "a": "lerchenfeld",
+        "b": "weidenfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 6240,
+        "a": "mittelfeld",
+        "b": "kornfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 6270,
+        "a": "kornfeld",
+        "b": "lerchenfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 6360,
+        "a": "tiel",
+        "b": "wiesental",
+        "tier": "imperial"
+      },
+      {
+        "day": 6570,
+        "a": "tiel",
+        "b": "ostheim",
+        "tier": "imperial"
+      },
+      {
+        "day": 6840,
+        "a": "tiel",
+        "b": "westheim",
+        "tier": "imperial"
+      },
+      {
+        "day": 6900,
+        "a": "tiel",
+        "b": "nordheim",
+        "tier": "imperial"
+      },
+      {
+        "day": 6900,
+        "a": "tiel",
+        "b": "mittelfeld",
+        "tier": "imperial"
+      },
+      {
+        "day": 6900,
+        "a": "tiel",
+        "b": "lindenau",
+        "tier": "imperial"
+      },
+      {
+        "day": 7200,
+        "a": "eisenburg",
+        "b": "montroche",
+        "tier": "paved"
+      },
+      {
+        "day": 7590,
+        "a": "eisenburg",
+        "b": "bergstadt",
+        "tier": "paved"
+      },
+      {
+        "day": 7830,
+        "a": "westheim",
+        "b": "torburg",
+        "tier": "paved"
+      },
+      {
+        "day": 8520,
+        "a": "torburg",
+        "b": "lamarche",
+        "tier": "paved"
+      },
+      {
+        "day": 10080,
+        "a": "lamarche",
+        "b": "montroche",
+        "tier": "paved"
+      },
+      {
+        "day": 11580,
+        "a": "frostheim",
+        "b": "schneefeld",
+        "tier": "paved"
+      },
+      {
+        "day": 11580,
+        "a": "bergstadt",
+        "b": "lamarche",
+        "tier": "paved"
+      },
+      {
+        "day": 11850,
+        "a": "nordwald",
+        "b": "schneefeld",
+        "tier": "paved"
+      },
+      {
+        "day": 12030,
+        "a": "kaltenbrunn",
+        "b": "eisenburg",
+        "tier": "paved"
+      },
+      {
+        "day": 12060,
+        "a": "waldheim",
+        "b": "holzhafen",
+        "tier": "paved"
+      },
+      {
+        "day": 12060,
+        "a": "eisenburg",
+        "b": "frostheim",
+        "tier": "paved"
+      },
+      {
+        "day": 12300,
+        "a": "seeheim",
+        "b": "holzhafen",
+        "tier": "paved"
+      },
+      {
+        "day": 12600,
+        "a": "holzhafen",
+        "b": "nordwald",
+        "tier": "paved"
+      },
+      {
+        "day": 12660,
+        "a": "marktdorf",
+        "b": "salzbrueck",
+        "tier": "imperial"
+      },
+      {
+        "day": 13200,
+        "a": "salzbrueck",
+        "b": "suedufer",
+        "tier": "imperial"
+      },
+      {
+        "day": 15540,
+        "a": "lamarche",
+        "b": "beaumarche",
+        "tier": "paved"
+      },
+      {
+        "day": 16320,
+        "a": "marktdorf",
+        "b": "sandburg",
+        "tier": "imperial"
+      },
+      {
+        "day": 16380,
+        "a": "ostheim",
+        "b": "salzbrueck",
+        "tier": "imperial"
+      },
+      {
+        "day": 17790,
+        "a": "suedufer",
+        "b": "sandburg",
+        "tier": "imperial"
+      },
+      {
+        "day": 18660,
+        "a": "salzbrueck",
+        "b": "seeheim",
+        "tier": "imperial"
+      },
+      {
+        "day": 19410,
+        "a": "nordheim",
+        "b": "kaltenbrunn",
+        "tier": "paved"
+      },
+      {
+        "day": 19770,
+        "a": "kornfeld",
+        "b": "marktdorf",
+        "tier": "imperial"
+      },
+      {
+        "day": 21420,
+        "a": "lindenau",
+        "b": "waldheim",
+        "tier": "paved"
+      }
+    ],
+    "stateSha256": "73fb03b010626e59b3ce6f0eb46768136e9bca64b83f144fdae0ce3b2b165d99"
+  },
+  "single": {
+    "points": [
+      {
+        "day": 0,
+        "marketDay": 0,
+        "cash": 1000000,
+        "bankrupt": false,
+        "rivalCash": 500,
+        "rivalBankrupt": false,
+        "changeCount": 0,
+        "links": [
+          {
+            "a": "tiel",
+            "b": "nordheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "nordheim",
+            "b": "kaltenbrunn",
+            "tier": "dirt"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "eisenburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "mittelfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "kornfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "ostheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "ostheim",
+            "b": "salzbrueck",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "lindenau",
+            "tier": "dirt"
+          },
+          {
+            "a": "lindenau",
+            "b": "waldheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "waldheim",
+            "b": "holzhafen",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "wiesental",
+            "tier": "dirt"
+          },
+          {
+            "a": "wiesental",
+            "b": "weidenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "lerchenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "weidenfeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "marktdorf",
+            "tier": "dirt"
+          },
+          {
+            "a": "marktdorf",
+            "b": "salzbrueck",
+            "tier": "dirt"
+          },
+          {
+            "a": "marktdorf",
+            "b": "sandburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "suedufer",
+            "tier": "dirt"
+          },
+          {
+            "a": "suedufer",
+            "b": "sandburg",
+            "tier": "dirt"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "seeheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "seeheim",
+            "b": "holzhafen",
+            "tier": "dirt"
+          },
+          {
+            "a": "holzhafen",
+            "b": "nordwald",
+            "tier": "dirt"
+          },
+          {
+            "a": "nordwald",
+            "b": "schneefeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "eisenburg",
+            "b": "frostheim",
+            "tier": "dirt"
+          },
+          {
+            "a": "frostheim",
+            "b": "schneefeld",
+            "tier": "dirt"
+          },
+          {
+            "a": "tiel",
+            "b": "westheim",
+            "tier": "gravel"
+          },
+          {
+            "a": "westheim",
+            "b": "torburg",
+            "tier": "gravel"
+          },
+          {
+            "a": "torburg",
+            "b": "lamarche",
+            "tier": "gravel"
+          },
+          {
+            "a": "eisenburg",
+            "b": "bergstadt",
+            "tier": "dirt"
+          },
+          {
+            "a": "bergstadt",
+            "b": "lamarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "lamarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "eisenburg",
+            "b": "montroche",
+            "tier": "dirt"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "beaumarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "kornfeld",
+            "b": "tamast",
+            "tier": "dirt"
+          },
+          {
+            "a": "lamarche",
+            "b": "montroche",
+            "tier": "dirt"
+          },
+          {
+            "a": "lamarche",
+            "b": "beaumarche",
+            "tier": "dirt"
+          },
+          {
+            "a": "beaumarche",
+            "b": "lerchenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "beaumarche",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "montroche",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "torburg",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "frostheim",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "nordwald",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "schneefeld",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordwald",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "seeheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "sandburg",
+            "tier": "none"
+          },
+          {
+            "a": "seeheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "weidenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "westheim",
+            "b": "wiesental",
+            "tier": "none"
+          }
+        ],
+        "counts": {
+          "none": 31,
+          "dirt": 33,
+          "gravel": 3,
+          "paved": 0,
+          "imperial": 0
+        }
+      },
+      {
+        "day": 21600,
+        "marketDay": 21600,
+        "cash": 928802.76317663538458,
+        "bankrupt": false,
+        "rivalCash": 43399491.5923022388840797,
+        "rivalBankrupt": false,
+        "changeCount": 82,
+        "links": [
+          {
+            "a": "tiel",
+            "b": "nordheim",
+            "tier": "imperial"
+          },
+          {
+            "a": "nordheim",
+            "b": "kaltenbrunn",
+            "tier": "paved"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "eisenburg",
+            "tier": "paved"
+          },
+          {
+            "a": "tiel",
+            "b": "mittelfeld",
+            "tier": "imperial"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "kornfeld",
+            "tier": "paved"
+          },
+          {
+            "a": "tiel",
+            "b": "ostheim",
+            "tier": "imperial"
+          },
+          {
+            "a": "ostheim",
+            "b": "salzbrueck",
+            "tier": "imperial"
+          },
+          {
+            "a": "tiel",
+            "b": "lindenau",
+            "tier": "imperial"
+          },
+          {
+            "a": "lindenau",
+            "b": "waldheim",
+            "tier": "paved"
+          },
+          {
+            "a": "waldheim",
+            "b": "holzhafen",
+            "tier": "paved"
+          },
+          {
+            "a": "tiel",
+            "b": "wiesental",
+            "tier": "imperial"
+          },
+          {
+            "a": "wiesental",
+            "b": "weidenfeld",
+            "tier": "paved"
+          },
+          {
+            "a": "kornfeld",
+            "b": "lerchenfeld",
+            "tier": "paved"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "weidenfeld",
+            "tier": "paved"
+          },
+          {
+            "a": "kornfeld",
+            "b": "marktdorf",
+            "tier": "imperial"
+          },
+          {
+            "a": "marktdorf",
+            "b": "salzbrueck",
+            "tier": "imperial"
+          },
+          {
+            "a": "marktdorf",
+            "b": "sandburg",
+            "tier": "imperial"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "suedufer",
+            "tier": "imperial"
+          },
+          {
+            "a": "suedufer",
+            "b": "sandburg",
+            "tier": "imperial"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "seeheim",
+            "tier": "imperial"
+          },
+          {
+            "a": "seeheim",
+            "b": "holzhafen",
+            "tier": "paved"
+          },
+          {
+            "a": "holzhafen",
+            "b": "nordwald",
+            "tier": "paved"
+          },
+          {
+            "a": "nordwald",
+            "b": "schneefeld",
+            "tier": "paved"
+          },
+          {
+            "a": "eisenburg",
+            "b": "frostheim",
+            "tier": "paved"
+          },
+          {
+            "a": "frostheim",
+            "b": "schneefeld",
+            "tier": "paved"
+          },
+          {
+            "a": "tiel",
+            "b": "westheim",
+            "tier": "imperial"
+          },
+          {
+            "a": "westheim",
+            "b": "torburg",
+            "tier": "paved"
+          },
+          {
+            "a": "torburg",
+            "b": "lamarche",
+            "tier": "paved"
+          },
+          {
+            "a": "eisenburg",
+            "b": "bergstadt",
+            "tier": "paved"
+          },
+          {
+            "a": "bergstadt",
+            "b": "lamarche",
+            "tier": "paved"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "lamarche",
+            "tier": "paved"
+          },
+          {
+            "a": "eisenburg",
+            "b": "montroche",
+            "tier": "paved"
+          },
+          {
+            "a": "weidenfeld",
+            "b": "beaumarche",
+            "tier": "paved"
+          },
+          {
+            "a": "kornfeld",
+            "b": "tamast",
+            "tier": "paved"
+          },
+          {
+            "a": "lamarche",
+            "b": "montroche",
+            "tier": "paved"
+          },
+          {
+            "a": "lamarche",
+            "b": "beaumarche",
+            "tier": "paved"
+          },
+          {
+            "a": "beaumarche",
+            "b": "lerchenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "beaumarche",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "montroche",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "torburg",
+            "tier": "none"
+          },
+          {
+            "a": "bergstadt",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "frostheim",
+            "b": "kaltenbrunn",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "nordwald",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "schneefeld",
+            "tier": "none"
+          },
+          {
+            "a": "kaltenbrunn",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "lerchenfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "nordheim",
+            "tier": "none"
+          },
+          {
+            "a": "lindenau",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "mittelfeld",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "marktdorf",
+            "b": "tamast",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "ostheim",
+            "tier": "none"
+          },
+          {
+            "a": "mittelfeld",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordheim",
+            "b": "westheim",
+            "tier": "none"
+          },
+          {
+            "a": "nordwald",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "seeheim",
+            "tier": "none"
+          },
+          {
+            "a": "ostheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "salzbrueck",
+            "b": "sandburg",
+            "tier": "none"
+          },
+          {
+            "a": "seeheim",
+            "b": "waldheim",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "weidenfeld",
+            "tier": "none"
+          },
+          {
+            "a": "torburg",
+            "b": "wiesental",
+            "tier": "none"
+          },
+          {
+            "a": "westheim",
+            "b": "wiesental",
+            "tier": "none"
+          }
+        ],
+        "counts": {
+          "none": 31,
+          "dirt": 0,
+          "gravel": 0,
+          "paved": 23,
+          "imperial": 13
+        }
+      }
+    ],
+    "changes": [
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "nordheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "mittelfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "ostheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "lindenau",
+        "tier": "gravel"
+      },
+      {
+        "day": 450,
+        "a": "tiel",
+        "b": "wiesental",
+        "tier": "gravel"
+      },
+      {
+        "day": 1140,
+        "a": "kornfeld",
+        "b": "marktdorf",
+        "tier": "gravel"
+      },
+      {
+        "day": 1170,
+        "a": "kornfeld",
+        "b": "tamast",
+        "tier": "gravel"
+      },
+      {
+        "day": 1260,
+        "a": "marktdorf",
+        "b": "salzbrueck",
+        "tier": "gravel"
+      },
+      {
+        "day": 1350,
+        "a": "weidenfeld",
+        "b": "beaumarche",
+        "tier": "gravel"
+      },
+      {
+        "day": 1380,
+        "a": "marktdorf",
+        "b": "sandburg",
+        "tier": "gravel"
+      },
+      {
+        "day": 1410,
+        "a": "salzbrueck",
+        "b": "suedufer",
+        "tier": "gravel"
+      },
+      {
+        "day": 1440,
+        "a": "eisenburg",
+        "b": "montroche",
+        "tier": "gravel"
+      },
+      {
+        "day": 1500,
+        "a": "eisenburg",
+        "b": "bergstadt",
+        "tier": "gravel"
+      },
+      {
+        "day": 1560,
+        "a": "wiesental",
+        "b": "weidenfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 1680,
+        "a": "mittelfeld",
+        "b": "kornfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 1680,
+        "a": "tiel",
+        "b": "wiesental",
+        "tier": "paved"
+      },
+      {
+        "day": 1680,
+        "a": "suedufer",
+        "b": "sandburg",
+        "tier": "gravel"
+      },
+      {
+        "day": 1710,
+        "a": "tiel",
+        "b": "ostheim",
+        "tier": "paved"
+      },
+      {
+        "day": 1710,
+        "a": "kornfeld",
+        "b": "lerchenfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 1710,
+        "a": "tiel",
+        "b": "westheim",
+        "tier": "paved"
+      },
+      {
+        "day": 1710,
+        "a": "weidenfeld",
+        "b": "lamarche",
+        "tier": "gravel"
+      },
+      {
+        "day": 1740,
+        "a": "tiel",
+        "b": "nordheim",
+        "tier": "paved"
+      },
+      {
+        "day": 1740,
+        "a": "tiel",
+        "b": "mittelfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 1740,
+        "a": "ostheim",
+        "b": "salzbrueck",
+        "tier": "gravel"
+      },
+      {
+        "day": 1740,
+        "a": "tiel",
+        "b": "lindenau",
+        "tier": "paved"
+      },
+      {
+        "day": 1740,
+        "a": "salzbrueck",
+        "b": "seeheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 1800,
+        "a": "lerchenfeld",
+        "b": "weidenfeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 2040,
+        "a": "lamarche",
+        "b": "montroche",
+        "tier": "gravel"
+      },
+      {
+        "day": 2190,
+        "a": "bergstadt",
+        "b": "lamarche",
+        "tier": "gravel"
+      },
+      {
+        "day": 2220,
+        "a": "kaltenbrunn",
+        "b": "eisenburg",
+        "tier": "gravel"
+      },
+      {
+        "day": 2220,
+        "a": "eisenburg",
+        "b": "frostheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 2490,
+        "a": "frostheim",
+        "b": "schneefeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 2520,
+        "a": "lamarche",
+        "b": "beaumarche",
+        "tier": "gravel"
+      },
+      {
+        "day": 2580,
+        "a": "waldheim",
+        "b": "holzhafen",
+        "tier": "gravel"
+      },
+      {
+        "day": 2580,
+        "a": "nordwald",
+        "b": "schneefeld",
+        "tier": "gravel"
+      },
+      {
+        "day": 2610,
+        "a": "seeheim",
+        "b": "holzhafen",
+        "tier": "gravel"
+      },
+      {
+        "day": 2640,
+        "a": "holzhafen",
+        "b": "nordwald",
+        "tier": "gravel"
+      },
+      {
+        "day": 3660,
+        "a": "marktdorf",
+        "b": "salzbrueck",
+        "tier": "paved"
+      },
+      {
+        "day": 3720,
+        "a": "kornfeld",
+        "b": "marktdorf",
+        "tier": "paved"
+      },
+      {
+        "day": 4200,
+        "a": "salzbrueck",
+        "b": "suedufer",
+        "tier": "paved"
+      },
+      {
+        "day": 4320,
+        "a": "marktdorf",
+        "b": "sandburg",
+        "tier": "paved"
+      },
+      {
+        "day": 4350,
+        "a": "wiesental",
+        "b": "weidenfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 4530,
+        "a": "nordheim",
+        "b": "kaltenbrunn",
+        "tier": "gravel"
+      },
+      {
+        "day": 4590,
+        "a": "weidenfeld",
+        "b": "beaumarche",
+        "tier": "paved"
+      },
+      {
+        "day": 4710,
+        "a": "ostheim",
+        "b": "salzbrueck",
+        "tier": "paved"
+      },
+      {
+        "day": 4740,
+        "a": "lindenau",
+        "b": "waldheim",
+        "tier": "gravel"
+      },
+      {
+        "day": 4830,
+        "a": "kornfeld",
+        "b": "tamast",
+        "tier": "paved"
+      },
+      {
+        "day": 5070,
+        "a": "suedufer",
+        "b": "sandburg",
+        "tier": "paved"
+      },
+      {
+        "day": 5160,
+        "a": "salzbrueck",
+        "b": "seeheim",
+        "tier": "paved"
+      },
+      {
+        "day": 5400,
+        "a": "weidenfeld",
+        "b": "lamarche",
+        "tier": "paved"
+      },
+      {
+        "day": 5550,
+        "a": "lerchenfeld",
+        "b": "weidenfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 6240,
+        "a": "mittelfeld",
+        "b": "kornfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 6270,
+        "a": "kornfeld",
+        "b": "lerchenfeld",
+        "tier": "paved"
+      },
+      {
+        "day": 6360,
+        "a": "tiel",
+        "b": "wiesental",
+        "tier": "imperial"
+      },
+      {
+        "day": 6570,
+        "a": "tiel",
+        "b": "ostheim",
+        "tier": "imperial"
+      },
+      {
+        "day": 6840,
+        "a": "tiel",
+        "b": "westheim",
+        "tier": "imperial"
+      },
+      {
+        "day": 6900,
+        "a": "tiel",
+        "b": "nordheim",
+        "tier": "imperial"
+      },
+      {
+        "day": 6900,
+        "a": "tiel",
+        "b": "mittelfeld",
+        "tier": "imperial"
+      },
+      {
+        "day": 6900,
+        "a": "tiel",
+        "b": "lindenau",
+        "tier": "imperial"
+      },
+      {
+        "day": 7200,
+        "a": "eisenburg",
+        "b": "montroche",
+        "tier": "paved"
+      },
+      {
+        "day": 7590,
+        "a": "eisenburg",
+        "b": "bergstadt",
+        "tier": "paved"
+      },
+      {
+        "day": 7830,
+        "a": "westheim",
+        "b": "torburg",
+        "tier": "paved"
+      },
+      {
+        "day": 8520,
+        "a": "torburg",
+        "b": "lamarche",
+        "tier": "paved"
+      },
+      {
+        "day": 10080,
+        "a": "lamarche",
+        "b": "montroche",
+        "tier": "paved"
+      },
+      {
+        "day": 11580,
+        "a": "frostheim",
+        "b": "schneefeld",
+        "tier": "paved"
+      },
+      {
+        "day": 11580,
+        "a": "bergstadt",
+        "b": "lamarche",
+        "tier": "paved"
+      },
+      {
+        "day": 11850,
+        "a": "nordwald",
+        "b": "schneefeld",
+        "tier": "paved"
+      },
+      {
+        "day": 12030,
+        "a": "kaltenbrunn",
+        "b": "eisenburg",
+        "tier": "paved"
+      },
+      {
+        "day": 12060,
+        "a": "waldheim",
+        "b": "holzhafen",
+        "tier": "paved"
+      },
+      {
+        "day": 12060,
+        "a": "eisenburg",
+        "b": "frostheim",
+        "tier": "paved"
+      },
+      {
+        "day": 12300,
+        "a": "seeheim",
+        "b": "holzhafen",
+        "tier": "paved"
+      },
+      {
+        "day": 12600,
+        "a": "holzhafen",
+        "b": "nordwald",
+        "tier": "paved"
+      },
+      {
+        "day": 12660,
+        "a": "marktdorf",
+        "b": "salzbrueck",
+        "tier": "imperial"
+      },
+      {
+        "day": 13200,
+        "a": "salzbrueck",
+        "b": "suedufer",
+        "tier": "imperial"
+      },
+      {
+        "day": 15540,
+        "a": "lamarche",
+        "b": "beaumarche",
+        "tier": "paved"
+      },
+      {
+        "day": 16320,
+        "a": "marktdorf",
+        "b": "sandburg",
+        "tier": "imperial"
+      },
+      {
+        "day": 16380,
+        "a": "ostheim",
+        "b": "salzbrueck",
+        "tier": "imperial"
+      },
+      {
+        "day": 17790,
+        "a": "suedufer",
+        "b": "sandburg",
+        "tier": "imperial"
+      },
+      {
+        "day": 18660,
+        "a": "salzbrueck",
+        "b": "seeheim",
+        "tier": "imperial"
+      },
+      {
+        "day": 19410,
+        "a": "nordheim",
+        "b": "kaltenbrunn",
+        "tier": "paved"
+      },
+      {
+        "day": 19770,
+        "a": "kornfeld",
+        "b": "marktdorf",
+        "tier": "imperial"
+      },
+      {
+        "day": 21420,
+        "a": "lindenau",
+        "b": "waldheim",
+        "tier": "paved"
+      }
+    ],
+    "stateSha256": "73fb03b010626e59b3ce6f0eb46768136e9bca64b83f144fdae0ce3b2b165d99"
+  }
+}

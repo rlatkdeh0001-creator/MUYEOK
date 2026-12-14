@@ -1,0 +1,4 @@
+Unhandled exception. System.InvalidOperationException: R1: R3 newly inserted mittelfeld hint skipped: heard Rumor { Kind = road, Place = lerchenfeld, Subject = gravel, Deviation = 0, Stage = 0 }
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\r3-same-day\tools\road\checks\TierTests.cs:line 12
+   at TierTests.Hints(Balance live) in D:\project\muyeok-road-1215\r3-same-day\tools\road\checks\NoticeTests.cs:line 29
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\r3-same-day\tools\road\checks\Program.cs:line 8
