@@ -46,7 +46,7 @@ public sealed partial class Simulation
         // The 상행 원칙 and the potions are the player's own (P2d-1): a rival's caravan saves neither.
         shared ? null : Policy,
         shared || _potions.Count == 0 ? null : _potions.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
-        shared ? null : SaveAutoTrade(), shared ? null : Market.ExportWars(), shared ? null : Rules.Travel.Links);
+        shared ? null : SaveAutoTrade(), shared ? null : Market.ExportWars(), shared ? null : Market.Roads.Export());
 
     // Version check precedes deserialization: an old cargo/road schema may not even be readable today.
     // Without a world, identify either supported schema. The bridge and Load always require a specific world.
@@ -65,8 +65,8 @@ public sealed partial class Simulation
     {
         var s = JsonSerializer.Deserialize<SaveData>(json) ?? throw new InvalidDataException("Empty save");
         if (s.Version != rules.SaveVersion) throw new InvalidDataException($"Unsupported save version {s.Version} for this world");
-        RoadNetwork.ValidateSave(rules, s.RoadTiers);
         var sim = new Simulation(rules, s.CityId);
+        sim.Market.Roads.Restore(s.RoadTiers);
         sim.Apply(s, shared: false);
         foreach (var saved in s.Rivals ?? new List<RivalSave>())
             if (sim._rivals.FirstOrDefault(r => r.Id == saved.Id) is { } rival)

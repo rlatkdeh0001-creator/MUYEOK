@@ -7,6 +7,7 @@ const BUY := true
 const SELL := false
 const MapView = preload("res://map3d/map_view.gd")
 const AutoRoutePanel = preload("res://auto_route_panel.gd")
+const ROAD_NAMES := {"none": "길 없음", "dirt": "흙길", "gravel": "자갈길", "paved": "포장도로", "imperial": "제국길"}
 
 @onready var bridge: Node = $EconomyBridge
 var selected := "grain"
@@ -87,6 +88,7 @@ func _ready() -> void:
 	add_child(_map)
 	move_child(_map, _market_layout.get_index() + 1) # under the overlays (encounters, meetings, reports)
 	_map.travel_requested.connect(_travel_to)
+	_map.road_refresh_requested.connect(_refresh)
 	_map.speed_requested.connect(func(speed: int) -> void: bridge.call("SetSpeed", speed))
 	_map.manual_requested.connect(func() -> void: bridge.call("SetManual", not _state.manual))
 	_map.policy_requested.connect(_toggle_policy)
@@ -120,6 +122,33 @@ func _input(event: InputEvent) -> void:
 	elif event.keycode == KEY_ESCAPE and _map.visible:
 		_map.close_map()
 		get_viewport().set_input_as_handled()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or not bridge.has_method("DebugRoadTier"):
+		return
+	var step: int
+	match event.keycode:
+		KEY_PLUS, KEY_EQUAL, KEY_KP_ADD: step = 1
+		KEY_MINUS, KEY_KP_SUBTRACT: step = -1
+		_: return
+	var hovered := get_viewport().gui_get_hovered_control()
+	var from: String = _state.city_id
+	var to = _move_buttons.find_key(hovered)
+	if _map.visible and hovered == _map:
+		var road := _map.debug_road_at_cursor()
+		if road.is_empty():
+			return
+		from = road.a
+		to = road.b
+	elif to == null or _map.visible:
+		return
+	get_viewport().set_input_as_handled()
+	var before := _state
+	if bridge.call("DebugRoadTier", from, to, step) and is_same(before, _state):
+		_refresh() # Also support a bridge that only invalidates MapState, without Changed.
 
 
 func _map_show() -> void:
@@ -637,8 +666,10 @@ func _refresh() -> void:
 			button.add_theme_font_size_override("font_size", 13)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.pressed.connect(_travel_to.bind(id, true))
+			if OS.is_debug_build() and bridge.has_method("DebugRoadTier"):
+				button.tooltip_text = "디버그: 이 버튼 위에서 + / − 키로 길 등급 변경"
 			_move_buttons[id] = button
-		var tier := "길 없음" if route.tier == "none" else "흙길"
+		var tier: String = ROAD_NAMES[route.tier]
 		_move_buttons[id].text = "%s · %s · %skm · 약 %d일" % [route.name, tier, String.num(route.km, 1), route.days]
 	for id in _move_buttons.keys():
 		if id not in route_ids:

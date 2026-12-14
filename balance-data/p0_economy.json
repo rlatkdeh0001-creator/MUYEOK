@@ -1683,7 +1683,7 @@
     ]
   ],
   "travel": {
-    "_comment": "사용자 확정 2026-12-04: 도시 사이는 거리(km)로 정하고 기본 속도는 하루 25km다. 패널티 없이 끌 수 있는 한도 = 100 + 종합 교역 레벨 × 5. 한도를 넘는 1마리마다 이동속도 −1%이고, 속도가 1%가 되는 지점(한도 + 99마리)부터는 말·낙타를 더 살 수 없다 · EXP2: links는 면이 맞닿은 쌍. 흙길(dirt)은 routes_km의 거리, 길 없음(none)은 직선 거리 × offroad.distance_mult. 승급과 게이지는 미적용.",
+    "_comment": "사용자 확정 2026-12-04: 도시 사이는 거리(km)로 정하고 기본 속도는 하루 25km다. 패널티 없이 끌 수 있는 한도 = 100 + 종합 교역 레벨 × 5. 한도를 넘는 1마리마다 이동속도 −1%이고, 속도가 1%가 되는 지점(한도 + 99마리)부터는 말·낙타를 더 살 수 없다 · links는 면이 맞닿은 쌍과 시작 등급. 실도로는 routes_km, 나머지는 직선 거리 × offroad.distance_mult. 등급 변경 시 거리는 유지한다. 2026-12-14 확정: 속도에 등급 배율을 곱한다. 서쪽 대로 세 구간은 자갈길로 시작한다.",
     "base_km_per_day": 25,
     "size_penalty": {
       "free_animals": 100,
@@ -1693,6 +1693,9 @@
     "dirt": {
       "speed_mult": 1.0
     },
+    "gravel": { "speed_mult": 1.25 },
+    "paved": { "speed_mult": 1.5 },
+    "imperial": { "speed_mult": 2.0 },
     "offroad": {
       "distance_mult": 1.2,
       "speed_mult": 0.5
@@ -1723,9 +1726,9 @@
       { "a": "nordwald", "b": "schneefeld", "tier": "dirt" },
       { "a": "eisenburg", "b": "frostheim", "tier": "dirt" },
       { "a": "frostheim", "b": "schneefeld", "tier": "dirt" },
-      { "a": "tiel", "b": "westheim", "tier": "dirt" },
-      { "a": "westheim", "b": "torburg", "tier": "dirt" },
-      { "a": "torburg", "b": "lamarche", "tier": "dirt" },
+      { "a": "tiel", "b": "westheim", "tier": "gravel" },
+      { "a": "westheim", "b": "torburg", "tier": "gravel" },
+      { "a": "torburg", "b": "lamarche", "tier": "gravel" },
       { "a": "eisenburg", "b": "bergstadt", "tier": "dirt" },
       { "a": "bergstadt", "b": "lamarche", "tier": "dirt" },
       { "a": "weidenfeld", "b": "lamarche", "tier": "dirt" },

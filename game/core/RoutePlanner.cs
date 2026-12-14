@@ -41,7 +41,16 @@ internal sealed class RoutePlanner
         _realmSamples = rules.Travel.Offroad is null ? [] : rules.Cities.Keys.DistinctBy(c => rules.Cities[c].Realm).ToArray();
         _realmSpeeds = new double[_realmSamples.Length];
         _outgoing = rules.Cities.Keys.ToDictionary(id => id, _ => new List<Route>());
-        foreach (var route in rules.TravelRoutes)
+        ReloadRoads();
+    }
+
+    internal void ReloadRoads()
+    {
+        // A new surface changes time and the rival's destinations, never the shortest physical km.
+        _cache.Clear();
+        _revision++;
+        foreach (var edges in _outgoing.Values) edges.Clear();
+        foreach (var route in _caravan.WorldRoutes)
         {
             if (!double.IsFinite(route.Km) || route.Km <= 0) throw new InvalidDataException("Route distance must be positive");
             _outgoing[route.A].Add(route);

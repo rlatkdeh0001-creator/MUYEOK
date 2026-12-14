@@ -178,8 +178,11 @@ def check_links(data, cfg, mask, roads):
     tiers = {pair(row['a'], row['b']): row['tier'] for row in links}
     assert len(tiers) == len(links) and tiers.keys() == borders, tiers.keys() ^ borders
     assert roads.keys() <= borders and len(borders) == 67
+    west = {pair('tiel', 'westheim'), pair('westheim', 'torburg'), pair('torburg', 'lamarche')}
+    assert west <= roads.keys()
     for key, tier in tiers.items():
-        assert tier == ('dirt' if key in roads else 'none'), (key, tier)
+        assert tier == ('gravel' if key in west else 'dirt' if key in roads else 'none'), (key, tier)
+    assert [data['travel'][t]['speed_mult'] for t in ('gravel', 'paved', 'imperial')] == [1.25, 1.5, 2.0]
     assert data['travel']['dirt']['speed_mult'] == 1.0
     assert data['travel']['offroad']['speed_mult'] == 0.5 and data['travel']['offroad']['distance_mult'] == 1.2
     print('PASS all shared borders and tiers:', dict(Counter(tiers.values())))
@@ -203,7 +206,7 @@ def check_links(data, cfg, mask, roads):
                 if not trace or trace[-1] != region:
                     trace.append(region)
         assert [r for r in trace if r] == [a, b], (a, b, trace)
-        if tier == 'dirt':
+        if tier != 'none':
             assert trace == [a, b], (a, b, trace)
     print('PASS built roads and offroad polylines: no third district')
 

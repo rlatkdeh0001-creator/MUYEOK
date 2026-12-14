@@ -171,10 +171,19 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
-    /// <summary>Debug (F8): force a monster encounter while travelling.</summary>
+#if DEBUG
+    public bool DebugRoadTier(string a, string b, int step)
+    {
+        if (!_sim.DebugRoadTier(a, b, step)) return false;
+        EmitSignal(SignalName.Changed);
+        return true;
+    }
+#endif
+
     /// <summary>UI tests: set cash (e.g. to rebuild the old 300-cash credit scenario).</summary>
     public void DebugCash(double cash) => _sim.DebugSetCash((decimal)cash);
 
+    /// <summary>Debug (F8): force a monster encounter while travelling.</summary>
     public void DebugEncounter(string tier)
     {
         if (!_sim.TriggerEncounter(tier)) return;
@@ -563,7 +572,7 @@ public partial class EconomyBridge : Node
                 : new GDict { ["id"] = id, ["city"] = city.Name, ["age"] = "미방문", ["prices"] = "—" });
         }
         var roads = new GArray();
-        foreach (var route in rules.TravelRoutes)
+        foreach (var route in _sim.WorldRoutes)
             roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["days"] = DaysFor(_sim.EstimateDays(route)),
                 ["km"] = route.Km, ["tier"] = route.Tier });
         var active = _sim.ActiveJourney;
@@ -578,7 +587,7 @@ public partial class EconomyBridge : Node
             ["day"] = _sim.Day, ["date"] = $"{monthIndex / 12 + 1}년 {monthIndex % 12 + 1}월 {_sim.Day % monthDays + 1}일",
             ["cash"] = (double)_sim.Cash, ["cash_text"] = $"{_sim.Cash:F2}", ["cargo"] = _sim.CargoCount,
             ["capacity"] = _sim.Capacity, ["speed"] = _speed, ["traveling"] = !local,
-            ["goods"] = goods, ["routes"] = routes, ["memory"] = memory, ["roads"] = roads,
+            ["goods"] = goods, ["routes"] = routes, ["memory"] = memory, ["roads"] = roads, ["road_revision"] = _sim.RoadRevision,
             ["destination"] = _sim.Destination ?? "", ["travel_days_left"] = _sim.TravelDaysLeft,
             ["previews"] = previews, ["journey_legs"] = legs, ["journey_text"] = active is null ? "" : Describe(active),
             ["remaining_text"] = active is not null && active.Legs[0].StartOffset > 0
@@ -824,10 +833,11 @@ public partial class EconomyBridge : Node
             if (map.Cities.TryGetValue(id, out var p))
                 cities.Add(new GDict { ["id"] = id, ["name"] = city.Name, ["x"] = p[0], ["z"] = p[1], ["capital"] = city.Capital,
                     ["realm"] = city.Realm, ["color"] = map.RealmColors.GetValueOrDefault(city.Realm, "#24392f") });
-        foreach (var route in _rules.TravelRoutes)
+        for (var i = 0; i < _sim.WorldRoutes.Count; i++)
         {
+            var route = _sim.WorldRoutes[i];
             var points = new Godot.Collections.Array { new Vector2((float)map.Cities[route.A][0], (float)map.Cities[route.A][1]) };
-            var bends = route.Offroad ? map.OffroadBends : map.Roads;
+            var bends = _rules.TravelRoutes[i].Offroad ? map.OffroadBends : map.Roads;
             foreach (var bend in bends?.GetValueOrDefault($"{route.A}|{route.B}") ?? Array.Empty<double[]>())
                 points.Add(new Vector2((float)bend[0], (float)bend[1]));
             points.Add(new Vector2((float)map.Cities[route.B][0], (float)map.Cities[route.B][1]));
@@ -835,7 +845,7 @@ public partial class EconomyBridge : Node
             roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["km"] = route.Km, ["kind"] = kind,
                 ["tier"] = route.Tier, ["points"] = points });
         }
-        return new GDict { ["cities"] = cities, ["roads"] = roads };
+        return new GDict { ["cities"] = cities, ["roads"] = roads, ["road_revision"] = _sim.RoadRevision };
     }
 
     /// <summary>Where every caravan is right now (read by the map each frame): on a road (a, b, km from a) or in a city.</summary>
@@ -850,7 +860,7 @@ public partial class EconomyBridge : Node
             foreach (var leg in active.Legs)
                 legs.Add(new GDict { ["a"] = leg.A, ["b"] = leg.B, ["start"] = leg.StartOffset, ["road_km"] = leg.Road.Km });
         return new GDict { ["me"] = SpotDict(_sim, new GDict { ["animals"] = _sim.Animals }), ["rivals"] = rivals, ["legs"] = legs,
-            ["leg_index"] = _sim.LegIndex };
+            ["leg_index"] = _sim.LegIndex, ["road_revision"] = _sim.RoadRevision };
     }
 
     private static GDict SpotDict(Simulation s, GDict d)

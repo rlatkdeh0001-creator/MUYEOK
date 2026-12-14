@@ -9,6 +9,7 @@ signal speed_requested(speed: int)
 signal manual_requested
 signal policy_requested
 signal auto_route_requested
+signal road_refresh_requested
 
 const CityScene := preload("res://map3d/city_marker.tscn")
 const CaravanScene := preload("res://map3d/caravan_marker.tscn")
@@ -23,12 +24,12 @@ const PLAYER_COLOR := Color("f2d27a")
 const RIVAL_COLOR := Color("e0675a")
 const BACKDROP := Color("101c1a")
 const ROAD_COLORS := {"normal": Color("7f9786"), "mountain": Color("a3846a"), "desert": Color("d9bf86")}
-const ROAD_WIDTH := 2.4
+const RoadRibbon := preload("res://map3d/road_ribbon.gd")
 const PITCH_DEG := 52.0
 const POLITICAL := 3  # 기존 시안 번호. 단축키 번호와 다르다.
 const NATURAL := 2
 const DIPLOMACY := 4
-const TRAVEL_HINT := "실선: 흙길  ·  점선: 길 없음  |  도시 클릭: 빠른 경로로 출발·목적지 변경  ·  올리기: 경로와 시세  ·  끌기: 이동  ·  휠: 확대/축소"
+const TRAVEL_HINT := "점선: 길 없음  ·  실선: 흙길 → 자갈길 → 포장도로 → 제국길  |  도시 클릭: 빠른 경로로 출발·목적지 변경  ·  올리기: 경로와 시세  ·  끌기: 이동  ·  휠: 확대/축소"
 const RELATIONS_HINT := "나라·도시 클릭: 기준국 선택  ·  빈 땅: 선택 해제  ·  금색 테두리: 선택국  ·  빨강: 적  ·  파랑: 동맹  ·  나머지: 지형색"
 
 var _terrain: Terrain
@@ -73,6 +74,9 @@ var _city_points: Dictionary = {}   # id -> Vector3
 var _roads: Dictionary = {}         # "a|b" (both directions) -> {points, cum, total}
 var _road_meshes: Dictionary = {}   # "a|b" (data order) -> MeshInstance3D
 var _road_list: Array = []
+var _road_revision := -1
+var _road_style := 1 # 시안 2 임시 적용 (0부터 시작)
+var _road_cursor := Vector2.ZERO
 var _span_roads: Array[Dictionary] = []
 var _spans: Array[Label] = []
 var _span_shares: Array[float] = []  # where along its road each km label sits (kept apart from the others)
@@ -279,6 +283,7 @@ func update_state(state: Dictionary) -> void:
 	_auto_button.visible = _state.auto_unlocked
 	_auto_button.text = "노선 운행 중" if _state.auto_running else "교역 노선"
 	_build_world()
+	_sync_roads()
 	for city: Dictionary in _state.memory:
 		if not _cities.has(city.id):
 			continue
@@ -316,6 +321,10 @@ func _process(_delta: float) -> void:
 	if not _framed:
 		_fit_cities()
 	_live = map_state.call()
+	var revision: int = _live.get("road_revision", -1)
+	if revision != _road_revision:
+		_road_revision = revision
+		road_refresh_requested.emit()
 	_place_caravan("me", _live.me, PLAYER_COLOR, "나 (말 %d)" % _live.me.animals, 0, false)
 	var meeting := false
 	var index := 0
@@ -393,8 +402,8 @@ func _build_world() -> void:
 	for road: Dictionary in data.roads:
 		var points := PackedVector3Array()
 		for p: Vector2 in road.points:
-			if road.tier == "none" and not points.is_empty():
-				# Unbuilt links follow the relief; only built roads are levelled by the generator.
+			if not points.is_empty():
+				# Every tier follows the same relief, including crossings promoted before loading.
 				var start := Vector2(points[-1].x, points[-1].z)
 				var steps := ceili(start.distance_to(p) / _km)
 				for j in range(1, steps):
@@ -402,24 +411,66 @@ func _build_world() -> void:
 					points.append(Vector3(at.x, _terrain.height_at(at.x, at.y), at.y))
 			points.append(Vector3(p.x, _terrain.height_at(p.x, p.y), p.y))
 		_remember_road(road.a, road.b, points)
+		_roads[road.a + "|" + road.b].link = road
+		_roads[road.b + "|" + road.a].link = road
 		_road_list.append(road)
 		var mesh := MeshInstance3D.new()
-		mesh.mesh = _dashes(road) if road.tier == "none" else _ribbon(points, ROAD_WIDTH * _km, 0.08 * _km)
-		mesh.material_override = _flat(_road_color(road))
+		var surface := _flat(_road_color(road))
+		surface.vertex_color_use_as_albedo = true
+		mesh.material_override = surface
 		_world.add_child(mesh)
 		_road_meshes[road.a + "|" + road.b] = mesh
-		if road.tier == "none":
-			continue
-		_span_roads.append(road)
-		var span := _label(_labels, String.num(road.km, 1) + "km", 13, INK)
-		_span_shares.append(_free_share(road.a, road.b))
-		span.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		span.add_theme_color_override("font_outline_color", BACKDROP)
-		span.add_theme_constant_override("outline_size", 6)
-		_spans.append(span)
+		_paint_road(road)
+		if road.tier != "none":
+			_add_span(road)
+	if map_state.is_valid():
+		_road_revision = map_state.call().get("road_revision", -1)
 	_journey = MeshInstance3D.new()
 	_journey.material_override = _flat(JOURNEY_COLOR)
 	_world.add_child(_journey)
+
+
+func _paint_road(road: Dictionary) -> void:
+	var key: String = road.a + "|" + road.b
+	var widths: Vector2 = RoadRibbon.STYLES[_road_style][road.tier] * _km
+	var mesh: MeshInstance3D = _road_meshes[key]
+	mesh.mesh = _dashes(road, widths.x) if road.tier == "none" else RoadRibbon.build(
+		_roads[key].points, widths, road.tier == "imperial", _terrain)
+
+
+func _add_span(road: Dictionary) -> void:
+	var span := _label(_labels, String.num(road.km, 1) + "km", 13, INK)
+	span.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	span.add_theme_color_override("font_outline_color", BACKDROP)
+	span.add_theme_constant_override("outline_size", 6)
+	_span_shares.append(_free_share(road.a, road.b))
+	_span_roads.append(road)
+	_spans.append(span)
+
+
+## Snapshot supplies live tiers even when the market covers the map. Never rebuild the world or camera.
+func _sync_roads() -> void:
+	if not _built:
+		return
+	var changed := false
+	for entry: Dictionary in _state.roads:
+		var road: Dictionary = _roads[entry.a + "|" + entry.b].link
+		if road.tier == entry.tier:
+			continue
+		changed = true
+		if entry.tier == "none":
+			var index := _span_roads.find(road)
+			_spans[index].hide()
+			_spans[index].queue_free()
+			_spans.remove_at(index)
+			_span_roads.remove_at(index)
+			_span_shares.remove_at(index)
+		elif road.tier == "none":
+			_add_span(road)
+		road.tier = entry.tier
+		_paint_road(road)
+	if changed and map_state.is_valid():
+		_road_revision = map_state.call().get("road_revision", -1)
 
 
 ## The first spot at least 35 draft units from earlier distance labels.
@@ -457,11 +508,9 @@ func _along(a: String, b: String, share: float) -> Vector3:
 	var target: float = clampf(share, 0.0, 1.0) * road.total
 	var points: PackedVector3Array = road.points
 	var cum: PackedFloat32Array = road.cum
-	for i in range(1, points.size()):
-		if cum[i] >= target:
-			var span: float = maxf(cum[i] - cum[i - 1], 0.0001)
-			return points[i - 1].lerp(points[i], (target - cum[i - 1]) / span)
-	return points[points.size() - 1]
+	var i := clampi(cum.bsearch(target), 1, points.size() - 1)
+	var span := maxf(cum[i] - cum[i - 1], 0.0001)
+	return points[i - 1].lerp(points[i], (target - cum[i - 1]) / span)
 
 
 func _path(a: String, b: String, from_share: float) -> PackedVector3Array:
@@ -479,17 +528,17 @@ func _path(a: String, b: String, from_share: float) -> PackedVector3Array:
 
 
 func _road_color(road: Dictionary) -> Color:
-	return Color("b5824d") if road.tier == "none" else ROAD_COLORS.get(road.kind, ROAD_COLORS.normal)
+	return ROAD_COLORS.get(road.kind, ROAD_COLORS.normal)
 
 
-func _dashes(road: Dictionary) -> Mesh:
+func _dashes(road: Dictionary, width: float) -> Mesh:
 	var length: float = _roads[road.a + "|" + road.b].total
 	var count := maxi(2, roundi(length / (5.0 * _km)))
 	var points := PackedVector3Array()
 	for i in count:
 		points.append(_along(road.a, road.b, (i + 0.28) / count))
 		points.append(_along(road.a, road.b, (i + 0.72) / count))
-	return _ribbon(points, 1.25 * _km, 0.38 * _km, true)
+	return _ribbon(points, width, 0.38 * _km, true)
 
 
 func _ribbon(points: PackedVector3Array, width: float, height: float, dashed := false) -> Mesh:
@@ -576,7 +625,8 @@ func _draw_journey() -> void:
 		if not points.is_empty() and not part.is_empty():
 			part.remove_at(0)
 		points.append_array(part)
-	_journey.mesh = _ribbon(points, ROAD_WIDTH * 1.7 * _km, 0.16 * _km) if points.size() >= 2 else null
+	var width: float = RoadRibbon.STYLES[_road_style].imperial.x + 0.8
+	_journey.mesh = _ribbon(points, width * _km, 0.55 * _km) if points.size() >= 2 else null
 
 
 func _usable_area() -> Rect2:
@@ -712,7 +762,67 @@ func _realm_under(screen: Vector2) -> String:
 	return _terrain.realm_at(point)
 
 
+## Hit-test only on the debug keystroke, never every frame.
+func debug_road_at_cursor() -> Dictionary:
+	if not OS.is_debug_build() or _view == DIPLOMACY or not _usable_area().has_point(_road_cursor):
+		return {}
+	var found := _debug_road_surface_at_cursor()
+	if not found.is_empty():
+		return found
+	# Keep the 10 px tolerance for narrow roads and gaps between dashes.
+	var closest := 10.0
+	for key: String in _road_meshes:
+		var instance: MeshInstance3D = _road_meshes[key]
+		if not instance.is_visible_in_tree() or instance.mesh == null:
+			continue
+		var points: PackedVector3Array = _roads[key].points
+		var start := Vector2.INF
+		for point in points:
+			if _camera.is_position_behind(point):
+				start = Vector2.INF
+				continue
+			var end := _camera.unproject_position(point)
+			if start.is_finite():
+				var near := Geometry2D.get_closest_point_to_segment(_road_cursor, start, end)
+				var distance := _road_cursor.distance_to(near)
+				if distance < closest:
+					found = _roads[key].link
+					closest = distance
+			start = end
+	return found
+
+
+## At close zoom the road and its rims can extend beyond the centreline tolerance.
+func _debug_road_surface_at_cursor() -> Dictionary:
+	var origin := _camera.project_ray_origin(_road_cursor)
+	var ray := _camera.project_ray_normal(_road_cursor)
+	var closest := INF
+	var found := {}
+	for key: String in _road_meshes:
+		var instance: MeshInstance3D = _road_meshes[key]
+		if not instance.is_visible_in_tree() or instance.mesh == null:
+			continue
+		var inverse := instance.global_transform.affine_inverse()
+		var local_origin := inverse * origin
+		var local_ray := inverse.basis * ray
+		if instance.get_aabb().intersects_ray(local_origin, local_ray) == null:
+			continue
+		var faces := instance.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var hit = Geometry3D.ray_intersects_triangle(local_origin, local_ray, faces[i], faces[i + 1], faces[i + 2])
+			if hit == null:
+				continue
+			var point := instance.to_global(hit)
+			var distance := origin.distance_squared_to(point)
+			if distance < closest and _camera.is_position_in_frustum(point):
+				found = _roads[key].link
+				closest = distance
+	return found
+
+
 func _gui_input(event: InputEvent) -> void:
+	if OS.is_debug_build() and event is InputEventMouseMotion:
+		_road_cursor = event.position
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			_distance = clampf(_distance * 0.88, 140.0 * _km, 1100.0 * _km)

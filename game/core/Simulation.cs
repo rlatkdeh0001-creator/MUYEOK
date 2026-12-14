@@ -73,7 +73,7 @@ public sealed partial class Simulation
     {
         if (!rules.Cities.ContainsKey(startCity)) throw new ArgumentException("Unknown starting city", nameof(startCity));
         Rules = rules;
-        _routes = new RoutePlanner(this);
+
         _foodClasses = new(rules.FoodRule.Classes, StringComparer.Ordinal);
         _tradeClasses = rules.Goods.Values.Select(g => g.Class).Distinct().ToArray();
         var tl = rules.TradeLevel;
@@ -82,6 +82,8 @@ public sealed partial class Simulation
             _levelThresholds[i] = tl.XpBase * (Math.Pow(tl.Growth, i + 1) - 1);
         _owner = market is null;
         Market = market ?? new Market(rules, seed ^ 0xD1B54A32D192ED03UL);
+        _routes = new RoutePlanner(this);
+        if (rules.Travel.Tiered) Market.Roads.Changed += OnRoadsChanged;
         CityId = startCity;
         Cash = cash;
         var party = rules.Player.StartParty ?? new StartParty(new[] { "normal" }, 0);
@@ -281,6 +283,22 @@ public sealed partial class Simulation
     }
 
     // ── routes ─────────────────────────────────────────────────────────────
+    public IReadOnlyList<Route> WorldRoutes => Market.Roads.Routes;
+    public int RoadRevision => Market.Roads.Revision;
+#if DEBUG
+    public bool DebugRoadTier(string a, string b, int step) => _owner && Market.Roads.Step(a, b, step);
+#endif
+
+    private void OnRoadsChanged()
+    {
+        _routes.ReloadRoads();
+        if (ActiveJourney is not { } current) return;
+        // Preserve positions, direction, route choice and mid-leg turn offsets. Only the pace changes.
+        var legs = current.Legs.Select(leg => leg with { Road = _routes.Direct(leg.A).Single(r => r.B == leg.B) });
+        ActiveJourney = new TravelPlan(Array.AsReadOnly(legs.ToArray()));
+        UpdateTravelDaysLeft();
+    }
+
     public IEnumerable<Route> DirectRoutes() => _routes.Direct(CityId, AllowMountain);
     public IEnumerable<(string City, double Km)> Connections() => DirectRoutes().Select(leg => (leg.B, leg.Km));
 
@@ -355,7 +373,7 @@ public sealed partial class Simulation
         if (terrain.Desert) rate *= 1 + DesertBonus;
         if (Wagons > 0 && terrain.Mountain) rate *= WagonRule.Mountain;
         if (Rules.Travel.Links is not null)
-            rate *= road.Offroad ? Rules.Travel.Offroad!.SpeedMult : Rules.Travel.Dirt!.SpeedMult;
+            rate *= Rules.Travel.Speed(road.Tier);
         if (hungry) rate *= Rules.Supply.StarveSpeedMult;
         return rate * Market.SpeedMult(road.A, road.B);
     }

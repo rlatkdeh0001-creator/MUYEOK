@@ -44,6 +44,7 @@ public sealed partial class Market
     }
 
     private readonly Balance _balance;
+    internal WorldRoads Roads { get; }
     private readonly PriceRules _rules;
     private readonly Dictionary<(string City, string Good), Stockpile> _producers = new();
     private readonly Dictionary<(string City, string Group), Stockpile> _pools = new();
@@ -67,6 +68,7 @@ public sealed partial class Market
     public Market(Balance balance, ulong seed = 0x2545F4914F6CDD1DUL)
     {
         _balance = balance;
+        Roads = new WorldRoads(balance);
         _rules = balance.PriceModel;
         foreach (var good in balance.Goods.Keys) _goodIndex.Add(good, _goodIndex.Count);
         _orderedCities = balance.Cities.Keys.Order(StringComparer.Ordinal).ToArray();

@@ -1,9 +1,16 @@
 namespace Muyeok.Core;
 
-// Stable identifiers. Only the first two tiers have rules in EXP2.
+// Stable identifiers in both data files and v4 saves.
 public static class RoadTier
 {
     public const string None = "none", Dirt = "dirt", Gravel = "gravel", Paved = "paved", Imperial = "imperial";
+    private static readonly string[] Order = [None, Dirt, Gravel, Paved, Imperial];
+    internal static bool Known(string tier) => Array.IndexOf(Order, tier) >= 0;
+    internal static string? Step(string tier, int step)
+    {
+        var i = Array.IndexOf(Order, tier);
+        return i >= 0 && step is -1 or 1 && (uint)(i + step) < Order.Length ? Order[i + step] : null;
+    }
 }
 
 // One entry per shared border. Both directions share the same tier.
@@ -22,6 +29,9 @@ internal static class RoadNetwork
             !Positive(dirt.SpeedMult) || !Positive(none.SpeedMult) || !Positive(none.DistanceMult))
             throw new InvalidDataException("Missing link data or invalid road speed/distance multiplier");
         var roads = new Dictionary<(string, string), Route>();
+        if (rules.Travel.Tiered && (!Positive(rules.Travel.Gravel?.SpeedMult ?? 0) ||
+            !Positive(rules.Travel.Paved?.SpeedMult ?? 0) || !Positive(rules.Travel.Imperial?.SpeedMult ?? 0)))
+            throw new InvalidDataException("Missing or invalid upper-tier speeds");
         foreach (var road in rules.Routes)
             if (!Positive(road.Km) || road.Tier != RoadTier.Dirt || !roads.TryAdd(Pair(road.A, road.B), road))
                 throw new InvalidDataException($"Invalid or duplicate built road: {road.A}–{road.B}");
@@ -34,9 +44,10 @@ internal static class RoadNetwork
                 throw new InvalidDataException($"Invalid or duplicate link: {link}");
             if (roads.Remove(Pair(a, b), out var road))
             {
-                if (link.Tier != RoadTier.Dirt || a != road.A)
-                    throw new InvalidDataException($"Expected a dirt road in survey order: {a}–{b}");
-                result.Add(road);
+                if (a != road.A || link.Tier == RoadTier.None || !RoadTier.Known(link.Tier) ||
+                    !rules.Travel.Tiered && link.Tier != RoadTier.Dirt)
+                    throw new InvalidDataException($"Expected a built road in survey order: {a}–{b}");
+                result.Add(road with { Tier = link.Tier });
                 continue;
             }
             if (link.Tier != RoadTier.None || rules.Map?.Cities is not { } positions ||
@@ -48,14 +59,5 @@ internal static class RoadNetwork
         }
         if (roads.Count != 0) throw new InvalidDataException("Missing tier for a built road");
         return result.ToArray();
-    }
-
-    // No promotion in this version. A save must describe the same complete, immutable network.
-    internal static void ValidateSave(Balance rules, RoadLink[]? saved)
-    {
-        var links = rules.Travel.Links;
-        if (links is null && saved is null) return;
-        if (links is null || saved is null || links.Length != saved.Length || !links.ToHashSet().SetEquals(saved))
-            throw new InvalidDataException("Missing, duplicate or incompatible saved road tiers");
     }
 }
