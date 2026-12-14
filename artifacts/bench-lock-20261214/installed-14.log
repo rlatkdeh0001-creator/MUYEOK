@@ -1,0 +1,33 @@
+Installed module, isolated state: installed-probe-14
+C:\Users\wlgml\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\python.exe 3.14.9
+D:\tools\bench_lock\bench_lock.py f3679b2d45c40212f932254c2de1669dac123885692b35a910cf0ac252eadd80
+D:\tools\bench_lock\README.md aff7476d42060a10c26014c9e507e99cfd64baf456dc8041f4647e7595a33155
+status 0 사용 가능
+A entered: PID 26716
+B PID 30888 대기: muyeok-qa-8ef5d1c7-A 두 창 검증 2026-12-14T11:14:46.900171+09:00
+A leaving
+B entered
+status 0 사용 가능
+run 23
+status 0 사용 가능
+run 130 GenerateConsoleCtrlEvent: isolated child ignores Ctrl+C
+status 0 사용 가능
+잡음: muyeok-qa-8ef5d1c7-dead 정상 종료한 부모 2026-12-14T11:14:59.010284+09:00 PID=14532 만료=2026-12-14T12:14:59.010284+09:00
+status 0 사용 가능(PID 종료): muyeok-qa-8ef5d1c7-dead 정상 종료한 부모 2026-12-14T11:14:59.010284+09:00 PID=14532 만료=2026-12-14T12:14:59.010284+09:00
+acquire 0 잡음: muyeok-qa-8ef5d1c7-next 재획득 2026-12-14T11:14:59.534509+09:00 PID=8024 만료=2026-12-14T12:14:59.534509+09:00
+status 0 사용 중: muyeok-qa-8ef5d1c7-next 재획득 2026-12-14T11:14:59.534509+09:00 PID=8024 만료=2026-12-14T12:14:59.534509+09:00
+release 0 풂: muyeok-qa-8ef5d1c7-next
+status 0 사용 가능
+2026-12-14T11:14:46+09:00 잡음 muyeok-qa-8ef5d1c7-A 26716 두 창 검증
+2026-12-14T11:14:47+09:00 풂 muyeok-qa-8ef5d1c7-A 26716 두 창 검증
+2026-12-14T11:14:57+09:00 잡음 muyeok-qa-8ef5d1c7-B 30888 동시 실행
+2026-12-14T11:14:57+09:00 풂 muyeok-qa-8ef5d1c7-B 30888 동시 실행
+2026-12-14T11:14:57+09:00 잡음 muyeok-qa-8ef5d1c7-fail 29092 실패 코드
+2026-12-14T11:14:57+09:00 풂 muyeok-qa-8ef5d1c7-fail 29092 실패 코드
+2026-12-14T11:14:58+09:00 잡음 muyeok-qa-8ef5d1c7-interrupt 13488 Ctrl+C
+2026-12-14T11:14:58+09:00 풂 muyeok-qa-8ef5d1c7-interrupt 13488 Ctrl+C
+2026-12-14T11:14:59+09:00 잡음 muyeok-qa-8ef5d1c7-dead 14532 정상 종료한 부모
+2026-12-14T11:14:59+09:00 빼앗음:PID 종료 muyeok-qa-8ef5d1c7-dead 14532 정상 종료한 부모
+2026-12-14T11:14:59+09:00 잡음 muyeok-qa-8ef5d1c7-next 8024 재획득
+2026-12-14T11:15:00+09:00 풂 muyeok-qa-8ef5d1c7-next 8024 재획득
+PASS two separate Windows consoles, wait once, A then B; exit=23, Ctrl+C=130, dead PID takeover; log lines 12 lock absent

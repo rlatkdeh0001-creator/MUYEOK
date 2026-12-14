@@ -22,6 +22,10 @@ var _chunk: int
 var _bytes: PackedByteArray
 var _material := ShaderMaterial.new()
 var _tints: Dictionary = {}
+var _countries: Image
+var _realm_ids := {}
+var _relations := Image.create(256, 1, false, Image.FORMAT_RGB8)
+var _relation_texture: ImageTexture
 
 
 func _ready() -> void:
@@ -36,7 +40,13 @@ func _ready() -> void:
 	_material.set_shader_parameter("origin_km", Vector2(_origin))
 	_material.set_shader_parameter("density", float(_density))
 	_material.set_shader_parameter("biomes", _mask("biomes.png"))
-	_material.set_shader_parameter("borders", _mask("borders.png"))
+	var mask := _mask("borders.png")
+	_material.set_shader_parameter("borders", mask)
+	_countries = mask.get_image()
+	for key: String in layout.realms:
+		_realm_ids[int(key)] = layout.realms[key]
+	_relation_texture = ImageTexture.create_from_image(_relations)
+	_material.set_shader_parameter("relations", _relation_texture)
 	var palette := Image.create(256, 1, false, Image.FORMAT_RGB8)
 	for key: String in layout.colors:
 		palette.set_pixel(int(key), 0, Color.from_string(layout.colors[key], Color.MAGENTA))
@@ -52,6 +62,30 @@ func _mask(filename: String) -> ImageTexture:
 	var error := image.load_png_from_buffer(FileAccess.get_file_as_bytes(ROOT + filename))
 	assert(error == OK and image.get_size() == _size)
 	return ImageTexture.create_from_image(image)
+
+
+func realm_at(point: Vector3) -> String:
+	var sample_at := Vector2i(((Vector2(point.x, point.z) - Vector2(_origin)) * _density).round())
+	if not Rect2i(Vector2i.ZERO, _size).has_point(sample_at):
+		return ""
+	return _realm_ids.get(_countries.get_pixelv(sample_at).r8, "")
+
+
+func set_relations(enabled: bool, selected: String, data: Dictionary) -> void:
+	_material.set_shader_parameter("diplomacy", enabled)
+	if not enabled:
+		return
+	_relations.fill(Color.BLACK)
+	if not selected.is_empty():
+		for id: int in _realm_ids:
+			var realm: String = _realm_ids[id]
+			if realm == selected:
+				_relations.set_pixel(id, 0, Color.GREEN)
+			elif data.enemies.has(realm):
+				_relations.set_pixel(id, 0, Color.RED)
+			elif data.allies.has(realm):
+				_relations.set_pixel(id, 0, Color.BLUE)
+	_relation_texture.update(_relations)
 
 
 func _sample(x: int, z: int) -> float:

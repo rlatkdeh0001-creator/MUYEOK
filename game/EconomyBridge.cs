@@ -793,6 +793,24 @@ public partial class EconomyBridge : Node
         return $"고르지 않으면 약 {Math.Ceiling(days * _rules.Time.RealSecondsPerGameDayAuto / _speed):0}초 뒤 지나치며 {rule}";
     }
 
+    /// <summary>Only a test or debug caller can start tension. Map clicks never call this.</summary>
+    public bool DebugStartTension(string a, string b)
+    {
+        if (!_sim.Market.TryStartTension(a, b)) return false;
+        EmitSignal(SignalName.Changed);
+        return true;
+    }
+
+    public string WarPhaseBetween(string a, string b) => _sim.Market.PhaseBetween(a, b).ToString();
+
+    /// <summary>Read on selection and state changes, not on each camera frame.</summary>
+    public GDict MapRelations(string realm) => new()
+    {
+        ["name"] = _rules.Realms.GetValueOrDefault(realm, realm),
+        ["enemies"] = _sim.Market.EnemiesOf(realm),
+        ["allies"] = _sim.Market.AlliesOf(realm)
+    };
+
     /// <summary>The 3D map's fixed layout (user decision 2026-12-10): city positions in km and the roads' bends.</summary>
     public GDict MapData()
     {
@@ -802,7 +820,7 @@ public partial class EconomyBridge : Node
         foreach (var (id, city) in _rules.Cities)
             if (map.Cities.TryGetValue(id, out var p))
                 cities.Add(new GDict { ["id"] = id, ["name"] = city.Name, ["x"] = p[0], ["z"] = p[1], ["capital"] = city.Capital,
-                    ["color"] = map.RealmColors.GetValueOrDefault(city.Realm, "#24392f") });
+                    ["realm"] = city.Realm, ["color"] = map.RealmColors.GetValueOrDefault(city.Realm, "#24392f") });
         foreach (var route in _rules.Routes)
         {
             var points = new Godot.Collections.Array { new Vector2((float)map.Cities[route.A][0], (float)map.Cities[route.A][1]) };

@@ -27,6 +27,9 @@ const ROAD_WIDTH := 2.4
 const PITCH_DEG := 52.0
 const POLITICAL := 3  # 기존 시안 번호. 단축키 번호와 다르다.
 const NATURAL := 2
+const DIPLOMACY := 4
+const TRAVEL_HINT := "도시 클릭: 최단 경로로 출발 (이동 중이면 목적지 변경)  ·  마우스 올리기: 경로와 마지막 시세  ·  끌기: 지도 이동  ·  휠: 확대/축소"
+const RELATIONS_HINT := "나라·도시 클릭: 기준국 선택  ·  빈 땅: 선택 해제  ·  금색 테두리: 선택국  ·  빨강: 적  ·  파랑: 동맹  ·  나머지: 지형색"
 
 var _terrain: Terrain
 var _environment: Environment
@@ -42,6 +45,15 @@ var _environment: Environment
 var _view_dock: BoxContainer
 var _political_button: Button
 var _terrain_button: Button
+var _diplomacy_button: Button
+var _hint: Label
+var _view := POLITICAL
+var _selected_realm := ""
+var _realms := {}
+var _relations := {}
+var _down_at := Vector2.ZERO
+var _dragged := false
+var map_relations: Callable
 @export_enum("왼쪽 위", "오른쪽 가운데", "오른쪽 아래") var view_position := 0:
 	set(value):
 		view_position = clampi(value, 0, 2)
@@ -170,7 +182,7 @@ func _build_hud() -> void:
 	var column := VBoxContainer.new()
 	bottom.add_child(column)
 	_status = _label(column, "", 17, ACCENT)
-	_label(column, "도시 클릭: 최단 경로로 출발 (이동 중이면 목적지 변경)  ·  마우스 올리기: 경로와 마지막 시세  ·  끌기: 지도 이동  ·  휠: 확대/축소", 13, MUTED)
+	_hint = _label(column, TRAVEL_HINT, 13, MUTED)
 
 
 func _build_views() -> void:
@@ -181,9 +193,9 @@ func _build_views() -> void:
 	add_child(_view_dock)
 	_political_button = _view_button("1  정치")
 	_terrain_button = _view_button("2  지형")
-	var diplomacy := _view_button("3  외교")
-	diplomacy.disabled = true
-	diplomacy.tooltip_text = "외교 보기는 준비 중입니다."
+	_diplomacy_button = _view_button("3  외교")
+	_diplomacy_button.disabled = not map_relations.is_valid()
+	_diplomacy_button.pressed.connect(_select_view.bind(DIPLOMACY))
 	_political_button.pressed.connect(_select_view.bind(POLITICAL))
 	_terrain_button.pressed.connect(_select_view.bind(NATURAL))
 	_view_dock.minimum_size_changed.connect(_position_views)
@@ -220,7 +232,21 @@ func _position_views() -> void:
 
 
 func _select_view(style: int) -> void:
-	map_style = style
+	if style == DIPLOMACY and not map_relations.is_valid():
+		return
+	_view = style
+	_hint.text = RELATIONS_HINT if style == DIPLOMACY else TRAVEL_HINT
+	_feedback = ""
+	_select_realm("")
+	map_style = NATURAL if style == DIPLOMACY else style
+
+
+func _select_realm(realm: String) -> void:
+	_selected_realm = realm
+	_relations = {} if realm.is_empty() else map_relations.call(realm)
+	if _terrain:
+		_terrain.set_relations(_view == DIPLOMACY, realm, _relations)
+	_refresh_status()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -231,6 +257,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_1: _select_view(POLITICAL)
 		KEY_2: _select_view(NATURAL)
+		KEY_3: _select_view(DIPLOMACY)
 		_: return
 	get_viewport().set_input_as_handled()
 
@@ -243,6 +270,8 @@ func close_map() -> void:
 
 func update_state(state: Dictionary) -> void:
 	_state = state
+	if _view == DIPLOMACY and not _selected_realm.is_empty():
+		_select_realm(_selected_realm)
 	_manual.disabled = _state.auto_running
 	_manual.tooltip_text = "직접 몰려면 먼저 교역 노선을 멈추세요." if _state.auto_running else ""
 	_auto_button.visible = _state.auto_unlocked
@@ -311,8 +340,9 @@ func _process(_delta: float) -> void:
 # ── building ────────────────────────────────────────────────────────────
 func _apply_style() -> void:
 	if _political_button and _terrain_button:
-		_political_button.set_pressed_no_signal(map_style == POLITICAL)
-		_terrain_button.set_pressed_no_signal(map_style == NATURAL)
+		_political_button.set_pressed_no_signal(_view == POLITICAL)
+		_terrain_button.set_pressed_no_signal(_view == NATURAL)
+		_diplomacy_button.set_pressed_no_signal(_view == DIPLOMACY)
 	if _environment:
 		_environment.background_color = OCEANS[map_style - 1]
 	if _terrain:
@@ -333,6 +363,7 @@ func _build_world() -> void:
 	for city: Dictionary in data.cities:
 		var point := Vector3(city.x, _terrain.height_at(city.x, city.z), city.z)
 		_city_points[city.id] = point
+		_realms[city.id] = city.get("realm", "")
 		var marker: Node3D = CityScene.instantiate()
 		marker.position = point
 		if city.capital:
@@ -618,6 +649,18 @@ func _ground_at(screen: Vector2) -> Vector3:
 	return origin + dir * (-origin.y / dir.y)
 
 
+func _realm_under(screen: Vector2) -> String:
+	var origin := _camera.project_ray_origin(screen)
+	var ray := _camera.project_ray_normal(screen)
+	if absf(ray.y) < 0.0001:
+		return ""
+	var point := _ground_at(screen)
+	# 나라 경계와 같은 실제 지면 높이로 광선 교점을 보정한다.
+	for i in 3:
+		point = origin + ray * ((_terrain.height_at(point.x, point.z) - origin.y) / ray.y)
+	return _terrain.realm_at(point)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
@@ -627,9 +670,19 @@ func _gui_input(event: InputEvent) -> void:
 			_distance = clampf(_distance * 1.12, 140.0, 1100.0)
 			_place_camera()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			_drag_from = _ground_at(event.position) if event.pressed else null
+			if event.pressed:
+				_down_at = event.position
+				_dragged = false
+				_drag_from = _ground_at(event.position)
+			else:
+				if _view == DIPLOMACY and _drag_from != null and not _dragged and _down_at.distance_to(event.position) < 5:
+					_select_realm(_realm_under(event.position))
+				_drag_from = null
 		accept_event()
 	elif event is InputEventMouseMotion and _drag_from != null:
+		if _view == DIPLOMACY and not _dragged and _down_at.distance_to(event.position) < 5:
+			return
+		_dragged = true
 		var now := _ground_at(event.position)
 		var from: Vector3 = _drag_from
 		_focus += from - now
@@ -655,6 +708,9 @@ func _refresh_hover(button: Button, id: String) -> void:
 
 
 func _choose(city: String) -> void:
+	if _view == DIPLOMACY:
+		_select_realm(_realms.get(city, ""))
+		return
 	if _state.auto_running:
 		_feedback = "목적지를 바꾸려면 먼저 교역 노선을 멈추세요."
 	elif _state.traveling and city == _state.destination:
@@ -671,6 +727,9 @@ func _choose(city: String) -> void:
 
 
 func _refresh_status() -> void:
+	if _view == DIPLOMACY:
+		_status.text = "외교  ·  기준이 될 나라를 선택하세요" if _selected_realm.is_empty() else "외교  ·  %s 기준    |    적 %d개국    ·    동맹 %d개국" % [_relations.name, _relations.enemies.size(), _relations.allies.size()]
+		return
 	if _state.is_empty():
 		return
 	_status.text = _state.place

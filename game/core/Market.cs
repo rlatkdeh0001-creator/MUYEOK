@@ -420,7 +420,11 @@ public sealed partial class Market
             if (noise is { DailySd: > 0 })
                 s.Noise = Math.Clamp(s.Noise * (1 - noise.Revert) + noise.DailySd * NextGaussian(), Math.Log(1 - noise.Max), cap);
         }
-        if (!_warming) RollEvents();
+        if (!_warming)
+        {
+            AdvanceWars();
+            RollEvents();
+        }
         if (!_warming && fulfillmentDays == 1) GrowCities();
         var days = _balance.Population.FulfillmentEmaDays;
         foreach (var city in _balance.Cities.Keys)

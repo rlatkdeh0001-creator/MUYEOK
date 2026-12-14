@@ -1,0 +1,28 @@
+test_manual_handoff_through_another_owner (__main__.LockTests.test_manual_handoff_through_another_owner) ... FAIL
+test_interrupt_immediately_after_create_process (__main__.LockTests.test_interrupt_immediately_after_create_process) ... FAIL
+
+======================================================================
+FAIL: test_manual_handoff_through_another_owner (__main__.LockTests.test_manual_handoff_through_another_owner)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\wlgml\MUYEOK\tools\bench_lock\test_bench_lock.py", line 201, in test_manual_handoff_through_another_owner
+    self.invoke('release', '--owner', 'A', code=1)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\wlgml\MUYEOK\tools\bench_lock\test_bench_lock.py", line 29, in invoke
+    self.assertEqual(p.returncode, code, (p.stdout, p.stderr))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : ('풂: A\n', '')
+
+======================================================================
+FAIL: test_interrupt_immediately_after_create_process (__main__.LockTests.test_interrupt_immediately_after_create_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\wlgml\MUYEOK\tools\bench_lock\test_bench_lock.py", line 226, in test_interrupt_immediately_after_create_process
+    self.assertTrue(self.lock.exists(), 'Live child lost its lock on startup interruption')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : Live child lost its lock on startup interruption
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.063s
+
+FAILED (failures=2)

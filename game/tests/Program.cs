@@ -1442,6 +1442,7 @@ Console.WriteLine("PASS 40 Cargo batches and offline markets: merge boundaries, 
 PerformanceTest.CompareYear("merge", live, live with { CargoMerge = merge });
 PerformanceTest.CompareYear("offline", live, live with { Schedule = offlineSchedule });
 PerformanceTest.CompareYear("combined", live, live with { Schedule = offlineSchedule, CargoMerge = merge });
+WarTest.Run(live);
 return 0;
 
 static void Require(bool condition, string message)

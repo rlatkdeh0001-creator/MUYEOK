@@ -21,7 +21,8 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     Dictionary<string, double>? Fulfillment = null, ulong? MarketRng = null, int RumorDay = -1, string? RumorCity = null, int RumorIndex = 0,
     List<RivalSave>? Rivals = null, bool Victory = false,
     RivalMeet? Meet = null, List<string>? MeetContacts = null, Dictionary<string, double>? MeetGaps = null,
-    TradePolicy? Policy = null, Dictionary<string, int>? Potions = null, AutoTradeSave? AutoTrade = null);
+    TradePolicy? Policy = null, Dictionary<string, int>? Potions = null, AutoTradeSave? AutoTrade = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WarRecord[]? Wars = null);
 
 public sealed partial class Simulation
 {
@@ -44,7 +45,7 @@ public sealed partial class Simulation
         // The 상행 원칙 and the potions are the player's own (P2d-1): a rival's caravan saves neither.
         shared ? null : Policy,
         shared || _potions.Count == 0 ? null : _potions.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
-        shared ? null : SaveAutoTrade());
+        shared ? null : SaveAutoTrade(), shared ? null : Market.ExportWars());
 
     // Version check precedes deserialization: an old cargo/road schema may not even be readable today.
     public static bool IsCurrentSave(string json)
@@ -101,6 +102,7 @@ public sealed partial class Simulation
             _potions.Clear();
             foreach (var (k, v) in s.Potions ?? new()) if (v > 0) _potions[k] = v;
             Market.ImportStock(s.MarketStock);
+            Market.ImportWars(s.Wars, s.MarketStock);
             Market.ImportFulfillment(s.Fulfillment);
             if (s.MarketRng is { } mr) Market.RngState = mr;
             Stables.Import(s.Stables);

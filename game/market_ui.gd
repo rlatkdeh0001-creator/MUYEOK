@@ -82,6 +82,8 @@ func _ready() -> void:
 	_map.preview_route = func(city: String) -> String: return bridge.call("RoutePreview", city)
 	_map.map_data = func() -> Dictionary: return bridge.call("MapData")
 	_map.map_state = func() -> Dictionary: return bridge.call("MapState")
+	if bridge.has_method("MapRelations"):
+		_map.map_relations = func(realm: String) -> Dictionary: return bridge.call("MapRelations", realm)
 	add_child(_map)
 	move_child(_map, _market_layout.get_index() + 1) # under the overlays (encounters, meetings, reports)
 	_map.travel_requested.connect(_travel_to)

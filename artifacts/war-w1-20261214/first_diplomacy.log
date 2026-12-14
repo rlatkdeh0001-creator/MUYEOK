@@ -1,0 +1,8 @@
+=== map3d/diplomacy_check.gd 2026-12-14T10:14:56+09:00 exit=1 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "share" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://map3d/diplomacy_check.gd:72)
+ERROR: Failed to load script "res://map3d/diplomacy_check.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2907)

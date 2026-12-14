@@ -1,0 +1,19 @@
+=== map3d/diplomacy_check.gd 2026-12-14T10:42:01+09:00 exit=0 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+PLACEMENT a_upper_left [P: (16.0, 100.0), S: (234.0, 34.0)]
+LABELS a_upper_left cities/tags/km=[12, 2, 20] height_share=0.863 distance=512.554574064308 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+PLACEMENT b_right_center [P: (1188.0, 313.0), S: (76.0, 108.0)]
+LABELS b_right_center cities/tags/km=[12, 2, 20] height_share=0.863 distance=512.554574064308 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+PLACEMENT c_lower_right [P: (1030.0, 599.0), S: (234.0, 34.0)]
+LABELS c_lower_right cities/tags/km=[12, 2, 20] height_share=0.863 distance=512.554574064308 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+GROUND (95.0, 155.0) ->
+GROUND (551.0, 155.0) -> tiel_empire
+W1 empire selected=tiel_empire enemies=["aquitania", "morkia"] allies=[] FPS=401.57 draw=147.00 samples={ "tiel_empire": 5872, "aquitania": 3056, "morkia": 1297 } red={ "tiel_empire": 11, "aquitania": 2518, "morkia": 1112 }
+W1 aquitania selected=aquitania enemies=["tiel_empire"] allies=[] FPS=406.77 draw=147.00 samples={ "tiel_empire": 5872, "aquitania": 3056, "morkia": 1297 } red={ "tiel_empire": 4271, "aquitania": 10, "morkia": 0 }
+PASS UI W1: 3 layouts, 1/2/3, ground, city, empty, actual day 90 wars, enemies red only, day 450 clear, travel
+
+aquitania.png 754725 60236ffb7d568a31019958e6836bc12a028969b072fb436a7e7b044ebb02b17b
+empire.png 752611 9ac2559efbdc05f5981f605182d64a843a20b259b1f62ea89f1bc8481117536f
+PASS both 1280x720 captures, distinct PNG, Godot exited

@@ -2,9 +2,18 @@
 uniform sampler2D borders : filter_nearest, repeat_disable;
 uniform sampler2D country_colors : filter_nearest, repeat_disable;
 uniform bool show_regions = true;
+uniform bool diplomacy = false;
+uniform sampler2D relations : filter_nearest, repeat_disable;
 
 vec3 overlay_regions(vec3 land, vec2 uv, int style) {
 	vec3 region = texture(borders, uv).rgb;
+	if (diplomacy) {
+		// Palette channels: red = enemy, green = selected (outline only), blue = ally.
+		vec3 relation = texture(relations, vec2((round(region.r * 255.0) + 0.5) / 256.0, 0.5)).rgb;
+		if (relation.r > 0.5) { land = mix(land, vec3(0.94, 0.12, 0.12), 0.84); }
+		if (relation.b > 0.5) { land = mix(land, vec3(0.12, 0.38, 0.96), 0.84); }
+		if (region.b > 0.9 && relation.g > 0.5) { return vec3(1.0, 0.85, 0.32); }
+	}
 	if (style == 2) {
 		// 자연색 위에는 굵은 국경 마스크 중 나라 ID가 바뀌는 한 표본만 그린다.
 		// 바닷가와 관할선은 제외하고, 지형에 나라색을 섞지 않는다.

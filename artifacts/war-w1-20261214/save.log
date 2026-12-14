@@ -1,0 +1,31 @@
+wars=True day=0 exact=True fields=1 len=11782/11782 common=11782
++1d identical True
+wars=True day=89 exact=True fields=1 len=49888/49888 common=49888
++1d identical True
+wars=True day=90 exact=True fields=1 len=49948/49948 common=49948
++1d identical True
+wars=True day=449 exact=True fields=1 len=140186/140186 common=140186
++1d identical True
+wars=True day=450 exact=True fields=1 len=147048/147048 common=147048
++1d identical True
+wars=True day=509 exact=True fields=1 len=154971/154971 common=154971
++1d identical True
+wars=True day=510 exact=True fields=0 len=155254/155254 common=155254
++1d identical True
+wars=False day=0 exact=True fields=0 len=11525/11525 common=11525
++1d identical True
+wars=False day=89 exact=True fields=0 len=47342/47342 common=47342
++1d identical True
+wars=False day=90 exact=True fields=0 len=47297/47297 common=47297
++1d identical True
+wars=False day=449 exact=True fields=0 len=188640/188640 common=188640
++1d identical True
+wars=False day=450 exact=True fields=0 len=187992/187992 common=187992
++1d identical True
+wars=False day=509 exact=True fields=0 len=217339/217339 common=217339
++1d identical True
+wars=False day=510 exact=True fields=0 len=216490/216490 common=216490
++1d identical True
+PASS old save produced by bade7d3: seed=777 kornfeld day41 fresh/load/round-trip exact, +24d exact through day65
+e074e04172d8375c8b311f177ee7df606733811b6d57fa491ce429622d765c06 *old-save.json
+7ddcce503513bfc4d957123c39864fcefd6024c1011a8a0921822ab7b3738b71 *old-continued.json
