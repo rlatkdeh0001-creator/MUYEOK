@@ -559,17 +559,153 @@
       "base": 12,
       "shelf_life_days": 30,
       "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "stone": {
+      "ko": "석재",
+      "de": "Stein",
+      "category": 2,
+      "class": "공업품",
+      "base": 6
+    },
+    "lime": {
+      "ko": "석회",
+      "de": "Kalk",
+      "category": 2,
+      "class": "공업품",
+      "base": 14
+    },
+    "clay": {
+      "ko": "점토",
+      "de": "Lehm",
+      "category": 1,
+      "class": "잡화",
+      "base": 4
+    },
+    "brick": {
+      "ko": "벽돌",
+      "de": "Ziegel",
+      "category": 2,
+      "class": "공업품",
+      "base": 10
+    },
+    "silica": {
+      "ko": "규사",
+      "de": "Quarzsand",
+      "category": 3,
+      "class": "광석",
+      "base": 5
+    },
+    "glass": {
+      "ko": "유리",
+      "de": "Glas",
+      "category": 2,
+      "class": "공업품",
+      "base": 30
+    },
+    "saltpeter": {
+      "ko": "초석",
+      "de": "Salpeter",
+      "category": 3,
+      "class": "광석",
+      "base": 30
+    },
+    "powder": {
+      "ko": "화약",
+      "de": "Schießpulver",
+      "category": 3,
+      "class": "총포류",
+      "base": 70
+    },
+    "armor": {
+      "ko": "갑옷",
+      "de": "Harnisch",
+      "category": 3,
+      "class": "무기류",
+      "base": 150
+    },
+    "silver_ore": {
+      "ko": "은광석",
+      "de": "Silbererz",
+      "category": 3,
+      "class": "광석",
+      "base": 40
+    },
+    "silver": {
+      "ko": "은",
+      "de": "Silber",
+      "category": 4,
+      "class": "귀금속",
+      "base": 150
+    },
+    "woad": {
+      "ko": "대청",
+      "de": "Waid",
+      "category": 3,
+      "class": "염료",
+      "base": 28
+    },
+    "grape": {
+      "ko": "포도",
+      "de": "Trauben",
+      "category": 1,
+      "class": "식료품",
+      "base": 9,
+      "shelf_life_days": 20
+    },
+    "wine": {
+      "ko": "포도주",
+      "de": "Wein",
+      "category": 2,
+      "class": "주류",
+      "base": 30
+    },
+    "spirits": {
+      "ko": "증류주",
+      "de": "Branntwein",
+      "category": 2,
+      "class": "주류",
+      "base": 55
+    },
+    "fur": {
+      "ko": "모피",
+      "de": "Pelz",
+      "category": 2,
+      "class": "섬유",
+      "base": 45
+    },
+    "honey": {
+      "ko": "꿀",
+      "de": "Honig",
+      "category": 1,
+      "class": "조미료",
+      "base": 20
+    },
+    "logs": {
+      "ko": "원목",
+      "de": "Rundholz",
+      "category": 1,
+      "class": "잡화",
+      "base": 4,
+      "_comment": "EXP2 분류·기준가 임시 대입: 점토와 같은 값. 확정 전."
+    },
+    "furniture": {
+      "ko": "가구",
+      "de": "Möbel",
+      "category": 3,
+      "class": "공예품",
+      "base": 90,
+      "_comment": "EXP2 분류·기준가 임시 대입: 시계·목각 공예와 같은 값. 확정 전."
     }
   },
   "processing": {
-    "_comment": "사용자 확정 2026-12-11: 원료가 있어야 가공. 원료 대비 완제품 비율 1:1은 초안. 사용자 확정 2026-12-12: 원료 재고부터 채운다. 공방 원료 목표는 기존 target_days × 하루 원료 최대 사용량(초안), 온전한 한 개가 더 안 들어가면 같은 생활 수요 묶음에 넣는다(초안).",
+    "_comment": "2026-12-14: 완제품 1개당 원료 소모량. 단일 원료 1:1, 가축 1 → 고기 3만 1/3(초안). 기존 공방 우선·목표 일수와 생활 수요 넘김 규칙은 유지.",
     "beer": {
       "input": "barley",
       "units_per_output": 1
     },
     "meat": {
       "input": "livestock",
-      "units_per_output": 1
+      "units_per_output": 0.3333333333333333
     },
     "sausage": {
       "input": "meat",
@@ -588,6 +724,46 @@
       "units_per_output": 1
     },
     "craft": {
+      "input": "glass",
+      "units_per_output": 1
+    },
+    "lime": {
+      "input": "stone",
+      "units_per_output": 1
+    },
+    "brick": {
+      "input": "clay",
+      "units_per_output": 1
+    },
+    "glass": {
+      "input": "silica",
+      "units_per_output": 1
+    },
+    "powder": {
+      "input": "saltpeter",
+      "units_per_output": 1
+    },
+    "armor": {
+      "input": "iron",
+      "units_per_output": 1
+    },
+    "silver": {
+      "input": "silver_ore",
+      "units_per_output": 1
+    },
+    "wine": {
+      "input": "grape",
+      "units_per_output": 1
+    },
+    "spirits": {
+      "input": "wine",
+      "units_per_output": 1
+    },
+    "wood": {
+      "input": "logs",
+      "units_per_output": 1
+    },
+    "furniture": {
       "input": "wood",
       "units_per_output": 1
     }
@@ -628,11 +804,11 @@
       "prod": {
         "iron_ore": 16,
         "iron": 12,
-        "sword": 2
+        "sword": 2,
+        "armor": 2
       },
       "pop": 1000,
-      "realm": "tiel_empire",
-      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+      "realm": "tiel_empire"
     },
     "salzbrueck": {
       "ko": "잘츠브뤼크",
@@ -688,12 +864,12 @@
       "de": "Holzhafen",
       "realm": "tiel_empire",
       "prod": {
-        "wood": 10,
+        "logs": 10,
         "fish": 6,
-        "craft": 1
+        "wood": 6,
+        "furniture": 1
       },
-      "pop": 1000,
-      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+      "pop": 1000
     },
     "schneefeld": {
       "ko": "슈네펠트",
@@ -751,112 +927,177 @@
       "de": "Nordheim",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "grain": 12,
+        "barley": 10,
+        "livestock": 8
+      }
     },
     "kaltenbrunn": {
       "ko": "칼텐브룬",
       "de": "Kaltenbrunn",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "barley": 10,
+        "wool": 6,
+        "beer": 6
+      }
     },
     "mittelfeld": {
       "ko": "미텔펠트",
       "de": "Mittelfeld",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "grain": 12,
+        "barley": 10,
+        "woad": 6
+      }
     },
     "ostheim": {
       "ko": "오스트하임",
       "de": "Ostheim",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "grain": 12,
+        "clay": 10,
+        "brick": 6
+      }
     },
     "lindenau": {
       "ko": "린데나우",
       "de": "Lindenau",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "grain": 12,
+        "honey": 6,
+        "herbs": 3
+      }
     },
     "waldheim": {
       "ko": "발트하임",
       "de": "Waldheim",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "logs": 10,
+        "livestock": 8,
+        "glass": 6
+      }
     },
     "seeheim": {
       "ko": "제하임",
       "de": "Seeheim",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "fish": 8,
+        "salt": 6,
+        "silica": 10
+      }
     },
     "nordwald": {
       "ko": "노르트발트",
       "de": "Nordwald",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "logs": 10,
+        "fur": 4,
+        "honey": 6
+      }
     },
     "marktdorf": {
       "ko": "마르크트도르프",
       "de": "Marktdorf",
       "pop": 1000,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "saltpeter": 10,
+        "powder": 6,
+        "spirits": 2
+      }
     },
     "westheim": {
       "ko": "베스트하임",
       "de": "Westheim",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "grain": 12,
+        "livestock": 8,
+        "lime": 6
+      }
     },
     "torburg": {
       "ko": "토어부르크",
       "de": "Torburg",
       "pop": 1000,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "stone": 10,
+        "logs": 10,
+        "herbs": 3
+      }
     },
     "bergstadt": {
       "ko": "베르크슈타트",
       "de": "Bergstadt",
       "pop": 1000,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "silver_ore": 10,
+        "iron_ore": 10,
+        "stone": 10,
+        "silver": 6
+      }
     },
     "wiesental": {
       "ko": "비젠탈",
       "de": "Wiesental",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "wool": 6,
+        "grain": 12,
+        "honey": 6
+      }
     },
     "lerchenfeld": {
       "ko": "레르헨펠트",
       "de": "Lerchenfeld",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "livestock": 8,
+        "barley": 10,
+        "meat": 4
+      }
     },
     "frostheim": {
       "ko": "프로스트하임",
       "de": "Frostheim",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "fur": 4,
+        "wool": 6,
+        "herbs": 3
+      }
     },
     "suedufer": {
       "ko": "쥐트우퍼",
       "de": "Südufer",
       "pop": 100,
       "realm": "tiel_empire",
-      "prod": {}
+      "prod": {
+        "fish": 8,
+        "grape": 10,
+        "wine": 6
+      }
     }
   },
   "food_rule": {
@@ -968,6 +1209,32 @@
           "stock": 20,
           "restock_days": 3
         }
+      },
+      "marktdorf": {
+        "normal": {
+          "stock": 8,
+          "restock_days": 8
+        }
+      },
+      "torburg": {
+        "normal": {
+          "stock": 5,
+          "restock_days": 10
+        },
+        "bred": {
+          "stock": 2,
+          "restock_days": 25
+        }
+      },
+      "bergstadt": {
+        "normal": {
+          "stock": 5,
+          "restock_days": 10
+        },
+        "bred": {
+          "stock": 2,
+          "restock_days": 25
+        }
       }
     }
   },
@@ -1058,14 +1325,73 @@
   "encounters": {
     "_comment": "마물 조우(초안 수치). 이동 중 하루마다 길 위험도에 따라 확률로 만난다. 소형·중형 마물은 상단 전력이 avoid_ratio배 이상이면 피해 간다(대형은 피하지 않음, 사용자 확정 2026-12-04). 싸우면 승률 = 내 전력 ÷ (내 전력 + 마물 전력). 이기면 마물 가죽, 지면 짐 일부와 하루를 잃는다. 피하면 며칠을 잃고 짐 일부를 잃는다. 오프라인에서는 '승률 50% 이상이면 싸우고 아니면 피한다' 사용자 확정 2026-12-12: 마물 소재 생산 도시는 없고 승리 전리품은 기존대로.",
     "road_risk": {
-      "tiel|lamarche": "high",
-      "kornfeld|lamarche": "high",
-      "eisenburg|lamarche": "high",
-      "tiel|eisenburg": "low",
-      "tiel|kornfeld": "low",
-      "tiel|salzbrueck": "low",
-      "kornfeld|salzbrueck": "low",
-      "kornfeld|tamast": "mid"
+      "tiel|nordheim": "low",
+      "nordheim|kaltenbrunn": "low",
+      "kaltenbrunn|eisenburg": "low",
+      "tiel|mittelfeld": "low",
+      "mittelfeld|kornfeld": "low",
+      "tiel|ostheim": "low",
+      "ostheim|salzbrueck": "low",
+      "tiel|lindenau": "low",
+      "lindenau|waldheim": "low",
+      "waldheim|holzhafen": "low",
+      "tiel|wiesental": "low",
+      "wiesental|weidenfeld": "low",
+      "kornfeld|lerchenfeld": "low",
+      "lerchenfeld|weidenfeld": "low",
+      "kornfeld|marktdorf": "low",
+      "marktdorf|salzbrueck": "low",
+      "marktdorf|sandburg": "low",
+      "salzbrueck|suedufer": "low",
+      "suedufer|sandburg": "low",
+      "salzbrueck|seeheim": "low",
+      "seeheim|holzhafen": "low",
+      "holzhafen|nordwald": "low",
+      "nordwald|schneefeld": "low",
+      "eisenburg|frostheim": "low",
+      "frostheim|schneefeld": "low",
+      "tiel|westheim": "high",
+      "westheim|torburg": "high",
+      "torburg|lamarche": "high",
+      "eisenburg|bergstadt": "high",
+      "bergstadt|lamarche": "high",
+      "weidenfeld|lamarche": "high",
+      "eisenburg|montroche": "high",
+      "weidenfeld|beaumarche": "high",
+      "kornfeld|tamast": "mid",
+      "lamarche|montroche": "low",
+      "lamarche|beaumarche": "low",
+      "beaumarche|lerchenfeld": "mid",
+      "beaumarche|tamast": "mid",
+      "bergstadt|kaltenbrunn": "mid",
+      "bergstadt|montroche": "mid",
+      "bergstadt|nordheim": "mid",
+      "bergstadt|torburg": "mid",
+      "bergstadt|westheim": "mid",
+      "frostheim|kaltenbrunn": "mid",
+      "kaltenbrunn|nordwald": "mid",
+      "kaltenbrunn|schneefeld": "mid",
+      "kaltenbrunn|waldheim": "mid",
+      "lerchenfeld|mittelfeld": "mid",
+      "lerchenfeld|tamast": "mid",
+      "lerchenfeld|wiesental": "mid",
+      "lindenau|nordheim": "mid",
+      "lindenau|ostheim": "mid",
+      "marktdorf|mittelfeld": "mid",
+      "marktdorf|ostheim": "mid",
+      "marktdorf|tamast": "mid",
+      "mittelfeld|ostheim": "mid",
+      "mittelfeld|wiesental": "mid",
+      "nordheim|waldheim": "mid",
+      "nordheim|westheim": "mid",
+      "nordwald|waldheim": "mid",
+      "ostheim|seeheim": "mid",
+      "ostheim|waldheim": "mid",
+      "salzbrueck|sandburg": "mid",
+      "seeheim|waldheim": "mid",
+      "torburg|weidenfeld": "mid",
+      "torburg|wiesental": "mid",
+      "westheim|wiesental": "mid"
     },
     "chance_per_day": {
       "low": 0.02,

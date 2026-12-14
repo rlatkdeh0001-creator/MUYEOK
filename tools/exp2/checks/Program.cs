@@ -7,3 +7,4 @@ var legacy = Balance.Load(Path.Combine(args[0], "game", "tests", "fixtures", "ex
 RouteChecks.SaleDistance(live);
 TierChecks.Run(live, path, legacy);
 RouteChecks.Run(legacy);
+WorkshopChecks.Yield(live);

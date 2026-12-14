@@ -62,6 +62,36 @@ internal static class TierChecks
             throw new Exception($"Road tiers: accepted {reason}");
         }
         Reject(old, "old version");
+        var refused = false;
+        try { Simulation.Load(legacy, idle); }
+        catch (InvalidDataException) { refused = true; }
+        Check(refused, "v3 world accepted a v4 save");
+        static Simulation Replay(Balance world)
+        {
+            var run = new Simulation(world, "mittelfeld", 2026);
+            Check(run.BeginDirectTravel("ostheim"), "crossing missing");
+            run.CatchUp(3.25);
+            var mid = run.Save();
+            var other = JsonNode.Parse(mid)!["Rivals"]![0]!["State"]!;
+            Check(other["RoadTiers"] == null && other["Legs"] is JsonArray { Count: > 0 } moving &&
+                  moving.All(l => l!["Tier"]?.GetValue<string>() is "dirt" or "none"), "shared rival tier or duplicate map");
+            var copy = Simulation.Load(world, mid);
+            Check(copy.Save() == mid, "moving world roundtrip");
+            foreach (var span in new[] { 26.75, 330, 360 })
+            {
+                run.CatchUp(span);
+                copy.CatchUp(span);
+                Check(copy.Save() == run.Save(), $"loaded live world diverged at day {run.Day}");
+            }
+            return run;
+        }
+        // A non-trading player must still pay for food. Keep this terminal replay AND the full horizon.
+        var waiting = Replay(rules);
+        Check(waiting.Bankrupt && waiting.NegativeDays == rules.Finance.BankruptcyNegativeDays &&
+              waiting.CityId == "ostheim" && waiting.Day < 720, "idle bankruptcy not preserved");
+        var run = Replay(rules with { Player = rules.Player with { StartingCash = 1_000_000m } });
+        Check(run.Day == 720 && run.CityId == "ostheim" && !run.Bankrupt, "live save replay ended early");
+        Console.WriteLine($"PASS EXP2 live save: player + rival, default bankruptcy day {waiting.Day}, funded replay through 30/360/720");
         var duplicate = JsonNode.Parse(idle)!;
         duplicate["RoadTiers"]![1] = duplicate["RoadTiers"]![0]!.DeepClone();
         Reject(duplicate.ToJsonString(), "duplicate tier");

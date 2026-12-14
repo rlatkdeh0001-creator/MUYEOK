@@ -380,6 +380,12 @@ func _build_world() -> void:
 		var button := Button.new()
 		button.text = city.name
 		button.add_theme_font_size_override("font_size", 15)
+		# Leave the font intact, but make space for close north-south neighbours.
+		for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+			var style: StyleBox = button.get_theme_stylebox(state).duplicate()
+			style.content_margin_top = 2
+			style.content_margin_bottom = 2
+			button.add_theme_stylebox_override(state, style)
 		button.pressed.connect(_choose.bind(city.id))
 		button.mouse_entered.connect(_refresh_hover.bind(button, city.id))
 		_labels.add_child(button)
@@ -588,7 +594,12 @@ func _pin_labels() -> void:
 		var point: Vector3 = _city_points[id] + Vector3(0, 10, 0) * _km
 		var placed := false
 		var shift := button.size.x * 0.45
-		for offset in [Vector2(0, -12), Vector2(0, -15), Vector2(0, -9), Vector2(shift, -12), Vector2(-shift, -12)]:
+		# North and south neighbours can have overlapping horizontal rows at the fitted zoom.
+		var row := button.size.y + 4.0
+		for offset in [Vector2(0, -12), Vector2(0, -15), Vector2(0, -9), Vector2(shift, -12), Vector2(-shift, -12),
+				Vector2(0, row - 12), Vector2(shift, row - 12), Vector2(-shift, row - 12),
+				Vector2(0, -row - 12), Vector2(shift, -row - 12), Vector2(-shift, -row - 12),
+				Vector2(button.size.x * 0.65, 2), Vector2(-button.size.x * 0.65, 2)]:
 			if _reserve(button, point, offset, screen, occupied):
 				placed = true
 				break
@@ -601,8 +612,14 @@ func _pin_labels() -> void:
 			continue
 		var below: bool = id == "me" or caravan.get_meta("in_town", false)
 		var anchor := caravan.position + (Vector3.ZERO if below else Vector3(0, 9, 0) * _km)
-		var offset := Vector2(0, 16 if below else -4)
-		tag.visible = _reserve(tag, anchor, offset, screen, occupied)
+		tag.visible = false
+		for fraction in [0.0, -0.35, 0.35, -0.65, 0.65]:
+			for dy in [16 if below else -4, 0, 32, -16, -32, 48]:
+				if _reserve(tag, anchor, Vector2(fraction * tag.size.x, dy), screen, occupied):
+					tag.visible = true
+					break
+			if tag.visible:
+				break
 	for i in _spans.size():
 		var road: Dictionary = _span_roads[i]
 		var label := _spans[i]
@@ -651,7 +668,8 @@ func _fit_cities() -> void:
 		bounds = bounds.expand(Vector2(p.x, p.z))
 		var button: Button = _cities[id]
 		label_size = label_size.max(button.get_combined_minimum_size())
-	var area := _usable_area().grow_individual(-label_size.x, -label_size.y - 26.0, -label_size.x, -36.0)
+	# The northern ridge needs a second name row above the city markers.
+	var area := _usable_area().grow_individual(-label_size.x, -2.0 * label_size.y - 26.0, -label_size.x, -36.0)
 	if not area.has_area() or _viewport.size.y < 2:
 		return
 	var north := _ground_at(area.position) - _focus
