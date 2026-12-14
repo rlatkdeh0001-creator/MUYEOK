@@ -1,0 +1,44 @@
+10e656cd8c749d25093b3e664f5937f2e876ef9c2fac3babdd4d6a20512d910b *replay/generated-v4.json
+9d926f898e237a3ef80fa131a668ac7a37d6b15b9c84ae4198b59225e29d5eba *s1/measure.json
+9d926f898e237a3ef80fa131a668ac7a37d6b15b9c84ae4198b59225e29d5eba *s2/replay-s1.json
+5f178a54833b25c47b229a254af9281bf0fcf5d929c854a49792842986ad27f8 *s1/reference/measure.json
+5f178a54833b25c47b229a254af9281bf0fcf5d929c854a49792842986ad27f8 *s2/reference/measure.json
+[stage1] new Simulation(rules, mittelfeld, 2026); BeginDirectTravel(ostheim); CatchUp(3.25); Save()
+v4 original goods=39, day=3
+[stage1/stage2] load original, compare to roundtrip of loaded state at day 30 and daily to arrival
+diagnosis 30 mittelfeld 500 False; 30 mittelfeld 500 False saves equal=True
+v4 load goods=39 normalized replay to 48 at ostheim equal
+diagnosis 30 mittelfeld 500 False; 30 mittelfeld 500 False saves equal=True
+v4 load goods=42 normalized replay to 48 at ostheim equal
+WARM tiel cloth 29.019174420823457
+WARM tiel craft 73.64540719654059
+WARM tiel dyed_cloth 65.88130225900557
+WARM tiel arquebus 130.9251683494055
+WARM kornfeld beer 17.332902360181116
+WARM kornfeld sausage 14.535879110627498
+WARM eisenburg iron 32.87726836086471
+WARM eisenburg sword 60.544660286168615
+WARM eisenburg armor 113.52123803656615
+WARM lamarche wood 8.000000000000423
+WARM lamarche sword 60.54466028616888
+WARM weidenfeld meat 11.540824565153144
+WARM holzhafen wood 6.721985261124811
+WARM holzhafen furniture 68.11274282193969
+WARM schneefeld cloth 35.00000000000169
+WARM sandburg beer 18.08249759847559
+WARM montroche wood 7.209495950545861
+WARM montroche iron 32.87726836086471
+WARM beaumarche meat 11.941414605754634
+WARM beaumarche sausage 14.69155103867307
+WARM kaltenbrunn beer 16.64978157869637
+WARM ostheim brick 7.568082535771078
+WARM waldheim glass 22.70424760731333
+WARM marktdorf powder 52.97657775039755
+WARM marktdorf spirits 55.00000000000289
+WARM marktdorf sweets 95.000000000005
+WARM westheim lime 10.595315550079555
+WARM bergstadt silver 113.52123803656619
+WARM lerchenfeld meat 12.000000000000218
+WARM suedufer wine 22.704247607313235
+[python p0_econ_check.py] compare buy_price(city,good) to C# WARM rows: rel_tol=1e-12
+warm-up buy prices compared 30 diff []
