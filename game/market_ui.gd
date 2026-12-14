@@ -28,6 +28,7 @@ var _stable_controls: Dictionary = {}
 var _detail: Label
 var _reason: Label
 var _ledger: Label
+var _log_scroll: ScrollContainer
 var _memory: VBoxContainer
 var _routes: HBoxContainer
 var _grid: GridContainer
@@ -49,6 +50,7 @@ var _fight: Button
 var _flee: Button
 var _report: PanelContainer
 var _report_text: Label
+var _report_scroll: ScrollContainer
 var _rival_book: PanelContainer
 var _rival_book_text: Label
 var _rival_book_button: Button
@@ -276,7 +278,7 @@ func _build() -> void:
 	_facilities.custom_minimum_size.y = 32
 
 	var bottom := _row(body, 14)
-	var mem_panel := _panel(bottom, 740)
+	var mem_panel := _panel(bottom, 700)
 	mem_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var memory_panel := _column(mem_panel, 4)
 	_label(memory_panel, "다른 도시 시세  ·  마지막으로 본 값만 표시", 18, ACCENT)
@@ -286,13 +288,16 @@ func _build() -> void:
 	memory_panel.add_child(scroll)
 	_memory = _column(scroll, 4)
 	_memory.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var log_panel := _column(_panel(bottom, 446), 4)
+	# Leave space for both city names, a five-digit day and an inn hint on one line.
+	var log_panel := _column(_panel(bottom, 496), 4)
 	_label(log_panel, "거래·이동 기록", 18, ACCENT)
-	_ledger = _label(log_panel, "", 15, MUTED)
+	_log_scroll = ScrollContainer.new()
+	_log_scroll.custom_minimum_size.y = 78
+	_log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	log_panel.add_child(_log_scroll)
+	_ledger = _label(_log_scroll, "", 15, MUTED)
 	_ledger.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ledger.custom_minimum_size.x = 400
-	_ledger.max_lines_visible = 4
-	_ledger.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_ledger.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_build_overlays()
 
 
@@ -354,7 +359,12 @@ func _build_overlays() -> void:
 	_report = _overlay()
 	var rbox := _column(_report, 12)
 	_label(rbox, "부재중 보고서", 24, ACCENT)
-	_report_text = _label(rbox, "", 17)
+	_report_scroll = ScrollContainer.new()
+	_report_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rbox.add_child(_report_scroll)
+	_report_text = _label(_report_scroll, "", 17)
+	_report_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_report_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(rbox, "확인", 520, 42).pressed.connect(func() -> void: bridge.call("DismissReport"))
 	# Meeting a rival caravan (user decision 2026-12-10): rob, take its news or let it pass; no choice lets it pass.
 	_meet = _overlay()
@@ -602,7 +612,10 @@ func _refresh() -> void:
 		else:
 			_map.close_map()
 	_report.visible = enc.is_empty() and not String(_state.report).is_empty()
-	_report_text.text = _state.report
+	if _report_text.text != _state.report:
+		_report_text.text = _state.report
+		_report_scroll.custom_minimum_size = Vector2(720, mini(400, 32 * (_report_text.text.count("\n") + 1)))
+		_report_scroll.scroll_vertical = 0
 	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s    |    %s" % [
 		_state.date, _state.cash_text, _state.cargo, _state.capacity, _state.finance, _state.potions_text]
 	_summary.tooltip_text = _summary.text
@@ -688,9 +701,18 @@ func _refresh() -> void:
 		if entry.prices != "—":
 			line += "  |  " + entry.prices
 		_label(_memory, line, 14, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ledger.text = _state.log
-	_ledger.tooltip_text = _state.log
+	if _ledger.text != _state.log:
+		_ledger.text = _state.log
+		_follow_log()
 	_map.update_state(_state)
+
+
+func _follow_log() -> void:
+	# Wait for the autowrapped label and scrollbar range to settle. Ordinary refreshes
+	# leave the player's scroll position alone while they read older entries.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_log_scroll.scroll_vertical = int(_log_scroll.get_v_scroll_bar().max_value)
 
 
 func _process(_delta: float) -> void:

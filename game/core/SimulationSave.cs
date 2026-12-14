@@ -7,6 +7,7 @@ namespace Muyeok.Core;
 public sealed record SaveLot(string Good, string Origin, int Day, decimal Cost, decimal Tax = 0, bool LossOk = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SaveBatch? Batch = null);
 public sealed record SaveBatch(int Units, decimal Low, decimal High, int LastDay);
+public readonly record struct RumorKey(string Kind, string Place, string Subject);
 public sealed record SaveLeg(string A, string B, double Km, double StartOffset,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Tier = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Returning = false,
@@ -27,14 +28,21 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     TradePolicy? Policy = null, Dictionary<string, int>? Potions = null, AutoTradeSave? AutoTrade = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WarRecord[]? Wars = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadLink[]? RoadTiers = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadProgressSave? RoadProgress = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadProgressSave? RoadProgress = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RumorKey[]? HeardRumors = null);
 
 public sealed partial class Simulation
 {
     public string Save() => JsonSerializer.Serialize(BuildSave(shared: false));
 
     /// <summary>shared = a rival's caravan only (no market, stables or rivals).</summary>
-    private SaveData BuildSave(bool shared) => new(Rules.SaveVersion, CityId, Day, _timeDays, Cash, _rng,
+    private SaveData BuildSave(bool shared)
+    {
+        // Keep the old JSON only if its cursor would still recover the same topics on reload.
+        var heard = _heardRumors;
+        if (heard is not null && LegacyRumorTopics() is { } legacy && heard.SetEquals(legacy)) heard = null;
+
+        return new(Rules.SaveVersion, CityId, Day, _timeDays, Cash, _rng,
         SaveCargo(), _horses.ToList(), Wagons,
         _foodPortion, Hungry, HungerDebt, NegativeDays, _positiveStreak, Bankrupt, _stallDays, PendingEncounter,
         ActiveJourney?.Legs.Select(l => new SaveLeg(l.A, l.B, l.Road.Km, l.StartOffset,
@@ -42,7 +50,7 @@ public sealed partial class Simulation
         _journeyPos, _legIndex, _legEndOffset, new(SkillXp), new(Invest), new(FoodGauge),
         new(_memory), shared ? new() : Market.ExportStock(), shared ? new() : Stables.Export(),
         shared ? null : Market.ExportFulfillment(), shared ? null : Market.RngState,
-        _rumorDay, _rumorCity, _rumorIndex,
+        _rumorDay, _rumorCity, heard?.Count ?? _rumorIndex,
         shared ? null : _rivals.Select(r => new RivalSave(r.Id, r.Sim.BuildSave(shared: true), r.RngState, r.Mind, r.BooksSave)).ToList(),
         Victory, PendingMeet, shared ? null : _meetContacts.OrderBy(x => x, StringComparer.Ordinal).ToList(),
         shared ? null : new(_meetGaps),
@@ -50,7 +58,10 @@ public sealed partial class Simulation
         shared ? null : Policy,
         shared || _potions.Count == 0 ? null : _potions.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => p.Value),
         shared ? null : SaveAutoTrade(), shared ? null : Market.ExportWars(), shared ? null : Market.Roads.Export(),
-        shared ? null : Market.Roads.Progress?.Export());
+        shared ? null : Market.Roads.Progress?.Export(),
+        heard?.OrderBy(k => k.Kind, StringComparer.Ordinal).ThenBy(k => k.Place, StringComparer.Ordinal)
+            .ThenBy(k => k.Subject, StringComparer.Ordinal).ToArray());
+    }
 
     // Version check precedes deserialization: an old cargo/road schema may not even be readable today.
     // Without a world, identify either supported schema. The bridge and Load always require a specific world.
@@ -150,7 +161,12 @@ public sealed partial class Simulation
             if (s.MarketRng is { } mr) Market.RngState = mr;
             Stables.Import(s.Stables);
         }
-        _rumorDay = s.RumorDay; _rumorCity = s.RumorCity ?? ""; _rumorIndex = s.RumorIndex;
+        _rumorDay = s.RumorDay; _rumorCity = s.RumorCity ?? "";
+        var hints = Rules.Travel.Progression?.RumorFraction is not null;
+        _heardRumors = hints ? s.HeardRumors?.ToHashSet() : null;
+        _rumorIndex = _heardRumors is null ? s.RumorIndex : 0;
+        // Freeze the last inn's topics before a rival can open a road and reorder its pool.
+        if (hints && s.Version == 4) _heardRumors ??= LegacyRumorTopics()?.ToHashSet();
         ActiveJourney = s.Legs is { Count: > 0 } legs
             ? new TravelPlan(legs.Select((leg, i) => RestoreLeg(leg, legacyTurns && i == s.LegIndex)).ToArray())
             : null;

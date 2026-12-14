@@ -35,6 +35,7 @@ internal static class RoadNetwork
         if (rules.Travel.Progression is { } p && (!rules.Travel.Tiered || p.OpenPassages <= 0 || p.CheckDays <= 0 ||
             !Positive(p.Gravel) || !Positive(p.Paved) || !Positive(p.Imperial) || p.Gravel >= p.Paved || p.Paved >= p.Imperial ||
             !Positive(p.OrdinaryPoints) || !Positive(p.MaterialPoints) || !double.IsFinite(p.NpcPoints) || p.NpcPoints < 0 ||
+            p.RumorFraction is { } f && (!Positive(f) || f >= 1) ||
             p.Materials is not { Length: > 0 } || p.Materials.Distinct().Count() != p.Materials.Length ||
             p.Materials.Any(id => id == null || !rules.Goods.ContainsKey(id))))
             throw new InvalidDataException("Invalid road progression rules");

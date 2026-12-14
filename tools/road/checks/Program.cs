@@ -5,6 +5,7 @@ if (args.Length != 1) throw new ArgumentException("Usage: Road.Tests <repository
 var path = Path.Combine(args[0], "balance-data", "p0_economy.json");
 var live = Balance.Load(path);
 var legacy = Balance.Load(Path.Combine(args[0], "game", "tests", "fixtures", "exp1-12.json"));
+TierTests.Hints(live);
 TierTests.Convoys(live);
 TierTests.OpeningClocks(live);
 TierTests.Opening(live);

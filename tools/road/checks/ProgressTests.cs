@@ -10,6 +10,9 @@ internal static partial class TierTests
             _ = (live with { Travel = live.Travel with { Progression = value } }).TravelRoutes;
         }, "R2 " + key);
         Bad(config with { CheckDays = 0 }, "cycle");
+        Bad(config with { RumorFraction = 0 }, "zero rumor threshold");
+        Bad(config with { RumorFraction = double.NaN }, "non-finite rumor threshold");
+        Bad(config with { RumorFraction = 1 }, "rumor at completion");
         Bad(config with { OpenPassages = 0 }, "passage count");
         Bad(config with { Gravel = -1 }, "gravel");
         Bad(config with { Paved = config.Gravel }, "non-increasing targets");

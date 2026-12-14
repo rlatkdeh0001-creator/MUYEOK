@@ -19,7 +19,9 @@ public partial class EconomyBridge : Node
     private string _report = "";
     private string _meetResult = "";
     private bool _policyMeet;   // the meeting being reported was settled by the 상행 원칙
-    private readonly Queue<string> _notes = new();
+    // Keep the four recent general entries, but never evict an earlier road from a multi-road report.
+    private readonly LinkedList<string> _notes = new();
+    private readonly Queue<LinkedListNode<string>> _recent = new();
 
     public override void _Ready()
     {
@@ -35,6 +37,8 @@ public partial class EconomyBridge : Node
     {
         _sim = new Simulation(_rules, "kornfeld", (ulong)Time.GetTicksUsec() | 1);
         _notes.Clear();
+        _recent.Clear();
+        _sim.Market.Roads.Upgraded += NoteRoad;
         _autoTradeNotice = false;
         Note("코른펠트 시장에서 시작했습니다.");
         foreach (var ev in _sim.DrainEvents()) NoteEvent(ev);
@@ -60,6 +64,7 @@ public partial class EconomyBridge : Node
             var json = root["sim"]!.GetValue<string>();
             if (!Simulation.IsCurrentSave(json, _rules.SaveVersion)) return false;
             _sim = Simulation.Load(_rules, json);
+            _sim.Market.Roads.Upgraded += NoteRoad;
             var savedAt = root["saved_at"]!.GetValue<double>();
             var paused = root["pause_on_close"]?.GetValue<bool>() ?? false;
             // Clock moved backwards → treat as no time passed (TECH.md 3).
@@ -103,6 +108,7 @@ public partial class EconomyBridge : Node
             lines.Add($"라이벌 행상과 {count("meet")}번 마주침 (싸움 {count("meet_won") + count("meet_lost")}번: 승 {count("meet_won")} · 패 {count("meet_lost")}, " +
                 $"시세를 나눔 {count("meet_shared")}번, 보내 줌 {count("meet_passed") + count("meet_pass")}번) · 상행 원칙 '{PolicyName("rival", _sim.Policy.Rival)}'대로 함");
         if (r.Bankrupt) lines.Add("파산했습니다. 현금 마이너스가 1년 동안 이어졌습니다.");
+        lines.AddRange(r.RoadChanges.Select(RoadText));
         return string.Join("\n", lines);
     }
 
@@ -160,9 +166,10 @@ public partial class EconomyBridge : Node
         if (_sinceSave >= AutosaveSeconds) { _sinceSave = 0; SaveNow(); }
         if (_speed == 0 || _sim.PendingEncounter is not null) return;
         var traveling = _sim.Destination is not null;
+        var previousRoadRevision = _sim.RoadRevision;
         var changed = _sim.AdvanceTime(delta * _speed / _sim.Rules.Time.RealSecondsPerGameDayAuto);
         var events = _sim.DrainEvents();
-        if (!changed && events.Count == 0) return;
+        if (!changed && events.Count == 0 && _sim.RoadRevision == previousRoadRevision) return;
         if (traveling && _sim.Destination is null) Note($"{CityName(_sim.CityId)} 도착");
         foreach (var e in events) NoteEvent(e);
         if (_sim.PendingEncounter is not null) _speed = 1; // meeting a monster drops the speed to ×1 (TRAVEL.md 2)
@@ -405,7 +412,9 @@ public partial class EconomyBridge : Node
             case RumorFailure.Bankrupt: Note("파산했습니다."); break;
             default:
                 var said = result.Rumors.Count == 0 ? "요즘은 별다른 이야기가 없대요." : RumorText(result.Rumors[0]);
-                Note($"{CityName(_sim.CityId)} 여관 (술값 {_sim.Rules.Rumors.Fee:F0}): \"{said}\"");
+                // A road hint already names this town and the other end; keep it to one log line.
+                Note(result.Rumors.FirstOrDefault()?.Kind == "road" ? $"여관: {said}" :
+                    $"{CityName(_sim.CityId)} 여관 (술값 {_sim.Rules.Rumors.Fee:F0}): \"{said}\"");
                 break;
         }
         EmitSignal(SignalName.Changed);
@@ -423,6 +432,16 @@ public partial class EconomyBridge : Node
         string stage(int s) => s switch { 0 => "막 시작됐대요", 2 => "끝나간대요", _ => "한창이래요" };
         switch (r.Kind)
         {
+            case "road":
+                var pair = $"{CityName(_sim.CityId)}–{CityName(r.Place)}";
+                return r.Subject switch
+                {
+                    RoadTier.Dirt => $"{pair}에 흙길이 난대요.",
+                    RoadTier.Gravel => $"{pair}에 자갈을 깐대요.",
+                    RoadTier.Paved => $"{pair} 길을 포장한대요.",
+                    RoadTier.Imperial => $"{pair}에 제국길이 난대요.",
+                    _ => throw new InvalidOperationException("Unknown next road tier")
+                };
             case "event":
             case "coming":
             {
@@ -940,9 +959,22 @@ public partial class EconomyBridge : Node
         var start = fromRoad || plan.Legs[0].StartOffset > 0 ? "현재 위치" : CityName(plan.Legs[0].A);
         return $"{string.Join(" → ", plan.Legs.Select(leg => CityName(leg.B)).Prepend(start))} · {KmText(plan.TotalKm, _sim.EstimateDays(plan))}";
     }
+    private string RoadText(RoadUpgrade road)
+    {
+        var kind = road.Tier == RoadTier.Dirt ? "개통" : "승급";
+        var tier = road.Tier switch
+        {
+            RoadTier.Dirt => "흙길", RoadTier.Gravel => "자갈길", RoadTier.Paved => "포장도로", RoadTier.Imperial => "제국길",
+            _ => throw new InvalidOperationException("Unknown upgraded road tier")
+        };
+        return $"[{road.Day + 1}일차] {kind}: {CityName(road.A)}–{CityName(road.B)} · {tier}";
+    }
+
+    private void NoteRoad(RoadUpgrade road) => _notes.AddLast(RoadText(road));
+
     private void Note(string text)
     {
-        _notes.Enqueue($"[{_sim.Day + 1}일차] {text}");
-        if (_notes.Count > 4) _notes.Dequeue();
+        _recent.Enqueue(_notes.AddLast($"[{_sim.Day + 1}일차] {text}"));
+        if (_recent.Count > 4) _notes.Remove(_recent.Dequeue());
     }
 }

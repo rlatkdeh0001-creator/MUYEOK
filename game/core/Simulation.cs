@@ -13,11 +13,14 @@ public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure 
 
 public sealed record Encounter(string Tier, string Name, double EnemyPower, double WinChance, string NearCity);
 public sealed record OfflineReport(double Days, decimal CashBefore, decimal CashAfter, string CityBefore, string Place,
-    IReadOnlyDictionary<string, int> EventCounts, bool Bankrupt);
+    IReadOnlyDictionary<string, int> EventCounts, bool Bankrupt)
+{
+    internal IReadOnlyList<RoadUpgrade> RoadChanges { get; init; } = Array.Empty<RoadUpgrade>();
+}
 
 public enum RumorFailure { None, InTransit, NoCash, Bankrupt }
 /// <summary>Kind: event (Place = realm, Subject = event id, Stage 0/1/2), coming (an announced event),
-/// shortage or glut (Place = city, Subject = goods class).</summary>
+/// road (Place = opposite city, Subject = next tier), shortage or glut (Place = city, Subject = goods class).</summary>
 public sealed record Rumor(string Kind, string Place, string Subject, double Deviation, int Stage);
 public sealed record RumorResult(RumorFailure Failure, IReadOnlyList<Rumor> Rumors);
 public sealed record MarketMemory(int Day, IReadOnlyDictionary<string, double> Prices);
@@ -585,21 +588,33 @@ public sealed partial class Simulation
     private int _rumorDay = -1;
     private string _rumorCity = "";
     private int _rumorIndex;
+    private HashSet<RumorKey>? _heardRumors;
+
+    private static RumorKey Topic(Rumor item) => new(item.Kind, item.Place, item.Subject);
+
+    // A pre-R3 cursor counts events and prices at the last inn, even after leaving town.
+    private IEnumerable<RumorKey>? LegacyRumorTopics()
+    {
+        if (_rumorIndex <= 0 || _rumorDay != Day || !Rules.Cities.ContainsKey(_rumorCity)) return null;
+        return RumorPoolFor(_rumorCity).Where(item => item.Kind != "road").Take(_rumorIndex).Select(Topic);
+    }
 
     /// <summary>
     /// Everything the inn here could tell today, in the order it is told:
     /// - events in this country; a border city also hears the countries its roads cross into; the capital may hear
     ///   the rest of the world (at random each day);
-    /// - prices more than ±30% off the usual in cities one road away (not this city), one line per class.
+    /// - local road work, then prices more than ±30% off the usual in cities one road away.
     /// </summary>
-    public IReadOnlyList<Rumor> RumorPool()
+    public IReadOnlyList<Rumor> RumorPool() => RumorPoolFor(CityId);
+
+    private IReadOnlyList<Rumor> RumorPoolFor(string innCity)
     {
         var r = Rules.Rumors;
-        var here = Rules.Cities[CityId];
+        var here = Rules.Cities[innCity];
         var realms = new List<string> { here.Realm };
-        foreach (var route in Market.CityRoads(CityId))
+        foreach (var route in Market.CityRoads(innCity))
         {
-            var other = Rules.Cities[route.A == CityId ? route.B : route.A].Realm;
+            var other = Rules.Cities[route.A == innCity ? route.B : route.A].Realm;
             if (!realms.Contains(other)) realms.Add(other);
         }
         if (here.Capital)
@@ -613,10 +628,11 @@ public sealed partial class Simulation
             foreach (var ((rr, id), _) in Market.PendingEvents.Where(e => e.Key.Realm == realm).OrderBy(e => e.Key.Event, StringComparer.Ordinal))
                 list.Add(new Rumor("coming", rr, id, 0, 0));
         }
+        if (Market.Roads.Progress is { } progress) list.AddRange(progress.Hints(innCity));
         var prices = new List<Rumor>();
-        foreach (var route in Market.CityRoads(CityId))
+        foreach (var route in Market.CityRoads(innCity))
         {
-            var city = route.A == CityId ? route.B : route.A;
+            var city = route.A == innCity ? route.B : route.A;
             foreach (var cls in Rules.Goods.Where(g => Market.HasListing(city, g.Key)).GroupBy(g => g.Value.Class))
             {
                 var dev = cls.Select(g => Market.Deviation(city, g.Key) - 1).OrderByDescending(Math.Abs).First();
@@ -636,7 +652,7 @@ public sealed partial class Simulation
         return (h >> 11) * (1.0 / (1UL << 53));
     }
 
-    /// <summary>Pay for a drink at the inn and hear one rumour: one event or one price (user decision 2026-12-04).
+    /// <summary>Pay for a drink at the inn and hear one event, local road hint or price.
     /// Each drink the same day tells the next one; when nothing is left the drink tells nothing new.</summary>
     public RumorResult HearRumors()
     {
@@ -646,10 +662,29 @@ public sealed partial class Simulation
         if (Cash < r.Fee) return new(RumorFailure.NoCash, Array.Empty<Rumor>());
         Cash -= r.Fee;
         CashBook?.Invoke("rumor", CityId, "", 1, -r.Fee);
-        if (_rumorDay != Day || _rumorCity != CityId) { _rumorDay = Day; _rumorCity = CityId; _rumorIndex = 0; }
+        if (_rumorDay != Day || _rumorCity != CityId)
+        {
+            _rumorDay = Day; _rumorCity = CityId; _rumorIndex = 0;
+            _heardRumors = null;
+        }
         var pool = RumorPool();
-        if (_rumorIndex >= pool.Count) return new(RumorFailure.None, Array.Empty<Rumor>());
-        return new(RumorFailure.None, new[] { pool[_rumorIndex++] });
+        if (Rules.Travel.Progression?.RumorFraction is null)
+        {
+            if (_rumorIndex < pool.Count) return new(RumorFailure.None, new[] { pool[_rumorIndex++] });
+        }
+        else
+        {
+            // A sale can insert a hint before any previously heard hint or price. Keep the pool's order,
+            // but identify each story by its topic, not its position, price deviation or event stage.
+            _heardRumors ??= new();
+            foreach (var rumor in pool)
+                if (_heardRumors.Add(Topic(rumor)))
+                {
+                    _rumorIndex = 0; // New topics are always saved as keys.
+                    return new(RumorFailure.None, new[] { rumor });
+                }
+        }
+        return new(RumorFailure.None, Array.Empty<Rumor>());
     }
 
     // ── encounters ─────────────────────────────────────────────────────────
@@ -777,11 +812,20 @@ public sealed partial class Simulation
         ResolveMeetByPolicy();    // an open meeting with a rival caravan: so does the 상행 원칙 ("원칙정한대로해")
         var wasOffline = _catchingUp;
         _catchingUp = true;
+        // Scope the report to this absence; it must not repeat undrained live events or prior absences.
+        List<RoadUpgrade>? changes = null;
+        void Collect(RoadUpgrade road) => (changes ??= new()).Add(road);
+        if (_owner && Market.Roads.Progress != null) Market.Roads.Upgraded += Collect;
         try { AdvanceTime(days); }
-        finally { _catchingUp = wasOffline; AutoResolve = wasAuto; }
+        finally
+        {
+            if (_owner && Market.Roads.Progress != null) Market.Roads.Upgraded -= Collect;
+            _catchingUp = wasOffline;
+            AutoResolve = wasAuto;
+        }
         var counts = _events.GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
         return new OfflineReport(days, cashBefore, Cash, cityBefore, Destination is null ? CityId : $"{CityId}→{Destination}",
-            counts, Bankrupt);
+            counts, Bankrupt) { RoadChanges = changes?.ToArray() ?? Array.Empty<RoadUpgrade>() };
     }
 
     // ── supply ────────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 namespace Muyeok.Core;
 
 public sealed record RoadProgressRules(int OpenPassages, int CheckDays, double Gravel, double Paved, double Imperial,
-    double OrdinaryPoints, double MaterialPoints, double NpcPoints, string[] Materials);
+    double OrdinaryPoints, double MaterialPoints, double NpcPoints, string[] Materials, double? RumorFraction = null);
 
 internal sealed record RoadUpgrade(int Day, string A, string B, string Tier);
 public sealed record RoadTraffic(string A, string B, int Count);
@@ -49,6 +49,21 @@ internal sealed class RoadProgress
         RoadTier.Paved => _rules.Imperial,
         _ => double.PositiveInfinity
     };
+
+    // Never export a counter to the inn. An unbuilt border has its own threshold, not the towns' gauges.
+    internal IEnumerable<Rumor> Hints(string city)
+    {
+        if (_rules.RumorFraction is not { } fraction) yield break;
+        foreach (var road in _roads.Routes)
+        {
+            if (road.A != city && road.B != city) continue;
+            if (RoadTier.Step(road.Tier, 1) is not { } next) continue;
+            var near = road.Offroad
+                ? Passages(road.A, road.B) > _rules.OpenPassages * fraction
+                : Gauge(road.A) + Gauge(road.B) > Threshold(road.Tier) * fraction;
+            if (near) yield return new Rumor("road", road.A == city ? road.B : road.A, next, 0, 0);
+        }
+    }
 
     // Only the world owner checks, once per scheduled day. The day tick is atomic: an
     // opening by a rival at that same boundary cannot also promote to gravel here.
