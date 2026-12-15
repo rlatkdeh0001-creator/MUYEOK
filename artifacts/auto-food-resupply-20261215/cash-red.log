@@ -1,0 +1,4 @@
+System.IO.InvalidDataException: unaffordable replacement: food 4/13, trades: sell 13 grain 141.7963912562909, buy 4 grain -120
+   at FoodChecks.Check(Boolean ok, String message) in D:\project\muyeok-food-1215\review-red2\tools\food\checks\Program.cs:line 6
+   at FoodChecks.BrokeSeller(Balance rules) in D:\project\muyeok-food-1215\review-red2\tools\food\checks\Reserve.cs:line 63
+   at FoodChecks.Main() in D:\project\muyeok-food-1215\review-red2\tools\food\checks\Program.cs:line 11

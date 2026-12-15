@@ -1,0 +1,2275 @@
+{
+  "_comment": "P0 경제 시뮬레이터용 테스트 초기값 (초안, 2026-12-04). 최종값이 아님. 검산: python tools/p0_econ_check.py | 품목 분류: docs/design/GOODS.md",
+  "time": {
+    "real_hour_to_game_month": 1,
+    "game_days_per_month": 30,
+    "real_seconds_per_game_day_auto": 120,
+    "manual_move_speed_multiplier": 2.0
+  },
+  "tick_schedule": {
+    "_comment": "초안: 기본은 매일. enabled는 상시, offline_batch는 오프라인 시장만 묶는다. NPC 유통은 7일치, 충족률은 30일마다, 성장 판정은 기존 check_days 그대로 도시별로 분산한다. 각 주기가 0 또는 1이면 원래 방식.",
+    "enabled": false,
+    "offline_batch": false,
+    "npc_days": 7,
+    "fulfillment_days": 30
+  },
+  "cargo_merge": {
+    "_comment": "초안: 플레이어와 라이벌 모두 기본 끔. 품목·산지·손실 예외가 같고 묶음 최고 매입가가 최저가의 102% 이내, 최초·최종 구매일 간격이 7일 이내면 평균 원가·평균 관세와 가장 이른 만료일로 합친다.",
+    "enabled": false,
+    "price_tolerance": 0.02,
+    "max_day_gap": 7
+  },
+  "player": {
+    "_comment": "시작 자금 500(사용자 확정 2026-12-04: 코른펠트 곡물 9.1 × 적재 20 ≈ 180원 기준). 시작 일행은 일반마 5마리(사용자 확정 2026-12-04). 적재량은 일행 구성에서 계산한다(말 1마리 = 4)",
+    "starting_cash": 500,
+    "start_party": {
+      "horses": [
+        "normal",
+        "normal",
+        "normal",
+        "normal",
+        "normal"
+      ],
+      "wagons": 0
+    }
+  },
+  "price_model": {
+    "warmup_days": 365,
+    "formula": "price = base * clamp((target / stock) ^ elasticity, min_ratio, max_ratio)",
+    "elasticity": 0.8,
+    "min_ratio": 0.4,
+    "max_ratio": 3.0,
+    "target_days": 30,
+    "target_formula": "target = target_days * max(prod_per_day, cons_per_day)",
+    "background_trade_rate": 0.08,
+    "background_trade_note": "매일 stock += prod - cons + (target - stock) * rate. 보이지 않는 NPC 상인들의 유통을 흉내 낸다",
+    "elasticity_by_class": {
+      "식료품": 0.3
+    },
+    "elasticity_by_class_note": "분류별 탄력도 덮어쓰기. 식료품은 이익이 낮아야 한다 (사용자 피드백 2026-12-04: 곡물 수익률이 너무 높다). 0.8이면 약 97%, 0.3이면 약 29%",
+    "producer_band": [
+      0.5,
+      1.5
+    ],
+    "consumer_band": [
+      0.5,
+      2.0
+    ],
+    "band_comment": "사용자 확정 2026-12-04: 가격은 기준 시세 대비 구매지(도시가 파는 품목) -50%~+50%, 판매지(도시가 사들이는 품목) -50%~+100% 안에서 움직인다. 구매지 +50%, 판매지 +100%는 흉작 같은 사건 때나 닿는다. min_ratio/max_ratio는 더 이상 쓰지 않는다",
+    "noise": {
+      "_comment": "사용자 확정 2026-12-04: 흔들림은 보통 10%, 최대 40%. 50%(폭의 끝)는 사건 때만. 로그 계수 x ← x × (1 − revert) + daily_sd × N(0,1), 계수 e^x는 1 − max ~ 1 + max 안. daily_sd·revert는 초안(보통 ±10%가 되게 맞춤)",
+      "daily_sd": 0.045,
+      "revert": 0.1,
+      "max": 0.4
+    },
+    "national_events": {
+      "_comment": "사용자 확정 2026-12-04: 사건은 한 나라 전체(realm)에 일어난다. 사건은 시세에 직접 곱하지 않고 재고를 움직인다: 사건 중에는 그 분류의 재고가 '배수만큼 시세가 바뀌는 수준'으로 서서히(약 15일) 끌려가고, 끝나면 NPC 유통으로 서서히 돌아온다(평균 1~2달, 빠르면 15일, 회복 속도는 사건마다 무작위). 그래서 유저가 물건을 쏟아부으면 시세가 바로 내려간다(예: 흉작 때 30일치 식량 투하 → 평년 가격). 사건은 상단 일지에 뜨지 않고 여관 소문이나 직접 방문으로만 안다. p=구매지(도시가 파는 품목) 시세 배수, c=판매지 시세 배수. 사용자 확정이 아닌 확률·기간·배수는 모두 초안(Fable 검수 REVIEW_NATIONAL_EVENTS_FABLE52_20261204 기반)",
+      "recovery_rate_mult": [
+        0.25,
+        1.1
+      ],
+      "recovery_days": 120,
+      "famine_memory_days": 90,
+      "harvest": {
+        "_comment": "사용자 확정 2026-12-04: 작황은 수확기(day_of_year)에 나라마다 1년에 한 번 정한다. 평년: 흉작 10% 풍작 10%. 전쟁(전선)이 있던 해의 다음 해: 흉작 50% 평년 50%. 흉작 다음 해: 평년 50% 풍작 50%. 둘 다 해당하면 전쟁 쪽",
+        "day_of_year": 240,
+        "normal": {
+          "harvest_failure": 0.1,
+          "bumper_harvest": 0.1
+        },
+        "after_war": {
+          "harvest_failure": 0.5
+        },
+        "after_famine": {
+          "bumper_harvest": 0.5
+        }
+      },
+      "events": {
+        "harvest_failure": {
+          "ko": "흉작",
+          "roll": "harvest",
+          "min_days": 60,
+          "max_days": 120,
+          "encounter_mult": 1.5,
+          "effects": [
+            {
+              "classes": [
+                "식료품"
+              ],
+              "p": 1.5,
+              "c": 1.8
+            },
+            {
+              "classes": [
+                "주류"
+              ],
+              "p": 1.2,
+              "c": 1.2
+            },
+            {
+              "classes": [
+                "가축"
+              ],
+              "p": 0.8
+            }
+          ]
+        },
+        "bumper_harvest": {
+          "ko": "풍작",
+          "roll": "harvest",
+          "min_days": 60,
+          "max_days": 120,
+          "effects": [
+            {
+              "classes": [
+                "식료품"
+              ],
+              "p": 0.7,
+              "c": 0.8
+            },
+            {
+              "classes": [
+                "주류"
+              ],
+              "p": 0.85,
+              "c": 0.9
+            }
+          ]
+        },
+        "plague": {
+          "ko": "역병",
+          "roll": "daily",
+          "chance_per_year": 0.04,
+          "chance_if": {
+            "famine": 0.12,
+            "at_war": 0.1,
+            "neighbor_plague": 0.2
+          },
+          "min_days": 90,
+          "max_days": 180,
+          "flow_mult": 0.5,
+          "effects": [
+            {
+              "classes": [
+                "의약품"
+              ],
+              "p": 1.4,
+              "c": 1.8
+            },
+            {
+              "classes": [
+                "향료"
+              ],
+              "c": 1.5
+            },
+            {
+              "classes": [
+                "식료품"
+              ],
+              "c": 1.2
+            },
+            {
+              "classes": [
+                "직물",
+                "공예품",
+                "기호품",
+                "미술품",
+                "보석"
+              ],
+              "c": 0.7
+            }
+          ]
+        },
+        "war": {
+          "ko": "전쟁",
+          "roll": "war",
+          "_comment": "무작위로 일어나지 않는다. 나라의 도시가 전선(war_front)인 동안 이어진다(전쟁 주기 WAR_CYCLE)",
+          "effects": [
+            {
+              "classes": [
+                "무기류",
+                "총포류"
+              ],
+              "p": 1.5,
+              "c": 2.0
+            },
+            {
+              "classes": [
+                "의약품"
+              ],
+              "p": 1.4,
+              "c": 1.8
+            },
+            {
+              "classes": [
+                "식료품"
+              ],
+              "p": 1.3,
+              "c": 1.5
+            },
+            {
+              "classes": [
+                "공업품",
+                "섬유",
+                "직물",
+                "가축"
+              ],
+              "c": 1.3
+            },
+            {
+              "classes": [
+                "공예품",
+                "미술품",
+                "향료",
+                "보석",
+                "기호품"
+              ],
+              "p": 0.7,
+              "c": 0.6
+            }
+          ]
+        },
+        "postwar": {
+          "ko": "전후 재건",
+          "roll": "postwar",
+          "min_days": 60,
+          "max_days": 60,
+          "effects": [
+            {
+              "classes": [
+                "잡화",
+                "공업품"
+              ],
+              "c": 1.3
+            },
+            {
+              "classes": [
+                "무기류"
+              ],
+              "c": 0.7
+            }
+          ]
+        },
+        "festival": {
+          "ko": "경사",
+          "roll": "daily",
+          "chance_per_year": 0.1,
+          "min_days": 30,
+          "max_days": 45,
+          "lead_days": [
+            30,
+            60
+          ],
+          "_comment": "대관식·황실 혼례·대축제. 열리기 30~60일 전부터 소문이 돈다",
+          "effects": [
+            {
+              "classes": [
+                "주류",
+                "직물",
+                "공예품",
+                "기호품",
+                "향신료",
+                "향료",
+                "미술품",
+                "보석"
+              ],
+              "c": 1.5
+            },
+            {
+              "classes": [
+                "식료품"
+              ],
+              "c": 1.2
+            }
+          ]
+        },
+        "monster_migration": {
+          "ko": "마물 대이동",
+          "roll": "daily",
+          "chance_per_year": 0.08,
+          "chance_if": {
+            "at_war": 0.16
+          },
+          "min_days": 30,
+          "max_days": 60,
+          "encounter_mult": 2.5,
+          "flow_mult": 0.4,
+          "effects": [
+            {
+              "classes": [
+                "무기류",
+                "의약품"
+              ],
+              "c": 1.4
+            },
+            {
+              "goods": [
+                "monster",
+                "monster_drug"
+              ],
+              "p": 0.7
+            }
+          ]
+        },
+        "bandits": {
+          "ko": "도적 창궐",
+          "roll": "daily",
+          "chance_per_year": 0.03,
+          "chance_if": {
+            "after_war": 0.7
+          },
+          "min_days": 60,
+          "max_days": 90,
+          "encounter_mult": 2.0,
+          "flow_mult": 0.5,
+          "effects": [
+            {
+              "classes": [
+                "무기류"
+              ],
+              "c": 1.3
+            }
+          ]
+        },
+        "harsh_winter": {
+          "ko": "혹한",
+          "roll": "season",
+          "roll_day": 330,
+          "chance_per_year": 0.12,
+          "chance_by_realm": {
+            "morkia": 0
+          },
+          "min_days": 30,
+          "max_days": 60,
+          "speed_mult": 0.7,
+          "effects": [
+            {
+              "classes": [
+                "잡화",
+                "섬유",
+                "직물"
+              ],
+              "c": 1.4
+            },
+            {
+              "classes": [
+                "식료품",
+                "주류"
+              ],
+              "c": 1.2
+            }
+          ]
+        },
+        "heat_wave": {
+          "ko": "혹서",
+          "roll": "season",
+          "roll_day": 150,
+          "chance_per_year": 0.08,
+          "chance_by_realm": {
+            "morkia": 0.2
+          },
+          "min_days": 30,
+          "max_days": 60,
+          "speed_mult": 0.8,
+          "effects": [
+            {
+              "classes": [
+                "주류"
+              ],
+              "c": 1.5
+            },
+            {
+              "classes": [
+                "의약품",
+                "조미료"
+              ],
+              "c": 1.2
+            },
+            {
+              "classes": [
+                "식료품"
+              ],
+              "c": 1.1
+            }
+          ]
+        },
+        "trade_dispute": {
+          "ko": "통상 분쟁",
+          "roll": "daily",
+          "chance_per_year": 0.05,
+          "min_days": 90,
+          "max_days": 180,
+          "tariff_mult": 2.0,
+          "_comment": "그 나라가 외국 상인에게 관세를 2배로 물린다",
+          "effects": []
+        }
+      },
+      "recovery_comment": "사건이 끝난 뒤 NPC 유통 속도 배수(사건마다 무작위). 0.25~1.1이면 평소 시세 ±5%로 돌아오는 데 약 18~80일, 평균 약 35일(사용자 확정: 평균 1~2달, 빠르면 15일)"
+    }
+  },
+  "goods": {
+    "grain": {
+      "ko": "곡물",
+      "de": "Korn",
+      "category": 1,
+      "class": "식료품",
+      "base": 10,
+      "shelf_life_days": 180
+    },
+    "salt": {
+      "ko": "소금",
+      "de": "Salz",
+      "category": 1,
+      "class": "조미료",
+      "base": 18
+    },
+    "beer": {
+      "ko": "맥주",
+      "de": "Bier",
+      "category": 2,
+      "class": "주류",
+      "base": 22,
+      "shelf_life_days": 60
+    },
+    "iron": {
+      "ko": "철물",
+      "de": "Eisenwaren",
+      "category": 2,
+      "class": "공업품",
+      "base": 40
+    },
+    "cloth": {
+      "ko": "모직물",
+      "de": "Tuch",
+      "category": 2,
+      "class": "직물",
+      "base": 35
+    },
+    "monster": {
+      "ko": "마물 가죽",
+      "de": "Ungeheuerhaut",
+      "category": 2,
+      "class": "섬유",
+      "base": 120
+    },
+    "spice": {
+      "ko": "향신료",
+      "de": "Gewürz",
+      "category": 4,
+      "class": "향신료",
+      "base": 60
+    },
+    "wood": {
+      "ko": "목재",
+      "de": "Holz",
+      "category": 1,
+      "class": "잡화",
+      "base": 8
+    },
+    "sausage": {
+      "ko": "소시지",
+      "de": "Wurst",
+      "category": 1,
+      "class": "식료품",
+      "base": 16,
+      "shelf_life_days": 90
+    },
+    "herbs": {
+      "ko": "약초",
+      "de": "Kräuter",
+      "category": 1,
+      "class": "의약품",
+      "base": 25
+    },
+    "monster_drug": {
+      "ko": "마물 약재",
+      "de": "Ungeheuerarznei",
+      "category": 1,
+      "class": "의약품",
+      "base": 70
+    },
+    "sword": {
+      "ko": "장검",
+      "de": "Langschwert",
+      "category": 3,
+      "class": "무기류",
+      "base": 80
+    },
+    "craft": {
+      "ko": "시계·목각 공예",
+      "de": "Uhrwerk",
+      "category": 3,
+      "class": "공예품",
+      "base": 90
+    },
+    "incense": {
+      "ko": "향료",
+      "de": "Weihrauch",
+      "category": 4,
+      "class": "향료",
+      "base": 100
+    },
+    "iron_ore": {
+      "ko": "철광석",
+      "de": "Eisenerz",
+      "category": 3,
+      "class": "광석",
+      "base": 15,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "fish": {
+      "ko": "생선",
+      "de": "Fisch",
+      "category": 1,
+      "class": "식료품",
+      "base": 12,
+      "shelf_life_days": 30,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "wool": {
+      "ko": "양모",
+      "de": "Wolle",
+      "category": 2,
+      "class": "섬유",
+      "base": 14,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "livestock": {
+      "ko": "가축",
+      "de": "Vieh",
+      "category": 1,
+      "class": "가축",
+      "base": 25,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "barley": {
+      "ko": "보리",
+      "de": "Gerste",
+      "category": 1,
+      "class": "식료품",
+      "base": 8,
+      "shelf_life_days": 180,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "meat": {
+      "ko": "고기",
+      "de": "Fleisch",
+      "category": 1,
+      "class": "식료품",
+      "base": 12,
+      "shelf_life_days": 30,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "stone": {
+      "ko": "석재",
+      "de": "Stein",
+      "category": 2,
+      "class": "공업품",
+      "base": 6
+    },
+    "lime": {
+      "ko": "석회",
+      "de": "Kalk",
+      "category": 2,
+      "class": "공업품",
+      "base": 14
+    },
+    "clay": {
+      "ko": "점토",
+      "de": "Lehm",
+      "category": 1,
+      "class": "잡화",
+      "base": 4
+    },
+    "brick": {
+      "ko": "벽돌",
+      "de": "Ziegel",
+      "category": 2,
+      "class": "공업품",
+      "base": 10
+    },
+    "silica": {
+      "ko": "규사",
+      "de": "Quarzsand",
+      "category": 3,
+      "class": "광석",
+      "base": 5
+    },
+    "glass": {
+      "ko": "유리",
+      "de": "Glas",
+      "category": 2,
+      "class": "공업품",
+      "base": 30
+    },
+    "saltpeter": {
+      "ko": "초석",
+      "de": "Salpeter",
+      "category": 3,
+      "class": "광석",
+      "base": 30
+    },
+    "powder": {
+      "ko": "화약",
+      "de": "Schießpulver",
+      "category": 3,
+      "class": "총포류",
+      "base": 70
+    },
+    "armor": {
+      "ko": "갑옷",
+      "de": "Harnisch",
+      "category": 3,
+      "class": "무기류",
+      "base": 150
+    },
+    "silver_ore": {
+      "ko": "은광석",
+      "de": "Silbererz",
+      "category": 3,
+      "class": "광석",
+      "base": 40
+    },
+    "silver": {
+      "ko": "은",
+      "de": "Silber",
+      "category": 4,
+      "class": "귀금속",
+      "base": 150
+    },
+    "woad": {
+      "ko": "대청",
+      "de": "Waid",
+      "category": 3,
+      "class": "염료",
+      "base": 28
+    },
+    "grape": {
+      "ko": "포도",
+      "de": "Trauben",
+      "category": 1,
+      "class": "식료품",
+      "base": 9,
+      "shelf_life_days": 20
+    },
+    "wine": {
+      "ko": "포도주",
+      "de": "Wein",
+      "category": 2,
+      "class": "주류",
+      "base": 30
+    },
+    "spirits": {
+      "ko": "증류주",
+      "de": "Branntwein",
+      "category": 2,
+      "class": "주류",
+      "base": 55
+    },
+    "fur": {
+      "ko": "모피",
+      "de": "Pelz",
+      "category": 2,
+      "class": "섬유",
+      "base": 45
+    },
+    "honey": {
+      "ko": "꿀",
+      "de": "Honig",
+      "category": 1,
+      "class": "조미료",
+      "base": 20
+    },
+    "logs": {
+      "ko": "원목",
+      "de": "Rundholz",
+      "category": 1,
+      "class": "잡화",
+      "base": 4,
+      "_comment": "EXP2 분류·기준가 임시 대입: 점토와 같은 값. 확정 전."
+    },
+    "furniture": {
+      "ko": "가구",
+      "de": "Möbel",
+      "category": 3,
+      "class": "공예품",
+      "base": 90,
+      "_comment": "EXP2 분류·기준가 임시 대입: 시계·목각 공예와 같은 값. 확정 전."
+    },
+    "arquebus": {
+      "ko": "화승총",
+      "de": "Hakenbüchse",
+      "category": 3,
+      "class": "총포류",
+      "base": 160
+    },
+    "dyed_cloth": {
+      "ko": "염색 모직물",
+      "de": "Färbertuch",
+      "category": 2,
+      "class": "직물",
+      "base": 85
+    },
+    "sweets": {
+      "ko": "과자",
+      "de": "Gebäck",
+      "category": 2,
+      "class": "기호품",
+      "base": 95,
+      "shelf_life_days": 120
+    }
+  },
+  "processing": {
+    "_comment": "2026-12-14: 완제품 1개당 원료 소모량. 단일 원료 1:1, 가축 1 → 고기 3만 1/3(초안). 기존 공방 우선·목표 일수와 생활 수요 넘김 규칙은 유지.",
+    "beer": {
+      "input": "barley",
+      "units_per_output": 1
+    },
+    "meat": {
+      "input": "livestock",
+      "units_per_output": 0.3333333333333333
+    },
+    "sausage": {
+      "input": "meat",
+      "units_per_output": 1
+    },
+    "iron": {
+      "input": "iron_ore",
+      "units_per_output": 1
+    },
+    "sword": {
+      "input": "iron_ore",
+      "units_per_output": 1
+    },
+    "cloth": {
+      "input": "wool",
+      "units_per_output": 1
+    },
+    "craft": {
+      "input": "glass",
+      "units_per_output": 1
+    },
+    "lime": {
+      "input": "stone",
+      "units_per_output": 1
+    },
+    "brick": {
+      "input": "clay",
+      "units_per_output": 1
+    },
+    "glass": {
+      "input": "silica",
+      "units_per_output": 1
+    },
+    "powder": {
+      "input": "saltpeter",
+      "units_per_output": 1
+    },
+    "armor": {
+      "input": "iron",
+      "units_per_output": 1
+    },
+    "silver": {
+      "input": "silver_ore",
+      "units_per_output": 1
+    },
+    "wine": {
+      "input": "grape",
+      "units_per_output": 1
+    },
+    "spirits": {
+      "input": "wine",
+      "units_per_output": 1
+    },
+    "wood": {
+      "input": "logs",
+      "units_per_output": 1
+    },
+    "furniture": {
+      "input": "wood",
+      "units_per_output": 1
+    },
+    "arquebus": {
+      "inputs": [
+        { "input": "iron", "units_per_output": 1 },
+        { "input": "powder", "units_per_output": 1 }
+      ]
+    },
+    "dyed_cloth": {
+      "inputs": [
+        { "input": "cloth", "units_per_output": 1 },
+        { "input": "woad", "units_per_output": 1 }
+      ]
+    },
+    "sweets": {
+      "inputs": [
+        { "input": "honey", "units_per_output": 1 },
+        { "input": "spice", "units_per_output": 1 }
+      ]
+    }
+  },
+  "cities": {
+    "tiel": {
+      "ko": "티엘",
+      "de": "Tiel",
+      "prod": {
+        "cloth": 1.5,
+        "grain": 0.1,
+        "craft": 0.4,
+        "dyed_cloth": 0.4,
+        "arquebus": 0.4
+      },
+      "pop": 100000,
+      "realm": "tiel_empire",
+      "price_level": {
+        "grain": 2.0
+      },
+      "_comment": "수도는 곡물이 비싸다(사용자 확정 2026-12-04: 약 20원). price_level은 그 도시가 파는 품목의 기준 시세 배수",
+      "capital": true
+    },
+    "kornfeld": {
+      "ko": "코른펠트",
+      "de": "Kornfeld",
+      "prod": {
+        "grain": 22,
+        "barley": 14,
+        "beer": 12,
+        "sausage": 6
+      },
+      "pop": 1000,
+      "realm": "tiel_empire",
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "eisenburg": {
+      "ko": "아이젠부르크",
+      "de": "Eisenburg",
+      "prod": {
+        "iron_ore": 16,
+        "iron": 12,
+        "sword": 2,
+        "armor": 2
+      },
+      "pop": 1000,
+      "realm": "tiel_empire"
+    },
+    "salzbrueck": {
+      "ko": "잘츠브뤼크",
+      "de": "Salzbrück",
+      "prod": {
+        "salt": 12,
+        "herbs": 4,
+        "fish": 8
+      },
+      "pop": 1000,
+      "realm": "tiel_empire",
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "lamarche": {
+      "ko": "라마르슈",
+      "de": "La Marche",
+      "prod": {
+        "herbs": 3,
+        "wood": 6,
+        "sword": 2
+      },
+      "pop": 100,
+      "realm": "aquitania",
+      "foreign": true,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "tamast": {
+      "ko": "타마스트",
+      "de": "Tamast",
+      "prod": {
+        "spice": 4,
+        "incense": 2
+      },
+      "foreign": true,
+      "language": "베르베르어",
+      "pop": 1000,
+      "realm": "morkia"
+    },
+    "weidenfeld": {
+      "ko": "바이덴펠트",
+      "de": "Weidenfeld",
+      "realm": "tiel_empire",
+      "prod": {
+        "livestock": 10,
+        "wool": 6,
+        "meat": 6
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "holzhafen": {
+      "ko": "홀츠하펜",
+      "de": "Holzhafen",
+      "realm": "tiel_empire",
+      "prod": {
+        "logs": 10,
+        "fish": 6,
+        "wood": 6,
+        "furniture": 1
+      },
+      "pop": 1000
+    },
+    "schneefeld": {
+      "ko": "슈네펠트",
+      "de": "Schneefeld",
+      "realm": "tiel_empire",
+      "prod": {
+        "wool": 6,
+        "herbs": 3,
+        "cloth": 1.5
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "sandburg": {
+      "ko": "잔트부르크",
+      "de": "Sandburg",
+      "realm": "tiel_empire",
+      "prod": {
+        "salt": 6,
+        "barley": 10,
+        "beer": 6
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "montroche": {
+      "ko": "몽로셰",
+      "de": "Mont-Roché",
+      "realm": "aquitania",
+      "foreign": true,
+      "prod": {
+        "iron_ore": 10,
+        "wood": 6,
+        "iron": 6
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "beaumarche": {
+      "ko": "보마르셰",
+      "de": "Beaumarché",
+      "realm": "aquitania",
+      "foreign": true,
+      "prod": {
+        "grain": 12,
+        "livestock": 8,
+        "meat": 4,
+        "sausage": 3
+      },
+      "pop": 1000,
+      "_comment": "초안: 확장 1단계 지시서의 기준가·유통기한·생산량, 2026-12-11."
+    },
+    "nordheim": {
+      "ko": "노르트하임",
+      "de": "Nordheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "grain": 12,
+        "barley": 10,
+        "livestock": 8
+      }
+    },
+    "kaltenbrunn": {
+      "ko": "칼텐브룬",
+      "de": "Kaltenbrunn",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "barley": 10,
+        "wool": 6,
+        "beer": 6
+      }
+    },
+    "mittelfeld": {
+      "ko": "미텔펠트",
+      "de": "Mittelfeld",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "grain": 12,
+        "barley": 10,
+        "woad": 6
+      }
+    },
+    "ostheim": {
+      "ko": "오스트하임",
+      "de": "Ostheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "grain": 12,
+        "clay": 10,
+        "brick": 6
+      }
+    },
+    "lindenau": {
+      "ko": "린데나우",
+      "de": "Lindenau",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "grain": 12,
+        "honey": 6,
+        "herbs": 3
+      }
+    },
+    "waldheim": {
+      "ko": "발트하임",
+      "de": "Waldheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "logs": 10,
+        "livestock": 8,
+        "glass": 6
+      }
+    },
+    "seeheim": {
+      "ko": "제하임",
+      "de": "Seeheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "fish": 8,
+        "salt": 6,
+        "silica": 10
+      }
+    },
+    "nordwald": {
+      "ko": "노르트발트",
+      "de": "Nordwald",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "logs": 10,
+        "fur": 4,
+        "honey": 6
+      }
+    },
+    "marktdorf": {
+      "ko": "마르크트도르프",
+      "de": "Marktdorf",
+      "pop": 1000,
+      "realm": "tiel_empire",
+      "prod": {
+        "saltpeter": 10,
+        "powder": 6,
+        "spirits": 2,
+        "sweets": 2
+      }
+    },
+    "westheim": {
+      "ko": "베스트하임",
+      "de": "Westheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "grain": 12,
+        "livestock": 8,
+        "lime": 6
+      }
+    },
+    "torburg": {
+      "ko": "토어부르크",
+      "de": "Torburg",
+      "pop": 1000,
+      "realm": "tiel_empire",
+      "prod": {
+        "stone": 10,
+        "logs": 10,
+        "herbs": 3
+      }
+    },
+    "bergstadt": {
+      "ko": "베르크슈타트",
+      "de": "Bergstadt",
+      "pop": 1000,
+      "realm": "tiel_empire",
+      "prod": {
+        "silver_ore": 10,
+        "iron_ore": 10,
+        "stone": 10,
+        "silver": 6
+      }
+    },
+    "wiesental": {
+      "ko": "비젠탈",
+      "de": "Wiesental",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "wool": 6,
+        "grain": 12,
+        "honey": 6
+      }
+    },
+    "lerchenfeld": {
+      "ko": "레르헨펠트",
+      "de": "Lerchenfeld",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "livestock": 8,
+        "barley": 10,
+        "meat": 4
+      }
+    },
+    "frostheim": {
+      "ko": "프로스트하임",
+      "de": "Frostheim",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "fur": 4,
+        "wool": 6,
+        "herbs": 3
+      }
+    },
+    "suedufer": {
+      "ko": "쥐트우퍼",
+      "de": "Südufer",
+      "pop": 100,
+      "realm": "tiel_empire",
+      "prod": {
+        "fish": 8,
+        "grape": 10,
+        "wine": 6
+      }
+    }
+  },
+  "food_rule": {
+    "classes": [
+      "식료품"
+    ],
+    "note": "산 마을에 되파는 경우가 아니면 손해를 보지 않는다 (docs/design/ECONOMY.md 3.2). 바뀜(사용자 확정 2026-12-10): 상행 원칙이 손실 허용일 때(자동 교역·새끼 행상), 수동 노선의 판매 지시, 시장에서 직접 팔 때는 식료품도 손해를 보고 판다. 손실 회피(시작값)면 이 규칙 그대로다(trade_policy). 구현 P2d-1: 거래에 손해 허용 인자를 두고 기본은 꺼져 있다(지금 규칙 그대로). 시장에서 직접 팔 때는 '손해를 보고 팔까요?'를 한 번 묻고(초안) 예를 누르면 판다. 산 마을에 되팔기, 수도·사건 예외(LossOk)는 그대로다"
+  },
+  "freshness": {
+    "note": "초안. 가치 = 기준 가치 × 신선도 계수. 유통기한이 지나면 팔 수 없거나 헐값이 된다 (docs/design/ECONOMY.md 3.2)",
+    "curve": "미정"
+  },
+  "cities_note": "사용자 확정 2026-12-14: 티엘 제국 24곳·아퀴타니아 3곳·모르키아 타마스트 1곳, 아부스는 도시 없음. 인구·생산 가중치·길 거리·굴곡·색은 초안이다. 티엘 곡물 생산은 수도 주변 농촌 몫이다(초안). 수도라 곡물을 살 수 있지만 코른펠트보다 비싸다",
+  "supply": {
+    "_comment": "사용자 확정 2026-12-04: 사람 월 1, 말 월 2. 이동 중이 아니어도 먹는다. 식료품이 떨어지면 이동속도 -50%. 다음 마을에서 부족분을 해결한다: 곡물 시장이 있으면 시세와 상관없이 곡물을 강제로 사고, 없으면 여관에서 곡물 기준가의 3배를 낸다",
+    "per_person_month": 1,
+    "per_horse_month": 2,
+    "starve_speed_mult": 0.5,
+    "forced_food_good": "grain",
+    "inn_multiplier": 3
+  },
+  "finance": {
+    "_comment": "사용자 확정 2026-12-04: 마이너스(대출) 상태에서는 교역만 가능, 한도 없음. 이자 월 3% + 매달 1%p 누진(상한 15%). 현금 마이너스 360일이면 파산, 30일 연속 0 이상이어야 카운터 초기화",
+    "interest_monthly_base": 0.03,
+    "interest_step": 0.01,
+    "interest_max": 0.15,
+    "bankruptcy_negative_days": 360,
+    "reset_positive_days": 30
+  },
+  "transport": {
+    "_comment": "사용자 확정 2026-12-04: 마차는 한 종류이고 말 4마리당 1대를 끈다. 적재량 = 마차 대수 × 마차 기본 적재 + 모든 말의 품종 적재 합. 품종은 개량하지 않고 품종별로 산다(일반마 4, 품종마 7, 순혈마 10, 사용자 확정 2026-12-04 B안). 말은 도시마다 품종별 재고가 정해져 있어 다른 상단이 사면 못 산다. 환상마(25, 초안)는 팔지 않고 마물 콘텐츠로 얻는다. 낙타는 사막 길에서 1마리당 이동속도 +1%, 최대 50마리(+50%)까지. 가격, 유지비, 재고, 보충 일수, 마차 수치는 초안. 낙타는 일반마(1티어)와 모든 능력이 같고(적재 4, 유지비, 식량, 마차 끌기) 가격만 2배인 3,000이다. 여기에 사막 버프가 붙는다 (사용자 확정 2026-12-04). 적재 B안(사용자 확정 2026-12-04): 말 4/7/10, 마차 10(초안), 환상마 25(초안). 가격(사용자 확정 2026-12-04): 일반마 500, 품종마 1,200, 순혈마 3,000, 낙타 1,000, 마차 2,000(적재 10). 말·낙타·마차는 월 유지비가 없다: 말은 식량으로 유지하고, 돈으로 내는 월 유지비는 사람에게만 붙는다(사람 유지비 금액은 미정). 마차 유지비는 일단 제외",
+    "breeds": {
+      "normal": {
+        "ko": "일반마",
+        "pack": 4,
+        "price": 500,
+        "upkeep_month": 0
+      },
+      "bred": {
+        "ko": "품종마",
+        "pack": 7,
+        "price": 1200,
+        "upkeep_month": 0
+      },
+      "purebred": {
+        "ko": "순혈마",
+        "pack": 10,
+        "price": 3000,
+        "upkeep_month": 0
+      },
+      "fantasy": {
+        "ko": "환상마",
+        "pack": 25,
+        "price": null,
+        "upkeep_month": 0
+      },
+      "camel": {
+        "ko": "낙타",
+        "pack": 4,
+        "price": 1000,
+        "upkeep_month": 0,
+        "desert_speed_per_head": 0.01,
+        "desert_speed_cap_heads": 50
+      }
+    },
+    "wagon": {
+      "ko": "마차",
+      "horses_per_wagon": 4,
+      "cargo": 10,
+      "speed": 0.9,
+      "mountain": 0.7,
+      "price": 2000,
+      "upkeep_month": 0
+    },
+    "horse_stock": {
+      "_comment": "도시별 품종 재고(초안). stock=최대 재고(시작 시 가득), restock_days=1마리 보충에 걸리는 일수",
+      "tiel": {
+        "normal": {
+          "stock": 6,
+          "restock_days": 10
+        },
+        "bred": {
+          "stock": 3,
+          "restock_days": 20
+        },
+        "purebred": {
+          "stock": 1,
+          "restock_days": 45
+        }
+      },
+      "kornfeld": {
+        "normal": {
+          "stock": 8,
+          "restock_days": 8
+        }
+      },
+      "eisenburg": {
+        "normal": {
+          "stock": 5,
+          "restock_days": 10
+        },
+        "bred": {
+          "stock": 2,
+          "restock_days": 25
+        }
+      },
+      "tamast": {
+        "camel": {
+          "stock": 20,
+          "restock_days": 3
+        }
+      },
+      "marktdorf": {
+        "normal": {
+          "stock": 8,
+          "restock_days": 8
+        }
+      },
+      "torburg": {
+        "normal": {
+          "stock": 5,
+          "restock_days": 10
+        },
+        "bred": {
+          "stock": 2,
+          "restock_days": 25
+        }
+      },
+      "bergstadt": {
+        "normal": {
+          "stock": 5,
+          "restock_days": 10
+        },
+        "bred": {
+          "stock": 2,
+          "restock_days": 25
+        }
+      }
+    }
+  },
+  "facilities": {
+    "_comment": "도시별 시설(초안). wagon=마차 공방. 말 판매는 transport.horse_stock으로 정한다. 환상마는 팔지 않는다. 낙타는 사막 도시에서 판다",
+    "tiel": [
+      "wagon"
+    ],
+    "kornfeld": [
+      "wagon"
+    ],
+    "eisenburg": [
+      "wagon"
+    ],
+    "salzbrueck": [
+      "wagon"
+    ],
+    "lamarche": [],
+    "tamast": []
+  },
+  "mountain_routes": [
+    [
+      "eisenburg",
+      "bergstadt"
+    ],
+    [
+      "bergstadt",
+      "lamarche"
+    ],
+    [
+      "weidenfeld",
+      "lamarche"
+    ],
+    [
+      "eisenburg",
+      "montroche"
+    ],
+    [
+      "weidenfeld",
+      "beaumarche"
+    ]
+  ],
+  "war_cycle": {
+    "tension_days": 90,
+    "war_days": 360,
+    "postwar_days": 60,
+    "auto": false,
+    "initial_alliances": [["tiel_empire", "north_duchy"]]
+  },
+  "background_trade": {
+    "_comment": "Fable 해결안 A(4) 채택. 도시별 NPC 유통률 = price_model.background_trade_rate × 열린 길 비율 × 전쟁 계수. NPC 유통은 식료품 게이지를 채우지 않는다",
+    "road_openness": {
+      "normal": 1.0,
+      "raided": 0.3,
+      "blocked": 0.0
+    },
+    "war_factor": {
+      "peace": 1.0,
+      "tension": 0.8,
+      "war_front": 0.3,
+      "postwar": 0.7
+    },
+    "fills_food_gauge": false
+  },
+  "merit": {
+    "_comment": "Fable 해결안 A(2) 채택. 실적은 판매 시에만, 구매 도시와 판매 도시의 최단 경로 거리(km)로 가중한다(기준 125km). 같은 도시는 0",
+    "dist_cap": 2.0,
+    "invest_split": {
+      "sell_city": 0.7,
+      "origin_city": 0.3
+    },
+    "ref_km": 125
+  },
+  "desert_routes": [
+    [
+      "kornfeld",
+      "tamast"
+    ]
+  ],
+  "foreign_trade": {
+    "_comment": "해외 도시 관세 30% (사용자 확정 2026-12-04). 해외에 팔아도 이익이 남을 수 있다. 관세를 피하는 방법(국경 판매, 밀수, 교역 허가권)은 FOREIGN.md 1.1, 아직 구현하지 않음",
+    "tariff": 0.3
+  },
+  "manual_travel": {
+    "_comment": "사용자 확정 2026-12-04: 수동 이동은 같은 게임 시간에 2배 거리를 간다. 앞으로만 가고, 목적지에 도착하거나 오프라인 계산 중에는 꺼진다",
+    "speed_mult": 2.0
+  },
+  "encounters": {
+    "_comment": "마물 조우(초안 수치). 이동 중 하루마다 길 위험도에 따라 확률로 만난다. 소형·중형 마물은 상단 전력이 avoid_ratio배 이상이면 피해 간다(대형은 피하지 않음, 사용자 확정 2026-12-04). 싸우면 승률 = 내 전력 ÷ (내 전력 + 마물 전력). 이기면 마물 가죽, 지면 짐 일부와 하루를 잃는다. 피하면 며칠을 잃고 짐 일부를 잃는다. 오프라인에서는 '승률 50% 이상이면 싸우고 아니면 피한다' 사용자 확정 2026-12-12: 마물 소재 생산 도시는 없고 승리 전리품은 기존대로.",
+    "road_risk": {
+      "tiel|nordheim": "low",
+      "nordheim|kaltenbrunn": "low",
+      "kaltenbrunn|eisenburg": "low",
+      "tiel|mittelfeld": "low",
+      "mittelfeld|kornfeld": "low",
+      "tiel|ostheim": "low",
+      "ostheim|salzbrueck": "low",
+      "tiel|lindenau": "low",
+      "lindenau|waldheim": "low",
+      "waldheim|holzhafen": "low",
+      "tiel|wiesental": "low",
+      "wiesental|weidenfeld": "low",
+      "kornfeld|lerchenfeld": "low",
+      "lerchenfeld|weidenfeld": "low",
+      "kornfeld|marktdorf": "low",
+      "marktdorf|salzbrueck": "low",
+      "marktdorf|sandburg": "low",
+      "salzbrueck|suedufer": "low",
+      "suedufer|sandburg": "low",
+      "salzbrueck|seeheim": "low",
+      "seeheim|holzhafen": "low",
+      "holzhafen|nordwald": "low",
+      "nordwald|schneefeld": "low",
+      "eisenburg|frostheim": "low",
+      "frostheim|schneefeld": "low",
+      "tiel|westheim": "high",
+      "westheim|torburg": "high",
+      "torburg|lamarche": "high",
+      "eisenburg|bergstadt": "high",
+      "bergstadt|lamarche": "high",
+      "weidenfeld|lamarche": "high",
+      "eisenburg|montroche": "high",
+      "weidenfeld|beaumarche": "high",
+      "kornfeld|tamast": "mid",
+      "lamarche|montroche": "low",
+      "lamarche|beaumarche": "low",
+      "beaumarche|lerchenfeld": "mid",
+      "beaumarche|tamast": "mid",
+      "bergstadt|kaltenbrunn": "mid",
+      "bergstadt|montroche": "mid",
+      "bergstadt|nordheim": "mid",
+      "bergstadt|torburg": "mid",
+      "bergstadt|westheim": "mid",
+      "frostheim|kaltenbrunn": "mid",
+      "kaltenbrunn|nordwald": "mid",
+      "kaltenbrunn|schneefeld": "mid",
+      "kaltenbrunn|waldheim": "mid",
+      "lerchenfeld|mittelfeld": "mid",
+      "lerchenfeld|tamast": "mid",
+      "lerchenfeld|wiesental": "mid",
+      "lindenau|nordheim": "mid",
+      "lindenau|ostheim": "mid",
+      "marktdorf|mittelfeld": "mid",
+      "marktdorf|ostheim": "mid",
+      "marktdorf|tamast": "mid",
+      "mittelfeld|ostheim": "mid",
+      "mittelfeld|wiesental": "mid",
+      "nordheim|waldheim": "mid",
+      "nordheim|westheim": "mid",
+      "nordwald|waldheim": "mid",
+      "ostheim|seeheim": "mid",
+      "ostheim|waldheim": "mid",
+      "salzbrueck|sandburg": "mid",
+      "seeheim|waldheim": "mid",
+      "torburg|weidenfeld": "mid",
+      "torburg|wiesental": "mid",
+      "westheim|wiesental": "mid"
+    },
+    "chance_per_day": {
+      "low": 0.02,
+      "mid": 0.05,
+      "high": 0.1
+    },
+    "tier_weights": {
+      "low": {
+        "small": 0.8,
+        "medium": 0.2,
+        "large": 0.0
+      },
+      "mid": {
+        "small": 0.5,
+        "medium": 0.4,
+        "large": 0.1
+      },
+      "high": {
+        "small": 0.3,
+        "medium": 0.45,
+        "large": 0.25
+      }
+    },
+    "tiers": {
+      "small": {
+        "ko": "소형 마물",
+        "power": 4,
+        "loot": 1,
+        "lose_cargo": 0.1,
+        "flee_days": 1,
+        "flee_cargo": 0.05,
+        "avoids": true
+      },
+      "medium": {
+        "ko": "중형 마물",
+        "power": 12,
+        "loot": 3,
+        "lose_cargo": 0.25,
+        "flee_days": 1,
+        "flee_cargo": 0.15,
+        "avoids": true
+      },
+      "large": {
+        "ko": "대형 마물",
+        "power": 30,
+        "loot": 8,
+        "lose_cargo": 0.5,
+        "flee_days": 2,
+        "flee_cargo": 0.3,
+        "avoids": false
+      }
+    },
+    "avoid_ratio": 3.0,
+    "lose_delay_days": 1,
+    "loot_good": "monster",
+    "power": {
+      "per_person": 2,
+      "per_horse": 1,
+      "per_wagon": 2
+    }
+  },
+  "offline": {
+    "_comment": "사용자 확정 2026-12-04: 기본은 게임을 꺼도 시간이 흐른다. 설정에서 '끌 때 일시정지'를 고를 수 있다. 오프라인 파산 방지는 없다. 로컬 시계로 계산하고 시계가 뒤로 가면 0으로 본다",
+    "pause_on_close_default": false
+  },
+  "routes_km": [
+    [
+      "tiel",
+      "nordheim",
+      195.257636750855
+    ],
+    [
+      "nordheim",
+      "kaltenbrunn",
+      180.059258174923
+    ],
+    [
+      "kaltenbrunn",
+      "eisenburg",
+      197.312458080464
+    ],
+    [
+      "tiel",
+      "mittelfeld",
+      203.88797804529
+    ],
+    [
+      "mittelfeld",
+      "kornfeld",
+      214.903869004125
+    ],
+    [
+      "tiel",
+      "ostheim",
+      250.274625171839
+    ],
+    [
+      "ostheim",
+      "salzbrueck",
+      199.518921965554
+    ],
+    [
+      "tiel",
+      "lindenau",
+      189.022987003419
+    ],
+    [
+      "lindenau",
+      "waldheim",
+      188.901353257139
+    ],
+    [
+      "waldheim",
+      "holzhafen",
+      189.634815716649
+    ],
+    [
+      "tiel",
+      "wiesental",
+      166.585391252831
+    ],
+    [
+      "wiesental",
+      "weidenfeld",
+      164.552355776042
+    ],
+    [
+      "kornfeld",
+      "lerchenfeld",
+      223.400074127304
+    ],
+    [
+      "lerchenfeld",
+      "weidenfeld",
+      221.270591347911
+    ],
+    [
+      "kornfeld",
+      "marktdorf",
+      222.355906271523
+    ],
+    [
+      "marktdorf",
+      "salzbrueck",
+      249.096198379413
+    ],
+    [
+      "marktdorf",
+      "sandburg",
+      232.039736316505
+    ],
+    [
+      "salzbrueck",
+      "suedufer",
+      167.664936617014
+    ],
+    [
+      "suedufer",
+      "sandburg",
+      146.340111144778
+    ],
+    [
+      "salzbrueck",
+      "seeheim",
+      229.775712818577
+    ],
+    [
+      "seeheim",
+      "holzhafen",
+      223.90492874592
+    ],
+    [
+      "holzhafen",
+      "nordwald",
+      190.228140389853
+    ],
+    [
+      "nordwald",
+      "schneefeld",
+      190.73562922668
+    ],
+    [
+      "eisenburg",
+      "frostheim",
+      165.561538095024
+    ],
+    [
+      "frostheim",
+      "schneefeld",
+      165.522371184593
+    ],
+    [
+      "tiel",
+      "westheim",
+      237.863752454406
+    ],
+    [
+      "westheim",
+      "torburg",
+      248.076844146197
+    ],
+    [
+      "torburg",
+      "lamarche",
+      238.374481099234
+    ],
+    [
+      "eisenburg",
+      "bergstadt",
+      251.03504572133
+    ],
+    [
+      "bergstadt",
+      "lamarche",
+      293.258483540048
+    ],
+    [
+      "weidenfeld",
+      "lamarche",
+      316.46069496319
+    ],
+    [
+      "eisenburg",
+      "montroche",
+      531.845123371244
+    ],
+    [
+      "weidenfeld",
+      "beaumarche",
+      376.838530242917
+    ],
+    [
+      "kornfeld",
+      "tamast",
+      352.528677244903
+    ],
+    [
+      "lamarche",
+      "montroche",
+      375
+    ],
+    [
+      "lamarche",
+      "beaumarche",
+      375
+    ]
+  ],
+  "travel": {
+    "_comment": "사용자 확정 2026-12-04: 도시 사이는 거리(km)로 정하고 기본 속도는 하루 25km다. 패널티 없이 끌 수 있는 한도 = 100 + 종합 교역 레벨 × 5. 한도를 넘는 1마리마다 이동속도 −1%이고, 속도가 1%가 되는 지점(한도 + 99마리)부터는 말·낙타를 더 살 수 없다 · links는 면이 맞닿은 쌍과 시작 등급. 실도로는 routes_km, 나머지는 직선 거리 × offroad.distance_mult. 등급 변경 시 거리는 유지한다. 2026-12-14 확정: 속도에 등급 배율을 곱한다. 서쪽 대로 세 구간은 자갈길로 시작한다.",
+    "base_km_per_day": 25,
+    "size_penalty": {
+      "free_animals": 100,
+      "penalty_per_extra": 0.01,
+      "min_mult": 0.01
+    },
+    "dirt": {
+      "speed_mult": 1.0
+    },
+    "gravel": { "speed_mult": 1.25 },
+    "paved": { "speed_mult": 1.5 },
+    "imperial": { "speed_mult": 2.0 },
+    "progression": {
+      "_comment": "초안: 미건설은 양방향 합산 편도 30회에 즉시 개통. 30일마다 양 끝 누적 합이 다음 문턱을 넘으면 한 단계만 오른다. 판매는 외지 물량, NPC는 예열 뒤 양수 유입량만 센다.",
+      "open_passages": 30, "check_days": 30,
+      "rumor_fraction": 0.70,
+      "gravel": 40000, "paved": 200000, "imperial": 1000000,
+      "ordinary_points": 1, "material_points": 5, "npc_points": 0.01,
+      "materials": ["silica", "logs", "wood", "stone", "lime", "clay", "brick"]
+    },
+    "offroad": {
+      "distance_mult": 1.2,
+      "speed_mult": 0.5
+    },
+    "links": [
+      { "a": "tiel", "b": "nordheim", "tier": "dirt" },
+      { "a": "nordheim", "b": "kaltenbrunn", "tier": "dirt" },
+      { "a": "kaltenbrunn", "b": "eisenburg", "tier": "dirt" },
+      { "a": "tiel", "b": "mittelfeld", "tier": "dirt" },
+      { "a": "mittelfeld", "b": "kornfeld", "tier": "dirt" },
+      { "a": "tiel", "b": "ostheim", "tier": "dirt" },
+      { "a": "ostheim", "b": "salzbrueck", "tier": "dirt" },
+      { "a": "tiel", "b": "lindenau", "tier": "dirt" },
+      { "a": "lindenau", "b": "waldheim", "tier": "dirt" },
+      { "a": "waldheim", "b": "holzhafen", "tier": "dirt" },
+      { "a": "tiel", "b": "wiesental", "tier": "dirt" },
+      { "a": "wiesental", "b": "weidenfeld", "tier": "dirt" },
+      { "a": "kornfeld", "b": "lerchenfeld", "tier": "dirt" },
+      { "a": "lerchenfeld", "b": "weidenfeld", "tier": "dirt" },
+      { "a": "kornfeld", "b": "marktdorf", "tier": "dirt" },
+      { "a": "marktdorf", "b": "salzbrueck", "tier": "dirt" },
+      { "a": "marktdorf", "b": "sandburg", "tier": "dirt" },
+      { "a": "salzbrueck", "b": "suedufer", "tier": "dirt" },
+      { "a": "suedufer", "b": "sandburg", "tier": "dirt" },
+      { "a": "salzbrueck", "b": "seeheim", "tier": "dirt" },
+      { "a": "seeheim", "b": "holzhafen", "tier": "dirt" },
+      { "a": "holzhafen", "b": "nordwald", "tier": "dirt" },
+      { "a": "nordwald", "b": "schneefeld", "tier": "dirt" },
+      { "a": "eisenburg", "b": "frostheim", "tier": "dirt" },
+      { "a": "frostheim", "b": "schneefeld", "tier": "dirt" },
+      { "a": "tiel", "b": "westheim", "tier": "gravel" },
+      { "a": "westheim", "b": "torburg", "tier": "gravel" },
+      { "a": "torburg", "b": "lamarche", "tier": "gravel" },
+      { "a": "eisenburg", "b": "bergstadt", "tier": "dirt" },
+      { "a": "bergstadt", "b": "lamarche", "tier": "dirt" },
+      { "a": "weidenfeld", "b": "lamarche", "tier": "dirt" },
+      { "a": "eisenburg", "b": "montroche", "tier": "dirt" },
+      { "a": "weidenfeld", "b": "beaumarche", "tier": "dirt" },
+      { "a": "kornfeld", "b": "tamast", "tier": "dirt" },
+      { "a": "lamarche", "b": "montroche", "tier": "dirt" },
+      { "a": "lamarche", "b": "beaumarche", "tier": "dirt" },
+      { "a": "beaumarche", "b": "lerchenfeld", "tier": "none" },
+      { "a": "beaumarche", "b": "tamast", "tier": "none" },
+      { "a": "bergstadt", "b": "kaltenbrunn", "tier": "none" },
+      { "a": "bergstadt", "b": "montroche", "tier": "none" },
+      { "a": "bergstadt", "b": "nordheim", "tier": "none" },
+      { "a": "bergstadt", "b": "torburg", "tier": "none" },
+      { "a": "bergstadt", "b": "westheim", "tier": "none" },
+      { "a": "frostheim", "b": "kaltenbrunn", "tier": "none" },
+      { "a": "kaltenbrunn", "b": "nordwald", "tier": "none" },
+      { "a": "kaltenbrunn", "b": "schneefeld", "tier": "none" },
+      { "a": "kaltenbrunn", "b": "waldheim", "tier": "none" },
+      { "a": "lerchenfeld", "b": "mittelfeld", "tier": "none" },
+      { "a": "lerchenfeld", "b": "tamast", "tier": "none" },
+      { "a": "lerchenfeld", "b": "wiesental", "tier": "none" },
+      { "a": "lindenau", "b": "nordheim", "tier": "none" },
+      { "a": "lindenau", "b": "ostheim", "tier": "none" },
+      { "a": "marktdorf", "b": "mittelfeld", "tier": "none" },
+      { "a": "marktdorf", "b": "ostheim", "tier": "none" },
+      { "a": "marktdorf", "b": "tamast", "tier": "none" },
+      { "a": "mittelfeld", "b": "ostheim", "tier": "none" },
+      { "a": "mittelfeld", "b": "wiesental", "tier": "none" },
+      { "a": "nordheim", "b": "waldheim", "tier": "none" },
+      { "a": "nordheim", "b": "westheim", "tier": "none" },
+      { "a": "nordwald", "b": "waldheim", "tier": "none" },
+      { "a": "ostheim", "b": "seeheim", "tier": "none" },
+      { "a": "ostheim", "b": "waldheim", "tier": "none" },
+      { "a": "salzbrueck", "b": "sandburg", "tier": "none" },
+      { "a": "seeheim", "b": "waldheim", "tier": "none" },
+      { "a": "torburg", "b": "weidenfeld", "tier": "none" },
+      { "a": "torburg", "b": "wiesental", "tier": "none" },
+      { "a": "westheim", "b": "wiesental", "tier": "none" }
+    ]
+  },
+  "trade_level": {
+    "_comment": "사용자 확정 2026-12-04 (Fable A안): 분류별 하위 교역 레벨 0~10. Lv n 누적 경험치 = xp_base × (growth^n − 1). 경험치는 실적(merit). 종합 레벨 = 하위 레벨 합. 종합 1당 패널티 없는 한도 +5마리(사용자 확정 2026-12-04). 하위 레벨의 효과는 따로 정한다. 후계자는 모든 레벨 1부터 시작한다. 새끼 행상의 실적은 행상과 상단주에게 5:5로 쌓이고 관리 레벨도 오른다(새끼 행상 구현 때 적용)",
+    "xp_base": 1500,
+    "growth": 2,
+    "max_level": 10,
+    "free_animals_per_total_level": 5,
+    "successor_start_level": 1,
+    "peddler_merit_split": {
+      "peddler": 0.5,
+      "owner": 0.5
+    }
+  },
+  "population": {
+    "_comment": "사용자 확정 2026-12-04. 도시 시장 크기 = 시장 인구 E × per_capita, E = min(인구, sqrt_coef × √인구). 도시의 수요는 GOODS.md 분류(탭)별 묶음이다(need_by_category). 묶음 안 아무 품목이나 채우면 된다. 도시는 자기가 생산하는 품목만 판다(prod는 1인당 생산 가중치). 들어온 물건은 바로 도시 수요로 쓰인다. 생산은 그 도시의 같은 분류 수요를 먼저 채운다. 어떤 묶음에도 없는 품목은 팔 수만 있고 더 싸다(unrequested). 도시는 자기가 파는 품목을 되살 때 자기 판매가의 resale_cap(90%)까지만 낸다(초안). 충족률 70% 이상 성장, 40% 미만 쇠퇴(성장 로직은 P2)",
+    "sqrt_coef": 100,
+    "per_capita": 0.05,
+    "grow_at": 0.7,
+    "shrink_below": 0.4,
+    "fulfillment_ema_days": 30,
+    "tiers": [
+      100,
+      1000,
+      10000,
+      100000,
+      500000
+    ],
+    "unrequested": {
+      "_comment": "요구하지 않는 품목: 팔기만 가능(사기 불가). 평소 가격 = 기준가 × price_mult, 많이 팔면 더 내려가고 latent_weight 크기의 시장 깊이로 천천히 회복한다 (초안)",
+      "price_mult": 0.7,
+      "latent_weight": 0.5
+    },
+    "resale_cap": 0.9,
+    "need_by_category": {
+      "_comment": "사용자 확정 2026-12-04: 수요 묶음은 GOODS.md의 분류(탭) 그대로다. 묶음 안의 아무 품목이나 채우면 된다. 카테고리가 인구 단계마다 누적으로 더해진다: 100명 카테고리 1, 1,000명 카테고리 2(섬유·직물 포함), 1만 명 카테고리 3(염료·광석 포함), 10만 명 카테고리 4(사치품), 50만 명 추가 없음. 아직 품목이 없는 분류는 수요에서 빠진다",
+      "1": {
+        "pop": 100
+      },
+      "2": {
+        "pop": 1000
+      },
+      "3": {
+        "pop": 10000
+      },
+      "4": {
+        "pop": 100000
+      }
+    },
+    "need_per_group": {
+      "_comment": "사용자 확정 2026-12-04: 탭 하나의 하루 수요는 그 탭이 열린 뒤로 인구가 10배 될 때마다 +100개. 수요 = per_decade × (1 + log10(인구 ÷ 그 카테고리가 열리는 인구)). 예: 1만 명 도시는 카테고리 1 탭마다 300, 카테고리 2 탭마다 200, 카테고리 3 탭마다 100. 사이 값은 연속으로 늘어난다",
+      "per_decade": 100
+    },
+    "growth": {
+      "_comment": "P2 도시 성장. 사용자 확정: 충족률 70% 이상 성장, 40% 미만 쇠퇴, 식료품 게이지는 단계가 오르는 조건 중 하나(2026-12-09). 나머지 수치도 사용자 확정 2026-12-10(\"도시 성장수치는 괜찮은듯\"): 30일마다 30일 평균 충족률로 판정. 70%에서 월 +0.5%, 100%에서 월 +2%. 40% 아래로 내려갈수록 월 -0.5%에서 -2%. 단계를 넘으려면 상단들이 들여온 식료품이 하루 수요의 30일치. 최소 인구 100",
+      "check_days": 30,
+      "grow_min": 0.005,
+      "grow_max": 0.02,
+      "shrink_min": 0.005,
+      "shrink_max": 0.02,
+      "min_pop": 100,
+      "gate_food_days": 30
+    }
+  },
+  "realms": {
+    "tiel_empire": "티엘 제국",
+    "morkia": "모르키아",
+    "aquitania": "아퀴타니아",
+    "abus": "아부스",
+    "north_duchy": "북부 공국",
+    "ska": "스카 왕국"
+  },
+  "rumors": {
+    "_comment": "사용자 확정 2026-12-04: 여관에서 술 한 잔을 사면 소문 하나(사건 하나 또는 시세 하나)를 듣는다. 시세 소문은 길 하나로 바로 이어진 도시만, 같은 분류는 한 줄. 지금 있는 도시는 빼다. 사건 소문은 내 나라만. 예외: 국경 도시(다른 나라 도시와 길이 바로 이어진 도시)는 그 이웃 나라 사건도, 수도는 무작위로(capital_world_chance) 전 세계 사건도 듣는다. 사건은 '막 시작됐대요 / 한창이래요 / 끝나간대요'로 말한다. 평소 시세보다 threshold(30%) 넘게 벗어나면 품귀/폭락 소문. 술값·수도 확률은 초안",
+    "fee": 5,
+    "threshold": 0.3,
+    "capital_world_chance": 0.5
+  },
+  "rivals": {
+    "_comment": "P2 라이벌 상단(RIVALS.md: 같은 규칙, 같은 시장). 사용자 확정 2026-12-10: ① 라이벌은 시뮬레이션으로 사람처럼 교역하고, 한 일이 기록(장부)에 남는다. 사람처럼: 지금 서 있는 도시의 시세만 실제로 보고, 다른 도시는 전에 가서 본 값(오래될수록 평소 값 쪽으로 돌아간다고 본다)이나 그 도시의 평소 값으로 판단한다. ② 유지비는 플레이어와 같은 규칙으로 낸다. 일꾼 같은 규칙은 따로 만들지 않고, 유지비라는 항목이 있다는 것만 반영한다(지금 돈으로 내는 유지비는 없다). ③ 성장은 모든 난이도에서 플레이어와 같은 규칙(성장 제한 없음)이고, 난이도는 판단을 얼마나 잘하는지(최적화)로 정한다. 시작 조건도 유저와 같다. ④ 상단주 몫(85%)은 없앴다. 아래 수치는 모두 초안: price_error = 시세를 볼 때의 오차, reach_legs = 팔 곳을 찾을 때 보는 길 수(1 = 바로 이웃 도시만, 0 = 전부), depth = 한꺼번에 많이 사고팔면 값이 움직이는 것까지 계산하는지, ambition = 남는 돈 중 말·마차에 쓰는 비율, rob = 길에서 만난 행상을 털지(사용자 확정 2026-12-10: 쉬움은 털지 않는다(never), 보통은 상대가 비싼 물건을 들고 있고 너무 약할 때만 턴다(weak_rich), 어려움은 사용자처럼 계산해서 이길 만하면 턴다(calc). 최고는 어려움과 같다. 기준 수치는 rival_meet), memory_fade_days = 본 지 이만큼 지난 시세는 평소 값 쪽으로 반쯤 돌아왔다고 본다, ledger_keep = 장부에 자세히 남기는 최근 줄 수(해마다 요약은 계속 남긴다). companies: reserve = 남겨 두는 돈",
+    "difficulty": "normal",
+    "memory_fade_days": 30,
+    "ledger_keep": 1000,
+    "levels": {
+      "easy": {
+        "ko": "쉬움",
+        "price_error": 0.2,
+        "reach_legs": 1,
+        "depth": false,
+        "ambition": 0.3,
+        "rob": "never"
+      },
+      "normal": {
+        "ko": "보통",
+        "price_error": 0.1,
+        "reach_legs": 2,
+        "depth": true,
+        "ambition": 0.5,
+        "rob": "weak_rich"
+      },
+      "hard": {
+        "ko": "어려움",
+        "price_error": 0.05,
+        "reach_legs": 0,
+        "depth": true,
+        "ambition": 0.7,
+        "rob": "calc"
+      },
+      "master": {
+        "ko": "최고",
+        "price_error": 0.0,
+        "reach_legs": 0,
+        "depth": true,
+        "ambition": 0.9,
+        "rob": "calc"
+      }
+    },
+    "companies": [
+      {
+        "id": "hartmann",
+        "ko": "하르트만 상단",
+        "start_city": "eisenburg",
+        "reserve": 150
+      }
+    ]
+  },
+  "rival_meet": {
+    "_comment": "라이벌 행상과 길에서 마주치기 (사용자 확정 2026-12-10: 라이벌 행상은 지도에 늘 보인다. 같은 길에서 부딪치면 털기·정보 공유·보내주기 중에서 고르고, 고르지 않고 지나치면 보내주기가 된다. 털기는 전력을 비교하는 싸움(마물 싸움과 같은 방식)으로, 이기면 상대 짐을 빼앗고 지면 내 짐을 잃는다. 못 실은 짐은 진 쪽에 남는다. 정보는 빼앗지 않고 공유한다: 서로 본 도시 시세를 본 날짜와 함께 나누고, 받는 도시 수가 주는 도시 수 이상이면 받아들인다. 거절당하면 싸워서 빼앗을지 고르고, 이때는 짐도 빼앗는다. 라이벌이 먼저 판단하고 털기를 고르면 바로 싸운다. 지금은 따로 대가가 없고 평판 체계를 만들 때 붙인다. 라이벌도 같은 규칙으로 판단해서 고른다). 사용자 확정 수치(2026-12-10): contact_km = 같은 길에서 이 거리 안에 들면 부딪친 것(마주치면 속도 ×1), dear_base = 기준가가 이 값 이상이면 비싼 물건(보통 난이도의 털기 조건), weak_win = 라이벌의 이길 확률이 이 값 이상이면 상대가 너무 약한 것(보통), calc_win = 어려움·최고가 털려면 넘어야 하는 이길 확률(이길 만하다). 초안: rob_share = 진 쪽 짐 중 빼앗기는 몫(1 = 이긴 쪽이 더 실을 수 있는 만큼 전부, 기준가가 비싼 것부터), check_days = 이동 중 부딪침을 살피는 간격(일). 진 쪽은 마물에게 졌을 때처럼 encounters.lose_delay_days만큼 늦어진다",
+    "contact_km": 8,
+    "rob_share": 1.0,
+    "check_days": 0.05,
+    "dear_base": 60,
+    "weak_win": 0.8,
+    "calc_win": 0.5
+  },
+  "trade_policy": {
+    "_comment": "상행 원칙 (사용자 확정 2026-12-10, docs/design/GROWTH.md 1.1). 창에 세 줄이 위에서 아래로 있고, 줄마다 '< 값 >'이라 좌우를 누르면 값이 바뀐다. rows = 줄과 값(왼쪽부터, 사용자 확정. 값 이름은 GROWTH 1.1 그대로이고 첫 줄 이름 '손실'은 초안), start = 시작값(손실 회피 · 무조건 회피 · 무시, 사용자 확정). 지금은 기본 원칙 하나를 유저의 본 행상이 쓰고, 라이벌은 원칙을 쓰지 않는다(지금 규칙 그대로). 마물: 오프라인이거나 자동 해결일 때 monster 줄대로 한다. always_flee = 늘 피한다, fight_if_likely = 이길 확률이 fight_min_win 이상이면 싸우고 아니면 피한다, always_fight = 늘 싸운다. 원칙대로 피하게 되면 그 마물을 덮는 포션 중 가장 싼 것을 내고 짐·날짜를 잃지 않는다(general_store). 원칙이 싸움이면 포션을 쓰지 않는다. 체급 규칙(전력 3배면 비켜 감)은 그대로다. 화면을 보고 있으면 마물은 지금처럼 멈추고 유저가 고른다. 라이벌 행상: 오프라인이거나 화면에서 고르지 않고 지나치면 rival 줄대로 한다. ignore = 보내 준다(상대의 공유 제안에 답하지 않는다), share_ok = 우리가 먼저 공유를 제안하고 상대가 제안하면 받는다(사용자 확정), 상대가 거절하면 보내 준다(초안), attack = 이길 확률이 fight_min_win 이상이면 턴다(사용자 확정), 아니면 보내 준다(초안). 화면에서 누른 버튼이 원칙보다 먼저다. 라이벌이 먼저 털기를 고르면 원칙과 상관없이 싸운다. loss 줄은 자동 교역(P2d-2)이 쓴다. fight_min_win 0.5는 사용자 확정(공격은 50% 이상일 때). wrap = 끝 값에서 화살표를 누르면 반대쪽 끝으로 간다(초안). 구현: P2d-1",
+    "start": {
+      "loss": "avoid",
+      "monster": "always_flee",
+      "rival": "ignore"
+    },
+    "rows": [
+      {
+        "id": "loss",
+        "ko": "손실",
+        "values": [
+          { "id": "avoid", "ko": "손실 회피" },
+          { "id": "allow", "ko": "손실 허용" }
+        ]
+      },
+      {
+        "id": "monster",
+        "ko": "적 조우 시 대응",
+        "values": [
+          { "id": "always_flee", "ko": "무조건 회피" },
+          { "id": "fight_if_likely", "ko": "가능하다면 공격" },
+          { "id": "always_fight", "ko": "무조건 공격" }
+        ]
+      },
+      {
+        "id": "rival",
+        "ko": "라이벌 상단 조우 시 대응",
+        "values": [
+          { "id": "ignore", "ko": "무시" },
+          { "id": "share_ok", "ko": "정보 공유는 허락" },
+          { "id": "attack", "ko": "공격" }
+        ]
+      }
+    ],
+    "fight_min_win": 0.5,
+    "wrap": true
+  },
+  "auto_trade": {
+    "_comment": "전투력 20 및 우선순위 4단계는 사용자 확정. 최소 2정류지, 일반 우선순위, 모드별 판단·식량 예산, 장부 최근 100바퀴와 누적은 초안.",
+    "provision_padding_days": 2,
+    "unlock_power": 20,
+    "min_stops": 2,
+    "ledger_keep": 100,
+    "default_priority": "normal",
+    "modes": [
+      { "id": "auto", "ko": "자동" },
+      { "id": "profit", "ko": "수익 우선" },
+      { "id": "manual", "ko": "수동" }
+    ],
+    "priorities": [
+      { "id": "high", "ko": "높음" },
+      { "id": "normal", "ko": "일반" },
+      { "id": "low", "ko": "낮음" },
+      { "id": "forbid", "ko": "금지" }
+    ]
+  },
+  "general_store": {
+    "_comment": "잡화점 (사용자 확정 2026-12-10, docs/design/MONSTERS.md 4장): 교역소(시장)가 아니라 잡화점에서 마물 퇴치 포션을 판다. 잡화점은 유저만의 것이다: 유저의 본 행상만 사고 쓰며 오프라인에서도 쓴다. 라이벌과 새끼 행상은 사지도 쓰지도 못한다. 지니고 있으면 마물을 만났을 때 1개를 내고 피한다. 소형 마물용·중형 마물용·대형 마물용을 따로 팔고 가격이 다르다(사용자 확정). 초안: price(20·100·200원), covers(그 포션으로 피할 수 있는 마물 등급. 센 포션은 약한 마물에도 쓴다), short(조우 창 버튼에 쓰는 짧은 이름), 모든 도시에 있다, 고정 가격이고 재고 제한이 없다, 되팔 수 없다, 짐칸을 차지하지 않는다, 포션으로 피하면 짐도 날짜도 잃지 않는다, 쓸 때는 덮는 포션 중 가장 싼 것 1개를 쓴다. 조우 창의 '포션 쓰고 피하기'는 덮는 포션이 있을 때만 나온다. 오프라인·자동에서는 상행 원칙대로 피하게 될 때만 쓴다(trade_policy). 도시에 있을 때만 사고, 파산이면 못 산다. 다른 구매처럼 마이너스(대출) 상태에서는 못 사고 사고 난 뒤 잔액이 0 이상이어야 한다(GROWTH 3.2). 구현: P2d-1",
+    "potions": [
+      {
+        "id": "small",
+        "ko": "소형 마물 퇴치 포션",
+        "short": "소형용",
+        "price": 20,
+        "covers": ["small"]
+      },
+      {
+        "id": "medium",
+        "ko": "중형 마물 퇴치 포션",
+        "short": "중형용",
+        "price": 100,
+        "covers": ["small", "medium"]
+      },
+      {
+        "id": "large",
+        "ko": "대형 마물 퇴치 포션",
+        "short": "대형용",
+        "price": 200,
+        "covers": ["small", "medium", "large"]
+      }
+    ]
+  },
+  "map": {
+    "_comment": "1단위 = 1km. cities [x, z]는 동쪽·남쪽이 +. roads와 offroad_bends는 두 도시를 잇는 선의 표시용 꺾임점(양 끝 제외). 흙길 거리는 routes_km, 길 없음은 두 도시 직선 거리 × travel.offroad.distance_mult.",
+    "cities": {
+      "tiel": [
+        0,
+        0
+      ],
+      "eisenburg": [
+        -65.25,
+        -468.5
+      ],
+      "kornfeld": [
+        -45.75,
+        375.875
+      ],
+      "salzbrueck": [
+        348.125,
+        141.25
+      ],
+      "lamarche": [
+        -393.75,
+        -56.25
+      ],
+      "tamast": [
+        -270,
+        562.5
+      ],
+      "weidenfeld": [
+        -250.875,
+        161.5
+      ],
+      "holzhafen": [
+        397.875,
+        -210.625
+      ],
+      "schneefeld": [
+        235,
+        -462.375
+      ],
+      "sandburg": [
+        328,
+        338.875
+      ],
+      "montroche": [
+        -480,
+        -307.5
+      ],
+      "beaumarche": [
+        -562.5,
+        195
+      ],
+      "nordheim": [
+        7,
+        -166.375
+      ],
+      "kaltenbrunn": [
+        6.25,
+        -316.625
+      ],
+      "mittelfeld": [
+        3.125,
+        186.25
+      ],
+      "ostheim": [
+        205.125,
+        51
+      ],
+      "lindenau": [
+        128.375,
+        -78
+      ],
+      "waldheim": [
+        262.875,
+        -144.875
+      ],
+      "seeheim": [
+        445,
+        -30
+      ],
+      "nordwald": [
+        309.75,
+        -332.25
+      ],
+      "marktdorf": [
+        153.875,
+        289.875
+      ],
+      "westheim": [
+        -121.375,
+        -88.375
+      ],
+      "torburg": [
+        -264.75,
+        -133.125
+      ],
+      "bergstadt": [
+        -211.75,
+        -273.625
+      ],
+      "wiesental": [
+        -116.25,
+        95.125
+      ],
+      "lerchenfeld": [
+        -131.625,
+        252.625
+      ],
+      "frostheim": [
+        85,
+        -470.375
+      ],
+      "suedufer": [
+        450.125,
+        251.375
+      ]
+    },
+    "roads": {
+      "tiel|nordheim": [],
+      "nordheim|kaltenbrunn": [
+        [
+          21.25,
+          -241.5
+        ]
+      ],
+      "kaltenbrunn|eisenburg": [],
+      "tiel|mittelfeld": [],
+      "mittelfeld|kornfeld": [
+        [
+          -38.25,
+          363.625
+        ]
+      ],
+      "tiel|ostheim": [
+        [
+          104.125,
+          31.5
+        ]
+      ],
+      "ostheim|salzbrueck": [],
+      "tiel|lindenau": [],
+      "lindenau|waldheim": [
+        [
+          206.25,
+          -116
+        ]
+      ],
+      "waldheim|holzhafen": [],
+      "tiel|wiesental": [],
+      "wiesental|weidenfeld": [],
+      "kornfeld|lerchenfeld": [],
+      "lerchenfeld|weidenfeld": [],
+      "kornfeld|marktdorf": [],
+      "marktdorf|salzbrueck": [],
+      "marktdorf|sandburg": [],
+      "salzbrueck|suedufer": [],
+      "suedufer|sandburg": [],
+      "salzbrueck|seeheim": [],
+      "seeheim|holzhafen": [],
+      "holzhafen|nordwald": [],
+      "nordwald|schneefeld": [],
+      "eisenburg|frostheim": [],
+      "frostheim|schneefeld": [],
+      "tiel|westheim": [],
+      "westheim|torburg": [
+        [
+          -188.625,
+          -131.5
+        ]
+      ],
+      "torburg|lamarche": [],
+      "eisenburg|bergstadt": [
+        [
+          -176.25,
+          -349
+        ]
+      ],
+      "bergstadt|lamarche": [
+        [
+          -278.4375,
+          -219.375
+        ]
+      ],
+      "weidenfeld|lamarche": [],
+      "eisenburg|montroche": [
+        [
+          -238.375,
+          -443.625
+        ]
+      ],
+      "weidenfeld|beaumarche": [
+        [
+          -282.1875,
+          202.5
+        ]
+      ],
+      "kornfeld|tamast": [
+        [
+          -145,
+          380
+        ]
+      ],
+      "lamarche|montroche": [],
+      "lamarche|beaumarche": []
+    },
+    "political_colors": {
+      "tiel_empire": "#f2efe6",
+      "aquitania": "#7a4fb0",
+      "ska": "#7ec8f0"
+    },
+    "realm_colors": {
+      "tiel_empire": "#24392f",
+      "morkia": "#d69660",
+      "aquitania": "#7896d2",
+      "abus": "#c4b06e"
+    },
+    "offroad_bends": {
+      "beaumarche|lerchenfeld": [
+        [
+          -308.4375,
+          361.875
+        ]
+      ],
+      "kaltenbrunn|nordwald": [
+        [
+          229.375,
+          -320.5
+        ]
+      ],
+      "kaltenbrunn|schneefeld": [
+        [
+          153.75,
+          -338.4375
+        ]
+      ],
+      "kaltenbrunn|waldheim": [
+        [
+          149.75,
+          -246.875
+        ]
+      ],
+      "lerchenfeld|tamast": [
+        [
+          -270.875,
+          472.375
+        ]
+      ],
+      "lerchenfeld|wiesental": [
+        [
+          -108.625,
+          175
+        ]
+      ],
+      "marktdorf|tamast": [
+        [
+          80,
+          395
+        ],
+        [
+          -148,
+          431
+        ]
+      ],
+      "nordheim|waldheim": [
+        [
+          141.5625,
+          -225
+        ]
+      ],
+      "torburg|wiesental": [
+        [
+          -230.625,
+          6.5625
+        ]
+      ]
+    },
+    "min_city_km": 150
+  },
+  "save_version": 4
+}

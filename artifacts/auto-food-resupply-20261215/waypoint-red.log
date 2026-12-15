@@ -1,0 +1,4 @@
+FAIL resupply: System.IO.InvalidDataException: missing paid food at Mittelfeld
+   at FoodChecks.Check(Boolean ok, String message) in D:\project\muyeok-food-1215\base\tools\food\checks\Program.cs:line 8
+   at FoodChecks.FirstCrossing(Balance rules) in D:\project\muyeok-food-1215\base\tools\food\checks\Program.cs:line 59
+   at FoodChecks.Main(String[] args) in D:\project\muyeok-food-1215\base\tools\food\checks\Program.cs:line 18

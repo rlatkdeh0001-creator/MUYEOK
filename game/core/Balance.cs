@@ -309,7 +309,11 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
         if (root.TryGetProperty("general_store", out var store))
             balance = balance with { Store = store.Deserialize<GeneralStore>(options)! };
         if (root.TryGetProperty("auto_trade", out var auto))
+        {
             balance = balance with { AutoTrade = auto.Deserialize<AutoTradeRules>(options)! };
+            if (balance.AutoTrade.ProvisionPaddingDays is double padding && (!double.IsFinite(padding) || padding < 0))
+                throw new InvalidDataException("auto_trade.provision_padding_days must be finite and nonnegative");
+        }
         if (root.TryGetProperty("processing", out var processing))
             balance = balance with { Processing = processing.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
                 .ToDictionary(p => p.Name, p => Recipe.Read(p.Value, options)) };

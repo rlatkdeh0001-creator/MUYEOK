@@ -1,0 +1,31 @@
+======================================================================
+FAIL: test_preserve_iteration_order (__main__.FoodTest.test_preserve_iteration_order) (section='cities')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-food-1215\repeat-red\tools\food\measure\test_food.py", line 65, in test_preserve_iteration_order
+    with self.subTest(section=section), self.assertRaisesRegex(ValueError, 'provision_padding_days'):
+                                        ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_preserve_iteration_order (__main__.FoodTest.test_preserve_iteration_order) (section='goods')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-food-1215\repeat-red\tools\food\measure\test_food.py", line 65, in test_preserve_iteration_order
+    with self.subTest(section=section), self.assertRaisesRegex(ValueError, 'provision_padding_days'):
+                                        ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_preserve_iteration_order (__main__.FoodTest.test_preserve_iteration_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-food-1215\repeat-red\tools\food\measure\test_food.py", line 69, in test_preserve_iteration_order
+    with self.assertRaisesRegex(ValueError, 'provision_padding_days'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=3)

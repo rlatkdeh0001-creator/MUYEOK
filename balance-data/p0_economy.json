@@ -1951,6 +1951,7 @@
   },
   "auto_trade": {
     "_comment": "전투력 20 및 우선순위 4단계는 사용자 확정. 최소 2정류지, 일반 우선순위, 모드별 판단·식량 예산, 장부 최근 100바퀴와 누적은 초안.",
+    "provision_padding_days": 2,
     "unlock_power": 20,
     "min_stops": 2,
     "ledger_keep": 100,

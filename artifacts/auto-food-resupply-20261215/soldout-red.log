@@ -1,0 +1,15 @@
+PASS paid waypoint: Mittelfeld food=14 cost=110.14058295501958 no extra stop or delay
+PASS manual pad=2: first=13 next=14 peak=38 reserved=25 empty=25 capacity=72
+PASS manual pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS auto pad=2: first=13 next=14 peak=38 reserved=25 empty=59 capacity=72
+PASS auto pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS profit pad=2: first=13 next=14 peak=38 reserved=25 empty=59 capacity=72
+PASS profit pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS manual pad=5: first=17 next=17 peak=41 reserved=24 empty=24 capacity=72
+PASS manual pad=5: both waypoints, 63 days through lap, ledger and v4 replay
+PASS repeated stops: no buying forbidden food, protect both legs
+PASS consecutive seller: one provisioning transaction, no immediate resale
+FAIL resupply: System.IO.InvalidDataException: sold reserves at out-of-stock stop
+   at FoodChecks.Check(Boolean ok, String message) in D:\project\muyeok\tools\food\checks\Program.cs:line 8
+   at FoodChecks.ConsecutiveSeller(Balance rules) in D:\project\muyeok\tools\food\checks\Limits.cs:line 79
+   at FoodChecks.Main(String[] args) in D:\project\muyeok\tools\food\checks\Program.cs:line 23

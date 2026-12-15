@@ -1,0 +1,3 @@
+FAIL resupply: System.IO.InvalidDataException: auto_trade.provision_padding_days must be finite and nonnegative
+   at Muyeok.Core.Balance.Load(String path) in D:\project\muyeok-food-1215\check4\game\core\Balance.cs:line 315
+   at FoodChecks.Main(String[] args) in D:\project\muyeok-food-1215\check4\tools\food\checks\Program.cs:line 17
