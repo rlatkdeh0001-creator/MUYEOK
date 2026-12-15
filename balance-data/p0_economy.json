@@ -1504,172 +1504,172 @@
     [
       "tiel",
       "nordheim",
-      187.5
+      195.257636750855
     ],
     [
       "nordheim",
       "kaltenbrunn",
-      187.5
+      180.059258174923
     ],
     [
       "kaltenbrunn",
       "eisenburg",
-      187.5
+      197.312458080464
     ],
     [
       "tiel",
       "mittelfeld",
-      187.5
+      203.88797804529
     ],
     [
       "mittelfeld",
       "kornfeld",
-      187.5
+      214.903869004125
     ],
     [
       "tiel",
       "ostheim",
-      234.375
+      250.274625171839
     ],
     [
       "ostheim",
       "salzbrueck",
-      234.375
+      199.518921965554
     ],
     [
       "tiel",
       "lindenau",
-      187.5
+      189.022987003419
     ],
     [
       "lindenau",
       "waldheim",
-      187.5
+      188.901353257139
     ],
     [
       "waldheim",
       "holzhafen",
-      187.5
+      189.634815716649
     ],
     [
       "tiel",
       "wiesental",
-      168.75
+      166.585391252831
     ],
     [
       "wiesental",
       "weidenfeld",
-      112.5
+      164.552355776042
     ],
     [
       "kornfeld",
       "lerchenfeld",
-      168.75
+      223.400074127304
     ],
     [
       "lerchenfeld",
       "weidenfeld",
-      112.5
+      221.270591347911
     ],
     [
       "kornfeld",
       "marktdorf",
-      234.375
+      222.355906271523
     ],
     [
       "marktdorf",
       "salzbrueck",
-      234.375
+      249.096198379413
     ],
     [
       "marktdorf",
       "sandburg",
-      225
+      232.039736316505
     ],
     [
       "salzbrueck",
       "suedufer",
-      140.625
+      167.664936617014
     ],
     [
       "suedufer",
       "sandburg",
-      140.625
+      146.340111144778
     ],
     [
       "salzbrueck",
       "seeheim",
-      234.375
+      229.775712818577
     ],
     [
       "seeheim",
       "holzhafen",
-      234.375
+      223.90492874592
     ],
     [
       "holzhafen",
       "nordwald",
-      187.5
+      190.228140389853
     ],
     [
       "nordwald",
       "schneefeld",
-      187.5
+      190.73562922668
     ],
     [
       "eisenburg",
       "frostheim",
-      140.625
+      165.561538095024
     ],
     [
       "frostheim",
       "schneefeld",
-      140.625
+      165.522371184593
     ],
     [
       "tiel",
       "westheim",
-      217
+      237.863752454406
     ],
     [
       "westheim",
       "torburg",
-      217
+      248.076844146197
     ],
     [
       "torburg",
       "lamarche",
-      222.25
+      238.374481099234
     ],
     [
       "eisenburg",
       "bergstadt",
-      281.25
+      251.03504572133
     ],
     [
       "bergstadt",
       "lamarche",
-      281.25
+      293.258483540048
     ],
     [
       "weidenfeld",
       "lamarche",
-      400
+      316.46069496319
     ],
     [
       "eisenburg",
       "montroche",
-      563
+      531.845123371244
     ],
     [
       "weidenfeld",
       "beaumarche",
-      469
+      376.838530242917
     ],
     [
       "kornfeld",
       "tamast",
-      375
+      352.528677244903
     ],
     [
       "lamarche",
@@ -2001,16 +2001,16 @@
         0
       ],
       "eisenburg": [
-        -37.5,
-        -468.75
+        -65.25,
+        -468.5
       ],
       "kornfeld": [
-        -56.25,
-        337.5
+        -45.75,
+        375.875
       ],
       "salzbrueck": [
-        356.25,
-        150
+        348.125,
+        141.25
       ],
       "lamarche": [
         -393.75,
@@ -2021,20 +2021,20 @@
         562.5
       ],
       "weidenfeld": [
-        -172.5,
-        187.5
+        -250.875,
+        161.5
       ],
       "holzhafen": [
-        390,
-        -217.5
+        397.875,
+        -210.625
       ],
       "schneefeld": [
-        217.5,
-        -457.5
+        235,
+        -462.375
       ],
       "sandburg": [
-        330,
-        337.5
+        328,
+        338.875
       ],
       "montroche": [
         -480,
@@ -2045,90 +2045,90 @@
         195
       ],
       "nordheim": [
-        17,
-        -159
+        7,
+        -166.375
       ],
       "kaltenbrunn": [
-        5,
-        -315
+        6.25,
+        -316.625
       ],
       "mittelfeld": [
-        -28,
-        169
+        3.125,
+        186.25
       ],
       "ostheim": [
-        195,
-        34
+        205.125,
+        51
       ],
       "lindenau": [
-        131,
-        -71
+        128.375,
+        -78
       ],
       "waldheim": [
-        261,
-        -144
+        262.875,
+        -144.875
       ],
       "seeheim": [
         445,
         -30
       ],
       "nordwald": [
-        304,
-        -338
+        309.75,
+        -332.25
       ],
       "marktdorf": [
-        165,
-        278
+        153.875,
+        289.875
       ],
       "westheim": [
-        -125,
-        -56
+        -121.375,
+        -88.375
       ],
       "torburg": [
-        -255,
-        -75
+        -264.75,
+        -133.125
       ],
       "bergstadt": [
-        -216,
-        -262
+        -211.75,
+        -273.625
       ],
       "wiesental": [
-        -103,
-        112
+        -116.25,
+        95.125
       ],
       "lerchenfeld": [
-        -126,
-        248
+        -131.625,
+        252.625
       ],
       "frostheim": [
-        90,
-        -463
+        85,
+        -470.375
       ],
       "suedufer": [
-        440,
-        244
+        450.125,
+        251.375
       ]
     },
     "roads": {
       "tiel|nordheim": [],
       "nordheim|kaltenbrunn": [
         [
-          26.25,
-          -238.125
+          21.25,
+          -241.5
         ]
       ],
       "kaltenbrunn|eisenburg": [],
       "tiel|mittelfeld": [],
       "mittelfeld|kornfeld": [
         [
-          -50.625,
-          326.25
+          -38.25,
+          363.625
         ]
       ],
       "tiel|ostheim": [
         [
-          99.375,
-          22.5
+          104.125,
+          31.5
         ]
       ],
       "ostheim|salzbrueck": [],
@@ -2136,7 +2136,7 @@
       "lindenau|waldheim": [
         [
           206.25,
-          -112.5
+          -116
         ]
       ],
       "waldheim|holzhafen": [],
@@ -2158,35 +2158,40 @@
       "tiel|westheim": [],
       "westheim|torburg": [
         [
-          -189,
-          -84
+          -188.625,
+          -131.5
         ]
       ],
       "torburg|lamarche": [],
       "eisenburg|bergstadt": [
         [
-          -170.625,
-          -343.5
+          -176.25,
+          -349
         ]
       ],
-      "bergstadt|lamarche": [],
+      "bergstadt|lamarche": [
+        [
+          -278.4375,
+          -219.375
+        ]
+      ],
       "weidenfeld|lamarche": [],
       "eisenburg|montroche": [
         [
-          -221.25,
-          -446.25
+          -238.375,
+          -443.625
         ]
       ],
       "weidenfeld|beaumarche": [
         [
-          -307.5,
-          217.5
+          -282.1875,
+          202.5
         ]
       ],
       "kornfeld|tamast": [
         [
-          -151.875,
-          425.625
+          -145,
+          380
         ]
       ],
       "lamarche|montroche": [],
@@ -2206,77 +2211,64 @@
     "offroad_bends": {
       "beaumarche|lerchenfeld": [
         [
-          -303.75,
-          337.5
+          -308.4375,
+          361.875
         ]
       ],
       "kaltenbrunn|nordwald": [
         [
-          225.0,
-          -324.375
+          229.375,
+          -320.5
         ]
       ],
       "kaltenbrunn|schneefeld": [
         [
-          150.0,
-          -330.0
+          153.75,
+          -338.4375
         ]
       ],
       "kaltenbrunn|waldheim": [
         [
-          148.125,
-          -245.625
+          149.75,
+          -246.875
         ]
       ],
       "lerchenfeld|tamast": [
         [
-          -270.0,
-          470.625
+          -270.875,
+          472.375
         ]
       ],
       "lerchenfeld|wiesental": [
         [
-          -101.25,
-          181.875
+          -108.625,
+          175
         ]
       ],
       "marktdorf|tamast": [
         [
-          88.125,
-          375
+          80,
+          395
         ],
         [
-          75,
-          393.75
-        ],
-        [
-          -100,
-          423.75
-        ],
-        [
-          -150,
-          435
+          -148,
+          431
         ]
       ],
       "nordheim|waldheim": [
         [
-          142.5,
-          -204.375
-        ]
-      ],
-      "torburg|weidenfeld": [
-        [
-          -232.5,
-          65.625
+          141.5625,
+          -225
         ]
       ],
       "torburg|wiesental": [
         [
-          -204.375,
-          43.125
+          -230.625,
+          6.5625
         ]
       ]
-    }
+    },
+    "min_city_km": 150
   },
   "save_version": 4
 }

@@ -1,0 +1,13 @@
+INPUT .\balance-data\p0_economy.json SHA256(LF)=1A1487A8BC1490962CFF038D43B767B706CA5745819B0369F7341CFBF5746806 control733b52c=False
+PASS spacing survey: 67 original pairs and tiers, 36 surveyed, 31 unbuilt distances
+PASS spacing paths: 756 ordered fastest paths, 622 non-border direct rejections
+PASS spacing travel: 134 directed crossings, midpoint v4, offline replay through arrival
+PASS spacing multi-leg v4 replay: tiel->mittelfeld->kornfeld->tamast
+PASS spacing multi-leg v4 replay: tamast->kornfeld->mittelfeld->tiel
+PASS spacing multi-leg v4 replay: tiel->westheim->torburg->lamarche->montroche
+DIAG 733b52c v4 changed exact lengths: 64/67
+DIAG 733b52c v4 idle: header=True load=OK identical=True
+DIAG 733b52c v4 tiel->tamast: header=True load=REJECT (Saved leg does not match the road network: tiel–mittelfeld)
+DIAG 733b52c v4 idle player, rival eisenburg->tamast: header=True load=REJECT (Saved leg does not match the road network: eisenburg–kaltenbrunn)
+DIAG 733b52c v4 dirt tiel->nordheim: header=True load=REJECT (Saved leg does not match the road network: tiel–nordheim)
+DIAG 733b52c v4 none beaumarche->lerchenfeld: header=True load=REJECT (Saved leg does not match the road network: beaumarche–lerchenfeld)

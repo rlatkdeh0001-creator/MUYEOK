@@ -1,0 +1,11 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+CITIES { "tiel": "티엘", "kornfeld": "코른펠트", "eisenburg": "아이젠부르크", "salzbrueck": "잘츠브뤼크", "lamarche": "라마르슈", "tamast": "타마스트", "weidenfeld": "바이덴펠트", "holzhafen": "홀츠하펜", "schneefeld": "슈네펠트", "sandburg": "잔트부르크", "montroche": "몽로셰", "beaumarche": "보마르셰", "nordheim": "노르트하임", "kaltenbrunn": "칼텐브룬", "mittelfeld": "미텔펠트", "ostheim": "오스트하임", "lindenau": "린데나우", "waldheim": "발트하임", "seeheim": "제하임", "nordwald": "노르트발트", "marktdorf": "마르크트도르프", "westheim": "베스트하임", "torburg": "토어부르크", "bergstadt": "베르크슈타트", "wiesental": "비젠탈", "lerchenfeld": "레르헨펠트", "frostheim": "프로스트하임", "suedufer": "쥐트우퍼" }
+LAYOUT initial cities/caravans/distances=[28, 1, 26] hidden=[]
+ERROR: Expected all cities and both caravan captions at initial fit
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://map3d/terrain_check.gd:15)
+       [1] _play (res://tests/spacing_map.gd:74)
+       [2] _settle (res://map3d/terrain_check.gd:21)

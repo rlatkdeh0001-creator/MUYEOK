@@ -663,7 +663,8 @@ func _pin_labels() -> void:
 		var below: bool = id == "me" or caravan.get_meta("in_town", false)
 		var anchor := caravan.position + (Vector3.ZERO if below else Vector3(0, 9, 0) * _km)
 		tag.visible = false
-		for fraction in [0.0, -0.35, 0.35, -0.65, 0.65]:
+		# At the northern pass both label rows can be full. Try the outer flanks last.
+		for fraction in [0.0, -0.35, 0.35, -0.65, 0.65, -0.85, 0.85]:
 			for dy in [16 if below else -4, 0, 32, -16, -32, 48]:
 				if _reserve(tag, anchor, Vector2(fraction * tag.size.x, dy), screen, occupied):
 					tag.visible = true
