@@ -1,0 +1,36 @@
+before rows 20
+idle 360 {'heldCost': '0.000', 'held': '0.000', 'lost': '0.000', 'sales': '0.000', 'purchases': '0.000', 'net': '-4,306.999', 'food': '4,306.999', 'other': '0.000', 'salesCount': '0.000', 'sold': '0.000', 'laps': '0.000'}
+net+heldCost -4,306.999 daily -11.964
+sum prod / sum target % {'tiel/arquebus': Decimal('100.000'), 'tiel/dyed_cloth': Decimal('100.000'), 'tiel/craft': Decimal('100.000'), 'waldheim/glass': Decimal('100.000')}
+idle 720 {'heldCost': '0.000', 'held': '0.000', 'lost': '0.000', 'sales': '0.000', 'purchases': '0.000', 'net': '-8,585.847', 'food': '8,585.847', 'other': '0.000', 'salesCount': '0.000', 'sold': '0.000', 'laps': '0.000'}
+net+heldCost -8,585.847 daily -11.925
+sum prod / sum target % {'tiel/arquebus': Decimal('100.000'), 'tiel/dyed_cloth': Decimal('100.000'), 'tiel/craft': Decimal('100.000'), 'waldheim/glass': Decimal('100.000')}
+route 360 {'heldCost': '1,057.418', 'held': '47.200', 'lost': '6.000', 'sales': '51,837.606', 'purchases': '29,189.760', 'net': '16,549.060', 'food': '6,098.787', 'other': '0.000', 'salesCount': '22.000', 'sold': '1,275.000', 'laps': '21.800'}
+net+heldCost 17,606.478 daily 48.907
+sum prod / sum target % {'tiel/arquebus': Decimal('100.000'), 'tiel/dyed_cloth': Decimal('100.000'), 'tiel/craft': Decimal('100.000'), 'waldheim/glass': Decimal('100.000')}
+route 720 {'heldCost': '236.144', 'held': '12.200', 'lost': '12.800', 'sales': '119,560.913', 'purchases': '63,931.850', 'net': '43,386.182', 'food': '12,242.881', 'other': '0.000', 'salesCount': '48.400', 'sold': '2,868.400', 'laps': '47.600'}
+net+heldCost 43,622.326 daily 60.587
+sum prod / sum target % {'tiel/arquebus': Decimal('100.000'), 'tiel/dyed_cloth': Decimal('100.000'), 'tiel/craft': Decimal('100.000'), 'waldheim/glass': Decimal('100.000')}
+2026 first last sale days, n, avg unit price 8.1555191218116 712.5552781867842 48 40.070 gaps 17.31103824362320
+2529 first last sale days, n, avg unit price 8.1555191218116 712.1706475109745 48 40.964 gaps 19.6411865641407
+7 first last sale days, n, avg unit price 9.1555191218116 718.4682838525808 49 41.217 gaps 17.3110382436232
+42 first last sale days, n, avg unit price 8.1555191218116 719.6682838525809 49 41.155 gaps 17.31103824362321
+12345 first last sale days, n, avg unit price 8.1555191218116 715.120480453103 48 45.033 gaps 18.68732223789896
+after rows 20
+idle 360 {'heldCost': '0.000', 'held': '0.000', 'lost': '0.000', 'sales': '0.000', 'purchases': '0.000', 'net': '-4,306.999', 'food': '4,306.999', 'other': '0.000', 'salesCount': '0.000', 'sold': '0.000', 'laps': '0.000'}
+net+heldCost -4,306.999 daily -11.964
+sum prod / sum target % {'tiel/arquebus': Decimal('60.000'), 'tiel/dyed_cloth': Decimal('60.000'), 'tiel/craft': Decimal('60.000'), 'waldheim/glass': Decimal('59.998')}
+idle 720 {'heldCost': '0.000', 'held': '0.000', 'lost': '0.000', 'sales': '0.000', 'purchases': '0.000', 'net': '-8,596.690', 'food': '8,596.690', 'other': '0.000', 'salesCount': '0.000', 'sold': '0.000', 'laps': '0.000'}
+net+heldCost -8,596.690 daily -11.940
+sum prod / sum target % {'tiel/arquebus': Decimal('58.678'), 'tiel/dyed_cloth': Decimal('58.678'), 'tiel/craft': Decimal('58.678'), 'waldheim/glass': Decimal('58.643')}
+route 360 {'heldCost': '1,057.418', 'held': '47.200', 'lost': '6.000', 'sales': '71,400.000', 'purchases': '29,189.760', 'net': '36,111.453', 'food': '6,098.787', 'other': '0.000', 'salesCount': '22.000', 'sold': '1,275.000', 'laps': '21.800'}
+net+heldCost 37,168.871 daily 103.247
+sum prod / sum target % {'tiel/arquebus': Decimal('60.000'), 'tiel/dyed_cloth': Decimal('2.093'), 'tiel/craft': Decimal('60.000'), 'waldheim/glass': Decimal('59.998')}
+route 720 {'heldCost': '800.813', 'held': '36.600', 'lost': '10.600', 'sales': '151,592.000', 'purchases': '61,091.257', 'net': '78,297.681', 'food': '12,203.062', 'other': '0.000', 'salesCount': '46.000', 'sold': '2,707.000', 'laps': '45.600'}
+net+heldCost 79,098.495 daily 109.859
+sum prod / sum target % {'tiel/arquebus': Decimal('58.678'), 'tiel/dyed_cloth': Decimal('1.362'), 'tiel/craft': Decimal('58.678'), 'waldheim/glass': Decimal('58.643')}
+2026 first last sale days, n, avg unit price 8.1555191218116 710.2087864020888 46 56.0 gaps 18.4197811613775
+2529 first last sale days, n, avg unit price 8.1555191218116 717.745417239836 46 56.0 gaps 19.6411865641408
+7 first last sale days, n, avg unit price 9.1555191218116 709.3217920678853 46 56.0 gaps 17.3110382436232
+42 first last sale days, n, avg unit price 8.1555191218116 710.3217920678853 46 56.0 gaps 17.31103824362321
+12345 first last sale days, n, avg unit price 8.1555191218116 719.0228192633059 46 56.0 gaps 18.68732223789896

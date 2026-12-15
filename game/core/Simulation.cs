@@ -1211,6 +1211,8 @@ public sealed partial class Simulation
         else
         {
             var publicUnits = Market.AddStock(CityId, good, quote.Units);
+            if (_owner && publicUnits < quote.Units)
+                Market.RecordWorkshopDelivery(CityId, good, quote.Units - publicUnits);
             SettleSale(good, publicUnits);
             _sale.Clear();
             Cash += quote.Total;

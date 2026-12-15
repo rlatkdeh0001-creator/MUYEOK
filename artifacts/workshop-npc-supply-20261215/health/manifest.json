@@ -1,0 +1,28 @@
+{
+  "dll": "20c95eda2351a3b712c05d8805f15e32a2d0a904b9da1e81b4495cb7e996ff15 -> 88725b94efb386d19d92bb3f2c048e5e53349d220fcea929114e9adff858d957",
+  "builds": {
+    "before": "20c95eda2351a3b712c05d8805f15e32a2d0a904b9da1e81b4495cb7e996ff15",
+    "after": "88725b94efb386d19d92bb3f2c048e5e53349d220fcea929114e9adff858d957"
+  },
+  "seeds": [
+    2026,
+    2529,
+    7,
+    42,
+    12345
+  ],
+  "files": {
+    "before.input.json": "d8bc11738709ce7230b780a4824b57a1a77d2eafb86f6f08e7efcb18cbe588a6",
+    "before.2026.json": "d525f667ec927e554ddef93c48ca6d4eb14783071f90380ed2dc8fe38f3b6ced",
+    "before.2529.json": "e70a2b982b9e6e29221fe8c8edeae291f6c27ab75f6502cf295f6ba5e7e8c276",
+    "before.7.json": "92ae3c89b9f11409623875147a88f142f50ff8953711c19ab04ce8f282f724a3",
+    "before.42.json": "ec9afcd5060e4107d32fd54c32ce0aef57aad97dd6d372973673cf614e6b6f60",
+    "before.12345.json": "e0b92892c084afac137da948323737f3a4aeea4643d48e422fb516aaa763799d",
+    "after.input.json": "b09c0605adf02db9965e23e5fdc4acebe60c5a3bc7fe455b411ccd84b03a6c08",
+    "after.2026.json": "e76c2722b11e8ed8d6c4285c058ba4d5cc773eaad445b2e496d45c28858532bd",
+    "after.2529.json": "fccb50121985e00ab8263c6c3e42379b9bb6199425b6fc4bb667e50286edddb5",
+    "after.7.json": "424b0d7fd56bacbaddd053d9ab2ef3e035324f51bb32cf8a539e39333016c284",
+    "after.42.json": "3c055eb93306a57bc391c2cdca39bb81a7a38b1c5193f91c2253b51e74890530",
+    "after.12345.json": "8036e6b1544cd15445a8af5550ebaff3d2575ab1c804787c270c87bde79a2c76"
+  }
+}

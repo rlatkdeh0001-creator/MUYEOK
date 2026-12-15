@@ -1,0 +1,28 @@
+test_line (__main__.Checks.test_line) ... ok
+test_strict_json (__main__.Checks.test_strict_json) ... ok
+test_binary64_shortage (__main__.Matrix.test_binary64_shortage) ... ok
+test_counter_intervals (__main__.Matrix.test_counter_intervals) ... ok
+test_held_cost_interval (__main__.Matrix.test_held_cost_interval) ... ok
+test_losses_between_snapshots (__main__.Matrix.test_losses_between_snapshots) ... ok
+test_reconcile_open_cargo (__main__.Matrix.test_reconcile_open_cargo) ... ok
+test_reject (__main__.Matrix.test_reject) ... ok
+test_report_and_verify (__main__.Matrix.test_report_and_verify) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.862s
+
+OK
+test_line (__main__.Checks.test_line) ... ok
+test_strict_json (__main__.Checks.test_strict_json) ... ok
+test_binary64_shortage (__main__.Matrix.test_binary64_shortage) ... ok
+test_counter_intervals (__main__.Matrix.test_counter_intervals) ... ok
+test_held_cost_interval (__main__.Matrix.test_held_cost_interval) ... ok
+test_losses_between_snapshots (__main__.Matrix.test_losses_between_snapshots) ... ok
+test_reconcile_open_cargo (__main__.Matrix.test_reconcile_open_cargo) ... ok
+test_reject (__main__.Matrix.test_reject) ... ok
+test_report_and_verify (__main__.Matrix.test_report_and_verify) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.936s
+
+OK

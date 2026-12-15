@@ -1,0 +1,153 @@
+======================================================================
+ERROR: test_binary64_shortage (__main__.Matrix.test_binary64_shortage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 101, in test_binary64_shortage
+    self.assertEqual(r.production(line, 1, sums)['shortDays'], 1)
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\report.py", line 62, in production
+    check(integer(sums['shortDays']) == short and integer(sums['zeroDays']) == zero, 'short/zero days')
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\report.py", line 20, in check
+    raise ValueError(why)
+ValueError: short/zero days
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='hungryDays', first=2, last=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='hungryDays', first=361, last=362)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='hungryDays', first=1, last=362)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='encounters', first=2, last=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='encounters', first=361, last=362)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='encounters', first=1, last=362)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='autoLaps', first=2, last=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='autoLaps', first=361, last=362)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_counter_intervals (__main__.Matrix.test_counter_intervals) (field='autoLaps', first=1, last=362)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 111, in test_counter_intervals
+    with self.subTest(field=field, first=first, last=last), self.assertRaises(ValueError):
+                                                            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_held_cost_interval (__main__.Matrix.test_held_cost_interval) (cost=12)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 138, in test_held_cost_interval
+    with self.subTest(cost=cost), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_held_cost_interval (__main__.Matrix.test_held_cost_interval) (cost=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 138, in test_held_cost_interval
+    with self.subTest(cost=cost), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_losses_between_snapshots (__main__.Matrix.test_losses_between_snapshots) (case='reappeared')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 131, in test_losses_between_snapshots
+    with self.subTest(case=case), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_losses_between_snapshots (__main__.Matrix.test_losses_between_snapshots) (case='dropped decreased')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 131, in test_losses_between_snapshots
+    with self.subTest(case=case), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_losses_between_snapshots (__main__.Matrix.test_losses_between_snapshots) (case='new loss without drop')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 131, in test_losses_between_snapshots
+    with self.subTest(case=case), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_losses_between_snapshots (__main__.Matrix.test_losses_between_snapshots) (case='no encounter')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-workshop-1215\proof-red\tools\workshop\measure\test_report.py", line 131, in test_losses_between_snapshots
+    with self.subTest(case=case), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.225s
+
+FAILED (failures=15, errors=1)

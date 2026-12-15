@@ -1,0 +1,18 @@
+before 2026 first sale floor day 8 first units 42 total sold 2848 max 30-day 183 min daily target 632.455532033676 cash change 38019.92766437263750
+before 2529 first sale floor day 8 first units 42 total sold 2846 max 30-day 183 min daily target 632.455532033676 cash change 40516.77272200530340
+before 7 first sale floor day 9 first units 36 total sold 2906 max 30-day 183 min daily target 632.455532033676 cash change 41710.98109878536528
+before 42 first sale floor day 8 first units 42 total sold 2902 max 30-day 183 min daily target 632.455532033676 cash change 40689.98107746453159
+before 12345 first sale floor day 8 first units 42 total sold 2840 max 30-day 183 min daily target 623.4548901083383 cash change 55993.24896248482788
+before sales 242 min-max prices 30.89200572533226393442622951 56.0 weighted avg price 41.68209210843069588620833914 mean quantity 59.264462809917354 max day gap 20 max window 183 min target 623.4548901083383 net/d 60.25858653475351823611111111
+after 2026 first sale floor day 8 first units 42 total sold 2712 max 30-day 183 min daily target 632.455532033676 cash change 78747.47149854890923
+PASS all 720 daily outputs = pre-existing supply through first delivery tick + all user units, including first sale
+after 2529 first sale floor day 8 first units 42 total sold 2716 max 30-day 183 min daily target 632.455532033676 cash change 79147.95583528152945
+PASS all 720 daily outputs = pre-existing supply through first delivery tick + all user units, including first sale
+after 7 first sale floor day 9 first units 36 total sold 2705 max 30-day 183 min daily target 632.455532033676 cash change 76356.44257885197668
+PASS all 720 daily outputs = pre-existing supply through first delivery tick + all user units, including first sale
+after 42 first sale floor day 8 first units 42 total sold 2702 max 30-day 183 min daily target 632.455532033676 cash change 75646.87939356150780
+PASS all 720 daily outputs = pre-existing supply through first delivery tick + all user units, including first sale
+after 12345 first sale floor day 8 first units 42 total sold 2700 max 30-day 183 min daily target 623.5735722430835 cash change 81589.65725153452984
+PASS all 720 daily outputs = pre-existing supply through first delivery tick + all user units, including first sale
+after sales 230 min-max prices 56.0 56.0 weighted avg price 56 mean quantity 58.84782608695652 max day gap 19 max window 183 min target 623.5735722430835 net/d 108.7467795993829036111111111
+paired increases 5 net gain % 80.46686099526134779976239370 initial stock output 3491.15453682589152 deliveries 2707

@@ -719,6 +719,13 @@
       "shelf_life_days": 120
     }
   },
+  "workshop_npc_supply": {
+    "inflow_mult": 0.25,
+    "supply_days": 30,
+    "fulfillment_share": 1.0,
+    "revive_share": 0.5,
+    "revive_days": 30
+  },
   "processing": {
     "_comment": "2026-12-14: 완제품 1개당 원료 소모량. 단일 원료 1:1, 가축 1 → 고기 3만 1/3(초안). 기존 공방 우선·목표 일수와 생활 수요 넘김 규칙은 유지.",
     "beer": {

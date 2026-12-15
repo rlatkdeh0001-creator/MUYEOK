@@ -1,0 +1,11 @@
+PASS health manifest 12 files
+before dict_keys(['dataSha256', 'seed', 'cityNames', 'fronts', 'drive', 'auto', 'rivals', 'ledgers'])
+before live 360 ordered 2 of 5 bankrupt 0 of 20 ranks ['4321', '3412', '4312', '4321', '4312']
+before live 720 ordered 2 of 5 bankrupt 6 of 20 ranks ['4312', '3421', '4312', '4321', '4321']
+before test20 360 ordered 2 of 5 bankrupt 0 of 20 ranks ['4312', '4321', '4231', '4312', '4321']
+before test20 720 ordered 2 of 5 bankrupt 6 of 20 ranks ['4312', '4321', '4231', '4312', '4321']
+after dict_keys(['dataSha256', 'seed', 'cityNames', 'fronts', 'drive', 'auto', 'rivals', 'ledgers'])
+after live 360 ordered 2 of 5 bankrupt 0 of 20 ranks ['4213', '3412', '4312', '4321', '4321']
+after live 720 ordered 2 of 5 bankrupt 7 of 20 ranks ['4321', '4312', '4213', '3421', '4321']
+after test20 360 ordered 2 of 5 bankrupt 0 of 20 ranks ['4312', '3421', '4321', '4231', '4321']
+after test20 720 ordered 4 of 5 bankrupt 3 of 20 ranks ['4312', '4321', '4321', '4321', '4321']
