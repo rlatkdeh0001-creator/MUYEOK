@@ -1,0 +1,20 @@
+PASS 38 Expansion save: reject v2 before applying old world state; current saves round-trip.
+MEASURE EXP1 workshop tiel cloth 360d produced=853814.97 shortageDays=0
+MEASURE EXP1 workshop tiel craft 360d produced=227683.99 shortageDays=0
+MEASURE EXP1 workshop kornfeld beer 360d produced=216000.00 shortageDays=0
+MEASURE EXP1 workshop kornfeld sausage 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop eisenburg iron 360d produced=216000.00 shortageDays=0
+MEASURE EXP1 workshop eisenburg sword 360d produced=36000.00 shortageDays=0
+MEASURE EXP1 workshop lamarche sword 360d produced=3600.00 shortageDays=0
+MEASURE EXP1 workshop weidenfeld meat 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop holzhafen craft 360d produced=18000.00 shortageDays=0
+MEASURE EXP1 workshop schneefeld cloth 360d produced=27000.00 shortageDays=0
+MEASURE EXP1 workshop sandburg beer 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop montroche iron 360d produced=108000.00 shortageDays=0
+MEASURE EXP1 workshop beaumarche meat 360d produced=72000.00 shortageDays=0
+MEASURE EXP1 workshop beaumarche sausage 360d produced=54000.00 shortageDays=0
+MEASURE EXP1 route meat weidenfeld-kornfeld 90d cash=12184.59 delivered=165 laps=4
+MEASURE EXP1 route wool schneefeld-tiel-weidenfeld-tiel 90d cash=8606.91 delivered=127 laps=0
+MEASURE EXP1 route wood holzhafen-tiel 90d cash=8354.88 delivered=82 laps=1
+MEASURE EXP1 rival hartmann 0d cash=500.00 worth=3000.00 animals=5 wagons=0
+MEASURE EXP1 rival hartmann 360d cash=1821.49 worth=10759.49 animals=16 wagons=0

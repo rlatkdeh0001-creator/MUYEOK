@@ -1,0 +1,4 @@
+Existing run PID 31364 will keep its loaded code
+deployed D:\tools\bench_lock\bench_lock.py f3679b2d45c40212f932254c2de1669dac123885692b35a910cf0ac252eadd80
+deployed D:\tools\bench_lock\README.md aff7476d42060a10c26014c9e507e99cfd64baf456dc8041f4647e7595a33155
+PASS active lease bytes unchanged under .guard

@@ -1,0 +1,13 @@
+=== map3d/terrain_check.gd 2026-12-13T21:13:32+09:00 exit=0 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+MAP3D engraving world FPS=161.20 draw=205.00 without=199 delta=6.00 batches=6 visible=518 total=2066
+MAP3D engraving tiel FPS=394.18 draw=79.00 without=73 delta=6.00 batches=6 visible=2066 total=2066
+MAP3D natural world FPS=143.07 draw=205.00 without=199 delta=6.00 batches=6 visible=518 total=2066
+MAP3D natural tiel FPS=341.02 draw=79.00 without=73 delta=6.00 batches=6 visible=2066 total=2066
+MAP3D realms world FPS=142.22 draw=205.00 without=199 delta=6.00 batches=6 visible=518 total=2066
+MAP3D realms tiel FPS=288.26 draw=79.00 without=73 delta=6.00 batches=6 visible=2066 total=2066
+PASS MAP3D six views, overlay, terrain placement, shared meshes, distance LOD and click
+
+PASS 6 distinct PNG 1280x720, no remaining Godot process

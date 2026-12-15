@@ -1,0 +1,506 @@
+[
+  {
+    "case": "01",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "01"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "01.log"
+  },
+  {
+    "case": "02",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "02"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "02.log"
+  },
+  {
+    "case": "03",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Travel did not take four days",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:78"
+    ],
+    "log": "03.log"
+  },
+  {
+    "case": "04",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "04"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "04.log"
+  },
+  {
+    "case": "05",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Unrequested swords sell cheaper and cannot be bought",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:133"
+    ],
+    "log": "05.log"
+  },
+  {
+    "case": "06",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Expected Kornfeld → Tiel → Eisenburg in ten days",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:142"
+    ],
+    "log": "06.log"
+  },
+  {
+    "case": "07",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Remaining leg to Tiel should take two days",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:175"
+    ],
+    "log": "07.log"
+  },
+  {
+    "case": "08",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "08"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "08.log"
+  },
+  {
+    "case": "09",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Hungry travel must take 7 days (−50%) and force-buy the 7 missing grain",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:245"
+    ],
+    "log": "09.log"
+  },
+  {
+    "case": "10",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Wagon on the 6-day mountain road must take 10 days (×0.9×0.7), got 36",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:286"
+    ],
+    "log": "10.log"
+  },
+  {
+    "case": "11",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Carried grain sale failed",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:303"
+    ],
+    "log": "11.log"
+  },
+  {
+    "case": "12",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "12"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "12.log"
+  },
+  {
+    "case": "13",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Manual driving must halve the 4-day road",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:334"
+    ],
+    "log": "13.log"
+  },
+  {
+    "case": "14",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Tiel–Kornfeld must be 100 km at 25 km/day (same 4 days as before)",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:423"
+    ],
+    "log": "14.log"
+  },
+  {
+    "case": "15",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "15"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "15.log"
+  },
+  {
+    "case": "16",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "16"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "16.log"
+  },
+  {
+    "case": "17",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Grain bought in the capital may be sold at a loss",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:635"
+    ],
+    "log": "17.log"
+  },
+  {
+    "case": "18",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Food a merchant brings fills the city's food gauge",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:742"
+    ],
+    "log": "18.log"
+  },
+  {
+    "case": "19",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "19"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "19.log"
+  },
+  {
+    "case": "20",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Harder rivals judge better and end up richer (easy 30684, normal 65566, hard 59297, master 78532)",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:857"
+    ],
+    "log": "20.log"
+  },
+  {
+    "case": "21",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "21"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "21.log"
+  },
+  {
+    "case": "22",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "22"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "22.log"
+  },
+  {
+    "case": "23",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Two potion flights cost no day: it arrives on day 4 like a twin that met nothing, with all 20 grain",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:1327"
+    ],
+    "log": "23.log"
+  },
+  {
+    "case": "24",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Arrive in Salzbrueck with all 20",
+    "source": [
+      "Program.cs:1450",
+      "Program.cs:1386"
+    ],
+    "log": "24.log"
+  },
+  {
+    "case": "25",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "25"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "25.log"
+  },
+  {
+    "case": "26",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: Offline laps must continue without buying transport",
+    "source": [
+      "AutoRouteTest.cs:7",
+      "AutoRouteTest.cs:51",
+      "Program.cs:1418"
+    ],
+    "log": "26.log"
+  },
+  {
+    "case": "27",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "27"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "27.log"
+  },
+  {
+    "case": "28",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "28"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "28.log"
+  },
+  {
+    "case": "29",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "29"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "29.log"
+  },
+  {
+    "case": "30",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "30"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "30.log"
+  },
+  {
+    "case": "31",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "31"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "31.log"
+  },
+  {
+    "case": "32",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "32"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "32.log"
+  },
+  {
+    "case": "33",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "33"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "33.log"
+  },
+  {
+    "case": "34",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "34"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "34.log"
+  },
+  {
+    "case": "35",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "35"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "35.log"
+  },
+  {
+    "case": "36",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "36"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "36.log"
+  },
+  {
+    "case": "37",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.Exception: The actual loot can be sold in Tiel",
+    "source": [
+      "ExpansionTest.cs:8",
+      "ExpansionTest.cs:172",
+      "Program.cs:1429"
+    ],
+    "log": "37.log"
+  },
+  {
+    "case": "38",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "38"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "38.log"
+  },
+  {
+    "case": "39",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "39"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "39.log"
+  },
+  {
+    "case": "40",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "40"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "40.log"
+  },
+  {
+    "case": "41",
+    "status": "FAIL",
+    "returncode": 1,
+    "markers": [],
+    "reason": "System.InvalidOperationException: Pair-specific enemies and empty alliances",
+    "source": [
+      "WarTest.cs:9",
+      "WarTest.cs:24",
+      "Program.cs:1445"
+    ],
+    "log": "41.log"
+  },
+  {
+    "case": "42",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "42"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "42.log"
+  },
+  {
+    "case": "43",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "43"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "43.log"
+  },
+  {
+    "case": "44",
+    "status": "PASS",
+    "returncode": 0,
+    "markers": [
+      "44"
+    ],
+    "reason": "",
+    "source": [],
+    "log": "44.log"
+  }
+]

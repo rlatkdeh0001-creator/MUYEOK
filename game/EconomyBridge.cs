@@ -8,7 +8,7 @@ public partial class EconomyBridge : Node
     [Signal] public delegate void ChangedEventHandler();
     /// <summary>Tests turn this off before the node enters the tree so they never touch the player's save.</summary>
     [Export] public bool UseSave { get; set; } = true;
-    private const string SavePath = "user://muyeok_save.json";
+    private string SavePath => _rules.SaveVersion == 3 ? "user://muyeok_save.json" : "user://muyeok_save_v4.json";
     private const string SettingsPath = "user://muyeok_settings.json";
     private const double AutosaveSeconds = 10;
     private Balance _rules = null!;
@@ -19,7 +19,9 @@ public partial class EconomyBridge : Node
     private string _report = "";
     private string _meetResult = "";
     private bool _policyMeet;   // the meeting being reported was settled by the 상행 원칙
-    private readonly Queue<string> _notes = new();
+    // Keep the four recent general entries, but never evict an earlier road from a multi-road report.
+    private readonly LinkedList<string> _notes = new();
+    private readonly Queue<LinkedListNode<string>> _recent = new();
 
     public override void _Ready()
     {
@@ -35,6 +37,8 @@ public partial class EconomyBridge : Node
     {
         _sim = new Simulation(_rules, "kornfeld", (ulong)Time.GetTicksUsec() | 1);
         _notes.Clear();
+        _recent.Clear();
+        _sim.Market.Roads.Upgraded += NoteRoad;
         _autoTradeNotice = false;
         Note("코른펠트 시장에서 시작했습니다.");
         foreach (var ev in _sim.DrainEvents()) NoteEvent(ev);
@@ -58,8 +62,9 @@ public partial class EconomyBridge : Node
             using var file = Godot.FileAccess.Open(SavePath, Godot.FileAccess.ModeFlags.Read);
             var root = System.Text.Json.Nodes.JsonNode.Parse(file.GetAsText())!;
             var json = root["sim"]!.GetValue<string>();
-            if (!Simulation.IsCurrentSave(json)) return false; // _Ready starts a fresh game without applying offline time.
+            if (!Simulation.IsCurrentSave(json, _rules.SaveVersion)) return false;
             _sim = Simulation.Load(_rules, json);
+            _sim.Market.Roads.Upgraded += NoteRoad;
             var savedAt = root["saved_at"]!.GetValue<double>();
             var paused = root["pause_on_close"]?.GetValue<bool>() ?? false;
             // Clock moved backwards → treat as no time passed (TECH.md 3).
@@ -103,6 +108,7 @@ public partial class EconomyBridge : Node
             lines.Add($"라이벌 행상과 {count("meet")}번 마주침 (싸움 {count("meet_won") + count("meet_lost")}번: 승 {count("meet_won")} · 패 {count("meet_lost")}, " +
                 $"시세를 나눔 {count("meet_shared")}번, 보내 줌 {count("meet_passed") + count("meet_pass")}번) · 상행 원칙 '{PolicyName("rival", _sim.Policy.Rival)}'대로 함");
         if (r.Bankrupt) lines.Add("파산했습니다. 현금 마이너스가 1년 동안 이어졌습니다.");
+        lines.AddRange(r.RoadChanges.Select(RoadText));
         return string.Join("\n", lines);
     }
 
@@ -160,9 +166,10 @@ public partial class EconomyBridge : Node
         if (_sinceSave >= AutosaveSeconds) { _sinceSave = 0; SaveNow(); }
         if (_speed == 0 || _sim.PendingEncounter is not null) return;
         var traveling = _sim.Destination is not null;
+        var previousRoadRevision = _sim.RoadRevision;
         var changed = _sim.AdvanceTime(delta * _speed / _sim.Rules.Time.RealSecondsPerGameDayAuto);
         var events = _sim.DrainEvents();
-        if (!changed && events.Count == 0) return;
+        if (!changed && events.Count == 0 && _sim.RoadRevision == previousRoadRevision) return;
         if (traveling && _sim.Destination is null) Note($"{CityName(_sim.CityId)} 도착");
         foreach (var e in events) NoteEvent(e);
         if (_sim.PendingEncounter is not null) _speed = 1; // meeting a monster drops the speed to ×1 (TRAVEL.md 2)
@@ -171,10 +178,19 @@ public partial class EconomyBridge : Node
         EmitSignal(SignalName.Changed);
     }
 
-    /// <summary>Debug (F8): force a monster encounter while travelling.</summary>
+#if DEBUG
+    public bool DebugRoadTier(string a, string b, int step)
+    {
+        if (!_sim.DebugRoadTier(a, b, step)) return false;
+        EmitSignal(SignalName.Changed);
+        return true;
+    }
+#endif
+
     /// <summary>UI tests: set cash (e.g. to rebuild the old 300-cash credit scenario).</summary>
     public void DebugCash(double cash) => _sim.DebugSetCash((decimal)cash);
 
+    /// <summary>Debug (F8): force a monster encounter while travelling.</summary>
     public void DebugEncounter(string tier)
     {
         if (!_sim.TriggerEncounter(tier)) return;
@@ -396,7 +412,9 @@ public partial class EconomyBridge : Node
             case RumorFailure.Bankrupt: Note("파산했습니다."); break;
             default:
                 var said = result.Rumors.Count == 0 ? "요즘은 별다른 이야기가 없대요." : RumorText(result.Rumors[0]);
-                Note($"{CityName(_sim.CityId)} 여관 (술값 {_sim.Rules.Rumors.Fee:F0}): \"{said}\"");
+                // A road hint already names this town and the other end; keep it to one log line.
+                Note(result.Rumors.FirstOrDefault()?.Kind == "road" ? $"여관: {said}" :
+                    $"{CityName(_sim.CityId)} 여관 (술값 {_sim.Rules.Rumors.Fee:F0}): \"{said}\"");
                 break;
         }
         EmitSignal(SignalName.Changed);
@@ -414,6 +432,16 @@ public partial class EconomyBridge : Node
         string stage(int s) => s switch { 0 => "막 시작됐대요", 2 => "끝나간대요", _ => "한창이래요" };
         switch (r.Kind)
         {
+            case "road":
+                var pair = $"{CityName(_sim.CityId)}–{CityName(r.Place)}";
+                return r.Subject switch
+                {
+                    RoadTier.Dirt => $"{pair}에 흙길이 난대요.",
+                    RoadTier.Gravel => $"{pair}에 자갈을 깐대요.",
+                    RoadTier.Paved => $"{pair} 길을 포장한대요.",
+                    RoadTier.Imperial => $"{pair}에 제국길이 난대요.",
+                    _ => throw new InvalidOperationException("Unknown next road tier")
+                };
             case "event":
             case "coming":
             {
@@ -548,8 +576,9 @@ public partial class EconomyBridge : Node
         }
         var routes = new GArray();
         if (local)
-            foreach (var route in _sim.Connections())
-                routes.Add(new GDict { ["id"] = route.City, ["name"] = CityName(route.City), ["days"] = DaysFor(route.Km), ["km"] = route.Km });
+            foreach (var route in _sim.DirectRoutes())
+                routes.Add(new GDict { ["id"] = route.B, ["name"] = CityName(route.B), ["days"] = DaysFor(_sim.EstimateDays(route)),
+                    ["km"] = route.Km, ["tier"] = route.Tier });
         var memory = new GArray();
         var previews = new GDict();
         foreach (var (id, city) in rules.Cities)
@@ -562,20 +591,22 @@ public partial class EconomyBridge : Node
                 : new GDict { ["id"] = id, ["city"] = city.Name, ["age"] = "미방문", ["prices"] = "—" });
         }
         var roads = new GArray();
-        foreach (var route in rules.Routes)
-            roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["days"] = DaysFor(route.Km), ["km"] = route.Km });
+        foreach (var route in _sim.WorldRoutes)
+            roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["days"] = DaysFor(_sim.EstimateDays(route)),
+                ["km"] = route.Km, ["tier"] = route.Tier });
         var active = _sim.ActiveJourney;
         var legs = new GArray();
         if (active is not null)
             foreach (var leg in active.Legs)
-                legs.Add(new GDict { ["a"] = leg.A, ["b"] = leg.B, ["days"] = DaysFor(leg.Km), ["km"] = leg.Km, ["start"] = leg.StartFraction });
+                legs.Add(new GDict { ["a"] = leg.A, ["b"] = leg.B, ["days"] = DaysFor(_sim.EstimateDays(leg)),
+                    ["km"] = leg.Km, ["start"] = leg.StartFraction, ["tier"] = leg.Road.Tier });
         var monthDays = rules.Time.GameDaysPerMonth;
         var monthIndex = _sim.Day / monthDays;
         return new GDict { ["city_id"] = _sim.CityId, ["place"] = local ? CityName(_sim.CityId) : $"{CityName(_sim.CityId)} → {CityName(_sim.Destination!)} 이동 중 · { _sim.TravelDaysLeft}일 남음",
             ["day"] = _sim.Day, ["date"] = $"{monthIndex / 12 + 1}년 {monthIndex % 12 + 1}월 {_sim.Day % monthDays + 1}일",
             ["cash"] = (double)_sim.Cash, ["cash_text"] = $"{_sim.Cash:F2}", ["cargo"] = _sim.CargoCount,
             ["capacity"] = _sim.Capacity, ["speed"] = _speed, ["traveling"] = !local,
-            ["goods"] = goods, ["routes"] = routes, ["memory"] = memory, ["roads"] = roads,
+            ["goods"] = goods, ["routes"] = routes, ["memory"] = memory, ["roads"] = roads, ["road_revision"] = _sim.RoadRevision,
             ["destination"] = _sim.Destination ?? "", ["travel_days_left"] = _sim.TravelDaysLeft,
             ["previews"] = previews, ["journey_legs"] = legs, ["journey_text"] = active is null ? "" : Describe(active),
             ["remaining_text"] = active is not null && active.Legs[0].StartOffset > 0
@@ -793,6 +824,24 @@ public partial class EconomyBridge : Node
         return $"고르지 않으면 약 {Math.Ceiling(days * _rules.Time.RealSecondsPerGameDayAuto / _speed):0}초 뒤 지나치며 {rule}";
     }
 
+    /// <summary>Only a test or debug caller can start tension. Map clicks never call this.</summary>
+    public bool DebugStartTension(string a, string b)
+    {
+        if (!_sim.Market.TryStartTension(a, b)) return false;
+        EmitSignal(SignalName.Changed);
+        return true;
+    }
+
+    public string WarPhaseBetween(string a, string b) => _sim.Market.PhaseBetween(a, b).ToString();
+
+    /// <summary>Read on selection and state changes, not on each camera frame.</summary>
+    public GDict MapRelations(string realm) => new()
+    {
+        ["name"] = _rules.Realms.GetValueOrDefault(realm, realm),
+        ["enemies"] = _sim.Market.EnemiesOf(realm),
+        ["allies"] = _sim.Market.AlliesOf(realm)
+    };
+
     /// <summary>The 3D map's fixed layout (user decision 2026-12-10): city positions in km and the roads' bends.</summary>
     public GDict MapData()
     {
@@ -802,17 +851,20 @@ public partial class EconomyBridge : Node
         foreach (var (id, city) in _rules.Cities)
             if (map.Cities.TryGetValue(id, out var p))
                 cities.Add(new GDict { ["id"] = id, ["name"] = city.Name, ["x"] = p[0], ["z"] = p[1], ["capital"] = city.Capital,
-                    ["color"] = map.RealmColors.GetValueOrDefault(city.Realm, "#24392f") });
-        foreach (var route in _rules.Routes)
+                    ["realm"] = city.Realm, ["color"] = map.RealmColors.GetValueOrDefault(city.Realm, "#24392f") });
+        for (var i = 0; i < _sim.WorldRoutes.Count; i++)
         {
+            var route = _sim.WorldRoutes[i];
             var points = new Godot.Collections.Array { new Vector2((float)map.Cities[route.A][0], (float)map.Cities[route.A][1]) };
-            foreach (var bend in map.Roads.GetValueOrDefault($"{route.A}|{route.B}") ?? Array.Empty<double[]>())
+            var bends = _rules.TravelRoutes[i].Offroad ? map.OffroadBends : map.Roads;
+            foreach (var bend in bends?.GetValueOrDefault($"{route.A}|{route.B}") ?? Array.Empty<double[]>())
                 points.Add(new Vector2((float)bend[0], (float)bend[1]));
             points.Add(new Vector2((float)map.Cities[route.B][0], (float)map.Cities[route.B][1]));
             var kind = _rules.IsDesert(route.A, route.B) ? "desert" : _rules.IsMountain(route.A, route.B) ? "mountain" : "normal";
-            roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["km"] = route.Km, ["kind"] = kind, ["points"] = points });
+            roads.Add(new GDict { ["a"] = route.A, ["b"] = route.B, ["km"] = route.Km, ["kind"] = kind,
+                ["tier"] = route.Tier, ["points"] = points });
         }
-        return new GDict { ["cities"] = cities, ["roads"] = roads };
+        return new GDict { ["cities"] = cities, ["roads"] = roads, ["road_revision"] = _sim.RoadRevision };
     }
 
     /// <summary>Where every caravan is right now (read by the map each frame): on a road (a, b, km from a) or in a city.</summary>
@@ -827,7 +879,7 @@ public partial class EconomyBridge : Node
             foreach (var leg in active.Legs)
                 legs.Add(new GDict { ["a"] = leg.A, ["b"] = leg.B, ["start"] = leg.StartOffset, ["road_km"] = leg.Road.Km });
         return new GDict { ["me"] = SpotDict(_sim, new GDict { ["animals"] = _sim.Animals }), ["rivals"] = rivals, ["legs"] = legs,
-            ["leg_index"] = _sim.LegIndex };
+            ["leg_index"] = _sim.LegIndex, ["road_revision"] = _sim.RoadRevision };
     }
 
     private static GDict SpotDict(Simulation s, GDict d)
@@ -883,14 +935,8 @@ public partial class EconomyBridge : Node
         return list;
     }
 
-    /// <summary>Estimated days at the current speed (size penalty, wagons, manual driving included).</summary>
-    private int DaysFor(double km)
-    {
-        var rate = Math.Max(1e-9, _sim.SpeedForEstimate * _rules.Travel.BaseKmPerDay);
-        return (int)Math.Ceiling(km / rate - 1e-9);
-    }
-
-    private string KmText(double km) => $"{km:0}km · 약 {DaysFor(km)}일";
+    private static int DaysFor(double days) => (int)Math.Ceiling(days - 1e-9);
+    private static string KmText(double km, double days) => $"{km:0.#}km · 약 {DaysFor(days)}일";
 
     public string RoutePreview(string city)
     {
@@ -899,23 +945,36 @@ public partial class EconomyBridge : Node
             if (city == active.Destination)
             {
                 var remaining = active.Legs.Skip(_sim.LegIndex).Select(leg => CityName(leg.B)).Prepend("현재 위치");
-                return $"{string.Join(" → ", remaining)} · {KmText(_sim.RemainingKm)}";
+                return $"{string.Join(" → ", remaining)} · {KmText(_sim.RemainingKm, _sim.RemainingTravelDays)}";
             }
             return _sim.PreviewReroute(city) is { } plan ? Describe(plan, true) : "";
         }
         return _sim.FindRoute(city) is { } route
-            ? $"{string.Join(" → ", route.Legs.Select(leg => CityName(leg.B)).Prepend(CityName(_sim.CityId)))} · {KmText(route.TotalKm)}"
+            ? $"{string.Join(" → ", route.Legs.Select(leg => CityName(leg.B)).Prepend(CityName(_sim.CityId)))} · {KmText(route.TotalKm, _sim.EstimateDays(route))}"
             : "";
     }
 
     private string Describe(TravelPlan plan, bool fromRoad = false)
     {
         var start = fromRoad || plan.Legs[0].StartOffset > 0 ? "현재 위치" : CityName(plan.Legs[0].A);
-        return $"{string.Join(" → ", plan.Legs.Select(leg => CityName(leg.B)).Prepend(start))} · {KmText(plan.TotalKm)}";
+        return $"{string.Join(" → ", plan.Legs.Select(leg => CityName(leg.B)).Prepend(start))} · {KmText(plan.TotalKm, _sim.EstimateDays(plan))}";
     }
+    private string RoadText(RoadUpgrade road)
+    {
+        var kind = road.Tier == RoadTier.Dirt ? "개통" : "승급";
+        var tier = road.Tier switch
+        {
+            RoadTier.Dirt => "흙길", RoadTier.Gravel => "자갈길", RoadTier.Paved => "포장도로", RoadTier.Imperial => "제국길",
+            _ => throw new InvalidOperationException("Unknown upgraded road tier")
+        };
+        return $"[{road.Day + 1}일차] {kind}: {CityName(road.A)}–{CityName(road.B)} · {tier}";
+    }
+
+    private void NoteRoad(RoadUpgrade road) => _notes.AddLast(RoadText(road));
+
     private void Note(string text)
     {
-        _notes.Enqueue($"[{_sim.Day + 1}일차] {text}");
-        if (_notes.Count > 4) _notes.Dequeue();
+        _recent.Enqueue(_notes.AddLast($"[{_sim.Day + 1}일차] {text}"));
+        if (_recent.Count > 4) _notes.Remove(_recent.Dequeue());
     }
 }

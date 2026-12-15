@@ -1,0 +1,5 @@
+PASS static dependencies, shader bindings, default style, overlay switch, test save isolation
+PASS reference grid 15 11 chunks 165 shared vertex checks 9892 triangles 337920
+PASS positions bounded 2066 based on triangular interpolation
+Predicted only: two variants each Counter({'peak': 944, 'tree': 616, 'rock': 506}) far count 518
+Not a Godot run; no FPS or draw calls measured.

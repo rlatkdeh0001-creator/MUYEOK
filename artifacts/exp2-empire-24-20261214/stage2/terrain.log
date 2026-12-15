@@ -1,0 +1,11 @@
+PASS sites 28 (empire 24), names, population and realms
+PASS 36 roads, 13 split totals, 5 mountain, 1 desert
+PASS nearest city, water, district IDs and lines, biomes, Aquitania wild 23017
+PASS all shared borders and tiers: {'dirt': 36, 'none': 31}
+PASS built roads and offroad polylines: no third district
+built fresh (1921, 1409) props 2017
+1eddc9098ea5d9ed9f3c927a685e21aefda5abf052fa8a2c5bc37f16f160e9d0 *fresh/biomes.png
+43efe31254d81aa5893471b9683807338e28e6f8aabcad638b1f913820e1a626 *fresh/borders.png
+5f575770cf8dd8da7c67bbb4a4ca2061ba19344e663c21a0c7b942e53e94585a *fresh/heights.r16
+918a0060c10462030b579d56f52a969208d6b8502cb2309db234cfbd9c24415e *fresh/layout.json
+26ebd3db4564ebeef43b24a83f8f85615ad4e061b54b8ea1cb492244106f9d69 *fresh/props.json

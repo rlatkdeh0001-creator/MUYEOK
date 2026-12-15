@@ -1,0 +1,21 @@
+layout.json 1008 91e9b9067873dc586b7ca780afad218de0193a7a35e965078cf3d0165527f56e MATCH
+heights.r16 5413378 edbdfb19e23a7034558b93da0f77709da71e1e0c21b439e1f8ab88861ec6c3b6 MATCH
+biomes.png 1332529 1eddc9098ea5d9ed9f3c927a685e21aefda5abf052fa8a2c5bc37f16f160e9d0 MATCH
+borders.png 51242 2e1d1529c764a14d8b4417ac5bd2b81d89c482b56ef84cffde8ee3eae9404ff7 MATCH
+props.json 86851 dca402f52b1363ae0e9eb3be116830d23adb0dec52b94455aba348c6ea53c983 MATCH
+Traceback (most recent call last):
+  File "SCRATCH\scale\tools\map\verify_terrain.py", line 114, in <module>
+    check(Path(sys.argv[1]))
+    ~~~~~^^^^^^^^^^^^^^^^^^^
+  File "SCRATCH\scale\tools\map\verify_terrain.py", line 44, in check
+    assert r == 2 and (w-1) % (64*r) == (h-1) % (64*r) == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "SCRATCH\scale\tools\map\verify_politics.py", line 39, in <module>
+    check(Path(sys.argv[1]))
+    ~~~~~^^^^^^^^^^^^^^^^^^^
+  File "SCRATCH\scale\tools\map\verify_politics.py", line 22, in check
+    assert (before/name).read_bytes() == (OUT/name).read_bytes(), name
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: props.json

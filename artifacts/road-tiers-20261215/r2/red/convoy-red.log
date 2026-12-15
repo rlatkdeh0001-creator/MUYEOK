@@ -1,0 +1,5 @@
+Unhandled exception. System.InvalidOperationException: R1: opposite way after rival crossings 29 and 30: 43.20416646574725 != 21.60208323287363
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\clock-probe\tools\road\checks\TierTests.cs:line 12
+   at TierTests.Near(Double actual, Double expected, String reason) in D:\project\muyeok-road-1215\clock-probe\tools\road\checks\TierTests.cs:line 16
+   at TierTests.Convoys(Balance live) in D:\project\muyeok-road-1215\clock-probe\tools\road\checks\ConvoyTests.cs:line 32
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\clock-probe\tools\road\checks\Program.cs:line 8

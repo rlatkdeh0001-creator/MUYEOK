@@ -1,0 +1,6 @@
+PASS R2 30th completed crossing opens dirt immediately; both directions, mid-trip save, km and rate
+Unhandled exception. System.InvalidOperationException: R1: R2 positive flow only with recovery multiplier: 0 != 0.004
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\TierTests.cs:line 12
+   at TierTests.Near(Double actual, Double expected, String reason) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\TierTests.cs:line 16
+   at TierTests.Inflow(Balance live) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\ProgressTests.cs:line 22
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\Program.cs:line 9

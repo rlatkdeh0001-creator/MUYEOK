@@ -1,0 +1,5 @@
+Unhandled exception. System.InvalidOperationException: R1: R3 expected one local hint kornfeld/mittelfeld/gravel
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\r3dev\tools\road\checks\TierTests.cs:line 12
+   at TierTests.<Hints>g__Drink|7_1(Simulation s, String other, String to) in D:\project\muyeok-road-1215\r3dev\tools\road\checks\NoticeTests.cs:line 17
+   at TierTests.Hints(Balance live) in D:\project\muyeok-road-1215\r3dev\tools\road\checks\NoticeTests.cs:line 30
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\r3dev\tools\road\checks\Program.cs:line 8

@@ -1,0 +1,10 @@
+test_extract_all (__main__.DiagnosticTests.test_extract_all) ... ok
+test_smoke (__main__.DiagnosticTests.test_smoke) ... FAIL 01 System.IO.DirectoryNotFoundException: Could not find a part of the path 'SCRATCH\cases\run-xwqnnadi\incomplete\artifacts\exp1-cities-20261211\checker.log'. Program.cs:20
+PASS 04 Expiration: day 59 tradable; day 60 blocked; fresh mixed cargo tradable.
+DIAGNOSTIC: 2 cases, 1 failures: 01
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 18.000s
+
+OK

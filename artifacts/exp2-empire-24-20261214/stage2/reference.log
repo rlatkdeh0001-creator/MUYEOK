@@ -1,0 +1,12 @@
+test_conditions19 (__main__.Regression.test_conditions19) ... ok
+test_keyed_replay (__main__.Regression.test_keyed_replay) ... ok
+test_report (__main__.Regression.test_report) ... ok
+test_smoke (__main__.Regression.test_smoke) ... ok
+test_survey (__main__.Regression.test_survey) ... ok
+test_validation (__main__.Regression.test_validation) ... ok
+test_workshops (__main__.Regression.test_workshops) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 10.719s
+
+OK

@@ -1,0 +1,5 @@
+PASS 29 Auto trade save: byte-identical round trip and continued simulation.
+MEASURE auto 30d cash=9360.53 cargo=53 laps=0 power=20
+MEASURE auto 90d cash=11918.34 cargo=67 laps=1 power=20
+MEASURE profit 30d cash=9360.53 cargo=53 laps=0 power=20
+MEASURE profit 90d cash=11924.74 cargo=67 laps=1 power=20

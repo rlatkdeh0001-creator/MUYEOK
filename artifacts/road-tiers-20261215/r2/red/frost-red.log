@@ -1,0 +1,6 @@
+PASS R2 convoys: crossings 29+30 in one step, both rival orders, opposite direction, tied day and arrivals
+R2 winter parts=1 late=-1 day=1 openings=1 remaining=51.84499975889672,187.5,187.5
+Unhandled exception. System.InvalidOperationException: R1: winter ending retroactively opened a road
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\weather-fix\tools\road\checks\TierTests.cs:line 12
+   at TierTests.Convoys(Balance live) in D:\project\muyeok-road-1215\weather-fix\tools\road\checks\ConvoyTests.cs:line 67
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\weather-fix\tools\road\checks\Program.cs:line 8

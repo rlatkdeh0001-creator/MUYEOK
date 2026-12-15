@@ -1,0 +1,4 @@
+System.Exception: Offline laps must continue without buying transport
+   at AutoRouteTest.Check(Boolean ok, String text) in SCRATCH\cases\run-kd48w0k9\game\tests\AutoRouteTest.cs:line 7
+   at AutoRouteTest.Manual(Balance rules) in SCRATCH\cases\run-kd48w0k9\game\tests\AutoRouteTest.cs:line 51
+   at Program.<Main>$(String[] args) in SCRATCH\cases\run-kd48w0k9\source\Program.cs:line 1418

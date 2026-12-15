@@ -1,0 +1,11 @@
+PASS R2->R3 k=0 postOpenReload=False first=event repeated=0 sha256=0dd22cc2f8c6ec9b9dcb72b42d848100dcf2b9fe96beb9316732cbfb7c1f1aa9
+PASS R2->R3 k=0 postOpenReload=True first=event repeated=0 sha256=0dd22cc2f8c6ec9b9dcb72b42d848100dcf2b9fe96beb9316732cbfb7c1f1aa9
+FAIL R2->R3 k=1 postOpenReload=False first=glut repeated=1 sha256=1c2637a8d8bb7210159a322a8f880e61210e4dfd27333145f8ca310f504ddb11
+FAIL R2->R3 k=1 postOpenReload=True first=glut repeated=1 sha256=1c2637a8d8bb7210159a322a8f880e61210e4dfd27333145f8ca310f504ddb11
+FAIL R2->R3 k=3 postOpenReload=False first=glut repeated=1 sha256=9a96e7d4429a8c714fb96a3efa9d5ccb3e88e22a44d4eee1933f74cc80ecf049
+FAIL R2->R3 k=3 postOpenReload=True first=glut repeated=1 sha256=9a96e7d4429a8c714fb96a3efa9d5ccb3e88e22a44d4eee1933f74cc80ecf049
+FAIL R2->R3 k=-1 postOpenReload=False first=glut repeated=10 sha256=b94ab5b9406dea40b449a3d40523d0df4d58012a5340b2a56df2c8ee09a7b094
+FAIL R2->R3 k=-1 postOpenReload=True first=glut repeated=10 sha256=b94ab5b9406dea40b449a3d40523d0df4d58012a5340b2a56df2c8ee09a7b094
+Unhandled exception. System.IO.InvalidDataException: k=1 reload=False first=glut; k=1 reload=True first=glut; k=3 reload=False first=glut; k=3 reload=True first=glut; k=-1 reload=False first=glut; k=-1 reload=True first=glut
+   at Program.<<Main>$>g__Check|0_0(Boolean ok, String message) in D:\project\muyeok-road-1215\cursor-read-c\.read-qa\Cases.cs:line 4
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\cursor-read-c\.read-qa\Cases.cs:line 87

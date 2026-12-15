@@ -1,0 +1,14 @@
+PASS EXP2 pair tiel/arquebus: either input missing, unequal stocks both ways, refill and v4 resume
+PASS EXP2 pair tiel/dyed_cloth: either input missing, unequal stocks both ways, refill and v4 resume
+PASS EXP2 pair marktdorf/sweets: either input missing, unequal stocks both ways, refill and v4 resume
+PASS EXP2 pairs: local before imports, second dependency, capacity, shared warehouse, ratios and malformed recipes
+PASS EXP2 merit: shortest km for both direct crossing and faster detour
+PASS EXP2 live save: player + rival, default bankruptcy day 496, funded replay through 30/360/720
+PASS tiers: 36 dirt and 31 none, idle save, malformed saves and v3 isolation
+PASS tiers: both directions, active legs, speed, offline continuation and inconsistent leg rejection
+PASS EXP2 routes: only declared borders, both directions and physical km
+PASS EXP2 routes: malformed border data rejected; roads stay separate
+PASS EXP2 routes: travel time, manual, offline, mixed ETA, rerouting, encounter, terrain and weather
+PASS EXP2 single: 42 goods, 17 recipes, 27 workshops with/without input
+PASS EXP2 chains: logs -> lumber -> furniture; silica -> glass transfer -> crafts, no wood substitute
+PASS EXP2 livestock: 1 -> 3 meat, then 0 without restocking.

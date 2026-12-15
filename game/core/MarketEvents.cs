@@ -54,7 +54,6 @@ public sealed partial class Market
     {
         _realms = _balance.Cities.Values.Select(c => c.Realm).Distinct().Order(StringComparer.Ordinal).ToArray();
         if (EventData is not { } data) return;
-        foreach (var realm in _realms) _neighbors[realm] = NeighborRealms(realm).ToArray();
         _wars = data.Events.Where(x => x.Value.Roll == "war").ToArray();
         _postwar = data.Events.Where(x => x.Value.Roll == "postwar").ToArray();
         _afterWar = data.Events.Where(x => x.Value.ChanceIf?.ContainsKey("after_war") == true).ToArray();
@@ -62,7 +61,7 @@ public sealed partial class Market
     }
 
     /// <summary>Countries joined to this one by a road.</summary>
-    public IEnumerable<string> NeighborRealms(string realm) => _balance.Routes
+    public IEnumerable<string> NeighborRealms(string realm) => _builtRoads
         .Select(r => (A: _balance.Cities[r.A].Realm, B: _balance.Cities[r.B].Realm))
         .Where(p => p.A != p.B && (p.A == realm || p.B == realm)).Select(p => p.A == realm ? p.B : p.A).Distinct();
 

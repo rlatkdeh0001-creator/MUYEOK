@@ -1,0 +1,3 @@
+System.Exception: Unrequested swords sell cheaper and cannot be bought
+   at Program.<<Main>$>g__Require|0_0(Boolean condition, String message) in SCRATCH\cases\run-kd48w0k9\source\Program.cs:line 1450
+   at Program.<Main>$(String[] args) in SCRATCH\cases\run-kd48w0k9\source\Program.cs:line 133

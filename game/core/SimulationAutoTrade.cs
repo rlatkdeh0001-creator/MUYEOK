@@ -158,7 +158,7 @@ public sealed partial class Simulation
         RecordAutoMoney(CityId, new RouteMoney(Sales: result.Total));
     }
 
-    private double EstimateDays(Journey path) => path.TotalKm / (Rules.Travel.BaseKmPerDay * SpeedForEstimate);
+    public double EstimateDays(Journey path) => EffectiveKm(path) / (Rules.Travel.BaseKmPerDay * SpeedForEstimate);
     private double TariffAt(string city) => IsForeign(city) ? (double)Rules.ForeignTrade.Tariff * Market.TariffMult(Rules.Cities[city].Realm) : 0;
     private double ExpectedSell(string city, string good) => EstimateMarketPrice(city, good, Market.UsualSellPrice(city, good), Rules.RivalMemoryFadeDays);
 

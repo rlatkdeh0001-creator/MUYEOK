@@ -1,0 +1,5 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+imperial ray hits surface at (652.0, 360.0) hover=map, candidate=imperial
+paved ray hits surface at (652.0, 360.0) hover=map, candidate=paved
+PASS R1 pick: projected imperial and paved surfaces, empty ground and diplomacy

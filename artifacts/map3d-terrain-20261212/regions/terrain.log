@@ -1,0 +1,16 @@
+=== map3d/regions_check.gd 2026-12-13T21:38:02+09:00 exit=0 ===
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+STYLE 3 start=(-23.0, 0.0, 24.74045)
+LABELS overview cities/tags/km=[12, 2, 20] height_share=0.863 distance=512.554574064308 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP3D overview FPS=358.79 draw=147.00 without=141 delta=6.00 batches=6 visible=2066 total=2066
+LABELS farthest cities/tags/km=[12, 2, 7] height_share=0.423 distance=1100.0 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+SEA covers all corners at farthest zoom, visible instances=518
+LABELS tiel cities/tags/km=[9, 1, 19] height_share=0.922 distance=315.0 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP3D tiel FPS=417.78 draw=80.00 without=74 delta=6.00 batches=6 visible=2066 total=2066
+LABELS regions_off cities/tags/km=[12, 2, 20] height_share=0.863 distance=512.554574064308 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP3D regions_off FPS=383.18 draw=147.00 without=141 delta=6.00 batches=6 visible=2066 total=2066
+PASS MAP3D default 3, city fit, HUD, label priority, borders on/off, LOD, batching and click
+
+PASS 3 distinct PNG 1280x720, no remaining Godot process

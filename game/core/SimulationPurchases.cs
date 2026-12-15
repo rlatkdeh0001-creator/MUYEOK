@@ -70,7 +70,12 @@ public sealed partial class Simulation
             lot.Units -= i - begin;
         }
         _cargo.RemoveAll(static lot => lot.Units == 0);
-        foreach (var (origin, count) in _soldByOrigin) RecordMerit(good, origin, count);
+        foreach (var (origin, count) in _soldByOrigin)
+        {
+            RecordMerit(good, origin, count);
+            // Unlike food delivery, workshops and unrequested goods count in full.
+            if (origin != CityId) Market.Roads.Progress?.Sale(CityId, good, count);
+        }
         if (IsFood(good) && publicUnits > 0)
         {
             FoodGauge[CityId] = FoodGauge.GetValueOrDefault(CityId) + delivered;

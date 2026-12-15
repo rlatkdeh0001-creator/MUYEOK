@@ -7,6 +7,7 @@ const BUY := true
 const SELL := false
 const MapView = preload("res://map3d/map_view.gd")
 const AutoRoutePanel = preload("res://auto_route_panel.gd")
+const ROAD_NAMES := {"none": "길 없음", "dirt": "흙길", "gravel": "자갈길", "paved": "포장도로", "imperial": "제국길"}
 
 @onready var bridge: Node = $EconomyBridge
 var selected := "grain"
@@ -27,6 +28,7 @@ var _stable_controls: Dictionary = {}
 var _detail: Label
 var _reason: Label
 var _ledger: Label
+var _log_scroll: ScrollContainer
 var _memory: VBoxContainer
 var _routes: HBoxContainer
 var _grid: GridContainer
@@ -48,6 +50,7 @@ var _fight: Button
 var _flee: Button
 var _report: PanelContainer
 var _report_text: Label
+var _report_scroll: ScrollContainer
 var _rival_book: PanelContainer
 var _rival_book_text: Label
 var _rival_book_button: Button
@@ -82,9 +85,12 @@ func _ready() -> void:
 	_map.preview_route = func(city: String) -> String: return bridge.call("RoutePreview", city)
 	_map.map_data = func() -> Dictionary: return bridge.call("MapData")
 	_map.map_state = func() -> Dictionary: return bridge.call("MapState")
+	if bridge.has_method("MapRelations"):
+		_map.map_relations = func(realm: String) -> Dictionary: return bridge.call("MapRelations", realm)
 	add_child(_map)
 	move_child(_map, _market_layout.get_index() + 1) # under the overlays (encounters, meetings, reports)
 	_map.travel_requested.connect(_travel_to)
+	_map.road_refresh_requested.connect(_refresh)
 	_map.speed_requested.connect(func(speed: int) -> void: bridge.call("SetSpeed", speed))
 	_map.manual_requested.connect(func() -> void: bridge.call("SetManual", not _state.manual))
 	_map.policy_requested.connect(_toggle_policy)
@@ -118,6 +124,33 @@ func _input(event: InputEvent) -> void:
 	elif event.keycode == KEY_ESCAPE and _map.visible:
 		_map.close_map()
 		get_viewport().set_input_as_handled()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or not bridge.has_method("DebugRoadTier"):
+		return
+	var step: int
+	match event.keycode:
+		KEY_PLUS, KEY_EQUAL, KEY_KP_ADD: step = 1
+		KEY_MINUS, KEY_KP_SUBTRACT: step = -1
+		_: return
+	var hovered := get_viewport().gui_get_hovered_control()
+	var from: String = _state.city_id
+	var to = _move_buttons.find_key(hovered)
+	if _map.visible and hovered == _map:
+		var road := _map.debug_road_at_cursor()
+		if road.is_empty():
+			return
+		from = road.a
+		to = road.b
+	elif to == null or _map.visible:
+		return
+	get_viewport().set_input_as_handled()
+	var before := _state
+	if bridge.call("DebugRoadTier", from, to, step) and is_same(before, _state):
+		_refresh() # Also support a bridge that only invalidates MapState, without Changed.
 
 
 func _map_show() -> void:
@@ -226,7 +259,12 @@ func _build() -> void:
 
 	var travel := _row(body, 8)
 	_label(travel, "교역로", 18, ACCENT)
-	_routes = _row(travel, 6)
+	var route_scroll := ScrollContainer.new()
+	route_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	route_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	route_scroll.custom_minimum_size.y = 52
+	travel.add_child(route_scroll)
+	_routes = _row(route_scroll, 6)
 	_routes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_manual = _button(travel, "", 190, 36)
 	_manual.pressed.connect(func() -> void: bridge.call("SetManual", not _state.manual))
@@ -240,7 +278,7 @@ func _build() -> void:
 	_facilities.custom_minimum_size.y = 32
 
 	var bottom := _row(body, 14)
-	var mem_panel := _panel(bottom, 740)
+	var mem_panel := _panel(bottom, 700)
 	mem_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var memory_panel := _column(mem_panel, 4)
 	_label(memory_panel, "다른 도시 시세  ·  마지막으로 본 값만 표시", 18, ACCENT)
@@ -250,13 +288,16 @@ func _build() -> void:
 	memory_panel.add_child(scroll)
 	_memory = _column(scroll, 4)
 	_memory.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var log_panel := _column(_panel(bottom, 446), 4)
+	# Leave space for both city names, a five-digit day and an inn hint on one line.
+	var log_panel := _column(_panel(bottom, 496), 4)
 	_label(log_panel, "거래·이동 기록", 18, ACCENT)
-	_ledger = _label(log_panel, "", 15, MUTED)
+	_log_scroll = ScrollContainer.new()
+	_log_scroll.custom_minimum_size.y = 78
+	_log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	log_panel.add_child(_log_scroll)
+	_ledger = _label(_log_scroll, "", 15, MUTED)
 	_ledger.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ledger.custom_minimum_size.x = 400
-	_ledger.max_lines_visible = 4
-	_ledger.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_ledger.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_build_overlays()
 
 
@@ -318,7 +359,12 @@ func _build_overlays() -> void:
 	_report = _overlay()
 	var rbox := _column(_report, 12)
 	_label(rbox, "부재중 보고서", 24, ACCENT)
-	_report_text = _label(rbox, "", 17)
+	_report_scroll = ScrollContainer.new()
+	_report_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rbox.add_child(_report_scroll)
+	_report_text = _label(_report_scroll, "", 17)
+	_report_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_report_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_button(rbox, "확인", 520, 42).pressed.connect(func() -> void: bridge.call("DismissReport"))
 	# Meeting a rival caravan (user decision 2026-12-10): rob, take its news or let it pass; no choice lets it pass.
 	_meet = _overlay()
@@ -566,7 +612,10 @@ func _refresh() -> void:
 		else:
 			_map.close_map()
 	_report.visible = enc.is_empty() and not String(_state.report).is_empty()
-	_report_text.text = _state.report
+	if _report_text.text != _state.report:
+		_report_text.text = _state.report
+		_report_scroll.custom_minimum_size = Vector2(720, mini(400, 32 * (_report_text.text.count("\n") + 1)))
+		_report_scroll.scroll_vertical = 0
 	_summary.text = "%s    |    소지금 %s    |    적재 %d / %d    |    %s    |    %s" % [
 		_state.date, _state.cash_text, _state.cargo, _state.capacity, _state.finance, _state.potions_text]
 	_summary.tooltip_text = _summary.text
@@ -630,8 +679,11 @@ func _refresh() -> void:
 			button.add_theme_font_size_override("font_size", 13)
 			button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			button.pressed.connect(_travel_to.bind(id, true))
+			if OS.is_debug_build() and bridge.has_method("DebugRoadTier"):
+				button.tooltip_text = "디버그: 이 버튼 위에서 + / − 키로 길 등급 변경"
 			_move_buttons[id] = button
-		_move_buttons[id].text = "%s · %dkm · 약 %d일" % [route.name, route.km, route.days]
+		var tier: String = ROAD_NAMES[route.tier]
+		_move_buttons[id].text = "%s · %s · %skm · 약 %d일" % [route.name, tier, String.num(route.km, 1), route.days]
 	for id in _move_buttons.keys():
 		if id not in route_ids:
 			_move_buttons[id].queue_free()
@@ -649,9 +701,18 @@ func _refresh() -> void:
 		if entry.prices != "—":
 			line += "  |  " + entry.prices
 		_label(_memory, line, 14, MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_ledger.text = _state.log
-	_ledger.tooltip_text = _state.log
+	if _ledger.text != _state.log:
+		_ledger.text = _state.log
+		_follow_log()
 	_map.update_state(_state)
+
+
+func _follow_log() -> void:
+	# Wait for the autowrapped label and scrollbar range to settle. Ordinary refreshes
+	# leave the player's scroll position alone while they read older entries.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_log_scroll.scroll_vertical = int(_log_scroll.get_v_scroll_bar().max_value)
 
 
 func _process(_delta: float) -> void:

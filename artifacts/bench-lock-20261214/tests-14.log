@@ -1,0 +1,24 @@
+test_bad_arguments (__main__.LockTests.test_bad_arguments) ... ok
+test_concurrent_runs (__main__.LockTests.test_concurrent_runs) ... 대기: A 첫 측정 2026-12-14T11:10:53.345019+09:00 → A 종료 → B entered
+ok
+test_ctrl_c (__main__.LockTests.test_ctrl_c) ... Ctrl+C exit=130, released: nt child ignores: False
+ok
+test_ctrl_c_when_command_ignores_it (__main__.LockTests.test_ctrl_c_when_command_ignores_it) ... Ctrl+C exit=130, released: nt child ignores: True
+ok
+test_dead_pid (__main__.LockTests.test_dead_pid) ... dead PID 27796 → next → released
+ok
+test_expired_same_owner_is_not_released_by_old_run (__main__.LockTests.test_expired_same_owner_is_not_released_by_old_run) ... ok
+test_failure_and_bad_command (__main__.LockTests.test_failure_and_bad_command) ... exit=23 / missing=127; both released
+ok
+test_interrupt_immediately_after_create_process (__main__.LockTests.test_interrupt_immediately_after_create_process) ... ok
+test_interrupted_lock_publication (__main__.LockTests.test_interrupted_lock_publication) ... ok
+test_manual_handoff_through_another_owner (__main__.LockTests.test_manual_handoff_through_another_owner) ... ok
+test_manual_owner_status (__main__.LockTests.test_manual_owner_status) ... ok
+test_manual_release_cannot_unlock_run (__main__.LockTests.test_manual_release_cannot_unlock_run) ... ok
+test_old_manual_release_cannot_unlock_a_replacement (__main__.LockTests.test_old_manual_release_cannot_unlock_a_replacement) ... ok
+test_wrapper_crash_cannot_overlap_an_orphan (__main__.LockTests.test_wrapper_crash_cannot_overlap_an_orphan) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 29.755s
+
+OK

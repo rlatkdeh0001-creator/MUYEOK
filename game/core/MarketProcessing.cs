@@ -5,7 +5,22 @@ public sealed partial class Market
     private readonly Dictionary<(string City, string Good), Stockpile> _inputs = new();
     private readonly Dictionary<string, WorkshopPlan> _workshops = new();
     private sealed record WorkshopPlan(Stockpile[] Products, Stockpile[] Households, Conversion[] Order);
-    private sealed record Conversion(Stockpile Product, Stockpile? Local, Stockpile Imports, double Ratio);
+    private sealed record Conversion(Stockpile Product, Supply[] Inputs);
+    private sealed record Supply(Stockpile? Local, Stockpile Imports, double Ratio)
+    {
+        private double Own => Local is null ? 0 : Math.Max(0, Local.Stock + Local.Made - Local.Used);
+        public double Capacity => (Own + Imports.Stock) / Ratio;
+
+        public double Take(double quantity)
+        {
+            var target = quantity * Ratio;
+            var own = Math.Min(target, Own);
+            if (Local != null) Local.Used += own;
+            var imported = Math.Min(target - own, Imports.Stock);
+            Imports.Stock -= imported;
+            return (own + imported) / Ratio;
+        }
+    }
 
     private void BuildWorkshops(string city, Dictionary<string, Stockpile> built)
     {
@@ -13,17 +28,23 @@ public sealed partial class Market
         var products = built.Values.Where(s => s.Producer).ToDictionary(s => s.Good);
         var recipes = _balance.Processing.Where(p => products.ContainsKey(p.Key)).ToDictionary();
         if (recipes.Count == 0) return;
+        var demands = new Dictionary<string, double>();
         foreach (var (good, formula) in recipes)
         {
-            if (!double.IsFinite(formula.UnitsPerOutput) || formula.UnitsPerOutput <= 0 || !_balance.Goods.ContainsKey(formula.Input))
-                throw new InvalidDataException($"Invalid workshop recipe for {good}");
+            var seen = new HashSet<string>();
+            if (formula.Inputs.Length == 0) throw new InvalidDataException($"Missing inputs for {good}");
+            foreach (var item in formula.Inputs)
+            {
+                if (item == null || string.IsNullOrWhiteSpace(item.Input) || !_balance.Goods.ContainsKey(item.Input) ||
+                    !seen.Add(item.Input) || !double.IsFinite(item.UnitsPerOutput) || item.UnitsPerOutput <= 0)
+                    throw new InvalidDataException($"Invalid workshop recipe for {good}");
+                demands[item.Input] = demands.GetValueOrDefault(item.Input) + products[good].Daily * item.UnitsPerOutput;
+            }
             products[good].Processed = true;
             products[good].Stock = products[good].Made = 0;
         }
-        foreach (var batch in recipes.GroupBy(p => p.Value.Input))
+        foreach (var (input, demand) in demands)
         {
-            var input = batch.Key;
-            var demand = batch.Sum(p => products[p.Key].Daily * p.Value.UnitsPerOutput);
             var good = _balance.Goods[input];
             var stock = new Stockpile(city, 0, _rules.TargetDays * demand, good.Base, _rules.ForClass(good.Class), demand,
                 false, false, good.Class, _balance.Cities[city].Realm, input) { Stock = 0, Workshop = true };
@@ -40,8 +61,9 @@ public sealed partial class Market
         {
             if (ready.Contains(good) || !recipes.TryGetValue(good, out var recipe)) return;
             if (!visit.Add(good)) throw new InvalidDataException($"Workshop cycle at {city}/{good}");
-            Add(recipe.Input);
-            order.Add(new Conversion(products[good], products.GetValueOrDefault(recipe.Input), _inputs[(city, recipe.Input)], recipe.UnitsPerOutput));
+            foreach (var item in recipe.Inputs) Add(item.Input);
+            order.Add(new Conversion(products[good], recipe.Inputs.Select(i =>
+                new Supply(products.GetValueOrDefault(i.Input), _inputs[(city, i.Input)], i.UnitsPerOutput)).ToArray()));
             visit.Remove(good);
             ready.Add(good);
         }
@@ -58,12 +80,17 @@ public sealed partial class Market
             // Local production (including this day's upstream output) is used before dedicated workshop imports.
             foreach (var recipe in plan.Order)
             {
-                var target = recipe.Product.Daily * recipe.Ratio;
-                var own = recipe.Local is { } local ? Math.Min(target, Math.Max(0, local.Stock + local.Made - local.Used)) : 0;
-                if (recipe.Local is { } p) p.Used += own;
-                var imported = Math.Min(target - own, recipe.Imports.Stock);
-                recipe.Imports.Stock -= imported;
-                recipe.Product.Made = (own + imported) / recipe.Ratio;
+                var quantity = recipe.Product.Daily;
+                if (recipe.Inputs.Length == 1)
+                {
+                    // Preserve the exact multiply, subtract and divide order for the original chains.
+                    recipe.Product.Made = recipe.Inputs[0].Take(quantity);
+                    continue;
+                }
+                // Read all limits before debiting anything. Scarcity must not destroy the other material.
+                foreach (var input in recipe.Inputs) quantity = Math.Min(quantity, input.Capacity);
+                foreach (var input in recipe.Inputs) input.Take(quantity);
+                recipe.Product.Made = quantity;
             }
             foreach (var s in plan.Products)
             {

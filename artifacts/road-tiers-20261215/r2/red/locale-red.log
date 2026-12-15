@@ -1,0 +1,4 @@
+Unhandled exception. System.IO.InvalidDataException: 표가 지역 설정에 따라 바뀜
+   at Growth.Check(Boolean ok, String why) in D:\project\muyeok-road-1215\clock-probe\tools\road\growth\Growth.cs:line 19
+   at SelfTest.Run() in D:\project\muyeok-road-1215\clock-probe\tools\road\growth\SelfTest.cs:line 82
+   at Program.Main(String[] args) in D:\project\muyeok-road-1215\clock-probe\tools\road\growth\Program.cs:line 96

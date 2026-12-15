@@ -1,0 +1,5 @@
+PASS R3 same-day drink, imported sale, inserted hint heard once before/after reload, day reset
+Unhandled exception. System.InvalidOperationException: R1: R3 repeated the first price from a pre-hint v4 save
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\r3-same-day\tools\road\checks\TierTests.cs:line 12
+   at TierTests.Hints(Balance live) in D:\project\muyeok-road-1215\r3-same-day\tools\road\checks\NoticeTests.cs:line 51
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\r3-same-day\tools\road\checks\Program.cs:line 8

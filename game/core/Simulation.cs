@@ -13,11 +13,14 @@ public readonly record struct TradeQuote(int Units, decimal Total, TradeFailure 
 
 public sealed record Encounter(string Tier, string Name, double EnemyPower, double WinChance, string NearCity);
 public sealed record OfflineReport(double Days, decimal CashBefore, decimal CashAfter, string CityBefore, string Place,
-    IReadOnlyDictionary<string, int> EventCounts, bool Bankrupt);
+    IReadOnlyDictionary<string, int> EventCounts, bool Bankrupt)
+{
+    internal IReadOnlyList<RoadUpgrade> RoadChanges { get; init; } = Array.Empty<RoadUpgrade>();
+}
 
 public enum RumorFailure { None, InTransit, NoCash, Bankrupt }
 /// <summary>Kind: event (Place = realm, Subject = event id, Stage 0/1/2), coming (an announced event),
-/// shortage or glut (Place = city, Subject = goods class).</summary>
+/// road (Place = opposite city, Subject = next tier), shortage or glut (Place = city, Subject = goods class).</summary>
 public sealed record Rumor(string Kind, string Place, string Subject, double Deviation, int Stage);
 public sealed record RumorResult(RumorFailure Failure, IReadOnlyList<Rumor> Rumors);
 public sealed record MarketMemory(int Day, IReadOnlyDictionary<string, double> Prices);
@@ -40,9 +43,9 @@ public sealed partial class Simulation
     private readonly List<(int Left, int Day, int Index, int Count)> _mealBatches = new();
     private double _timeDays;
     private readonly RoutePlanner _routes;
-    private double _journeyPos;     // road-days travelled along the active plan
+    private double _journeyPos;     // km travelled along the active plan
     private int _legIndex;
-    private double _legEndOffset;   // road-days from plan start to the end of the current leg
+    private double _legEndOffset;   // km from plan start to the end of the current leg
     private readonly Dictionary<string, MarketMemory> _memory = new();
     private readonly HashSet<string> _foodClasses;
     private readonly List<string> _horses = new();
@@ -73,7 +76,7 @@ public sealed partial class Simulation
     {
         if (!rules.Cities.ContainsKey(startCity)) throw new ArgumentException("Unknown starting city", nameof(startCity));
         Rules = rules;
-        _routes = new RoutePlanner(rules);
+
         _foodClasses = new(rules.FoodRule.Classes, StringComparer.Ordinal);
         _tradeClasses = rules.Goods.Values.Select(g => g.Class).Distinct().ToArray();
         var tl = rules.TradeLevel;
@@ -82,6 +85,8 @@ public sealed partial class Simulation
             _levelThresholds[i] = tl.XpBase * (Math.Pow(tl.Growth, i + 1) - 1);
         _owner = market is null;
         Market = market ?? new Market(rules, seed ^ 0xD1B54A32D192ED03UL);
+        _routes = new RoutePlanner(this);
+        if (rules.Travel.Tiered) Market.Roads.Changed += OnRoadsChanged;
         CityId = startCity;
         Cash = cash;
         var party = rules.Player.StartParty ?? new StartParty(new[] { "normal" }, 0);
@@ -118,7 +123,7 @@ public sealed partial class Simulation
     /// <summary>Km travelled on the current leg.</summary>
     public double LegKmElapsed => ActiveJourney is { } journey
         ? Math.Clamp(journey.Legs[_legIndex].Km - (_legEndOffset - _journeyPos), 0, journey.Legs[_legIndex].Km) : 0;
-    /// <summary>Remaining road-days on the plan (not adjusted for speed).</summary>
+    /// <summary>Remaining physical distance, independent of speed.</summary>
     public double RemainingKm => ActiveJourney is { } active ? Math.Max(0, active.TotalKm - _journeyPos) : 0;
     public int TravelDaysLeft { get; private set; }
     public int Day { get; private set; }
@@ -281,8 +286,24 @@ public sealed partial class Simulation
     }
 
     // ── routes ─────────────────────────────────────────────────────────────
-    public IEnumerable<(string City, int Km)> Connections() => _routes.Direct(CityId, AllowMountain)
-        .Select(leg => (leg.B, leg.Km));
+    public IReadOnlyList<Route> WorldRoutes => Market.Roads.Routes;
+    public int RoadRevision => Market.Roads.Revision;
+#if DEBUG
+    public bool DebugRoadTier(string a, string b, int step) => _owner && Market.Roads.Step(a, b, step);
+#endif
+
+    private void OnRoadsChanged()
+    {
+        _routes.ReloadRoads();
+        if (ActiveJourney is not { } current) return;
+        // Preserve positions, direction, route choice and mid-leg turn offsets. Only the pace changes.
+        var legs = current.Legs.Select(leg => leg with { Road = _routes.Direct(leg.A).Single(r => r.B == leg.B) });
+        ActiveJourney = new TravelPlan(Array.AsReadOnly(legs.ToArray()));
+        UpdateTravelDaysLeft();
+    }
+
+    public IEnumerable<Route> DirectRoutes() => _routes.Direct(CityId, AllowMountain);
+    public IEnumerable<(string City, double Km)> Connections() => DirectRoutes().Select(leg => (leg.B, leg.Km));
 
     public Journey? FindRoute(string destination) => _routes.Find(CityId, destination, AllowMountain);
 
@@ -290,7 +311,7 @@ public sealed partial class Simulation
 
     public bool BeginDirectTravel(string city)
     {
-        var leg = _routes.Direct(CityId, AllowMountain).FirstOrDefault(r => r.B == city);
+        var leg = DirectRoutes().FirstOrDefault(r => r.B == city);
         return !AutoTradeRunning && leg is not null && StartJourney(new Journey(Array.AsReadOnly(new[] { leg })));
     }
 
@@ -306,12 +327,20 @@ public sealed partial class Simulation
     {
         if (ActiveJourney is not { } active) return null;
         var leg = active.Legs[_legIndex];
-        // Distance from A in road-days is p × road duration, including any earlier reroute.
+        // Physical offset from A, including any earlier reroute.
         var fromA = leg.StartOffset + LegKmElapsed;
-        var goingForward = Via(new TravelLeg(leg.Road, fromA), city);
-        var goingBack = Via(new TravelLeg(new Route(leg.B, leg.A, leg.Road.Km), leg.Road.Km - fromA), city);
-        return goingForward is not null && (goingBack is null || goingForward.TotalKm <= goingBack.TotalKm)
-            ? goingForward : goingBack;
+        // A second reversal restores eligibility only when the last waypoint was known.
+        var goingForward = Via(leg with { StartOffset = fromA }, city);
+        var goingBack = Via(leg with
+        {
+            Road = leg.Road.Reverse(), StartOffset = leg.Road.Km - fromA,
+            Returning = Market.Roads.Progress != null && !leg.DirectionUnknown && !leg.Returning
+        }, city);
+        if (goingForward is null) return goingBack;
+        if (goingBack is null) return goingForward;
+        var forward = Rules.Travel.Offroad is null ? goingForward.TotalKm <= goingBack.TotalKm
+            : EstimateDays(goingForward) <= EstimateDays(goingBack);
+        return forward ? goingForward : goingBack;
     }
 
     private TravelPlan? Via(TravelLeg first, string city)
@@ -342,28 +371,59 @@ public sealed partial class Simulation
     /// <summary>Speed multiplier on the current leg (× base km per day).</summary>
     public double TravelRate => _stallDays > 0 ? 0 : MovingRate;
 
-    private double MovingRate
+    private double MovingRate => ActiveJourney is { } j
+        ? RoadRate(j.Legs[_legIndex].Road, SpeedForEstimate, Hungry)
+        : SpeedForEstimate * (Hungry ? Rules.Supply.StarveSpeedMult : 1);
+
+    internal double RoadRate(Route road, double rate = 1, bool hungry = false)
     {
-        get
-        {
-            var rate = Wagons > 0 ? WagonRule.Speed : 1.0;
-            if (Manual) rate *= Rules.ManualTravel.SpeedMult;
-            rate *= SizeMult;
-            if (ActiveJourney is { } j)
-            {
-                var terrain = _routes.Terrain(j.Legs[_legIndex].Road);
-                if (terrain.Desert) rate *= 1 + DesertBonus;
-                if (Wagons > 0 && terrain.Mountain) rate *= WagonRule.Mountain;
-            }
-            if (Hungry) rate *= Rules.Supply.StarveSpeedMult;
-            if (ActiveJourney is { } road) rate *= Market.SpeedMult(road.Legs[_legIndex].A, road.Legs[_legIndex].B);   // cold winter, heat wave
-            return rate;
-        }
+        var terrain = _routes.Terrain(road);
+        if (terrain.Desert) rate *= 1 + DesertBonus;
+        if (Wagons > 0 && terrain.Mountain) rate *= WagonRule.Mountain;
+        if (Rules.Travel.Links is not null)
+            rate *= Rules.Travel.Speed(road.Tier);
+        if (hungry) rate *= Rules.Supply.StarveSpeedMult;
+        return rate * Market.SpeedMult(road.A, road.B);
     }
+
+    private double DaysOn(Route road, double km, bool hungry = false)
+    {
+        var speed = RoadRate(road, SpeedForEstimate, hungry) * Rules.Travel.BaseKmPerDay;
+        return speed > 0 ? km / speed : double.PositiveInfinity;
+    }
+
+    /// <summary>Fractional days at the caravan's current pace and the current weather, without future delays.</summary>
+    public double EstimateDays(Route road) => DaysOn(road, road.Km);
+    internal int RouteCostRevision => _routes.RefreshCosts();
+    internal double EffectiveKm(Journey path)
+    {
+        if (Rules.Travel.Links is null) return path.TotalKm;
+        var km = 0.0;
+        foreach (var road in path.Legs) km += road.Km / RoadRate(road);
+        return km;
+    }
+    public double EstimateDays(TravelLeg leg) => DaysOn(leg.Road, leg.Km);
+    public double EstimateDays(TravelPlan plan) => PlanDays(plan, 0, plan.Legs[0].Km);
+
+    // Hunger ends at the next town; delays count down on day ticks, not on road distance.
+    private double PlanDays(TravelPlan plan, int index, double firstKm)
+    {
+        var days = Math.Max(0, _stallDays - (_timeDays - Day)) + DaysOn(plan.Legs[index].Road, firstKm, Hungry);
+        for (var i = index + 1; i < plan.Legs.Count; i++) days += EstimateDays(plan.Legs[i]);
+        return days;
+    }
+
+    public double RemainingTravelDays => ActiveJourney is { } plan
+        ? PlanDays(plan, _legIndex, Math.Max(0, _legEndOffset - _journeyPos)) : 0;
 
     private void UpdateTravelDaysLeft()
     {
         if (ActiveJourney is null) { TravelDaysLeft = 0; return; }
+        if (Rules.Travel.Offroad is not null)
+        {
+            TravelDaysLeft = (int)Math.Ceiling(RemainingTravelDays - 1e-9);
+            return;
+        }
         var rate = MovingRate;
         TravelDaysLeft = rate <= 0 ? 0 : (int)Math.Ceiling(RemainingKm / (rate * Rules.Travel.BaseKmPerDay) - 1e-9) + _stallDays;
     }
@@ -372,6 +432,44 @@ public sealed partial class Simulation
     public void AdvanceDay() => AdvanceTime(1);
 
     public bool AdvanceTime(double days) => AdvanceTo(_timeDays + days);
+
+    private double WaypointTime(double rate) => ActiveJourney is null || rate <= 0
+        ? double.PositiveInfinity
+        : _timeDays + Math.Max(0, _legEndOffset - _journeyPos) / (rate * Rules.Travel.BaseKmPerDay);
+
+    private bool SharesTravelClock(Simulation sim) => sim.ActiveJourney is not null &&
+        !sim.Bankrupt && sim.PendingEncounter is null && sim._timeDays == _timeDays;
+
+    // A day tick can change the weather even when no road can open. Stop at the first
+    // waypoint or new day and recompute speeds after the events there, never across legs.
+    private double SharedBoundary(double waypoint, int nextDay)
+    {
+        if (!_owner || _rivals.Count == 0 || Market.Roads.Progress is null)
+            return double.PositiveInfinity;
+
+        var first = Math.Min(waypoint, nextDay);
+        foreach (var rival in _rivals)
+        {
+            var sim = rival.Sim;
+            if (SharesTravelClock(sim)) first = Math.Min(first, sim.WaypointTime(sim.TravelRate));
+        }
+        return first;
+    }
+
+    private void MoveRivalsToBoundary(double time)
+    {
+        foreach (var rival in _rivals)
+        {
+            var sim = rival.Sim;
+            if (!SharesTravelClock(sim)) continue;
+            var rate = sim.TravelRate;
+            // Snap the due endpoint: rounding the distance back into a time must not defer
+            // this arrival or schedule the same zero-duration boundary forever.
+            if (sim.WaypointTime(rate) == time) sim._journeyPos = sim._legEndOffset;
+            else sim.Move(time - sim._timeDays, rate);
+            sim._timeDays = time;
+        }
+    }
 
     /// <summary>Runs the clock up to the given world time (rivals are kept at the same moment as the player).</summary>
     internal bool AdvanceTo(double target)
@@ -388,11 +486,17 @@ public sealed partial class Simulation
             if (PendingEncounter is not null) break; // the world waits for the player's choice
             var nextDay = Day + 1;
             var rate = TravelRate;
-            var waypoint = ActiveJourney is null || rate <= 0
-                ? double.PositiveInfinity
-                : _timeDays + Math.Max(0, _legEndOffset - _journeyPos) / (rate * Rules.Travel.BaseKmPerDay);
+            var waypoint = WaypointTime(rate);
             var watch = WatchingRoads ? _timeDays + Rules.RivalMeet!.CheckDays : double.PositiveInfinity;
             var next = Math.Min(Math.Min(nextDay, waypoint), watch);
+            var boundary = SharedBoundary(waypoint, nextDay);
+            if (boundary <= next && boundary <= target)
+            {
+                // Move only. DayTick/AfterStep still own the events at this instant, in the
+                // usual order, so neither new weather nor a new tier can apply retroactively.
+                MoveRivalsToBoundary(boundary);
+                if (boundary < target) next = boundary;
+            }
             if (next > target)
             {
                 Move(target - _timeDays, rate);
@@ -402,12 +506,14 @@ public sealed partial class Simulation
             }
             Move(next - _timeDays, rate);
             _timeDays = next;
-            if (nextDay <= waypoint && nextDay <= watch)
+            if (next == nextDay)
                 DayTick(nextDay);
-            else if (waypoint <= watch && ActiveJourney is { } journey)
+            else if (next == waypoint && ActiveJourney is { } journey)
             {
                 _journeyPos = _legEndOffset;
-                var city = journey.Legs[_legIndex].B;
+                var leg = journey.Legs[_legIndex];
+                var city = leg.B;
+                if (leg.CountsPassage) Market.Roads.Progress?.Cross(leg.A, city, Day);
                 Remember(city);
                 passedCity = true;
                 if (HungerDebt > 0) ForcedFood(city);
@@ -454,7 +560,11 @@ public sealed partial class Simulation
         ApplyFinance();
         if (ActiveJourney is null) RememberCity();
         else if (!Bankrupt && _stallDays == 0) RollEncounter();
-        if (_owner) TickRivals();
+        if (_owner)
+        {
+            TickRivals();
+            Market.Roads.Progress?.CheckDay(Day);
+        }
     }
 
     /// <summary>Rivals live the same day on the shared market, then decide (P2).</summary>
@@ -478,21 +588,33 @@ public sealed partial class Simulation
     private int _rumorDay = -1;
     private string _rumorCity = "";
     private int _rumorIndex;
+    private HashSet<RumorKey>? _heardRumors;
+
+    private static RumorKey Topic(Rumor item) => new(item.Kind, item.Place, item.Subject);
+
+    // A pre-R3 cursor counts events and prices at the last inn, even after leaving town.
+    private IEnumerable<RumorKey>? LegacyRumorTopics()
+    {
+        if (_rumorIndex <= 0 || _rumorDay != Day || !Rules.Cities.ContainsKey(_rumorCity)) return null;
+        return RumorPoolFor(_rumorCity).Where(item => item.Kind != "road").Take(_rumorIndex).Select(Topic);
+    }
 
     /// <summary>
     /// Everything the inn here could tell today, in the order it is told:
     /// - events in this country; a border city also hears the countries its roads cross into; the capital may hear
     ///   the rest of the world (at random each day);
-    /// - prices more than ±30% off the usual in cities one road away (not this city), one line per class.
+    /// - local road work, then prices more than ±30% off the usual in cities one road away.
     /// </summary>
-    public IReadOnlyList<Rumor> RumorPool()
+    public IReadOnlyList<Rumor> RumorPool() => RumorPoolFor(CityId);
+
+    private IReadOnlyList<Rumor> RumorPoolFor(string innCity)
     {
         var r = Rules.Rumors;
-        var here = Rules.Cities[CityId];
+        var here = Rules.Cities[innCity];
         var realms = new List<string> { here.Realm };
-        foreach (var route in Rules.Routes.Where(x => x.A == CityId || x.B == CityId))
+        foreach (var route in Market.CityRoads(innCity))
         {
-            var other = Rules.Cities[route.A == CityId ? route.B : route.A].Realm;
+            var other = Rules.Cities[route.A == innCity ? route.B : route.A].Realm;
             if (!realms.Contains(other)) realms.Add(other);
         }
         if (here.Capital)
@@ -506,10 +628,11 @@ public sealed partial class Simulation
             foreach (var ((rr, id), _) in Market.PendingEvents.Where(e => e.Key.Realm == realm).OrderBy(e => e.Key.Event, StringComparer.Ordinal))
                 list.Add(new Rumor("coming", rr, id, 0, 0));
         }
+        if (Market.Roads.Progress is { } progress) list.AddRange(progress.Hints(innCity));
         var prices = new List<Rumor>();
-        foreach (var route in Rules.Routes.Where(x => x.A == CityId || x.B == CityId))
+        foreach (var route in Market.CityRoads(innCity))
         {
-            var city = route.A == CityId ? route.B : route.A;
+            var city = route.A == innCity ? route.B : route.A;
             foreach (var cls in Rules.Goods.Where(g => Market.HasListing(city, g.Key)).GroupBy(g => g.Value.Class))
             {
                 var dev = cls.Select(g => Market.Deviation(city, g.Key) - 1).OrderByDescending(Math.Abs).First();
@@ -529,7 +652,7 @@ public sealed partial class Simulation
         return (h >> 11) * (1.0 / (1UL << 53));
     }
 
-    /// <summary>Pay for a drink at the inn and hear one rumour: one event or one price (user decision 2026-12-04).
+    /// <summary>Pay for a drink at the inn and hear one event, local road hint or price.
     /// Each drink the same day tells the next one; when nothing is left the drink tells nothing new.</summary>
     public RumorResult HearRumors()
     {
@@ -539,10 +662,29 @@ public sealed partial class Simulation
         if (Cash < r.Fee) return new(RumorFailure.NoCash, Array.Empty<Rumor>());
         Cash -= r.Fee;
         CashBook?.Invoke("rumor", CityId, "", 1, -r.Fee);
-        if (_rumorDay != Day || _rumorCity != CityId) { _rumorDay = Day; _rumorCity = CityId; _rumorIndex = 0; }
+        if (_rumorDay != Day || _rumorCity != CityId)
+        {
+            _rumorDay = Day; _rumorCity = CityId; _rumorIndex = 0;
+            _heardRumors = null;
+        }
         var pool = RumorPool();
-        if (_rumorIndex >= pool.Count) return new(RumorFailure.None, Array.Empty<Rumor>());
-        return new(RumorFailure.None, new[] { pool[_rumorIndex++] });
+        if (Rules.Travel.Progression?.RumorFraction is null)
+        {
+            if (_rumorIndex < pool.Count) return new(RumorFailure.None, new[] { pool[_rumorIndex++] });
+        }
+        else
+        {
+            // A sale can insert a hint before any previously heard hint or price. Keep the pool's order,
+            // but identify each story by its topic, not its position, price deviation or event stage.
+            _heardRumors ??= new();
+            foreach (var rumor in pool)
+                if (_heardRumors.Add(Topic(rumor)))
+                {
+                    _rumorIndex = 0; // New topics are always saved as keys.
+                    return new(RumorFailure.None, new[] { rumor });
+                }
+        }
+        return new(RumorFailure.None, Array.Empty<Rumor>());
     }
 
     // ── encounters ─────────────────────────────────────────────────────────
@@ -570,7 +712,7 @@ public sealed partial class Simulation
             if ((pick -= weight) < 0) break;
         }
         var tier = e.Tiers[tierId];
-        var near = LegKmElapsed <= leg.Km / 2 ? leg.A : leg.B;
+        var near = leg.StartOffset + LegKmElapsed <= leg.Road.Km / 2 ? leg.A : leg.B;
         if (tier.Avoids && Power >= e.AvoidRatio * tier.Power)
         {
             _events.Add(new SimEvent("monster_avoided", near, 0, 0) { Detail = tier.Name });
@@ -611,7 +753,7 @@ public sealed partial class Simulation
     {
         if (ActiveJourney is null || PendingEncounter is not null || !Rules.Encounters.Tiers.TryGetValue(tierId, out var tier)) return false;
         var leg = ActiveJourney.Legs[_legIndex];
-        PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), LegKmElapsed <= leg.Km / 2 ? leg.A : leg.B);
+        PendingEncounter = new Encounter(tierId, tier.Name, tier.Power, WinChance(tierId), leg.StartOffset + LegKmElapsed <= leg.Road.Km / 2 ? leg.A : leg.B);
         _events.Add(new SimEvent("encounter", PendingEncounter.NearCity, 0, 0) { Detail = tier.Name });
         return true;
     }
@@ -670,11 +812,20 @@ public sealed partial class Simulation
         ResolveMeetByPolicy();    // an open meeting with a rival caravan: so does the 상행 원칙 ("원칙정한대로해")
         var wasOffline = _catchingUp;
         _catchingUp = true;
+        // Scope the report to this absence; it must not repeat undrained live events or prior absences.
+        List<RoadUpgrade>? changes = null;
+        void Collect(RoadUpgrade road) => (changes ??= new()).Add(road);
+        if (_owner && Market.Roads.Progress != null) Market.Roads.Upgraded += Collect;
         try { AdvanceTime(days); }
-        finally { _catchingUp = wasOffline; AutoResolve = wasAuto; }
+        finally
+        {
+            if (_owner && Market.Roads.Progress != null) Market.Roads.Upgraded -= Collect;
+            _catchingUp = wasOffline;
+            AutoResolve = wasAuto;
+        }
         var counts = _events.GroupBy(e => e.Kind).ToDictionary(g => g.Key, g => g.Count());
         return new OfflineReport(days, cashBefore, Cash, cityBefore, Destination is null ? CityId : $"{CityId}→{Destination}",
-            counts, Bankrupt);
+            counts, Bankrupt) { RoadChanges = changes?.ToArray() ?? Array.Empty<RoadUpgrade>() };
     }
 
     // ── supply ────────────────────────────────────────────────────────────
@@ -1067,7 +1218,7 @@ public sealed partial class Simulation
     private void RecordMerit(string good, string origin, int units)
     {
         var m = Rules.Merit;
-        var km = origin == CityId ? 0 : _routes.Find(origin, CityId)?.TotalKm ?? 0;
+        var km = _routes.ShortestKm(origin, CityId);
         var merit = Rules.Goods[good].Base * Math.Clamp(km / m.RefKm, 0, m.DistCap);
         if (merit <= 0) return;
         var cls = Rules.Goods[good].Class;

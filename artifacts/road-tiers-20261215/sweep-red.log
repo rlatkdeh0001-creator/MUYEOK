@@ -1,0 +1,49 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+tier=dirt style=1 pairs=67 reversed=0 min_clearance=-0.20164882507324 worst=beaumarche|lerchenfeld (-307.3586, 16.02216, 333.2009)
+tier=dirt style=2 pairs=67 reversed=0 min_clearance=-0.31618921051026 worst=beaumarche|lerchenfeld (-308.663, 15.36105, 334.7943)
+tier=dirt style=3 pairs=67 reversed=0 min_clearance=-0.40168992767335 worst=beaumarche|lerchenfeld (-308.663, 15.27555, 334.7943)
+tier=gravel style=1 pairs=67 reversed=0 min_clearance=-0.40984817504883 worst=beaumarche|lerchenfeld (-307.2747, 16.01248, 341.3383)
+tier=gravel style=2 pairs=67 reversed=0 min_clearance=-0.65911493682861 worst=beaumarche|lerchenfeld (-307.0862, 15.7968, 343.3686)
+FOLD beaumarche|lerchenfeld count=2
+FOLD kaltenbrunn|schneefeld count=2
+FOLD marktdorf|tamast count=1
+tier=gravel style=3 pairs=67 reversed=5 min_clearance=-0.89246398315429 worst=beaumarche|lerchenfeld (-307.4637, 15.72235, 344.8731)
+FOLD beaumarche|lerchenfeld count=2
+FOLD kaltenbrunn|schneefeld count=2
+tier=paved style=1 pairs=67 reversed=4 min_clearance=-0.71745335388184 worst=beaumarche|lerchenfeld (-307.1807, 15.7782, 343.7447)
+FOLD beaumarche|lerchenfeld count=2
+FOLD kaltenbrunn|schneefeld count=2
+FOLD marktdorf|tamast count=2
+FOLD nordheim|waldheim count=2
+tier=paved style=2 pairs=67 reversed=8 min_clearance=-0.94526607971191 worst=beaumarche|lerchenfeld (-307.7174, 15.5651, 344.4124)
+FOLD beaumarche|lerchenfeld count=6
+FOLD kaltenbrunn|schneefeld count=6
+FOLD marktdorf|tamast count=5
+FOLD nordheim|waldheim count=2
+tier=paved style=3 pairs=67 reversed=19 min_clearance=-1.00069183502197 worst=beaumarche|lerchenfeld (-308.4073, 15.52365, 348.6345)
+FOLD beaumarche|lerchenfeld count=6
+FOLD kaltenbrunn|schneefeld count=6
+FOLD marktdorf|tamast count=2
+FOLD nordheim|waldheim count=2
+tier=imperial style=1 pairs=67 reversed=16 min_clearance=-0.94723248138428 worst=beaumarche|lerchenfeld (-307.8188, 15.5664, 345.1699)
+FOLD beaumarche|lerchenfeld count=14
+FOLD kaltenbrunn|schneefeld count=14
+FOLD lerchenfeld|tamast count=2
+FOLD marktdorf|tamast count=10
+FOLD nordheim|waldheim count=8
+FOLD torburg|wiesental count=2
+tier=imperial style=2 pairs=67 reversed=50 min_clearance=-1.04772756042481 worst=beaumarche|lerchenfeld (-307.3367, 15.65306, 347.2035)
+FOLD westheim|torburg count=2
+FOLD beaumarche|lerchenfeld count=14
+FOLD kaltenbrunn|schneefeld count=14
+FOLD lerchenfeld|tamast count=2
+FOLD marktdorf|tamast count=18
+FOLD nordheim|waldheim count=14
+FOLD torburg|wiesental count=2
+tier=imperial style=3 pairs=67 reversed=66 min_clearance=-1.3100904953003 worst=beaumarche|lerchenfeld (-307.6309, 15.70983, 352.2301)
+ERROR: Invalid ribbon geometry in 12 groups
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _fail (res://map3d/terrain_check.gd:15)
+       [1] _play (res://tests/road_sweep.gd:49)

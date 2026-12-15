@@ -1,0 +1,23 @@
+PASS R2 30th completed crossing opens dirt immediately; both directions, mid-trip save, km and rate; isolated=True
+PASS R2 30th completed crossing opens dirt immediately; both directions, mid-trip save, km and rate; isolated=False
+PASS R2 NPC 10 × 0.08 × .5 × .01 = 0.004; outflow and warmup excluded; 15 daily sums incl. equilibrium 591.2829175487159
+PASS R2 sale + shared endpoints: 40000 stays dirt, 40001 at next check -> gravel, loaded in-flight speed
+PASS R2 cumulative fan-out in small town, unbuilt exclusion, strict upper thresholds, one tier per 30 days, war and disuse
+PASS R1 input: west 3 gravel, 33 dirt, 31 unbuilt borders, five multipliers and fixed km
+PASS R1 validation: invalid rates, incomplete table, malformed links and balance-driven times
+PASS R1 adjacency: only shared borders, both edit directions, revision, bounds and fixed survey/map
+PASS R1 times: five ETAs and arrival boundaries, manual/offline, terrain, weather, wagon and herd
+PASS R1 routing: shortcut vs faster detour, bidirectional cache, price, physical merit and isolation
+PASS R1 automatic route: faster detour, replanned return, lap and mid-trip save
+PASS R1 rival: shared planner and moving legs, immediate ETA, isolated loads and nested validation
+PASS R1 rival AI: identical buyers, cached decision changes only with travel time
+PASS R1 saves: v3/v4 isolation, five levels, root only, malformed map and leg rejection
+PASS R1 in transit: current/future tiers, immediate ETA, waypoint memory, reverse offset and replay
+PASS R1 direct: all links both ways, rates, saved legs, offline progress and mismatch rejection
+PASS R1 live replay: moving player + rival, default bankruptcy and funded 30/360/720
+PASS R2 pre-R2 v4 in transit, v3 opt-out, shared progress only at root and malformed saves rejected
+Unhandled exception. System.InvalidOperationException: R1: save/load/save diverged ostheim ->  day 360
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\TierTests.cs:line 12
+   at TierTests.RoundTrip(Simulation sim) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\SaveTests.cs:line 10
+   at TierTests.ProgressReplay(Balance live, Balance r1, Balance legacy) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\ProgressSaveTests.cs:line 65
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\Program.cs:line 26

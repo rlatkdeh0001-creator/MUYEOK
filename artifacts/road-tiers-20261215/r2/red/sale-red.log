@@ -1,0 +1,7 @@
+PASS R2 30th completed crossing opens dirt immediately; both directions, mid-trip save, km and rate
+PASS R2 NPC 10 × 0.08 × .5 × .01 = 0.004; outflow and warmup excluded; 15 daily sums incl. equilibrium 591.2829175487159
+Unhandled exception. System.InvalidOperationException: R1: first sale to destination: 19999 != 20000
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\TierTests.cs:line 12
+   at TierTests.Near(Double actual, Double expected, String reason) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\TierTests.cs:line 16
+   at TierTests.Promotion(Balance live) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\ProgressTests.cs:line 61
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\r2dev\tools\road\checks\Program.cs:line 10

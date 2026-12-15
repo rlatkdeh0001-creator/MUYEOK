@@ -1,0 +1,7 @@
+PASS R3 same-day drink, imported sale, inserted hint heard once before/after reload, day reset
+PASS R3 pre-hint v4: unchanged R2 cursor and immediate resave, new hint before next unheard price
+R3 border: heard=Rumor { Kind = glut, Place = lamarche, Subject = 가축, Deviation = 0, Stage = 0 }; expected=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; first=Rumor { Kind = glut, Place = lamarche, Subject = 가축, Deviation = 0, Stage = 0 }; repeated=True; skipped=True
+Unhandled exception. System.InvalidOperationException: R1: legacy price repeated or new event skipped after border opened
+   at TierTests.Check(Boolean ok, String reason) in D:\project\muyeok-road-1215\repro-715114a\tools\road\checks\TierTests.cs:line 12
+   at TierTests.Hints(Balance live) in D:\project\muyeok-road-1215\repro-715114a\tools\road\checks\NoticeTests.cs:line 81
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\repro-715114a\tools\road\checks\Program.cs:line 8

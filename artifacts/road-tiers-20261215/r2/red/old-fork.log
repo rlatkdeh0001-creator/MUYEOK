@@ -1,0 +1,7 @@
+FAIL R1 ambiguous: crossings=1 rival=False mode=again sha256=2c3b44fbcf99164462e947d6de99fe7e308e1e0f416d6466916c4022206de9a5
+FAIL R1 ambiguous: crossings=1 rival=False mode=loop sha256=40f4cab508cb32c196a61244d5b35da7d97cc37c34f6ad2ab7e2198b6b2766b5
+FAIL R1 ambiguous: crossings=1 rival=True mode=again sha256=5f322f7eade3832d3f95ffc3736106f6c09f5eee4872da400064e9473be98753
+FAIL R1 ambiguous: crossings=1 rival=True mode=loop sha256=2312b6981c10f6a96a5706151010a3f8d729eca52ce2e5feb977a615343991a1
+Unhandled exception. System.IO.InvalidDataException: rival=False again; rival=False loop; rival=True again; rival=True loop
+   at Program.<<Main>$>g__Check|0_0(Boolean ok, String label) in D:\project\muyeok-road-1215\forks-b\fork-proof\OldTurn.cs:line 7
+   at Program.<Main>$(String[] args) in D:\project\muyeok-road-1215\forks-b\fork-proof\OldTurn.cs:line 60

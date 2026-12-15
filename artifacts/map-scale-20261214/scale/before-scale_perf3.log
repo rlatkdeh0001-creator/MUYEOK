@@ -1,0 +1,11 @@
+script map3d/scale_perf.gd exit=0
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 596.36 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 2070 SUPER
+
+LABELS opening cities/tags/km=[12, 2, 20] height_share=0.863 distance=512.554574064308 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP opening frames=90 usec=343807 calls=13230 fps=261.77 draw=147.00 distance=512.555 focus=(-23.0, 0.0, 24.74045)
+MAP tiel frames=90 usec=292136 calls=7200 fps=308.08 draw=80.00 distance=315.000 focus=(0.0, 0.15, 0.0)
+LABELS tiel cities/tags/km=[9, 1, 19] height_share=0.922 distance=315.0 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+MAP farthest frames=90 usec=699468 calls=18540 fps=128.67 draw=206.00 distance=1100.000 focus=(25.0, 0.0, 38.0)
+LABELS farthest cities/tags/km=[12, 2, 7] height_share=0.423 distance=1100.0 HUD=[[P: (16.0, 12.0), S: (1248.0, 80.0)], [P: (16.0, 641.0), S: (1248.0, 67.0)]]
+PASS UI comparable paused map samples
