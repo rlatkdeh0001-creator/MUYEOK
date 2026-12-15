@@ -1,0 +1,11 @@
+PASS before 2026 28 16
+PASS before 2529 28 16
+PASS before 7 28 16
+PASS before 42 28 16
+PASS before 12345 28 16
+PASS after 2026 28 16
+PASS after 2529 28 16
+PASS after 7 28 16
+PASS after 42 28 16
+PASS after 12345 28 16
+PASS paired health evidence; rival ordering not an acceptance gate

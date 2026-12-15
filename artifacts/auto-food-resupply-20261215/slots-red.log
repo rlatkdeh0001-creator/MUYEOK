@@ -1,0 +1,5 @@
+PASS paid waypoint: Mittelfeld food=14 cost=110.14058295501958 no extra stop or delay
+FAIL resupply: System.IO.InvalidDataException: manual departure to first seller: expected 13 got 72
+   at FoodChecks.Check(Boolean ok, String message) in D:\project\muyeok\tools\food\checks\Program.cs:line 8
+   at FoodChecks.Departure(Balance rules, String mode) in D:\project\muyeok\tools\food\checks\Program.cs:line 48
+   at FoodChecks.Main(String[] args) in D:\project\muyeok\tools\food\checks\Program.cs:line 20

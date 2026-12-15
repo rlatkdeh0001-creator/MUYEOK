@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "D:\project\muyeok\tools\map\verify_spacing.py", line 94, in <module>
+    terrain(current, check(current, load(sample)))
+                     ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok\tools\map\verify_spacing.py", line 19, in check
+    assert len(pairs) == 378 and not below, (len(below), 'below 150 km', below[:5])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (21, 'below 150 km', [(76.3053078101386, 'weidenfeld', 'lerchenfeld'), (94.2019108086455, 'mittelfeld', 'wiesental'), (102.61822450227835, 'weidenfeld', 'wiesental'), (113.46943421027532, 'kornfeld', 'lerchenfeld'), (122.96747537458837, 'ostheim', 'lindenau')])

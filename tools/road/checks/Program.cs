@@ -2,7 +2,8 @@ using Muyeok.Core;
 
 // From repository root: dotnet run -c Debug --project tools/road/checks/Road.Tests.csproj -- .
 if (args.Length != 1) throw new ArgumentException("Usage: Road.Tests <repository root>");
-var path = Path.Combine(args[0], "balance-data", "p0_economy.json");
+// The 51 original cases use 733b52c's survey (including the fixed 217 km leg).
+var path = Path.Combine(args[0], "game", "tests", "fixtures", "road-28.json");
 var live = Balance.Load(path);
 var legacy = Balance.Load(Path.Combine(args[0], "game", "tests", "fixtures", "exp1-12.json"));
 TierTests.Hints(live);

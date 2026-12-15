@@ -29,7 +29,8 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WarRecord[]? Wars = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadLink[]? RoadTiers = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadProgressSave? RoadProgress = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RumorKey[]? HeardRumors = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RumorKey[]? HeardRumors = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WorkshopSupplySave[]? WorkshopSupply = null);
 
 public sealed partial class Simulation
 {
@@ -60,7 +61,8 @@ public sealed partial class Simulation
         shared ? null : SaveAutoTrade(), shared ? null : Market.ExportWars(), shared ? null : Market.Roads.Export(),
         shared ? null : Market.Roads.Progress?.Export(),
         heard?.OrderBy(k => k.Kind, StringComparer.Ordinal).ThenBy(k => k.Place, StringComparer.Ordinal)
-            .ThenBy(k => k.Subject, StringComparer.Ordinal).ToArray());
+            .ThenBy(k => k.Subject, StringComparer.Ordinal).ToArray(),
+        shared ? null : Market.ExportWorkshopSupply());
     }
 
     // Version check precedes deserialization: an old cargo/road schema may not even be readable today.
@@ -124,7 +126,7 @@ public sealed partial class Simulation
 
     private void Apply(SaveData s, bool shared, bool legacyTurns)
     {
-        if (s.Version != Rules.SaveVersion || shared && (s.RoadTiers != null || s.RoadProgress != null))
+        if (s.Version != Rules.SaveVersion || shared && (s.RoadTiers != null || s.RoadProgress != null || s.WorkshopSupply != null))
             throw new InvalidDataException("Incompatible caravan save");
         CityId = s.CityId;
         Day = s.Day; Cash = s.Cash; Wagons = s.Wagons; Hungry = s.Hungry; HungerDebt = s.HungerDebt;
@@ -156,6 +158,7 @@ public sealed partial class Simulation
             _potions.Clear();
             foreach (var (k, v) in s.Potions ?? new()) if (v > 0) _potions[k] = v;
             Market.ImportStock(s.MarketStock);
+            Market.RestoreWorkshopSupply(s.WorkshopSupply, s.Day);
             Market.ImportWars(s.Wars, s.MarketStock, legacySurvey: s.RoadProgress is null);
             Market.ImportFulfillment(s.Fulfillment);
             if (s.MarketRng is { } mr) Market.RngState = mr;

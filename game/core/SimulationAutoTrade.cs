@@ -1,7 +1,7 @@
 namespace Muyeok.Core;
 
 public sealed record AutoTradeRules(int UnlockPower, int MinStops, int LedgerKeep, PolicyChoice[] Modes,
-    PolicyChoice[] Priorities, string DefaultPriority);
+    PolicyChoice[] Priorities, string DefaultPriority, double? ProvisionPaddingDays = null);
 public sealed record AutoOrder(int Buy, int Sell); // -1 = sell all, 0 = skip.
 public sealed record AutoStop(string City, Dictionary<string, string> Priority, Dictionary<string, AutoOrder> Orders);
 public sealed record RouteMoney(decimal Sales = 0, decimal Purchases = 0, decimal Food = 0)
@@ -80,12 +80,15 @@ public sealed partial class Simulation
     private void DriveAutoRoute()
     {
         // Adjacent repeated stops are valid. At least two different cities are required, so this loop always takes a road.
+        var repeated = false;
         while (AutoTradeRunning && !Bankrupt && ActiveJourney is null)
         {
             var stop = _autoStops[_autoCursor];
             if (stop.City != CityId)
             {
                 if (FindRoute(stop.City) is not { } path) { StopAutoTrade(); return; }
+                if (Rules.AutoTrade!.ProvisionPaddingDays is not null)
+                    Restock(ProvisionSpans(path.Legs, _autoCursor).First().Units, null);
                 StartJourney(path);
                 return;
             }
@@ -97,28 +100,35 @@ public sealed partial class Simulation
             var next = _autoStops[(_autoCursor + 1) % _autoStops.Count].City;
             var nextPath = next == CityId ? null : FindRoute(next);
             if (next != CityId && nextPath is null) { StopAutoTrade(); return; }
-            SellAtStop(stop, next, nextPath);
-            var food = PlanFood(next, nextPath, stop);
-            var quote = food is { } f ? Affordable(f.Good, f.Target - FoodCarried, Cash) : default;
-            var reserveSlots = quote.Units;
-            var reserve = quote.Total;
+            var spans = DepartureNeeds(nextPath);
+            var target = spans[0].Units;
+            var keep = Rules.AutoTrade!.ProvisionPaddingDays is null ? !StocksFood(CityId) :
+                repeated || !HasLocalSupply(stop, target);
+            SellAtStop(stop, keep ? target : 0);
+            // Reserve the largest load, not the sum: eating frees slots before the next purchase.
+            var quote = Restock(target, stop, action: ProvisionAction.DepartureBudget);
             if (AutoMode == "manual")
             {
                 foreach (var (good, order) in stop.Orders)
-                    if (order.Buy > 0) BuyForRoute(good, Math.Min(order.Buy, Capacity - CargoCount - reserveSlots), Cash - reserve, false);
+                    if (order.Buy > 0) BuyForRoute(good, ManualLoadLimit(good, order.Buy, quote.Units, spans), Cash - quote.Total, false);
             }
-            else BuyForMode(stop, reserveSlots, reserve);
-            Provision(food, Cash);
+            else
+            {
+                var peak = spans.Skip(1).Select(s => s.Units).DefaultIfEmpty().Max();
+                BuyForMode(stop, Math.Max(quote.Units, peak - FoodCarried), quote.Total);
+            }
+            Restock(target, stop);
             _autoCursor = (_autoCursor + 1) % _autoStops.Count;
             if (nextPath is not null)
             {
                 StartJourney(nextPath);
                 return;
             }
+            repeated = true;
         }
     }
 
-    private void SellAtStop(AutoStop stop, string next, Journey? nextPath)
+    private void SellAtStop(AutoStop stop, int keepFood)
     {
         var allowLoss = AutoMode == "manual" || Policy.Loss == "allow";
         if (AutoMode == "manual")
@@ -127,8 +137,6 @@ public sealed partial class Simulation
                 if (order.Sell != 0) SellForRoute(good, order.Sell < 0 ? Quantity(good) : order.Sell, allowLoss);
             return;
         }
-        var keepFood = FoodToKeep(next, nextPath);
-
         foreach (var (good, line) in CargoSummary())
         {
             if (!Market.CanSell(CityId, good)) continue;
@@ -245,55 +253,24 @@ public sealed partial class Simulation
                 if (best is not { } pick) break;
                 var bought = BuyForRoute(pick.Good, pick.Units, Cash - reserve, false);
                 candidates.Remove(pick.Good);
-                if (auto && DemandKey(pick.Good) is { } groupId) needs[groupId] -= bought;
+                if (auto && DemandKey(pick.Good) is { } groupId) needs[groupId] -= bought.Units;
             }
         }
     }
-
-    private (string Good, int Target)? PlanFood(string destination, Journey? path, AutoStop stop)
-    {
-        if (path is null) return null;
-        var food = Rules.Goods.Keys.Where(g => IsFood(g) && Market.CanBuy(CityId, g) &&
-                (AutoMode == "manual" || stop.Priority.GetValueOrDefault(g, Rules.AutoTrade!.DefaultPriority) != "forbid"))
-            .OrderBy(g => Market.BuyPrice(CityId, g)).FirstOrDefault();
-        if (food is null) return null;
-        var target = RouteFoodTarget(destination, path);
-        return target > FoodCarried ? (food, target) : null;
-    }
-
-    private int FoodToKeep(string next, Journey? path)
-    {
-        if (StocksFood(CityId)) return 0;
-        if (next == CityId)
-        {
-            // Repeated stops still sell before the next leg, so all copies must protect that leg's food.
-            next = Enumerable.Range(1, _autoStops.Count - 1).Select(i => _autoStops[(_autoCursor + i) % _autoStops.Count].City)
-                .First(c => c != CityId);
-            path = FindRoute(next);
-        }
-        return path is null ? 0 : RouteFoodTarget(next, path);
-    }
-
-    private bool StocksFood(string city) => Rules.Goods.Keys.Any(g => IsFood(g) && Market.CanBuy(city, g));
-
-    private int RouteFoodTarget(string destination, Journey path) => FoodTarget(EstimateDays(path) * (StocksFood(destination) ? 1 : 2));
 
     private int FoodTarget(double days) =>
         (int)Math.Ceiling(FoodPerMonth * (days + RivalCompany.ProvisionPaddingDays) / Rules.Time.GameDaysPerMonth);
 
     internal int ProvisionNeed(double days) => FoodTarget(days) - FoodCarried;
 
-    private void Provision((string Good, int Target)? food, decimal cashLimit)
+    private TradeQuote Affordable(string good, int limit, decimal budget, string? waypoint = null)
     {
-        if (food is { } f) BuyForRoute(f.Good, f.Target - FoodCarried, cashLimit, true);
-    }
-
-    private TradeQuote Affordable(string good, int limit, decimal budget)
-    {
-        if (limit <= 0 || budget <= 0 || !Market.CanBuy(CityId, good)) return default;
-        var max = (int)Math.Min(Math.Min(limit, Capacity - CargoCount), Math.Floor(Market.BuyStock(CityId, good)));
-        var count = MaxMatching(max, n => Quote(good, true, n) is { Allowed: true } q && q.Total <= budget);
-        return count == 0 ? default : Quote(good, true, count);
+        var city = waypoint ?? CityId;
+        if (limit <= 0 || budget <= 0 || !Market.CanBuy(city, good)) return default;
+        var max = (int)Math.Min(Math.Min(limit, Capacity - CargoCount), Math.Floor(Market.BuyStock(city, good)));
+        TradeQuote Price(int n) => Plan(good, true, n, false, false, false, out _, waypoint);
+        var count = MaxMatching(max, n => Price(n) is { Allowed: true } q && q.Total <= budget);
+        return count == 0 ? default : Price(count);
     }
 
     private static int MaxMatching(int high, Func<int, bool> allowed)
@@ -307,13 +284,13 @@ public sealed partial class Simulation
         return low;
     }
 
-    private int BuyForRoute(string good, int limit, decimal budget, bool food)
+    private TradeQuote BuyForRoute(string good, int limit, decimal budget, bool food, string? waypoint = null, bool quoteOnly = false)
     {
-        var quote = Affordable(good, limit, budget);
-        if (!quote.Allowed) return 0;
-        var result = Trade(good, true, quote.Units);
-        RecordAutoMoney(CityId, food ? new RouteMoney(Food: result.Total) : new RouteMoney(Purchases: result.Total));
-        return result.Units;
+        var quote = Affordable(good, limit, budget, waypoint);
+        if (quoteOnly || !quote.Allowed) return quote;
+        var result = ExecuteTrade(good, true, quote.Units, false, false, waypoint);
+        RecordAutoMoney(waypoint ?? CityId, food ? new RouteMoney(Food: result.Total) : new RouteMoney(Purchases: result.Total));
+        return result;
     }
 
     private void RecordAutoMoney(string city, RouteMoney money)

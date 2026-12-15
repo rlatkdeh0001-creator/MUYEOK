@@ -1,0 +1,2 @@
+RED old verify accepted the isolated altered input with internally consistent hashes
+PASS new verify rejected the same isolated fixture: ValueError: duplicate JSON key: cloth

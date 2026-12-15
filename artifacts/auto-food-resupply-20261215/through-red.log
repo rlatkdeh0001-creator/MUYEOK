@@ -1,0 +1,17 @@
+PASS paid waypoint: Mittelfeld food=14 cost=110.14058295501958 no extra stop or delay
+PASS manual pad=2: first=13 next=14 peak=38 reserved=25 empty=25 capacity=72
+PASS manual pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS auto pad=2: first=13 next=14 peak=38 reserved=25 empty=59 capacity=72
+PASS auto pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS profit pad=2: first=13 next=14 peak=38 reserved=25 empty=59 capacity=72
+PASS profit pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS manual pad=5: first=17 next=17 peak=41 reserved=24 empty=24 capacity=72
+PASS manual pad=5: both waypoints, 63 days through lap, ledger and v4 replay
+PASS repeated stops: no buying forbidden food, protect both legs
+PASS consecutive seller: one provisioning transaction, no immediate resale
+PASS protect on-hand food at sold-out stop
+PASS local stock, unit costs, tariff, gauge, memory, limited cash, empty/full, mixed, stopped and direct
+FAIL resupply: System.IO.InvalidDataException: through freight sell=0: cloth 59/34 kept 59, food 13/13 13/14 13/38
+   at FoodChecks.Check(Boolean ok, String message) in D:\project\muyeok-food-1215\review-red1\tools\food\checks\Program.cs:line 8
+   at FoodChecks.ThroughFreight(Balance rules) in D:\project\muyeok-food-1215\review-red1\tools\food\checks\Reserve.cs:line 35
+   at FoodChecks.Main(String[] args) in D:\project\muyeok-food-1215\review-red1\tools\food\checks\Program.cs:line 25

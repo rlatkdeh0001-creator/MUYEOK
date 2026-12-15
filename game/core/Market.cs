@@ -421,6 +421,7 @@ public sealed partial class Market
 
     public void AdvanceDay(bool offline = false)
     {
+        if (!_warming && _balance.WorkshopNpcSupply != null) AdvanceWorkshopSupply();
         var schedule = _balance.Schedule;
         var stagger = !_warming && (schedule.Enabled || offline && schedule.OfflineBatch);
         var npcDays = stagger ? Math.Max(1, schedule.NpcDays) : 1;
@@ -472,6 +473,8 @@ public sealed partial class Market
                 1 => (flowTarget - s.Stock) * rate,
                 _ => (flowTarget - s.Stock + (span - 1) * (net - s.Used) / 2) * rate * span
             };
+            if (s.Workshop && flow > 0 && _balance.WorkshopNpcSupply is { } supply)
+                flow = WorkshopInflow(s, supply, flow, span);
             var delta = net - drain + flow;
             if (flow > 0) logistics?.Import(s.City, s.RecoverDays > 0 ? flow * s.RecoverMult : flow);
             if (s.RecoverDays > 0) { delta *= s.RecoverMult; s.RecoverDays--; }

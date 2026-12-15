@@ -1,0 +1,8 @@
+Reference: fc8fdd790825badcb63036083a1f930e78e2f9c3 vs measure-pair3 and held bytes
+PASS before all core files 20 e7c98213bb0865cfcafde785b1ac0bbce4c7082f
+PASS before identical measurement sources, DLL bytes and SHA256 b205b334fd31e355fc8ec7833e1e6710cc961d5d85df1d8e6bd49cf1f29caca5
+PASS before input bytes and SHA256 1a1487a8bc1490962cff038d43b767b706ca5745819b0369f7341cfbf5746806
+PASS after all core files 21 ab4b7ff41c4b13a8050b2406082f7178f3d879c8
+PASS after identical measurement sources, DLL bytes and SHA256 4b7a3e34286025b34914e8a8200c8caf43ad7e4d4dd8721c4f2e025cf6bc3dc2
+PASS after input bytes and SHA256 d8bc11738709ce7230b780a4824b57a1a77d2eafb86f6f08e7efcb18cbe588a6
+PASS identical files: 2 inputs, 10 seed JSONs, manifest and FOOD.md; 12 hashes; no duplicate keys

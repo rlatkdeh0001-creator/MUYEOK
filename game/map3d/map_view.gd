@@ -75,7 +75,7 @@ var _roads: Dictionary = {}         # "a|b" (both directions) -> {points, cum, t
 var _road_meshes: Dictionary = {}   # "a|b" (data order) -> MeshInstance3D
 var _road_list: Array = []
 var _road_revision := -1
-var _road_style := 1 # 시안 2 임시 적용 (0부터 시작)
+var _road_style := 0 # 시안 1(가늘게) · RoadRibbon.STYLES는 0부터 시작
 var _road_cursor := Vector2.ZERO
 var _span_roads: Array[Dictionary] = []
 var _spans: Array[Label] = []
@@ -663,7 +663,8 @@ func _pin_labels() -> void:
 		var below: bool = id == "me" or caravan.get_meta("in_town", false)
 		var anchor := caravan.position + (Vector3.ZERO if below else Vector3(0, 9, 0) * _km)
 		tag.visible = false
-		for fraction in [0.0, -0.35, 0.35, -0.65, 0.65]:
+		# At the northern pass both label rows can be full. Try the outer flanks last.
+		for fraction in [0.0, -0.35, 0.35, -0.65, 0.65, -0.85, 0.85]:
 			for dy in [16 if below else -4, 0, 32, -16, -32, 48]:
 				if _reserve(tag, anchor, Vector2(fraction * tag.size.x, dy), screen, occupied):
 					tag.visible = true

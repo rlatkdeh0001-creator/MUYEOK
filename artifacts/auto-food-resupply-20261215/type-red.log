@@ -1,0 +1,22 @@
+======================================================================
+FAIL: test_input_types_and_insertion (__main__.FoodTest.test_input_types_and_insertion) (key='tick_schedule')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-food-1215\repeat-red\tools\food\measure\test_food.py", line 86, in test_input_types_and_insertion
+    with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'provision_padding_days'):
+                                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_input_types_and_insertion (__main__.FoodTest.test_input_types_and_insertion) (key='auto_trade')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-food-1215\repeat-red\tools\food\measure\test_food.py", line 86, in test_input_types_and_insertion
+    with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'provision_padding_days'):
+                                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=2)

@@ -1,0 +1,6 @@
+PASS all 378 straight distances; nearest: [(150.06691215920983, 'schneefeld', 'nordwald'), (150.08107184118856, 'weidenfeld', 'lerchenfeld'), (150.0984052213747, 'weidenfeld', 'wiesental'), (150.10501532260673, 'salzbrueck', 'suedufer'), (150.1051714632111, 'ostheim', 'lindenau')]
+PASS unchanged city records, road endpoints, ratios, mountain/desert routes and travel rules
+PASS nearest city, water, district IDs and lines, biomes, Aquitania wild 23017
+PASS all shared borders and tiers: {'dirt': 33, 'gravel': 3, 'none': 31}
+PASS built roads and offroad polylines: no third district
+PASS original countries pixel-for-pixel; regenerated heights, cities, road surfaces and props: Counter({'peak': 933, 'tree': 594, 'rock': 493})

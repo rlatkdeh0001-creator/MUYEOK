@@ -1,0 +1,11 @@
+before 2026
+before 2529
+before 7
+before 42
+before 12345
+after 2026
+after 2529
+after 7
+after 42
+after 12345
+PASS 24cec84 health: 140; ledger, raw/table: 140 + 140; D:\project\muyeok-food-1215\measure-pair3\result\FOOD.md

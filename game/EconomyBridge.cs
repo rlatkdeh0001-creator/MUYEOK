@@ -8,8 +8,11 @@ public partial class EconomyBridge : Node
     [Signal] public delegate void ChangedEventHandler();
     /// <summary>Tests turn this off before the node enters the tree so they never touch the player's save.</summary>
     [Export] public bool UseSave { get; set; } = true;
-    private string SavePath => _rules.SaveVersion == 3 ? "user://muyeok_save.json" : "user://muyeok_save_v4.json";
-    private const string SettingsPath = "user://muyeok_settings.json";
+    private string UserRoot { get; init; } = "user://";
+    // Same v4 schema, different leg lengths. Never resume or replace the pre-spacing survey's slot.
+    private string SavePath => UserRoot + (_rules.SaveVersion == 3 ? "muyeok_save.json" : "muyeok_save_v4_spacing150.json");
+    private string SettingsPath => UserRoot + "muyeok_settings.json";
+    private bool _saveBlocked;
     private const double AutosaveSeconds = 10;
     private Balance _rules = null!;
     private Simulation _sim = null!;
@@ -26,10 +29,30 @@ public partial class EconomyBridge : Node
     public override void _Ready()
     {
         var path = ProjectSettings.GlobalizePath("res://");
-        _rules = Balance.Load(Path.Combine(path, "..", "balance-data", "p0_economy.json"));
+        OpenWorld(Balance.Load(Path.Combine(path, "..", "balance-data", "p0_economy.json")));
+    }
+
+    private void OpenWorld(Balance rules)
+    {
+        _rules = rules;
         _pauseOnClose = _rules.Offline.PauseOnCloseDefault;
-        if (UseSave) LoadSettings();
-        if (UseSave && TryLoad()) return;
+        if (UseSave)
+        {
+            LoadSettings();
+            var slot = ProjectSettings.GlobalizePath(SavePath);
+            try
+            {
+                if (TryLoad(slot)) return;
+            }
+            catch (Exception error)
+            {
+                var notice = ProtectFailedSave(slot);
+                GD.Print($"{notice} ({error.GetType().Name})");
+                StartNew();
+                Note(notice); // StartNew clears the ledger, so report the failure afterwards.
+                return;
+            }
+        }
         StartNew();
     }
 
@@ -54,37 +77,49 @@ public partial class EconomyBridge : Node
     }
 
     // ── save / offline ─────────────────────────────────────────────────────
-    private bool TryLoad()
+    private string ProtectFailedSave(string slot)
     {
-        if (!Godot.FileAccess.FileExists(SavePath)) return false;
+        // Keep autosave, explicit new game and shutdown from touching an unprotected file.
+        _saveBlocked = true;
+        var backup = slot + ".bak";
+        if (File.Exists(backup)) backup = $"{slot}.{Guid.NewGuid():N}.bak";
         try
         {
-            using var file = Godot.FileAccess.Open(SavePath, Godot.FileAccess.ModeFlags.Read);
-            var root = System.Text.Json.Nodes.JsonNode.Parse(file.GetAsText())!;
-            var json = root["sim"]!.GetValue<string>();
-            if (!Simulation.IsCurrentSave(json, _rules.SaveVersion)) return false;
-            _sim = Simulation.Load(_rules, json);
-            _sim.Market.Roads.Upgraded += NoteRoad;
-            var savedAt = root["saved_at"]!.GetValue<double>();
-            var paused = root["pause_on_close"]?.GetValue<bool>() ?? false;
-            // Clock moved backwards → treat as no time passed (TECH.md 3).
-            var elapsed = Math.Max(0, Time.GetUnixTimeFromSystem() - savedAt);
-            Note("저장된 게임을 불러왔습니다.");
-            foreach (var ev in _sim.DrainEvents()) HandleAutoTradeEvent(ev);
-            if (!paused && elapsed >= 1)
-            {
-                var report = _sim.CatchUp(elapsed / _rules.Time.RealSecondsPerGameDayAuto);
-                foreach (var ev in _sim.DrainEvents()) HandleAutoTradeEvent(ev);
-                _report = ReportText(report, elapsed);
-                Note($"부재중 {report.Days:F1}일이 흘렀습니다.");
-            }
-            return true;
+            File.Move(slot, backup, overwrite: false);
+            _saveBlocked = false;
+            return "불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다.";
         }
-        catch (Exception e)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            GD.PushWarning($"Save load failed, starting a new game: {e.Message}");
-            return false;
+            return "불러오기 실패: 원본 보호를 위해 이번 실행에서는 저장하지 않습니다.";
         }
+    }
+
+    private bool TryLoad(string slot)
+    {
+        string text;
+        try { text = File.ReadAllText(slot); }
+        catch (FileNotFoundException) { return false; } // Only an absent slot is a normal first run.
+        var root = System.Text.Json.Nodes.JsonNode.Parse(text);
+        if (root?["sim"]?.GetValue<string>() is not string json ||
+            root["saved_at"]?.GetValue<double>() is not double savedAt || !double.IsFinite(savedAt))
+            throw new InvalidDataException("Incomplete save envelope");
+        if (!Simulation.IsCurrentSave(json, _rules.SaveVersion)) throw new InvalidDataException("Unsupported save version");
+        var paused = root["pause_on_close"]?.GetValue<bool>() ?? false;
+        _sim = Simulation.Load(_rules, json);
+        _sim.Market.Roads.Upgraded += NoteRoad;
+        // Clock moved backwards → treat as no time passed (TECH.md 3).
+        var elapsed = Math.Max(0, Time.GetUnixTimeFromSystem() - savedAt);
+        Note("저장된 게임을 불러왔습니다.");
+        foreach (var ev in _sim.DrainEvents()) HandleAutoTradeEvent(ev);
+        if (!paused && elapsed >= 1)
+        {
+            var report = _sim.CatchUp(elapsed / _rules.Time.RealSecondsPerGameDayAuto);
+            foreach (var ev in _sim.DrainEvents()) HandleAutoTradeEvent(ev);
+            _report = ReportText(report, elapsed);
+            Note($"부재중 {report.Days:F1}일이 흘렀습니다.");
+        }
+        return true;
     }
 
     private string ReportText(OfflineReport r, double realSeconds)
@@ -117,7 +152,7 @@ public partial class EconomyBridge : Node
 
     private void SaveNow()
     {
-        if (!UseSave || _sim is null) return;
+        if (!UseSave || _saveBlocked || _sim is null) return;
         var root = new System.Text.Json.Nodes.JsonObject
         {
             ["saved_at"] = Time.GetUnixTimeFromSystem(),

@@ -1,0 +1,30 @@
+======================================================================
+FAIL: test_duplicate_recipe_masks_order (__main__.FoodTest.test_duplicate_recipe_masks_order) (action='run')
+----------------------------------------------------------------------
+ValueError: need two builds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\project\muyeok-food-1215\duplicate-keys\red\tools\food\measure\test_food.py", line 114, in test_duplicate_recipe_masks_order
+    with self.subTest(action=action), self.assertRaisesRegex(ValueError, 'duplicate JSON key: cloth'):
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "duplicate JSON key: cloth" does not match "need two builds"
+
+======================================================================
+FAIL: test_duplicate_recipe_masks_order (__main__.FoodTest.test_duplicate_recipe_masks_order) (action='verify')
+----------------------------------------------------------------------
+ValueError: same build
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\project\muyeok-food-1215\duplicate-keys\red\tools\food\measure\test_food.py", line 114, in test_duplicate_recipe_masks_order
+    with self.subTest(action=action), self.assertRaisesRegex(ValueError, 'duplicate JSON key: cloth'):
+                                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "duplicate JSON key: cloth" does not match "same build"
+
+----------------------------------------------------------------------
+Ran 1 test in 0.386s
+
+FAILED (failures=2)

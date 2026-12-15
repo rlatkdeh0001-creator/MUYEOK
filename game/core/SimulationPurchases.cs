@@ -29,15 +29,15 @@ public sealed partial class Simulation
         }
     }
 
-    private void StorePurchase(string good, bool lossOk)
+    private void StorePurchase(string city, string good, bool lossOk)
     {
         if (Rules.CargoMerge.Enabled)
         {
-            foreach (var p in _purchase) AddUnit(new Lot(good, CityId, Day, p.Cost, p.Tax, lossOk));
+            foreach (var p in _purchase) AddUnit(new Lot(good, city, Day, p.Cost, p.Tax, lossOk));
             return;
         }
         var first = _purchase[0];
-        _cargo.Add(new Lot(good, CityId, Day, first.Cost, first.Tax, lossOk)
+        _cargo.Add(new Lot(good, city, Day, first.Cost, first.Tax, lossOk)
         {
             Units = _purchase.Count, Prices = _purchase.Count > 1 ? _purchase.ToArray() : null
         });

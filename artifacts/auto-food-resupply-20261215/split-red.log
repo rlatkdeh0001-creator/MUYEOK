@@ -1,0 +1,26 @@
+PASS paid waypoint: Mittelfeld food=14 cost=110.14058295501958 no extra stop or delay
+PASS manual pad=2: first=13 next=14 peak=38 reserved=25 empty=25 capacity=72
+PASS manual pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS auto pad=2: first=13 next=14 peak=38 reserved=25 empty=59 capacity=72
+PASS auto pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS profit pad=2: first=13 next=14 peak=38 reserved=25 empty=59 capacity=72
+PASS profit pad=2: both waypoints, 63 days through lap, ledger and v4 replay
+PASS manual pad=5: first=17 next=17 peak=41 reserved=24 empty=24 capacity=72
+PASS manual pad=5: both waypoints, 63 days through lap, ledger and v4 replay
+PASS repeated stops: no buying forbidden food, protect both legs
+PASS consecutive seller: one provisioning transaction, no immediate resale
+PASS protect on-hand food at sold-out stop
+PASS local stock, unit costs, tariff, gauge, memory, limited cash, empty/full, mixed, stopped and direct
+PASS auto scheduled seller: first=13, cloth=34, reserve=25
+PASS profit scheduled seller: first=13, cloth=34, reserve=25
+PASS scheduled seller sell=0: cloth=34 kept=34, food=13/14/38, lap without shortage
+PASS scheduled seller sell=8: cloth=42 kept=34, food=13/14/38, lap without shortage
+PASS scheduled seller sell=-1: cloth=59 kept=0, food=13/14/38, lap without shortage
+PASS profit cash=0: kept 13 grain, no sale or repurchase
+PASS auto cash=0: kept 13 grain, no sale or repurchase
+PASS profit cash=1: kept 13 grain, no sale or repurchase
+PASS auto cash=1: kept 13 grain, no sale or repurchase
+FAIL resupply: System.IO.InvalidDataException: profit split priority cash=10000 beer=72/34 food=0/38 [0:buy beer 72]; profit split priority cash=603 beer=54/3 food=0/38 [0:buy beer 54]; auto split priority cash=10000 beer=72/34 food=0/38 [0:buy beer 72]; auto split priority cash=603 beer=54/3 food=0/38 [0:buy beer 54]
+   at FoodChecks.Check(Boolean ok, String message) in D:\project\muyeok-food-1215\repeat-red\tools\food\checks\Program.cs:line 8
+   at FoodChecks.SplitPriorities(Balance rules) in D:\project\muyeok-food-1215\repeat-red\tools\food\checks\Reserve.cs:line 103
+   at FoodChecks.Main(String[] args) in D:\project\muyeok-food-1215\repeat-red\tools\food\checks\Program.cs:line 27

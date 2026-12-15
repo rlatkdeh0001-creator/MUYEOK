@@ -1,0 +1,6 @@
+PASS read auto v4 SHA256=6A2F455EAE31FBC60CC5CE1B9D1F68042A49AE6341583A6FC0EBA0A0995A4F0B
+PASS auto same saved journey, live and offline agree after 100 more days, laps=1
+PASS read profit v4 SHA256=FCAEBD995E19F1DEC9E7F226B11BD8BD43F4F6C81B3348A51BE654605E0B8C6E
+PASS profit same saved journey, live and offline agree after 100 more days, laps=1
+PASS read manual v4 SHA256=843CD2E9146943BAD53298B1A518A79780F590B109D55FF9398E53ACC05EBE5F
+PASS manual same saved journey, live and offline agree after 100 more days, laps=1

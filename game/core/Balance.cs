@@ -5,6 +5,9 @@ namespace Muyeok.Core;
 
 public sealed record TimeRules(int GameDaysPerMonth, int RealSecondsPerGameDayAuto);
 public sealed record TickSchedule(bool Enabled = false, int NpcDays = 1, int FulfillmentDays = 1, bool OfflineBatch = false);
+public sealed record WorkshopNpcRules([property: JsonRequired] double InflowMult,
+    [property: JsonRequired] int SupplyDays, [property: JsonRequired] double FulfillmentShare,
+    [property: JsonRequired] double ReviveShare, [property: JsonRequired] int ReviveDays);
 public sealed record CargoMergeRules(bool Enabled = false, decimal PriceTolerance = 0, int MaxDayGap = 0);
 public sealed record StartParty(string[] Horses, int Wagons);
 // CargoCapacity is an optional override for tests; normally capacity is derived from the party.
@@ -227,6 +230,7 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
     public GeneralStore? Store { get; init; }
     public AutoTradeRules? AutoTrade { get; init; }
     public Dictionary<string, Recipe> Processing { get; init; } = new();
+    public WorkshopNpcRules? WorkshopNpcSupply { get; init; }
     public TickSchedule Schedule { get; init; } = new();
     public WarCycleRules? WarCycle { get; init; }
     public CargoMergeRules CargoMerge { get; init; } = new();
@@ -309,7 +313,19 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
         if (root.TryGetProperty("general_store", out var store))
             balance = balance with { Store = store.Deserialize<GeneralStore>(options)! };
         if (root.TryGetProperty("auto_trade", out var auto))
+        {
             balance = balance with { AutoTrade = auto.Deserialize<AutoTradeRules>(options)! };
+            if (balance.AutoTrade.ProvisionPaddingDays is double padding && (!double.IsFinite(padding) || padding < 0))
+                throw new InvalidDataException("auto_trade.provision_padding_days must be finite and nonnegative");
+        }
+        if (root.TryGetProperty("workshop_npc_supply", out var supply))
+        {
+            var rules = supply.Deserialize<WorkshopNpcRules>(options);
+            if (rules is not { InflowMult: >= 0 and <= 1, SupplyDays: > 0, FulfillmentShare: > 0 and <= 1,
+                ReviveShare: >= 0 and < 1, ReviveDays: > 0 })
+                throw new InvalidDataException("Invalid workshop_npc_supply ratios or days");
+            balance = balance with { WorkshopNpcSupply = rules };
+        }
         if (root.TryGetProperty("processing", out var processing))
             balance = balance with { Processing = processing.EnumerateObject().Where(p => p.Value.ValueKind == JsonValueKind.Object)
                 .ToDictionary(p => p.Name, p => Recipe.Read(p.Value, options)) };

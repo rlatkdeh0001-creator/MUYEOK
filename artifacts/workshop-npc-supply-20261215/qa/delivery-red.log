@@ -1,0 +1,6 @@
+PASS quarter workshop flow; next production consumes the delivery
+FAIL workshop: System.IO.InvalidDataException: first sale must immediately stop NPC refill: expected 0, got 379.4733192202056
+   at WorkshopChecks.Require(Boolean ok, String message) in D:\project\muyeok-workshop-1215\quarter\tools\workshop\checks\Program.cs:line 8
+   at WorkshopChecks.Near(Double actual, Double expected, String name) in D:\project\muyeok-workshop-1215\quarter\tools\workshop\checks\Program.cs:line 12
+   at WorkshopChecks.Delivery(Balance b) in D:\project\muyeok-workshop-1215\quarter\tools\workshop\checks\Supply.cs:line 26
+   at WorkshopChecks.Main(String[] args) in D:\project\muyeok-workshop-1215\quarter\tools\workshop\checks\Program.cs:line 41

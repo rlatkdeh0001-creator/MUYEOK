@@ -527,7 +527,11 @@ public sealed partial class Simulation
                     if (AutoTradeRunning) DriveAutoRoute();
                 }
                 else
+                {
                     _legEndOffset += journey.Legs[_legIndex].Km;
+                    if (AutoTradeRunning && Rules.AutoTrade?.ProvisionPaddingDays is not null)
+                        RefillAtWaypoint(city, journey);
+                }
             }
             AfterStep();
         }
@@ -1186,29 +1190,35 @@ public sealed partial class Simulation
     public TradeQuote Quote(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false) =>
         Plan(good, buy, units, allowLoss, protectOtherGoods, false, out _);
 
-    public TradeQuote Trade(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false)
+    public TradeQuote Trade(string good, bool buy, int units, bool allowLoss = false, bool protectOtherGoods = false) =>
+        ExecuteTrade(good, buy, units, allowLoss, protectOtherGoods, null);
+
+    private TradeQuote ExecuteTrade(string good, bool buy, int units, bool allowLoss, bool protectOtherGoods, string? waypoint)
     {
         _purchase.Clear();
         _sale.Clear();
-        var quote = Plan(good, buy, units, allowLoss, protectOtherGoods, true, out var lossOk);
+        var quote = Plan(good, buy, units, allowLoss, protectOtherGoods, true, out var lossOk, waypoint);
         if (!quote.Allowed) return quote;
+        var city = waypoint ?? CityId;
         if (buy)
         {
-            Market.RemoveStock(CityId, good, quote.Units);
-            StorePurchase(good, lossOk);
+            Market.RemoveStock(city, good, quote.Units);
+            StorePurchase(city, good, lossOk);
             Cash -= quote.Total;
-            CashBook?.Invoke("buy", CityId, good, quote.Units, -quote.Total);
-            if (IsFood(good)) FoodGauge[CityId] = Math.Max(0, FoodGauge.GetValueOrDefault(CityId) - quote.Units);
+            CashBook?.Invoke("buy", city, good, quote.Units, -quote.Total);
+            if (IsFood(good)) FoodGauge[city] = Math.Max(0, FoodGauge.GetValueOrDefault(city) - quote.Units);
         }
         else
         {
             var publicUnits = Market.AddStock(CityId, good, quote.Units);
+            if (_owner && publicUnits < quote.Units)
+                Market.RecordWorkshopDelivery(CityId, good, quote.Units - publicUnits);
             SettleSale(good, publicUnits);
             _sale.Clear();
             Cash += quote.Total;
             CashBook?.Invoke("sell", CityId, good, quote.Units, quote.Total);
         }
-        RememberCity();
+        Remember(city);
         return quote;
     }
 
@@ -1228,20 +1238,25 @@ public sealed partial class Simulation
 
     }
 
-    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, bool protectOtherGoods, bool commit, out bool lossOkHere)
+    private TradeQuote Plan(string good, bool buy, int units, bool allowLoss, bool protectOtherGoods, bool commit,
+        out bool lossOkHere, string? waypoint = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(units);
         lossOkHere = false;
         if (Bankrupt) return new(0, 0, TradeFailure.Bankrupt);
-        if (Destination is not null) return new(0, 0, TradeFailure.InTransit);
+        // A private food purchase at a crossing is not a stop: keep CityId and the active plan intact.
+        if (waypoint is null ? Destination is not null :
+            !AutoTradeRunning || !buy || !IsFood(good) || _legIndex == 0 || ActiveJourney?.Legs[_legIndex].A != waypoint)
+            return new(0, 0, TradeFailure.InTransit);
+        var city = waypoint ?? CityId;
         // Cities buy goods they do not request too, only cheaper; those cannot be bought there (user decision 2026-12-04).
         // A city sells only what it produces; it buys anything, asked-for goods dearer (user decisions 2026-12-04).
-        if (buy && !Market.CanBuy(CityId, good))
-            return new(0, 0, Market.HasListing(CityId, good) ? TradeFailure.NotSold : TradeFailure.NoListing);
-        if (!buy && !Market.CanSell(CityId, good)) return new(0, 0, TradeFailure.NoListing);
+        if (buy && !Market.CanBuy(city, good))
+            return new(0, 0, Market.HasListing(city, good) ? TradeFailure.NotSold : TradeFailure.NoListing);
+        if (!buy && !Market.CanSell(city, good)) return new(0, 0, TradeFailure.NoListing);
 
-        var stock = buy ? Market.BuyStock(CityId, good) : Market.SellStock(CityId, good);
-        var curve = buy ? Market.BuyCurve(CityId, good) : Market.SellCurve(CityId, good);   // lookups once per trade
+        var stock = buy ? Market.BuyStock(city, good) : Market.SellStock(city, good);
+        var curve = buy ? Market.BuyCurve(city, good) : Market.SellCurve(city, good);   // lookups once per trade
         var life = Rules.Goods[good].ShelfLifeDays;
         var events = Market.ActiveEvents.Count != 0;
         Dictionary<string, bool>? eventFrom = null;
@@ -1253,12 +1268,12 @@ public sealed partial class Simulation
         }
         var food = IsFood(good);
         // A trade dispute doubles the country's customs for foreigners (national event, draft).
-        var t = IsForeign(CityId) ? Rules.ForeignTrade.Tariff * (decimal)Market.TariffMult(Rules.Cities[CityId].Realm) : 0m;
+        var t = IsForeign(city) ? Rules.ForeignTrade.Tariff * (decimal)Market.TariffMult(Rules.Cities[city].Realm) : 0m;
         var tariff = buy ? 1 + t : 1 - t;   // foreign cities charge customs both ways (draft)
         var total = 0m;
         var failure = TradeFailure.None;
         // Fixed for the whole trade (hoisted out of the per-unit loop; big rival caravans trade thousands of units).
-        var here = Rules.Cities[CityId];
+        var here = Rules.Cities[city];
         var eventNow = events && EventIn(here.Realm);
         lossOkHere = here.Capital || eventNow;
         var room = buy ? Capacity - CargoCount : 0;   // counted once, not once per unit

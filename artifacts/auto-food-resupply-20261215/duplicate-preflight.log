@@ -1,0 +1,9 @@
+PASS run rejected processing.cloth before any DLL read, output directory or seed launch (expected exit 1)
+PASS duplicate rejected: manifest
+PASS duplicate rejected: raw
+PASS duplicate rejected: nested
+PASS duplicate rejected: array
+PASS duplicate rejected: escaped
+PASS duplicate rejected: same
+PASS duplicate rejected: root
+PASS BOM, independent sibling keys, order, exact Decimal precision and scale, int

@@ -1,0 +1,13 @@
+test_control (__main__.FoodTest.test_control) ... ok
+test_duplicate_recipe_masks_order (__main__.FoodTest.test_duplicate_recipe_masks_order) ... ok
+test_input_types_and_insertion (__main__.FoodTest.test_input_types_and_insertion) ... ok
+test_occupancy (__main__.FoodTest.test_occupancy) ... ok
+test_only_padding_changes (__main__.FoodTest.test_only_padding_changes) ... ok
+test_open_lap_and_pass (__main__.FoodTest.test_open_lap_and_pass) ... ok
+test_preserve_iteration_order (__main__.FoodTest.test_preserve_iteration_order) ... ok
+test_table (__main__.FoodTest.test_table) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.459s
+
+OK
