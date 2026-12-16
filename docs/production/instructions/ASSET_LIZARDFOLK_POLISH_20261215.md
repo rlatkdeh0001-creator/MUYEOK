@@ -109,3 +109,37 @@
    - 옆모습 정지 컷을 하나 넣는다(머리 각도가 보이게).
    - 선 굵기 비교(전부 2.4mm / 바깥 2.4mm + 안쪽 1.2mm)를 확대 캡처로 보인다.
    - 같은 브랜치에 로컬 커밋하고, 5줄로 보고한다.
+
+
+---
+
+## 4차 지시 (2026-12-16, 사용자: "걷기 나쁘지않은데 손이 치마쪽에 걸리고 뛰기는 모션이 이상한데 스킬이나 레딧, 깃 참조해서 디벨롭해보자")
+조사(무역클로드, 근거 링크):
+- 팔이 몸·치마를 뚫는 문제의 일반 해법은 세 가지다. ① 리타깃할 때 팔을 몸에서 조금 벌리는 보정(어깨·위팔 롤 오프셋), ② 해당 자세에서만 켜지는 교정 셰이프키(어깨 각도로 구동), ③ 모델을 동작에 맞게 고치기.
+  - r/Maya: https://www.reddit.com/r/Maya/comments/1su0vm6/
+  - r/mikumikudance: https://www.reddit.com/r/mikumikudance/comments/q7qr13/
+  - r/blenderhelp NPR 옷 관통: https://www.reddit.com/r/blenderhelp/comments/1tms7ar/
+- Godot SpringBoneCollision은 관절점만 충돌하고 관절 사이 막대는 충돌하지 않는다. 충돌 중심을 다른 노드로 두면 위치가 어긋나는 버그도 있다.
+  - https://github.com/godotengine/godot-proposals/issues/14581
+  - https://github.com/godotengine/godot/issues/125026
+  - https://forum.godotengine.org/t/springbonecollision-and-its-limitations/139431
+- 원신풍처럼 양식화된 캐릭터의 뛰기는 사람 모캡보다 키프레임이나 게임용 양식화 애니메이션이 자연스럽다. 100STYLE 뛰기는 사람이 실제로 뛴 데이터라 상체가 많이 숙여져 있다(평균 32°).
+- 상용 가능한 뛰기 후보:
+  - **Quaternius Universal Animation Library**(CC0, 게임용 양식화 동작 120종, jog·sprint 포함, Godot 시험 완료 rig): https://quaternius.com/packs/universalanimationlibrary.html
+  - CMU 모캡(상용 제품에 포함 가능, 동작만 따로 팔 수는 없음): https://mocap.cs.cmu.edu/
+  - Mixamo(Adobe ID 필요, 게임 상용 가능, 원본 재배포 불가). 로그인이 필요해서 사용자 승인 후에만 쓴다.
+
+할 일:
+1. **손이 치마에 걸리는 문제**
+   - 원인을 먼저 잰다. 걷기 한 주기에서 손·손목과 치마 표면 사이 최소 거리를 프레임별로 측정한다.
+   - 고치는 방법은 아래 셋 중 고르거나 조합한다. 어떤 방법을 왜 골랐는지 RESULT에 남긴다.
+     - (a) 리타깃할 때 위팔을 몸에서 벌리는 보정. 초안은 6~10°다.
+     - (b) 치마 흔들림 사슬에 손·아래팔 충돌체를 추가한다. 관절 사이 구간까지 막도록 캡슐을 넉넉하게 잡는다.
+     - (c) 치마 바깥쪽을 덜 퍼지게 하는 교정.
+   - 팔을 벌릴 때 "허수아비처럼" 보이지 않도록, 정면 정지 컷으로 수정 전과 수정 후를 비교한다.
+2. **뛰기 교체 후보 비교**
+   - Quaternius UAL에서 jog와 sprint를 CC0 무료분 안에서 받는다(D 드라이브).
+   - 이것과 100STYLE 뛰기, CMU 뛰기 1개를 R0에 리타깃해 **3개를 나란히 놓은 gif**를 만든다. 같은 카메라, 같은 속도로 맞춘다.
+   - 고개 보정은 같은 방식으로 적용한다.
+   - 다운로드는 승인된 공개 데이터라서 따로 묻지 않는다. 라이선스 원문을 `assets/licenses/MOCAP.md`에 추가한다.
+3. 같은 브랜치에 로컬 커밋하고, 5줄로 보고한다. 뛰기를 무엇으로 쓸지는 사용자가 고른다.
