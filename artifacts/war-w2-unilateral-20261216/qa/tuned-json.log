@@ -1,0 +1,6 @@
+tiel_empire {"raw":185188611699146890855745685100554e-29,"credited":185.188611699,"wide":true}
+aquitania {"raw":1000000000050000000000000000000040000000000005e-43,"credited":10.000000001,"wide":true}
+morkia {"raw":19999999999998786e-14,"credited":20.000000000}
+gauge 45000.000000000
+{'tiel_empire': {'raw': Decimal('1851.88611699146890855745685100554'), 'credited': Decimal('185.188611699'), 'wide': True}, 'aquitania': {'raw': Decimal('100.0000000050000000000000000000040000000000005'), 'credited': Decimal('10.000000001'), 'wide': True}, 'morkia': {'raw': Decimal('199.99999999998786'), 'credited': Decimal('20.000000000')}}
+PASS exact wide raw + 9-digit credit in serialized meter event

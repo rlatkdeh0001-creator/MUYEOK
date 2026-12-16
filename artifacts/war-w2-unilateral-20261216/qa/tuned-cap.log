@@ -1,0 +1,11 @@
+case 0 accepted 9223372034707292160
+case 1 refused seed=7 D2 a NPC 적립
+case 2 refused seed=7 D3 a NPC 적립
+case 3 refused seed=7 D2 a NPC 적립
+partial 1 ['| 7 | 갑 | r | 3 | 1.500000 | 0.000000001 | 0.000000 |']
+partial 123456789 ['| 7 | 갑 | r | 3 | 1.500000 | 0.123456789 | 0.061728 |']
+partial 500000000 ['| 7 | 갑 | r | 3 | 1.500000 | 0.5 | 0.250000 |']
+partial 999999999 ['| 7 | 갑 | r | 3 | 1.500000 | 0.999999999 | 0.500000 |']
+partial 1000000000 ['| 7 | 갑 | r | 3 | 1.500000 | 1 | 0.500000 |']
+partial 1999999999 ['| 7 | 갑 | r | 3 | 1.500000 | 1.999999999 | 1.000000 |']
+PASS capped NPC, overflow and bad credit rejected; six partial merchant credits

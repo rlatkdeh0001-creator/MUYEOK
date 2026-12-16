@@ -1,0 +1,6 @@
+tiel_empire {"raw":1851.8861169914689085574568510,"credited":185.188611699}
+aquitania {"raw":100.00000000500000000000000000,"credited":10.000000000}
+morkia {"raw":199.99999999998786,"credited":20.000000000}
+gauge 44999.999999999
+Unhandled exception. System.IO.InvalidDataException: lost wide raw
+   at Program.<Main>$(String[] args) in D:\project\muyeok-w2-side-1216\SumJson.cs:line 22

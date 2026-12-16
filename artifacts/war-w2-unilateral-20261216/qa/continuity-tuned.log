@@ -1,0 +1,5 @@
+PASS D2254: Peace -> Tension, exact real-market replay, v4 reload
+PASS D2344: Tension -> War, exact real-market replay, v4 reload
+PASS D2704: War -> Postwar, exact real-market replay, v4 reload
+PASS D2764: Postwar -> Peace, exact real-market replay, v4 reload
+PASS +180 days single catch-up matches live save after the first cycle

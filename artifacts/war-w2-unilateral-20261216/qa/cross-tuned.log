@@ -1,0 +1,8 @@
+PASS SAME INPUT byte equality: tuned binaries on before data Road.Tests
+PASS SAME INPUT byte equality: tuned binaries on before data Spacing.Tests
+PASS SAME INPUT byte equality: tuned binaries on before data Food.Tests
+PASS SAME INPUT byte equality: tuned binaries on before data Workshop.Tests
+PASS SAME INPUT byte equality: before binaries on tuned data Road.Tests
+PASS SAME INPUT byte equality: before binaries on tuned data Spacing.Tests
+PASS SAME INPUT byte equality: before binaries on tuned data Food.Tests
+PASS SAME INPUT byte equality: before binaries on tuned data Workshop.Tests

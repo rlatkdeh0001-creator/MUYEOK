@@ -1,0 +1,30 @@
+case 0 refused seed=7 D2 a NPC 적립
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\cap_oracle.py", line 23, in <module>
+    snap,=cases.run_case(data,rows)
+          ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\meter1\tools\war\measure\test_attack.py", line 37, in run_case
+    return check.replay(trace(rows), check.parse(json.dumps(data)), seeds, stops or (rows[-1]['day'],))
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\meter1\tools\war\measure\check.py", line 492, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops, audit=True)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\meter1\tools\war\measure\check.py", line 216, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-side-1216\meter1\tools\war\measure\check.py", line 413, in audit_days
+    apply_npc(row, previous, busy, share, where)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\meter1\tools\war\measure\check.py", line 88, in apply_npc
+    require(credit == flow['credited'], f'{where} {realm} NPC 적립')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\meter1\tools\war\measure\check.py", line 23, in require
+    raise ValueError(message)
+ValueError: seed=7 D2 a NPC 적립
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\cap_oracle.py", line 25, in <module>
+    print('case',i,'refused',exc);assert i!=0
+                                         ^^^^
+AssertionError

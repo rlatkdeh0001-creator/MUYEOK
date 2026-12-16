@@ -1,0 +1,23 @@
+using Muyeok.Core;
+var rules = Balance.Load("balance-data/p0_economy.json");
+rules = rules with { WarCycle = rules.WarCycle! with { Auto = true } };
+foreach(var day in new[] { 0, 5, 91, 451 }) {
+    var path = Path.Combine(args[1], $"war-{day}.json");
+    if (args[0]=="write") {
+        var s = new Simulation(rules,"tiel",7);
+        s.DebugSetCash(1_000_000m);
+        s.Market.DeliverFood("tiel",1_000_000);
+        s.Market.DeliverFood("lamarche",1_000_000);
+        s.CatchUp(day);
+        if (s.Day != day) throw new Exception("advance");
+        using var o=File.Open(path,FileMode.CreateNew);
+        o.Write(System.Text.Encoding.UTF8.GetBytes(s.Save()));
+    }
+    var text=File.ReadAllText(path);
+    var loaded=Simulation.Load(rules,text);
+    var now = loaded.Save();
+    var rows=System.Text.Json.Nodes.JsonNode.Parse(text)!["Wars"]?.AsArray();
+    if(text!=now || (rows?.Count ?? 0)!=(day==0?0:1) || rows?.Any(row=>row!.AsObject().ContainsKey("Opening")) == true)
+        throw new Exception($"legacy war metadata D{day}, exact text={text==now}");
+    Console.WriteLine($"PASS {args[0]} D{day}, exact v4 round trip, phase={loaded.Market.PhaseBetween("tiel_empire","aquitania")}, no invented opening");
+}

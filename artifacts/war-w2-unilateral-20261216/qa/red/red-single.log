@@ -1,0 +1,4 @@
+FAIL unilateral W2: System.IO.InvalidDataException: one full attacker must choose the empty neighbour
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-side-1216\checks\tools\war\checks\Program.cs:line 8
+   at WarChecks.Unilateral(String file) in D:\project\muyeok-w2-side-1216\checks\tools\war\unilateral\Program.cs:line 26
+   at OneSide.Main(String[] args) in D:\project\muyeok-w2-side-1216\checks\tools\war\unilateral\Program.cs:line 8

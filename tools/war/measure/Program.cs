@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Muyeok.Core;
 
 // --under-lock declares the caller's bench_lock.py run; it does not acquire a second lock.
@@ -37,7 +38,7 @@ using var manifest = new FileStream(Path.Combine(output, "manifest.json"), FileM
 JsonSerializer.Serialize(manifest, new {
     balanceSha256 = Hash(data), dllSha256 = Hash(dll), rawSha256 = Hash(trace), seeds, stops,
     cityCount = rules.Cities.Count, rules.RivalDifficulty, war.Auto, war.GaugeThresholdDays, war.RumorFillRatio,
-    war.TensionDays, war.WarDays, war.PostwarDays
+    war.TensionDays, war.WarDays, war.PostwarDays, war.NpcGaugeShare, war.EmpireOffenseDebuff
 }, json);
 
 void Observe(int seed, TextWriter writer)
@@ -55,7 +56,14 @@ void Observe(int seed, TextWriter writer)
     var realms = market.RealmIds.ToArray();
     var cities = rules.Cities.ToLookup(c => c.Value.Realm, c => c.Key);
     var group = rules.FoodRule.Classes.Single();
-    var expected = realms.ToDictionary(r => r, _ => 0L);
+    var expected = realms.ToDictionary(r => r, _ => 0m);
+    var npc = new Dictionary<string, NpcFlow>();
+    market.NpcFoodDelivered += (realm, raw, credited) =>
+    {
+        if (raw.Coefficient.Sign <= 0 || !npc.TryAdd(realm, new(raw, credited)))
+            throw new InvalidDataException($"{seed} {realm} unexpected NPC flow");
+        expected[realm] += credited;
+    };
     var sales = new List<object>();
     void Watch(Simulation sim, string company) => sim.FoodDelivered += (city, units, credited) =>
     {
@@ -63,7 +71,9 @@ void Observe(int seed, TextWriter writer)
         if (units < 0 || sim.Day != world.Day || market.Day != world.Day)
             throw new InvalidDataException($"{seed} D{world.Day} {company} delivery");
         var realm = rules.Cities[city].Realm;
-        if (credited) expected[realm] = checked(expected[realm] + units);
+        // A positive partial credit also sets the flag; only the remaining room is filled.
+        const decimal maxRealmFood = long.MaxValue - int.MaxValue;
+        if (credited) expected[realm] += Math.Min(maxRealmFood - expected[realm], units);
         sales.Add(new { seq = sales.Count + 1, company, city, units, credited,
                         food = market.RealmFood(realm), rumor = market.RallyRumor(realm) });
     };
@@ -79,6 +89,7 @@ void Observe(int seed, TextWriter writer)
     for (var day = 0; day <= stops[^1]; day++)
     {
         sales.Clear();
+        npc.Clear();
         interest.Clear();
         openings.Clear();
         if (day > 0) world.AdvanceDay();
@@ -104,6 +115,7 @@ void Observe(int seed, TextWriter writer)
         };
         writer.WriteLine(JsonSerializer.Serialize(new {
             seed, world.Day, marketDay = market.Day, states, sales, snapshot,
+            npc = realms.ToDictionary(r => r, r => npc.GetValueOrDefault(r, NpcFlow.Empty)),
             people = rules.Cities.Keys.ToDictionary(c => c, market.Population),
             finance = world.Rivals.ToDictionary(r => r.Id, r => new {
                 interest = interest.Contains(r.Id), r.Sim.NegativeDays, positiveStreak = r.Sim.MeasurePositiveStreak, r.Bankrupt
@@ -113,9 +125,29 @@ void Observe(int seed, TextWriter writer)
                 .Select(r => new RoadTraffic(r.A, r.B, progress.Passages(r.A, r.B))),
             borders = realms.SelectMany(a => market.NeighborRealms(a).Where(b => string.CompareOrdinal(a, b) < 0)
                 .Select(b => new[] { a, b })),
-            wars = wars.Select(w => new { w.A, w.B, phase = w.Phase.ToString(), left = w.DaysLeft })
+            wars = wars.Select(w => new { w.A, w.B, phase = w.Phase.ToString(), left = w.DaysLeft,
+                opening = w.Opening ?? throw new InvalidDataException("Missing W2 opening") })
         }, json));
         if (snapshot != null) Console.WriteLine($"seed={seed} world={world.Day} market={market.Day}");
+    }
+}
+
+// Emit the exact sum as a JSON number, not a rounded decimal projection. The
+// extra marker is forbidden on ordinary rows, including inactive days.
+readonly record struct NpcFlow
+{
+    public JsonElement Raw { get; }
+    public decimal Credited { get; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Wide { get; }
+    internal static readonly NpcFlow Empty = new(default, 0);
+
+    internal NpcFlow(NpcTotal total, decimal credited)
+    {
+        var text = total.ToString();
+        Raw = JsonElement.Parse(text);
+        Credited = credited;
+        Wide = !Raw.TryGetDecimal(out var n) || !WarFoodRatio.MatchesDecimal(text, n);
     }
 }
 

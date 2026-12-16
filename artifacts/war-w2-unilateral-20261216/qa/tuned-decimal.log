@@ -1,0 +1,4 @@
+PASS alt-share identical to tuned OneSide.Tests
+PASS alt-near identical to tuned OneSide.Tests
+Three household pools: shares Counter({'0.1': 256, '0.100000001': 256, '0.1000000000099998799994999940': 256, '1': 256, '0': 256}) total 1280 mismatches Counter()
+PASS round-trip source sum and exact Fraction / 9 digits / half-even / market delta

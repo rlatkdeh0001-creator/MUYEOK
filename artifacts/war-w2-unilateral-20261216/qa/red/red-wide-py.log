@@ -1,0 +1,61 @@
+======================================================================
+ERROR: test_extended_raw_crosses_midpoint_without_decimal_round_trip (test_attack.NpcTest.test_extended_raw_crosses_midpoint_without_decimal_round_trip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\test_attack.py", line 83, in test_extended_raw_crosses_midpoint_without_decimal_round_trip
+    snap, = run_case(data, rows)
+            ~~~~~~~~^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\test_attack.py", line 37, in run_case
+    return check.replay(trace(rows), check.parse(json.dumps(data)), seeds, stops or (rows[-1]['day'],))
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 500, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops, audit=True)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 221, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 421, in audit_days
+    apply_npc(row, previous, busy, share, where)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 87, in apply_npc
+    require(isinstance(flow, dict) and flow.keys() == {'raw', 'credited'}
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and money(flow['raw']) and flow['raw'] >= 0 and gauge(flow['credited']), f'{where} {realm} NPC 수량')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 24, in require
+    raise ValueError(message)
+ValueError: seed=7 D1 a NPC 수량
+
+======================================================================
+ERROR: test_wide_raw_table_retains_smallest_positive_import (test_attack.NpcTest.test_wide_raw_table_retains_smallest_positive_import)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\test_attack.py", line 100, in test_wide_raw_table_retains_smallest_positive_import
+    self.assertIn('| 7 | 갑 | ' + format(raw, 'f') + ' |', evidence(data, rows))
+                                                           ~~~~~~~~^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\test_attack.py", line 54, in evidence
+    return check.report(balance, dll, raw, json.dumps(meta | changes), [7], [1])
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 620, in report
+    return tables(replay(raw, data, seeds, stops), data, stops, hashes)
+                  ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 500, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops, audit=True)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 221, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 421, in audit_days
+    apply_npc(row, previous, busy, share, where)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 87, in apply_npc
+    require(isinstance(flow, dict) and flow.keys() == {'raw', 'credited'}
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and money(flow['raw']) and flow['raw'] >= 0 and gauge(flow['credited']), f'{where} {realm} NPC 수량')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\failSum\tools\war\measure\check.py", line 24, in require
+    raise ValueError(message)
+ValueError: seed=7 D1 a NPC 수량
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.009s
+
+FAILED (errors=2)

@@ -3,6 +3,36 @@ using System.Numerics;
 
 namespace Muyeok.Core;
 
+// Exact daily sum of positive round-trip strings. Even a partial sum can outgrow decimal.
+internal readonly struct NpcTotal(BigInteger coefficient, int scale)
+{
+    internal readonly BigInteger Coefficient = coefficient;
+    internal readonly int Scale = scale;
+
+    internal NpcTotal Add(double units)
+    {
+        var (digits, power) = WarFoodRatio.Parts(units.ToString("R", CultureInfo.InvariantCulture));
+        var amount = BigInteger.Parse(digits, CultureInfo.InvariantCulture);
+        int otherScale = checked((int)-power);
+        int common = Math.Max(Scale, otherScale);
+        return new(Coefficient * BigInteger.Pow(10, common - Scale) +
+            amount * BigInteger.Pow(10, common - otherScale), common);
+    }
+
+    public override string ToString() => Scale == 0 ? Coefficient.ToString(CultureInfo.InvariantCulture)
+        : FormattableString.Invariant($"{Coefficient}e-{Scale}");
+
+    // Compatibility for decimal observers only. Never round a reported total to fit.
+    public static implicit operator decimal(NpcTotal total)
+    {
+        var text = total.ToString();
+        if (!decimal.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
+            !WarFoodRatio.MatchesDecimal(text, value))
+            throw new OverflowException("NPC total is not exactly representable as decimal");
+        return value;
+    }
+}
+
 // W2 only. A food threshold is Scale * log10(Product); neither factor is rounded per city.
 internal readonly struct WarFoodRatio
 {
@@ -17,7 +47,7 @@ internal readonly struct WarFoodRatio
     }
 
     // Compare the digits themselves: even decimal parsing can discard a nonzero suffix.
-    private static (string Digits, long Power) Parts(string text)
+    internal static (string Digits, long Power) Parts(string text)
     {
         int e = text.AsSpan().IndexOfAny('e', 'E');
         int exponent = 0;
@@ -35,13 +65,44 @@ internal readonly struct WarFoodRatio
             text = text.Remove(point, 1);
         }
         var digits = text.TrimEnd('0');
-        return (digits.TrimStart('0'), power + text.Length - digits.Length);
+        return digits.Length == 0 ? ("", 0) : (digits.TrimStart('0'), power + text.Length - digits.Length);
     }
 
     private static (string Digits, long Power) Days(double days) =>
         Parts(days.ToString("G15", CultureInfo.InvariantCulture));
 
     internal static bool MatchesDays(string raw, double days) => Parts(raw) == Days(days);
+
+    internal static bool MatchesDecimal(string raw, decimal value) =>
+        Parts(raw) == Parts(value.ToString(CultureInfo.InvariantCulture));
+
+    internal static bool MatchesShare(string raw, decimal share) =>
+        share is >= 0 and <= 1 && MatchesDecimal(raw, share);
+
+    private static BigInteger Coefficient(decimal value)
+    {
+        Span<int> bits = stackalloc int[4];
+        decimal.GetBits(value, bits);
+        return ((BigInteger)(uint)bits[2] << 64) | ((BigInteger)(uint)bits[1] << 32) | (uint)bits[0];
+    }
+
+    internal static decimal NpcCredit(NpcTotal raw, decimal share, long cap)
+    {
+        if (share == 0) return 0;
+        var quanta = raw.Coefficient * Coefficient(share);
+        int excess = raw.Scale + share.Scale - Places;
+        if (excess <= 0) quanta *= BigInteger.Pow(10, -excess);
+        else
+        {
+            var divisor = BigInteger.Pow(10, excess);
+            quanta = BigInteger.DivRem(quanta, divisor, out var remainder);
+            int half = (remainder * 2).CompareTo(divisor);
+            if (half > 0 || half == 0 && !quanta.IsEven) quanta++;
+        }
+
+        // Only the capped gauge (19 whole + 9 fractional digits) must fit decimal.
+        return (decimal)BigInteger.Min(quanta, cap * Factor) * new decimal(1, 0, 0, false, Places);
+    }
 
     internal static WarFoodRatio Scale(double perDecade, double days, double fraction)
     {
@@ -72,12 +133,17 @@ internal readonly struct WarFoodRatio
             ? numerator / denominator : decades * perDecade * days;
     }
 
-    internal bool Reached(long units, WarFoodRatio scale) =>
-        CompareLogs(Ten, units * scale._d, this, scale._n) >= 0;
+    internal const int Places = 9;
+    private static readonly BigInteger Factor = BigInteger.Pow(10, Places);
+    internal static BigInteger Quanta(decimal units) => new(units * (decimal)Factor);
 
-    // Compare a*log(x) with b*log(y), for x,y > 1 and positive integer weights.
+    internal bool Reached(decimal units, WarFoodRatio scale) =>
+        CompareLogs(Ten, Quanta(units) * scale._d, this, Factor * scale._n) >= 0;
+
+    // Compare a*log(x) with b*log(y), for x,y > 1 and nonnegative integer weights.
     internal static int CompareLogs(WarFoodRatio x, BigInteger a, WarFoodRatio y, BigInteger b)
     {
+        if (a.IsZero || b.IsZero) return a.CompareTo(b);
         if (a == b) return (x._n * y._d).CompareTo(y._n * x._d);
         if (x._n == y._n && x._d == y._d) return a.CompareTo(b);
         int kx = x.FloorLog2(), ky = y.FloorLog2();

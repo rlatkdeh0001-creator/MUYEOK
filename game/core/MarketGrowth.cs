@@ -32,11 +32,7 @@ public sealed partial class Market
         _foodDelivered[city] = FoodGauge(city) + units;
         if (units == 0 || _balance.WarCycle is not { Auto: true }) return false;
         var realm = _balance.Cities[city].Realm;
-        if (!Peaceful(realm)) return false;
-        var previous = RealmFood(realm);
-        if (previous == MaxRealmFood) return false;
-        _realmFood[realm] = Math.Min(MaxRealmFood, checked(previous + units));
-        return true;
+        return CreditRealm(realm, units) > 0;
     }
 
     /// <summary>Next tier above the population (1,000 / 10,000 / 100,000 / 500,000), or null at the top.</summary>

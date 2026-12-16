@@ -441,6 +441,13 @@ public sealed partial class Market
         var floor = noise is null ? 0 : Math.Log(1 - noise.Max);
         var quiet = _active.Count == 0;
         var logistics = _warming ? null : Roads.Progress;
+        var foodGroup = !_warming && _balance.WarCycle is { Auto: true } ? FoodGroup : null;
+        void Import(Stockpile pile, double units)
+        {
+            logistics?.Import(pile.City, units);
+            if (pile.IsPool && pile.Class == foodGroup && units > 0 && double.IsFinite(units))
+                _npcFood[pile.Realm] = _npcFood.GetValueOrDefault(pile.Realm).Add(units);
+        }
         foreach (var s in _dailyPiles ??= AllPiles().ToArray())
         {
             // Noise is independent of the stock update. Keep exactly one draw per pile, even at rest.
@@ -452,7 +459,7 @@ public sealed partial class Market
             if (canRest && s.Stock == s.RestStock && net == s.RestNet && rate == s.RestRate)
             {
                 // Stable stock is not zero traffic: today's delivery can exactly offset consumption.
-                if (s.Target > s.Stock) logistics?.Import(s.City, (s.Target - s.Stock) * rate);
+                if (s.Target > s.Stock) Import(s, (s.Target - s.Stock) * rate);
                 continue;
             }
             var flowTarget = s.Processed ? s.Target * (s.Made / s.Daily) : s.Target;
@@ -476,7 +483,7 @@ public sealed partial class Market
             if (s.Workshop && flow > 0 && _balance.WorkshopNpcSupply is { } supply)
                 flow = WorkshopInflow(s, supply, flow, span);
             var delta = net - drain + flow;
-            if (flow > 0) logistics?.Import(s.City, s.RecoverDays > 0 ? flow * s.RecoverMult : flow);
+            if (flow > 0) Import(s, s.RecoverDays > 0 ? flow * s.RecoverMult : flow);
             if (s.RecoverDays > 0) { delta *= s.RecoverMult; s.RecoverDays--; }
             var next = Math.Max(s.Workshop || s.Processed || s.Used > 0 ? 0 : 1.0, s.Stock + delta - s.Used);
             if (canRest && next == s.Stock) (s.RestStock, s.RestNet, s.RestRate) = (next, net, rate);
@@ -484,6 +491,7 @@ public sealed partial class Market
         }
         if (!_warming)
         {
+            if (foodGroup != null) CreditNpcFood();
             AdvanceWars();
             RollEvents();
         }

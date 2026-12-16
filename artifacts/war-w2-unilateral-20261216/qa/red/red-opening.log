@@ -1,0 +1,6 @@
+PASS one ready realm, least filled neighbour, daily start
+FAIL unilateral W2: System.IO.InvalidDataException: oriented snapshot, not sorted pair or capped fill
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-side-1216\checks\tools\war\checks\Program.cs:line 8
+   at WarChecks.Opening(Balance rules) in D:\project\muyeok-w2-side-1216\checks\tools\war\unilateral\Opening.cs:line 17
+   at WarChecks.Unilateral(String file) in D:\project\muyeok-w2-side-1216\checks\tools\war\unilateral\Program.cs:line 29
+   at OneSide.Main(String[] args) in D:\project\muyeok-w2-side-1216\checks\tools\war\unilateral\Program.cs:line 8

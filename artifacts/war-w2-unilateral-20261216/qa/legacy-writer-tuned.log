@@ -1,0 +1,4 @@
+PASS write D0, exact v4 round trip, phase=Peace, no invented opening
+PASS write D5, exact v4 round trip, phase=Tension, no invented opening
+PASS write D91, exact v4 round trip, phase=War, no invented opening
+PASS write D451, exact v4 round trip, phase=Postwar, no invented opening

@@ -1,0 +1,26 @@
+PASS one ready realm, least filled neighbour, daily start
+PASS attack direction, uncapped frozen fills, invalid records, war-end reset, v4 at boundaries
+PASS household import including recovery, no warmup or town credit, merchant 1x
+PASS no opponent retains food; alliances both orders, new direct road, empty defender
+PASS attacker and defender tie order, busy exclusion, first day back, disjoint pairs
+PASS exact mixed population, 70/100%, T=1.1, proportional tie and 1e-9 beyond 2^53
+PASS live settings, missing/negative/out-of-range/precision rejection
+PASS NPC same-day start, exclusions and freeze across all phases; first peace tick
+PASS fractional NPC save, live vs offline including automatic tension
+PASS resting stock is not zero flow; blocked border is zero flow
+PASS automatic empire attack prices, W1 fronts, same RNG, no W3 debuff applied
+PASS raw T precision, finite opening limits and fractional save scale
+FAIL rounded once at 100.00000000500012, offline=False: observed 100.000000005 / 10.000000000 / 17999.999999999 / Peace
+FAIL rounded once at 100.00000000500012, offline=True: observed 100.000000005 / 10.000000000 / 17999.999999999 / Peace
+FAIL no double rounding of a high-precision share: observed 100.000000005 / 10.000000001 / 18000.000000000
+FAIL reject raw gauge 12599.9999999999999999999999999: invalid v4 accepted
+FAIL reject raw gauge 9223372034707292160.0000000001: invalid v4 accepted
+PASS accept exact gauge with exponent and redundant zeroes
+FAIL automatic tension cannot lose marker and both clocks: invalid v4 accepted
+FAIL reject two simultaneous automatic wars, reversed=False: invalid v4 accepted
+FAIL reject two simultaneous automatic wars, reversed=True: invalid v4 accepted
+FAIL unilateral W2: System.IO.InvalidDataException: integrity failures: 8
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-side-1216\failed1\tools\war\checks\Program.cs:line 8
+   at WarChecks.Integrity(Balance b) in D:\project\muyeok-w2-side-1216\failed1\tools\war\unilateral\Integrity.cs:line 85
+   at WarChecks.Unilateral(String file) in D:\project\muyeok-w2-side-1216\failed1\tools\war\unilateral\Program.cs:line 37
+   at OneSide.Main(String[] args) in D:\project\muyeok-w2-side-1216\failed1\tools\war\unilateral\Program.cs:line 8

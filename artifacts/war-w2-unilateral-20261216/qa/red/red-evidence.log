@@ -1,0 +1,67 @@
+======================================================================
+FAIL: test_boolean_is_not_numeric_zero (__main__.EvidenceTest.test_boolean_is_not_numeric_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\redEvidence\artifacts\war-w2-unilateral-20261216\test_evidence.py", line 70, in test_boolean_is_not_numeric_zero
+    self.reject(lambda b: b.replace(b'"raw":0', b'"raw":false', 1))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\redEvidence\artifacts\war-w2-unilateral-20261216\test_evidence.py", line 58, in reject
+    with patch.object(audit.gzip, 'open', altered), self.assertRaises(ValueError):
+                                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_disabled_is_not_measured_zero (__main__.EvidenceTest.test_disabled_is_not_measured_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\redEvidence\artifacts\war-w2-unilateral-20261216\test_evidence.py", line 25, in test_disabled_is_not_measured_zero
+    self.assertEqual(off.count(missing), 1, realm)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1 : 갑
+
+======================================================================
+FAIL: test_duplicate_npc (__main__.EvidenceTest.test_duplicate_npc)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\redEvidence\artifacts\war-w2-unilateral-20261216\test_evidence.py", line 67, in test_duplicate_npc
+    self.reject(duplicate)
+    ~~~~~~~~~~~^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\redEvidence\artifacts\war-w2-unilateral-20261216\test_evidence.py", line 58, in reject
+    with patch.object(audit.gzip, 'open', altered), self.assertRaises(ValueError):
+                                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_unexpected_adjacent_object (__main__.EvidenceTest.test_unexpected_adjacent_object)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\redEvidence\artifacts\war-w2-unilateral-20261216\test_evidence.py", line 62, in test_unexpected_adjacent_object
+    self.reject(lambda b: b.replace(b',"people":', b',"extra":{},"people":', 1))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-side-1216\redEvidence\artifacts\war-w2-unilateral-20261216\test_evidence.py", line 58, in reject
+    with patch.object(audit.gzip, 'open', altered), self.assertRaises(ValueError):
+                                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_years_decimal_midpoint (__main__.EvidenceTest.test_years_decimal_midpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-side-1216\redEvidence\artifacts\war-w2-unilateral-20261216\test_evidence.py", line 37, in test_years_decimal_midpoint
+    self.assertEqual(line, f'| {label} | 10 | 1680.30 | 4.668 | 1680~1683 |')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '| 갑–을 | 10 | 1680.30 | 4.667 | 1680~1683 |' != '| 갑–을 | 10 | 1680.30 | 4.668 | 1680~1683 |'
+- | 갑–을 | 10 | 1680.30 | 4.667 | 1680~1683 |
+?                            ^
++ | 갑–을 | 10 | 1680.30 | 4.668 | 1680~1683 |
+?                            ^
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.102s
+
+FAILED (failures=5)
+PASS auto=false: identical bytes except zero-only npc 54005 20
+PASS auto=false: identical bytes except zero-only npc 54005 20
+PASS auto=false: identical bytes except zero-only npc 54005 20
+PASS auto=false: identical bytes except zero-only npc 54005 20

@@ -1,0 +1,21 @@
+Godot Engine v4.6.3.stable.mono.official.7d41c59c4 - https://godotengine.org
+
+PASS survey slot: fresh despite idle v4, autosave + in-transit reload, v3/v4 files unchanged
+불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다. (InvalidDataException)
+PASS player: refused, 1 notice, original and both backups intact after autosave/new game/exit/reload
+불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다. (InvalidDataException)
+PASS rival: refused, 1 notice, original and both backups intact after autosave/new game/exit/reload
+불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다. (InvalidDataException)
+PASS dirt: refused, 1 notice, original and both backups intact after autosave/new game/exit/reload
+불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다. (InvalidDataException)
+PASS unbuilt: refused, 1 notice, original and both backups intact after autosave/new game/exit/reload
+불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다. (InvalidDataException)
+PASS wrong-version: refused, 1 notice, original and both backups intact after autosave/new game/exit/reload
+불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다. (JsonReaderException)
+PASS malformed: refused, 1 notice, original and both backups intact after autosave/new game/exit/reload
+불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다. (InvalidDataException)
+PASS bad-envelope: refused, 1 notice, original and both backups intact after autosave/new game/exit/reload
+불러오기 실패: 원본을 .bak 파일로 보관하고 새 게임을 시작했습니다. (InvalidDataException)
+PASS v3 slot: bad file backed up once, valid v3 resaved and reloaded
+불러오기 실패: 원본 보호를 위해 이번 실행에서는 저장하지 않습니다. (InvalidDataException)
+PASS blocked backup: all writes to the failed save disabled, original unchanged

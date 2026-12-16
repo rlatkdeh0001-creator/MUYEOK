@@ -1,0 +1,13 @@
+test_boolean_is_not_numeric_zero (__main__.EvidenceTest.test_boolean_is_not_numeric_zero) ... ok
+test_disabled_is_not_measured_zero (__main__.EvidenceTest.test_disabled_is_not_measured_zero) ... ok
+test_duplicate_npc (__main__.EvidenceTest.test_duplicate_npc) ... ok
+test_non_npc_bytes_must_match (__main__.EvidenceTest.test_non_npc_bytes_must_match) ... ok
+test_original_streams (__main__.EvidenceTest.test_original_streams) ... ok
+test_unexpected_adjacent_object (__main__.EvidenceTest.test_unexpected_adjacent_object) ... ok
+test_years_decimal_midpoint (__main__.EvidenceTest.test_years_decimal_midpoint) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.266s
+
+OK
+PASS auto=false: identical bytes except zero-only npc 54005 20

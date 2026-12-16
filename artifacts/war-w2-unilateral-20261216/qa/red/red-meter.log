@@ -1,0 +1,8 @@
+seed=2026 world=0 market=0
+Unhandled exception. System.IO.InvalidDataException: 2026 D1 aquitania 30.000000000 != 0
+   at Program.<>c__DisplayClass0_5.<<Main>$>b__14(String r) in D:\project\muyeok-w2-side-1216\checks\tools\war\measure\Program.cs:line 92
+   at System.Linq.Enumerable.SpanToDictionary[TSource,TKey,TElement](ReadOnlySpan`1 source, Func`2 keySelector, Func`2 elementSelector, IEqualityComparer`1 comparer)
+   at System.Linq.Enumerable.ToDictionary[TSource,TKey,TElement](IEnumerable`1 source, Func`2 keySelector, Func`2 elementSelector, IEqualityComparer`1 comparer)
+   at System.Linq.Enumerable.ToDictionary[TSource,TKey,TElement](IEnumerable`1 source, Func`2 keySelector, Func`2 elementSelector)
+   at Program.<>c__DisplayClass0_0.<<Main>$>g__Observe|2(Int32 seed, TextWriter writer) in D:\project\muyeok-w2-side-1216\checks\tools\war\measure\Program.cs:line 90
+   at Program.<Main>$(String[] args) in D:\project\muyeok-w2-side-1216\checks\tools\war\measure\Program.cs:line 32

@@ -1,0 +1,2 @@
+spread rows 960 wide 845 counts Counter({'0': 192, '0.1': 192, '0.100000001': 192, '0.0996677747392026578073089701': 192, '1': 192}) mismatches Counter()
+PASS R inputs (down to 5e-324), daily sum, one round, live delta, C# JSON and replay

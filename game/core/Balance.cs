@@ -281,13 +281,26 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
             var war = cycle.Deserialize<WarCycleRules>(options);
             if (war is not { TensionDays: > 0, WarDays: > 0, PostwarDays: > 0 })
                 throw new InvalidDataException("War phases require positive lengths");
+            bool hasShare = cycle.TryGetProperty("npc_gauge_share", out var share);
+            bool hasDebuff = cycle.TryGetProperty("empire_offense_debuff", out var debuff);
+            // Old offline inputs omit both keys. New automatic worlds must provide both.
+            if ((war.Auto || hasShare || hasDebuff) && (!hasShare || !hasDebuff ||
+                !WarFoodRatio.MatchesShare(share.GetRawText(), war.NpcGaugeShare) ||
+                !WarFoodRatio.MatchesShare(debuff.GetRawText(), war.EmpireOffenseDebuff)))
+                throw new InvalidDataException("Invalid NPC gauge share or empire offense debuff");
             // W1 fixtures have no gauge keys and allow manual starts only.
-            if (war.Auto || cycle.TryGetProperty("gauge_threshold_days", out _) ||
+            if (war.Auto || hasShare || cycle.TryGetProperty("gauge_threshold_days", out _) ||
                 cycle.TryGetProperty("rumor_fill_ratio", out _) || cycle.TryGetProperty("tension_effects", out _))
             {
                 if (!(war.GaugeThresholdDays > 0 && double.IsFinite(war.GaugeThresholdDays) &&
                     war.RumorFillRatio is > 0 and <= 1))
                     throw new InvalidDataException("Invalid realm food threshold or rumour fraction");
+                // Opening ratios are saved as finite doubles. A city contributes at least one
+                // decade when open and at most 1 + log10(int.MaxValue) for any valid population.
+                var one = war.GaugeThresholdDays * balance.Population.NeedPerGroup.PerDecade;
+                if (!(one > 0) || !double.IsFinite((double)long.MaxValue / one) ||
+                    !double.IsFinite(one * (1 + Math.Log10(int.MaxValue)) * balance.Cities.Count))
+                    throw new InvalidDataException("War opening ratio outside representable range");
                 if (!WarFoodRatio.MatchesDays(cycle.GetProperty("gauge_threshold_days").GetRawText(), war.GaugeThresholdDays))
                     throw new InvalidDataException("gauge_threshold_days must match its 15-significant-digit representation");
                 if (balance.PriceModel.Events is not { } events || war.TensionEffects is not { Length: > 0 } effects ||
