@@ -39,6 +39,7 @@ static partial class WarChecks
             ReplayCases(b);
             Precision(b);
             MixedPrecision(b, args.Single());
+            ForeignFood(b);
             return 0;
         }
         catch (Exception e) { Console.Error.WriteLine($"FAIL W2: {e}"); return 1; }

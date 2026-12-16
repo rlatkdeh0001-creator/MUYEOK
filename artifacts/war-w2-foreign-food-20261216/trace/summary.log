@@ -1,0 +1,16 @@
+ABROAD 6657 (2026, 4830, 'marktdorf') {'destination': 'tamast', 'food': [{'good': 'grape', 'units': 1583}, {'good': 'fish', 'units': 291}]} None
+ABROAD 21309 (2529, 47, 'eisenburg') {'destination': 'lamarche', 'food': []} {'good': 'iron_ore', 'destination': 'lamarche', 'units': 13, 'score': 5.4946774298758845, 'held': False}
+lines 132750 events {'plan': 10776, 'excluded': 3095, 'lot': 3371, 'route': 97523, 'choice': 10776, 'depart': 4147, 'carried': 2726, 'stop': 333, 'sale': 3}
+2026 {'live': 1186, 'depart': 1138, 'tested': 385, 'pass': 34, 'held': 628, 'best': 10, 'held+': 2, 'foreign departures': 1}
+2529 {'live': 335, 'depart': 3, 'foreign departures': 1}
+7 {'live': 1059, 'depart': 1057, 'tested': 294, 'pass': 32, 'held': 1376, 'best': 13, 'held+': 14}
+42 {'live': 362, 'depart': 27, 'held': 2, 'tested': 3, 'pass': 0}
+12345 {'live': 1205, 'depart': 1189, 'held': 612, 'tested': 197, 'pass': 17, 'best': 4}
+TOTAL {'live': 4147, 'depart': 3414, 'tested': 879, 'pass': 83, 'held': 2618, 'best': 27, 'held+': 16, 'foreign departures': 2}
+lamarche {'dest': 3815, 'reach': 942, 'offers in reach': 417, 'offers out of reach': 3008, 'tested': 417, 'gross pass': 342, 'net positive': 69, 'pass': 37, 'best': 12}
+tamast {'dest': 4146, 'reach': 444, 'offers out of reach': 3158, 'offers in reach': 267, 'tested': 267, 'gross pass': 206, 'net positive': 37, 'pass': 24, 'best': 14}
+montroche {'dest': 4147, 'reach': 1053, 'offers in reach': 194, 'offers out of reach': 3231, 'tested': 194, 'gross pass': 179, 'net positive': 45, 'pass': 22, 'best': 1}
+beaumarche {'dest': 4147, 'reach': 1164, 'offers out of reach': 3106, 'offers in reach': 319, 'producer': 318, 'tested': 1, 'gross pass': 1, 'net positive': 0, 'pass': 0}
+TOTAL {'dest': 16255, 'reach': 3603, 'offers in reach': 1197, 'offers out of reach': 12503, 'tested': 879, 'gross pass': 728, 'net positive': 151, 'pass': 83, 'best': 27, 'producer': 318}
+checks {'memory': 438, 'passed with memory': 37, 'double tariff': 11, 'foreign faster': 14, 'remote lot': 100, 'remote positive': 1, 'stop with food': 1, 'expired attempt': 1, 'other sales': 2}
+qualifying / best decisions 64 27 winning goods {'wool': 4, 'beer': 14, 'livestock': 7, 'honey': 1, 'grain': 1} max ratio (0.2532201762109499, (2026, 9668, 'kornfeld'))
