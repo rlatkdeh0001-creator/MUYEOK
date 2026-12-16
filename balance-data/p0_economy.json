@@ -1332,10 +1332,18 @@
     "war_days": 360,
     "postwar_days": 60,
     "auto": false,
+    "gauge_threshold_days": 90,
+    "npc_gauge_share": 0.04,
+    "empire_offense_debuff": 0.5,
+    "rumor_fill_ratio": 0.7,
+    "tension_effects": [
+      {"classes": ["식료품", "의약품", "무기류", "총포류"], "p": 1.1, "c": 1.2},
+      {"classes": ["향신료", "귀금속", "향료", "보석"], "c": 0.9}
+    ],
     "initial_alliances": [["tiel_empire", "north_duchy"]]
   },
   "background_trade": {
-    "_comment": "Fable 해결안 A(4) 채택. 도시별 NPC 유통률 = price_model.background_trade_rate × 열린 길 비율 × 전쟁 계수. NPC 유통은 식료품 게이지를 채우지 않는다",
+    "_comment": "Fable 해결안 A(4) 채택. 도시별 NPC 유통률 = price_model.background_trade_rate × 열린 길 비율 × 전쟁 계수. 마을 게이지에는 미적립, 자동 전운일 때 나라 게이지에만 가정용 식료품 유입 × war_cycle.npc_gauge_share 적립",
     "road_openness": {
       "normal": 1.0,
       "raided": 0.3,

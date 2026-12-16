@@ -1,0 +1,56 @@
+--- a/game/core/RivalCompany.cs
++++ b/game/core/RivalCompany.cs
+@@ -35,0 +36,4 @@
++    // Disposable W2 diagnostic build only. Never take another random draw for a quote.
++    internal static Action<object> LogCandidate = null!;
++    internal static int SampleSeed;
++    private void Log(string kind, object row) => LogCandidate(new { seed = SampleSeed, Sim.Day, Id, Sim.CityId, kind, row });
+@@ -110,0 +115,8 @@
++        if (Sim.IsForeign(Sim.CityId))
++        {
++            var stock = Sim.CargoSummary();
++            var goods = TradeGoods(stock).ToDictionary(x => x.Good, x => x.Units);
++            Log("stop", new { tariff = Tariff(Sim.CityId), food = stock.Where(p => IsFood(p.Key)).Select(p => new {
++                good = p.Key, p.Value.Units, p.Value.Cost, p.Value.FirstDay, spare = goods.GetValueOrDefault(p.Key),
++                net = Sim.Market.SellPriceAt(Sim.CityId, p.Key, Sim.Market.SellStock(Sim.CityId, p.Key) + 1) * (1 - Tariff(Sim.CityId)) }) });
++        }
+@@ -130,0 +143 @@
++        Log("depart", new { Sim.Destination, food = Sim.CargoSummary().Where(p => IsFood(p.Key)).Select(p => new { good = p.Key, p.Value.Units }) });
+@@ -229 +242,2 @@
+-            Sim.Trade(good, false, units);
++            var executed = Sim.Trade(good, false, units);
++            if (Sim.IsForeign(Sim.CityId)) Log("sale", new { good, ask = units, executed.Units, executed.Total, reason = executed.Failure.ToString() });
+@@ -393,0 +408,5 @@
++        var options = Destinations(origin);
++        Log("plan", new { origin, live, free, cash, carried = carried.Select(x => new { x.Good, x.Units }),
++            offers = _buys.Take(count).Select(x => x.Good),
++            abroad = Sim.Rules.Cities.Keys.Where(c => c != origin && Sim.IsForeign(c)).Select(c => new {
++                dest = c, legs = Sim.RouteBetween(origin, c)?.Legs.Count, included = options.Any(x => x.City == c) }) });
+@@ -403,0 +423 @@
++                if (Sim.IsForeign(dest)) Log("carried", new { dest, good, units, sell, cost = (double)(cargo[good].Cost / cargo[good].Units) });
+@@ -408,0 +429,2 @@
++                if (Sim.IsForeign(dest) && !Sells(dest, side.Good)) Log("excluded", new {
++                    dest, side.Good, producer = market.CanBuy(dest, side.Good), demand = market.Accepts(dest, side.Good) });
+@@ -412,0 +435 @@
++            Log("route", new { dest, legs = route.Legs.Count, route.TotalKm, days, foreignHere, foreignThere, held, lot, pick, pickUnits });
+@@ -418,0 +442 @@
++        Log("choice", new { best });
+@@ -454,0 +479,9 @@
++        if (Sim.IsForeign(dest))
++        {
++            var one = buyCurve != null ? buyCurve(stock - 1) : buyUsual * (Data.Depth ? m.BuyDepth(origin, good, 1) : 1);
++            var depth = sellDepth?.Invoke(1) ?? 1;
++            int? age = Sim.LastSeen.TryGetValue(dest, out var memory) && memory.Prices.ContainsKey(good) ? Sim.Day - memory.Day : null;
++            Log("lot", new { dest, good, stock, foreignHere, foreignThere, buy = one * (1 + foreignHere),
++                usual = m.UsualSellPrice(dest, good), age, expected = sellUsual, depth, seen,
++                net = sellUsual * depth * (1 - foreignThere) * seen, units, profit });
++        }
+--- a/tools/war/measure/Program.cs
++++ b/tools/war/measure/Program.cs
+@@ -27,0 +28,4 @@
++using var candidateFile = new FileStream(Path.Combine(output, "candidates.jsonl.gz"), FileMode.CreateNew, FileAccess.Write);
++using var candidateGzip = new GZipStream(candidateFile, CompressionLevel.Fastest);
++using var candidateWriter = new StreamWriter(candidateGzip) { NewLine = "\n" };
++RivalCompany.LogCandidate = row => candidateWriter.WriteLine(JsonSerializer.Serialize(row, json));
+@@ -44,0 +49 @@
++    RivalCompany.SampleSeed = seed;

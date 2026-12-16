@@ -1,0 +1,22 @@
+PASS daily adjacent peaceful pair only; exact W1 opening length
+PASS actual player and rival settlement, split workshop, local, refusals, quote, NPC excluded
+PASS actual population tier reset independent of realm food; threshold follows new need
+PASS exact equality, sum across cities, ordinal tie, no reuse of busy realm
+PASS W1 stages, no credit in any busy phase, reset both on war end, higher minimum first
+PASS exact 70%, domestic and direct border only (even capital), dynamic paid topic once
+PASS two national events, one named pair, three exact thirds of W1, no company notices
+PASS all price targets; same W1 fronts, higher actual food, lower luxury, neutral unchanged, same RNG
+PASS non-default fraction and T, opened road changes rumour reach and eligible pair
+PASS independent pairs can start together, shared realms cannot
+PASS auto false and old v4: no war, no historical realm credit or new save fields
+PASS shared gauge and paid rally topic survive save without duplicate drink
+PASS reject duplicate, negative, missing, null, cityless and rival-owned realm food
+PASS W2 event, heard pair, stage and v4 live/offline on both sides of each phase boundary
+PASS second tension after save: both clocks and actual recovery draws
+PASS paid topic with road hints disabled, same-day insert and save
+PASS two missing tension clocks rejected, W1 manual pair accepted
+PASS highest accepted gauge remains loadable after more credit
+FAIL W2: System.IO.InvalidDataException: proportional ordinal=False; large +1=False; T=1.1 exact=False; thresholds 4070.0000000000005/220.00000000000003
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-1216\repro2\tools\war\checks\Program.cs:line 8
+   at WarChecks.Precision(Balance live) in D:\project\muyeok-w2-1216\repro2\tools\war\checks\Precision.cs:line 41
+   at WarChecks.Main(String[] args) in D:\project\muyeok-w2-1216\repro2\tools\war\checks\Program.cs:line 40

@@ -1,0 +1,32 @@
+PASS daily adjacent peaceful pair only; exact W1 opening length
+PASS actual player and rival settlement, split workshop, local, refusals, quote, NPC excluded
+PASS actual population tier reset independent of realm food; threshold follows new need
+PASS exact equality, sum across cities, ordinal tie, no reuse of busy realm
+PASS W1 stages, no credit in any busy phase, reset both on war end, higher minimum first
+PASS exact 70%, domestic and direct border only (even capital), dynamic paid topic once
+PASS two national events, one named pair, three exact thirds of W1, no company notices
+PASS all price targets; same W1 fronts, higher actual food, lower luxury, neutral unchanged, same RNG
+PASS non-default fraction and T, opened road changes rumour reach and eligible pair
+PASS independent pairs can start together, shared realms cannot
+PASS auto false and old v4: no war, no historical realm credit or new save fields
+PASS shared gauge and paid rally topic survive save without duplicate drink
+PASS reject duplicate, negative, missing, null, cityless and rival-owned realm food
+PASS W2 event, heard pair, stage and v4 live/offline on both sides of each phase boundary
+PASS second tension after save: both clocks and actual recovery draws
+PASS paid topic with road hints disabled, same-day insert and save
+PASS two missing tension clocks rejected, W1 manual pair accepted
+PASS highest accepted gauge remains loadable after more credit
+PASS proportional ordinal tie, large one-unit lead, decimal T and 70% exact vs one short
+MIX 109.691001300806+209.691001300806+180.617997398389; sum=500.000000000001; meter=500.000000000001; threshold=45000.00000000009
+OK T90 31499 no hint
+FAIL T90 31500 hint
+OK T90 44999 no start
+FAIL T90 45000 exact start; actual=null
+FAIL T90 tie expected aquitania; actual=[{"A":"morkia","B":"tiel_empire","Phase":1,"DaysLeft":90,"FrontCities":["kornfeld","tamast"],"HasTensionEvents":true}]
+HIGH-T json=1.100000000000001 decimal=1.1 thresholds=4070/220
+FAIL high-T 154 no hint
+FAIL high-T 4070/220 no start; actual=[{"A":"morkia","B":"tiel_empire","Phase":1,"DaysLeft":90,"FrontCities":["kornfeld","tamast"],"HasTensionEvents":true}]
+FAIL W2: System.IO.InvalidDataException: limit probe failures=5
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-1216\precision-limit\tools\war\checks\Program.cs:line 8
+   at WarChecks.LimitProbe(Balance live) in D:\project\muyeok-w2-1216\precision-limit\tools\war\checks\LimitProbe.cs:line 55
+   at WarChecks.Main(String[] args) in D:\project\muyeok-w2-1216\precision-limit\tools\war\checks\Program.cs:line 41

@@ -1,0 +1,49 @@
+test_bad_calendar_phase_or_flow (test_check.TraceTest.test_bad_calendar_phase_or_flow) ... ok
+test_bankruptcy_between_checkpoints (test_check.TraceTest.test_bankruptcy_between_checkpoints) ... ok
+test_border_link_evidence (test_check.TraceTest.test_border_link_evidence) ... ok
+test_cycle (test_check.TraceTest.test_cycle) ... ok
+test_daily_and_zero (test_check.TraceTest.test_daily_and_zero) ... ok
+test_evidence (test_check.TraceTest.test_evidence) ... ok
+test_exact_rumor_boundary (test_check.TraceTest.test_exact_rumor_boundary) ... ok
+test_finance_required (test_check.TraceTest.test_finance_required) ... ok
+test_input_precision (test_check.TraceTest.test_input_precision) ... ok
+test_interest_and_recovery (test_check.TraceTest.test_interest_and_recovery) ... ok
+test_money_and_bankruptcy (test_check.TraceTest.test_money_and_bankruptcy) ... ok
+test_no_border_before_passages (test_check.TraceTest.test_no_border_before_passages) ... ok
+test_observer_money (test_check.TraceTest.test_observer_money) ... ok
+test_opening_at_market_tick (test_check.TraceTest.test_opening_at_market_tick) ... ok
+test_population_product (test_check.TraceTest.test_population_product) ... ok
+test_precise_matching (test_check.TraceTest.test_precise_matching) ... ok
+test_progression_required (test_check.TraceTest.test_progression_required) ... ok
+test_replay_decisions_and_rumors (test_check.TraceTest.test_replay_decisions_and_rumors) ... ok
+test_rival_money_range (test_check.TraceTest.test_rival_money_range) ... ok
+test_start_or_snapshot_missing (test_check.TraceTest.test_start_or_snapshot_missing) ... ok
+test_tables (test_check.TraceTest.test_tables) ... ok
+test_allies_zero_fill_tie_and_consumed_neighbor (test_attack.AttackTest.test_allies_zero_fill_tie_and_consumed_neighbor) ... ok
+test_attacker_diagnostic_below_one_is_never_valid (test_attack.AttackTest.test_attacker_diagnostic_below_one_is_never_valid) ... ok
+test_busy_raw_reset_release_and_new_target (test_attack.AttackTest.test_busy_raw_reset_release_and_new_target) ... ok
+test_equal_zero_and_normalized_fill_across_different_population_products (test_attack.AttackTest.test_equal_zero_and_normalized_fill_across_different_population_products) ... ok
+test_full_attacker_tie_not_undirected_pair (test_attack.AttackTest.test_full_attacker_tie_not_undirected_pair) ... ok
+test_growth_precedes_matching_and_sales_follow_it (test_attack.AttackTest.test_growth_precedes_matching_and_sales_follow_it) ... ok
+test_midday_vs_market_tick_border (test_attack.AttackTest.test_midday_vs_market_tick_border) ... ok
+test_nano_boundaries_and_ranking_with_equal_double_diagnostics (test_attack.AttackTest.test_nano_boundaries_and_ranking_with_equal_double_diagnostics) ... ok
+test_only_ally_keeps_full_gauge (test_attack.AttackTest.test_only_ally_keeps_full_gauge) ... ok
+test_opening_required_and_unchanged_through_postwar (test_attack.AttackTest.test_opening_required_and_unchanged_through_postwar) ... ok
+test_direct_collection_does_not_bypass_npc_checks (test_attack.NpcTest.test_direct_collection_does_not_bypass_npc_checks) ... ok
+test_extended_raw_crosses_midpoint_without_decimal_round_trip (test_attack.NpcTest.test_extended_raw_crosses_midpoint_without_decimal_round_trip) ... ok
+test_manifest_cannot_substitute_boolean_for_number (test_attack.NpcTest.test_manifest_cannot_substitute_boolean_for_number) ... ok
+test_manifest_requires_both_decimal_rules_and_exact_keys (test_attack.NpcTest.test_manifest_requires_both_decimal_rules_and_exact_keys) ... ok
+test_npc_mandatory_including_inactive_days (test_attack.NpcTest.test_npc_mandatory_including_inactive_days) ... ok
+test_reject_v2_evidence_without_new_balance (test_attack.NpcTest.test_reject_v2_evidence_without_new_balance) ... ok
+test_round_even_before_integer_sale_and_decimal_gauge (test_attack.NpcTest.test_round_even_before_integer_sale_and_decimal_gauge) ... ok
+test_wide_raw_table_retains_smallest_positive_import (test_attack.NpcTest.test_wide_raw_table_retains_smallest_positive_import) ... ok
+test_npc_partial_then_full_rejects_uncapped_history (test_attack.RealmCapTest.test_npc_partial_then_full_rejects_uncapped_history) ... ok
+test_sales_integer_remainder_and_npc_already_at_cap (test_attack.RealmCapTest.test_sales_integer_remainder_and_npc_already_at_cap) ... ok
+test_sales_use_remaining_fraction_then_stop_crediting (test_attack.RealmCapTest.test_sales_use_remaining_fraction_then_stop_crediting) ... ok
+test_decimal_totals_and_no_starts (test_attack.TableTest.test_decimal_totals_and_no_starts) ... ok
+test_npc_roles_and_legacy_columns_at_each_stop (test_attack.TableTest.test_npc_roles_and_legacy_columns_at_each_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.196s
+
+OK

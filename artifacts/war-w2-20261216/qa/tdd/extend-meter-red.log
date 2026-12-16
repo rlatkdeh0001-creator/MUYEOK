@@ -1,0 +1,133 @@
+======================================================================
+ERROR: test_population_product (__main__.TraceTest.test_population_product) (a=31500, c=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 180, in test_population_product
+    result = replay(a, c, winner, hint)
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 175, in replay
+    return check.replay(raw, data, [7], (2,))[0]
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 296, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 170, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 283, in audit_days
+    hint(data['cities'][sale['city']]['realm'], sale)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 279, in hint
+    require(sample['rumor'] is visible, f'{where} {realm} 소문 문턱')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 22, in require
+    raise ValueError(message)
+ValueError: seed=7 D1 a 소문 문턱
+
+======================================================================
+ERROR: test_population_product (__main__.TraceTest.test_population_product) (a=45000, c=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 180, in test_population_product
+    result = replay(a, c, winner, hint)
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 175, in replay
+    return check.replay(raw, data, [7], (2,))[0]
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 296, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 170, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 275, in audit_days
+    require(starts == chosen, f'{where} 전운 쌍 또는 시작일')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 22, in require
+    raise ValueError(message)
+ValueError: seed=7 D2 전운 쌍 또는 시작일
+
+======================================================================
+ERROR: test_population_product (__main__.TraceTest.test_population_product) (a=50000, c=20000)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 180, in test_population_product
+    result = replay(a, c, winner, hint)
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 175, in replay
+    return check.replay(raw, data, [7], (2,))[0]
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 296, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 170, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 275, in audit_days
+    require(starts == chosen, f'{where} 전운 쌍 또는 시작일')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\check.py", line 22, in require
+    raise ValueError(message)
+ValueError: seed=7 D2 전운 쌍 또는 시작일
+
+======================================================================
+FAIL: test_input_precision (__main__.TraceTest.test_input_precision) (token='1.100000000000001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 137, in test_input_precision
+    with self.subTest(token=token), self.assertRaises(ValueError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_input_precision (__main__.TraceTest.test_input_precision) (token='1.10000000000000000000001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 137, in test_input_precision
+    with self.subTest(token=token), self.assertRaises(ValueError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_input_precision (__main__.TraceTest.test_input_precision) (token='1100000000000001e-15')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 137, in test_input_precision
+    with self.subTest(token=token), self.assertRaises(ValueError):
+                                    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_population_product (__main__.TraceTest.test_population_product) (edit=<function TraceTest.test_population_product.<locals>.<lambda> at 0x0000020348BAF3D0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 186, in test_population_product
+    with self.subTest(edit=edit), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_population_product (__main__.TraceTest.test_population_product) (edit=<function TraceTest.test_population_product.<locals>.<lambda> at 0x0000020348BAEDA0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 186, in test_population_product
+    with self.subTest(edit=edit), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_population_product (__main__.TraceTest.test_population_product) (edit=<function TraceTest.test_population_product.<locals>.<lambda> at 0x0000020348BAE820>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 186, in test_population_product
+    with self.subTest(edit=edit), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_population_product (__main__.TraceTest.test_population_product) (edit=<function TraceTest.test_population_product.<locals>.<lambda> at 0x0000020348BAE8D0>)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\extend-meter\tools\war\measure\test_check.py", line 186, in test_population_product
+    with self.subTest(edit=edit), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.113s
+
+FAILED (failures=7, errors=3)

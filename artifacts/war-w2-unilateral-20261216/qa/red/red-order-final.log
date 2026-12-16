@@ -1,0 +1,29 @@
+PASS one ready realm, least filled neighbour, daily start
+PASS attack direction, uncapped frozen fills, invalid records, war-end reset, v4 at boundaries
+PASS household import including recovery, no warmup or town credit, merchant 1x
+PASS two NPC imports rounded once on the daily realm total
+PASS no opponent retains food; alliances both orders, new direct road, empty defender
+PASS attacker and defender tie order, busy exclusion, first day back, disjoint pairs
+PASS exact mixed population, 70/100%, T=1.1, proportional tie and 1e-9 beyond 2^53
+PASS live settings, missing/negative/out-of-range/precision rejection
+PASS NPC same-day start, exclusions and freeze across all phases; first peace tick
+PASS fractional NPC save, live vs offline including automatic tension
+PASS resting stock is not zero flow; blocked border is zero flow
+PASS automatic empire attack prices, W1 fronts, same RNG, no W3 debuff applied
+PASS raw T precision, finite opening limits and fractional save scale
+PASS rounded once at 100.00000000500012, offline=False
+PASS rounded once at 100.00000000500012, offline=True
+PASS no double rounding of a high-precision share
+PASS reject raw gauge 12599.9999999999999999999999999
+PASS reject raw gauge 9223372034707292160.0000000001
+PASS accept exact gauge with exponent and redundant zeroes
+PASS automatic tension cannot lose marker and both clocks
+PASS reject two simultaneous automatic wars, reversed=False
+PASS reject two simultaneous automatic wars, reversed=True
+PASS exact national daily sum order=1 offline=False: 100.00000000500000000000000001 / 10.000000001 / 45000.000000000 / Tension
+PASS exact national daily sum order=1 offline=True: 100.00000000500000000000000001 / 10.000000001 / 45000.000000000 / Tension
+FAIL unilateral W2: System.IO.InvalidDataException: daily flow depends on city order: order=0 offline=False: 100.00000000500000000000000000 / 10.000000000 / 44999.999999999 / Peace; order=0 offline=True: 100.00000000500000000000000000 / 10.000000000 / 44999.999999999 / Peace; order=2 offline=False: 100.00000000500000000000000000 / 10.000000000 / 44999.999999999 / Peace; order=2 offline=True: 100.00000000500000000000000000 / 10.000000000 / 44999.999999999 / Peace; sub-decimal import lost: 44999.999999999
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-side-1216\failSum\tools\war\checks\Program.cs:line 8
+   at WarChecks.NpcDaily(Balance b) in D:\project\muyeok-w2-side-1216\failSum\tools\war\unilateral\NpcDaily.cs:line 59
+   at WarChecks.Unilateral(String file) in D:\project\muyeok-w2-side-1216\failSum\tools\war\unilateral\Program.cs:line 38
+   at OneSide.Main(String[] args) in D:\project\muyeok-w2-side-1216\failSum\tools\war\unilateral\Program.cs:line 8

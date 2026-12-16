@@ -1,0 +1,7 @@
+PASS daily adjacent peaceful pair only; exact W1 opening length
+PASS actual player and rival settlement, split workshop, local, refusals, quote, NPC excluded
+PASS actual population tier reset independent of realm food; threshold follows new need
+PASS exact equality, sum across cities, ordinal tie, no reuse of busy realm
+PASS W1 stages, no credit in any busy phase, reset both on war end, higher minimum first
+PASS exact 70%, domestic and direct border only (even capital), dynamic paid topic once
+PASS two national events, one named pair, three exact thirds of W1, no company notices

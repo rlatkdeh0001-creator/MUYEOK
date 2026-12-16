@@ -43,6 +43,9 @@ public sealed partial class Simulation
         });
     }
 
+    // Observe actual household imports per company, including sales during a gauge freeze.
+    internal event Action<string, int, bool>? FoodDelivered;
+
     private void SettleSale(string good, int publicUnits)
     {
         _soldByOrigin.Clear();
@@ -79,7 +82,8 @@ public sealed partial class Simulation
         if (IsFood(good) && publicUnits > 0)
         {
             FoodGauge[CityId] = FoodGauge.GetValueOrDefault(CityId) + delivered;
-            Market.DeliverFood(CityId, delivered);
+            var credited = Market.DeliverFood(CityId, delivered);
+            if (delivered > 0) FoodDelivered?.Invoke(CityId, delivered, credited);
         }
     }
 }

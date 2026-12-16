@@ -1,0 +1,13 @@
+PASS quarter workshop flow; next production consumes the delivery
+PASS verified sale suppresses only the supplied input; quote and refusal inert
+PASS day 29/30, sustained minimum, v4 catch-up, new sale
+PASS rolling day 29/30, threshold, latched off, growth, minimum on day 59 and v4 replay
+PASS changed five keys, rolling expiry, same-day split, independent cooldown
+PASS actual rival sale goes into stock without suppressing NPCs
+PASS household overflow, same input elsewhere, split food gauge and original road points
+PASS all other piles unchanged on first tick; gauge delta = actual removed imports x NPC points
+PASS workshop surplus outflow unchanged
+PASS recovery cap, war factor and closed roads
+PASS batch pays 4 eligible days, no backfill
+PASS real manual-order route keeps supplying across live/offline v4 replay
+PASS reject wrong owner, duplicate, unknown input, future, corrupt or missing deliveries

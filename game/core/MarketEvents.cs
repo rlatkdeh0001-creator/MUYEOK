@@ -99,6 +99,7 @@ public sealed partial class Market
     /// <summary>Starts an event now (debug and tests).</summary>
     public void StartEvent(string realm, string id, int days)
     {
+        if (id == "tension") throw new ArgumentException("Tension requires a pair", nameof(id));
         if (EventData?.Events.ContainsKey(id) != true) throw new ArgumentException("Unknown event", nameof(id));
         Begin(realm, id, days);
         UpdateEventMults();
@@ -107,6 +108,7 @@ public sealed partial class Market
     /// <summary>Ends an event now (debug and tests); recovery starts as usual.</summary>
     public void EndEvent(string realm, string id)
     {
+        if (id == "tension") return; // The W1 pair owns both clocks, including in the debug event panel.
         if (_active.ContainsKey((realm, id))) Finish(realm, id);
         UpdateEventMults();
     }
@@ -119,9 +121,17 @@ public sealed partial class Market
         _history.Add((_day, realm, id));
     }
 
+    private void RemoveEvent<T>(Dictionary<(string Realm, string Event), T> events, (string Realm, string Event) key)
+    {
+        events.Remove(key);
+        // Saves preserve the surviving order but not free slots. Append new W2 events in the
+        // same order after reload: this also determines recovery draws and price multipliers.
+        if (_balance.WarCycle is { Auto: true }) Compact(events);
+    }
+
     private void Finish(string realm, string id)
     {
-        _active.Remove((realm, id));
+        RemoveEvent(_active, (realm, id));
         RefreshEffects(realm);
         if (id == Famine) _famineEndDay[realm] = _day;
         var e = EventData!.Events[id];
@@ -171,7 +181,7 @@ public sealed partial class Market
         foreach (var key in _rollKeys)
         {
             var (days, duration) = _pending[key];
-            if (days <= 1) { _pending.Remove(key); Begin(key.Realm, key.Event, duration); }
+            if (days <= 1) { RemoveEvent(_pending, key); Begin(key.Realm, key.Event, duration); }
             else _pending[key] = (days - 1, duration);
         }
         foreach (var realm in _realms)

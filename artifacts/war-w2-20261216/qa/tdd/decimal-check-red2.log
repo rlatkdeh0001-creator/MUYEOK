@@ -1,0 +1,89 @@
+======================================================================
+ERROR: test_exact_rumor_boundary (__main__.TraceTest.test_exact_rumor_boundary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\test_check.py", line 131, in test_exact_rumor_boundary
+    self.assertEqual(check.replay(raw, data, [7], (1, 2))[-1]['rumors']['b'], [2])
+                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 291, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 169, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 278, in audit_days
+    hint(data['cities'][sale['city']]['realm'], sale)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 274, in hint
+    require(sample['rumor'] is visible, f'{where} {realm} 소문 문턱')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 21, in require
+    raise ValueError(message)
+ValueError: seed=7 D1 b 소문 문턱
+
+======================================================================
+ERROR: test_precise_matching (__main__.TraceTest.test_precise_matching) (winner='a')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\test_check.py", line 114, in test_precise_matching
+    starts = replay(needs, sales, winner)
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\test_check.py", line 107, in replay
+    return check.replay(raw, data, [7], (2,))[0]['starts']
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 291, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 169, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 270, in audit_days
+    require(starts == chosen, f'{where} 전운 쌍 또는 시작일')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 21, in require
+    raise ValueError(message)
+ValueError: seed=7 D2 전운 쌍 또는 시작일
+
+======================================================================
+ERROR: test_precise_matching (__main__.TraceTest.test_precise_matching) (winner='c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\test_check.py", line 114, in test_precise_matching
+    starts = replay(needs, sales, winner)
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\test_check.py", line 107, in replay
+    return check.replay(raw, data, [7], (2,))[0]['starts']
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 291, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 169, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 270, in audit_days
+    require(starts == chosen, f'{where} 전운 쌍 또는 시작일')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 21, in require
+    raise ValueError(message)
+ValueError: seed=7 D2 전운 쌍 또는 시작일
+
+======================================================================
+ERROR: test_precise_matching (__main__.TraceTest.test_precise_matching) (winner=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\test_check.py", line 114, in test_precise_matching
+    starts = replay(needs, sales, winner)
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\test_check.py", line 107, in replay
+    return check.replay(raw, data, [7], (2,))[0]['starts']
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 291, in replay
+    snaps = [s for seed in seeds for s in collect(rows, data, seed, stops)]
+                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 169, in collect
+    row = next(rows, None)
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 270, in audit_days
+    require(starts == chosen, f'{where} 전운 쌍 또는 시작일')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\project\muyeok-w2-1216\decimal-meter\tools\war\measure\check.py", line 21, in require
+    raise ValueError(message)
+ValueError: seed=7 D2 전운 쌍 또는 시작일
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.104s
+
+FAILED (errors=4)

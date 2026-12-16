@@ -1,0 +1,7 @@
+PASS one ready realm, least filled neighbour, daily start
+PASS attack direction, uncapped frozen fills, invalid records, war-end reset, v4 at boundaries
+FAIL unilateral W2: System.IO.InvalidDataException: NPC recovery-weighted positive household flow, no town credit
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-side-1216\scaled1\tools\war\checks\Program.cs:line 8
+   at WarChecks.Npc(Balance b, String file) in D:\project\muyeok-w2-side-1216\scaled1\tools\war\unilateral\Npc.cs:line 19
+   at WarChecks.Unilateral(String file) in D:\project\muyeok-w2-side-1216\scaled1\tools\war\unilateral\Program.cs:line 30
+   at OneSide.Main(String[] args) in D:\project\muyeok-w2-side-1216\scaled1\tools\war\unilateral\Program.cs:line 8

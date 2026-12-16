@@ -1,0 +1,38 @@
+using Muyeok.Core;
+var b = Balance.Load("balance-data/p0_economy.json");
+b = b with { WarCycle = b.WarCycle! with { Auto = true } };
+var world = new Simulation(b,"kornfeld",2026);
+world.DebugSetCash(1_000_000m);
+var active = new HashSet<WarPhase>();
+var previous = WarPhase.Peace;
+var next=Simulation.Load(b,world.Save());
+var day=0;
+for(; day < 7200; ) {
+    world.AdvanceDay();
+    next.CatchUp(1);
+    day++;
+    var current=world.Market.ExportWars()?.SingleOrDefault()?.Phase ?? WarPhase.Peace;
+    if(world.Day!=day || next.Day!=day) throw new Exception("clock");
+    if(current!=previous || day%257==0 || day==1) {
+        string text=world.Save();
+        var after = next.Save();
+        if(after!=text) {
+            int i=text.Zip(after).TakeWhile(p=>p.First==p.Second).Count();
+            Console.WriteLine($"D{day} {current}, first difference {i}, lengths {text.Length}/{after.Length}");
+            Console.WriteLine(text.Substring(Math.Max(i-50,0),100));
+            Console.WriteLine(after.Substring(Math.Max(i-50,0),100));
+            throw new Exception("live vs resumed");
+        }
+        next=Simulation.Load(b,text);
+        if(next.Save()!=text) throw new Exception("round trip "+day);
+        if(current!=previous) Console.WriteLine($"PASS D{day}: {previous} -> {current}, exact real-market replay, v4 reload");
+        previous=current;
+        active.Add(current);
+        if(current==WarPhase.Peace && active.Count==4) break;
+    }
+}
+if(active.Count!=4 || previous!=WarPhase.Peace)throw new Exception("missing phase");
+for(int i=0;i<180;i++)world.AdvanceDay();
+next.CatchUp(180);
+if(next.Day!=day+180 || world.Save()!=next.Save()) throw new Exception("catchup");
+Console.WriteLine("PASS +180 days single catch-up matches live save after the first cycle");

@@ -1,9 +1,25 @@
+using System.Text.Json.Serialization;
+
 namespace Muyeok.Core;
 
 public sealed record WarCycleRules(int TensionDays, int WarDays, int PostwarDays, bool Auto,
-    string[][]? InitialAlliances = null);
+    string[][]? InitialAlliances = null, double GaugeThresholdDays = 0, double RumorFillRatio = 0,
+    EventEffect[]? TensionEffects = null, decimal NpcGaugeShare = 0, decimal EmpireOffenseDebuff = 1);
 public enum WarPhase { Peace, Tension, War, Postwar }
-public sealed record WarRecord(string A, string B, WarPhase Phase, int DaysLeft, IReadOnlyList<string> FrontCities);
+// A/B are an unordered lookup key. Only a new automatic start has a known direction.
+public sealed record WarOpening([property: JsonRequired] string Attacker, [property: JsonRequired] string Defender,
+    [property: JsonRequired] double AttackerFill, [property: JsonRequired] double DefenderFill,
+    [property: JsonRequired] string Kind);
+
+public sealed record WarRecord(string A, string B, WarPhase Phase, int DaysLeft, IReadOnlyList<string> FrontCities)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WarOpening? Opening { get; init; }
+
+    // W1 manual fronts have no national clocks, even if the save is later opened with auto enabled.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasTensionEvents { get; init; }
+}
 
 public sealed partial class Market
 {
@@ -46,15 +62,26 @@ public sealed partial class Market
         if (changed != null) RefreshFronts(changed);
     }
 
-    /// <summary>Tests/debug only. One undirected record per pair, including during rebuilding.</summary>
-    public bool TryStartTension(string a, string b)
+    /// <summary>Daily check or W1 debug start. One undirected record per pair, including during rebuilding.</summary>
+    public bool TryStartTension(string a, string b) => TryStartTension(a, b, null);
+
+    private bool TryStartTension(string a, string b, WarOpening? opening)
     {
         var pair = Pair(a, b);
         if (_balance.WarCycle is not { } rules || a == b || _warPairs.ContainsKey(pair)) return false;
+        if (rules.Auto && (!Peaceful(a) || !Peaceful(b) || AlliesOf(a).Contains(b))) return false;
         var cities = FrontCities(pair);
         if (cities.Length == 0) return false;
-        _warPairs.Add(pair, new WarRecord(pair.A, pair.B, WarPhase.Tension, rules.TensionDays, Array.AsReadOnly(cities)));
+        var hasEvents = rules.Auto && EventData != null;
+        _warPairs.Add(pair, new WarRecord(pair.A, pair.B, WarPhase.Tension, rules.TensionDays, Array.AsReadOnly(cities))
+            { HasTensionEvents = hasEvents, Opening = opening });
         RefreshFronts(cities);
+        if (hasEvents)
+        {
+            Begin(pair.A, "tension", rules.TensionDays);
+            Begin(pair.B, "tension", rules.TensionDays);
+            UpdateEventMults();
+        }
         return true;
     }
 
@@ -79,12 +106,26 @@ public sealed partial class Market
         // The no-war early return is safe for historical fixtures only. In the expanding world,
         // population rebuilds can reorder listings even in peace, changing RNG draws and NPC totals.
         if (saved is null && _lastWarDay.Count == 0 && Roads.Progress == null) return;
+        // Only Opening identifies an automatic pair unambiguously; W1 allows multiple manual fronts.
+        var automaticRealms = new HashSet<string>(StringComparer.Ordinal);
         foreach (var w in saved ?? Array.Empty<WarRecord>())
         {
             if (w is null || _balance.WarCycle is null || string.CompareOrdinal(w.A, w.B) >= 0 || w.DaysLeft <= 0
-                || w.Phase is not (WarPhase.Tension or WarPhase.War or WarPhase.Postwar))
+                || w.Phase is not (WarPhase.Tension or WarPhase.War or WarPhase.Postwar)
+                || w.HasTensionEvents && (w.Phase != WarPhase.Tension || w.DaysLeft > _balance.WarCycle.TensionDays))
                 throw new InvalidDataException("Invalid war record");
             var pair = (w.A, w.B);
+            if (w.Opening is { } start)
+            {
+                if (Pair(start.Attacker, start.Defender) != pair || start.Kind != "attack" ||
+                    !double.IsFinite(start.AttackerFill) || !double.IsFinite(start.DefenderFill) ||
+                    start.AttackerFill < 1 || start.DefenderFill < 0)
+                    throw new InvalidDataException("Invalid war opening");
+                if (w.Phase == WarPhase.Tension && !w.HasTensionEvents)
+                    throw new InvalidDataException("Missing automatic tension events");
+                if (!automaticRealms.Add(w.A) || !automaticRealms.Add(w.B))
+                    throw new InvalidDataException("Realm in multiple automatic wars");
+            }
             var cities = FrontCities(pair);
             if (!ValidFronts(w, cities, legacySurvey)
                 || !_warPairs.TryAdd(pair, w with { FrontCities = Array.AsReadOnly(cities) }))
@@ -131,9 +172,12 @@ public sealed partial class Market
             switch (war.Phase)
             {
                 case WarPhase.Tension:
-                    _warPairs[pair] = war with { Phase = WarPhase.War, DaysLeft = rules.WarDays };
+                    _warPairs[pair] = war with { Phase = WarPhase.War, DaysLeft = rules.WarDays, HasTensionEvents = false };
                     break;
                 case WarPhase.War:
+                    // W2: a draw, no territory changes. Spend both gauges now, not at the end of rebuilding.
+                    _realmFood.Remove(war.A);
+                    _realmFood.Remove(war.B);
                     _warPairs[pair] = war with { Phase = WarPhase.Postwar, DaysLeft = rules.PostwarDays };
                     break;
                 case WarPhase.Postwar:

@@ -26,7 +26,14 @@ public sealed partial class Market
     private string FoodGroup => _balance.Population.NeedGroups.Keys.FirstOrDefault(g => _balance.FoodRule.Classes.Contains(g)) ?? "식료품";
 
     /// <summary>A merchant (player or rival) sold food here: fills the food gauge.</summary>
-    public void DeliverFood(string city, int units) => _foodDelivered[city] = FoodGauge(city) + units;
+    public bool DeliverFood(string city, int units)
+    {
+        if (units < 0) throw new ArgumentOutOfRangeException(nameof(units));
+        _foodDelivered[city] = FoodGauge(city) + units;
+        if (units == 0 || _balance.WarCycle is not { Auto: true }) return false;
+        var realm = _balance.Cities[city].Realm;
+        return CreditRealm(realm, units) > 0;
+    }
 
     /// <summary>Next tier above the population (1,000 / 10,000 / 100,000 / 500,000), or null at the top.</summary>
     public int? NextTier(string city) => _balance.Population.Tiers.Where(t => t > _pop[city]).Cast<int?>().FirstOrDefault();
@@ -154,11 +161,11 @@ public sealed partial class Market
         UpdateEventMults();
     }
 
-    private static void Compact(Dictionary<(string, string), Stockpile> piles)
+    private static void Compact<T>(Dictionary<(string, string), T> table)
     {
-        var entries = piles.ToArray();
-        piles.Clear();
-        foreach (var (key, pile) in entries) piles.Add(key, pile);
+        var entries = table.ToArray();
+        table.Clear();
+        foreach (var (key, value) in entries) table.Add(key, value);
     }
 
     private void ExportGrowth(Dictionary<string, double> d)

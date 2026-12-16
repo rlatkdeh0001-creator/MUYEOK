@@ -1,0 +1,6 @@
+control ACCEPTED
+early bankruptcy ACCEPTED
+early border ACCEPTED
+missing cash ACCEPTED
+bad cash ACCEPTED
+unbound hash ACCEPTED

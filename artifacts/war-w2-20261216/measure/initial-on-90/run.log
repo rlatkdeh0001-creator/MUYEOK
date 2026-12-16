@@ -1,0 +1,25 @@
+PASS data and sources 28 True 90 a83aa4e04bc99bc0524831b6e034bac9568d5aa6c76f37f6b9f8523c3243d7a8
+seed=2026 world=0 market=0
+seed=2026 world=720 market=720
+seed=2026 world=3600 market=3600
+seed=2026 world=10800 market=10800
+seed=2529 world=0 market=0
+seed=2529 world=720 market=720
+seed=2529 world=3600 market=3600
+seed=2529 world=10800 market=10800
+seed=7 world=0 market=0
+seed=7 world=720 market=720
+seed=7 world=3600 market=3600
+seed=7 world=10800 market=10800
+seed=42 world=0 market=0
+seed=42 world=720 market=720
+seed=42 world=3600 market=3600
+seed=42 world=10800 market=10800
+seed=12345 world=0 market=0
+seed=12345 world=720 market=720
+seed=12345 world=3600 market=3600
+seed=12345 world=10800 market=10800
+PASS data and sources 28 True 90 a83aa4e04bc99bc0524831b6e034bac9568d5aa6c76f37f6b9f8523c3243d7a8
+검산 완료: trials\initial-on-90\TABLES.md · 5시드 × [720, 3600, 10800]일 · DLL 대조
+검산 완료: trials\initial-on-90\TABLES.md · 5시드 × [720, 3600, 10800]일 · DLL 대조
+사용 가능

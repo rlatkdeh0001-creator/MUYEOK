@@ -1,0 +1,14 @@
+gauge_threshold_days0.json 1 FAIL W2: System.IO.InvalidDataException: Invalid realm food threshold or rumour fraction
+gauge_threshold_days1.json 1 FAIL W2: System.IO.InvalidDataException: Invalid realm food threshold or rumour fraction
+gauge_threshold_days2.json 1 FAIL W2: System.IO.InvalidDataException: Invalid realm food threshold or rumour fraction
+gauge_threshold_days3.json 1 FAIL W2: System.IO.InvalidDataException: Invalid realm food threshold or rumour fraction
+rumor_fill_ratio0.json 1 FAIL W2: System.IO.InvalidDataException: Invalid realm food threshold or rumour fraction
+rumor_fill_ratio1.json 1 FAIL W2: System.IO.InvalidDataException: Invalid realm food threshold or rumour fraction
+rumor_fill_ratio2.json 1 FAIL W2: System.IO.InvalidDataException: Invalid realm food threshold or rumour fraction
+rumor_fill_ratio3.json 1 FAIL W2: System.IO.InvalidDataException: Invalid realm food threshold or rumour fraction
+tension_effects0.json 1 FAIL W2: System.IO.InvalidDataException: Invalid tension event
+tension_effects1.json 1 FAIL W2: System.IO.InvalidDataException: Invalid tension event
+tension_effects2.json 1 FAIL W2: System.IO.InvalidDataException: Invalid tension event
+tension_effects3.json 1 FAIL W2: System.IO.InvalidDataException: Invalid tension event
+tension_effects4.json 1 FAIL W2: System.IO.InvalidDataException: Invalid tension event
+PASS rejected 13 bad war_cycle settings

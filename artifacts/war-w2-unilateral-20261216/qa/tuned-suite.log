@@ -1,0 +1,17 @@
+ch_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.204s
+
+OK
+
+ch_stop) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 0.198s
+
+OK
+
+검산 완료: ..\muyeok-w2\artifacts\war-w2-20261216\measure\initial-on-90\TABLES.md · 5시드 × [720, 3600, 10800]일 · DLL 해시 기록만
+검산 완료: ..\muyeok-w2\artifacts\war-w2-20261216\measure\on-0.0001\TABLES.md · 5시드 × [720, 3600, 10800]일 · DLL 해시 기록만
+검산 완료: ..\muyeok-w2\artifacts\war-w2-20261216\measure\initial-off-90\TABLES.md · 5시드 × [720, 3600, 10800]일 · DLL 해시 기록만

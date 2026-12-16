@@ -1,0 +1,24 @@
+tree 2d68e09fbc86275058c92fd9c9f1590bd24d5ce7
+ game/core/Balance.cs               |   2 +
+ game/core/MarketWarFood.cs         |  73 +++++++++++-------
+ game/core/WarFoodMath.cs           | 154 +++++++++++++++++++++++++++++++++++++
+ tools/war/checks/MixedPrecision.cs |  59 ++++++++++++++
+ tools/war/checks/Program.cs        |   1 +
+ tools/war/measure/Program.cs       |   5 +-
+ tools/war/measure/check.py         | 103 ++++++++++++++++++++++---
+ tools/war/measure/test_check.py    |  56 ++++++++++++++
+ 8 files changed, 413 insertions(+), 40 deletions(-)
+7dbe6c370803bb791e116c699f1bc1821e506ec651e4b9976581085e5aeb6a83 *-
+01f9589d0456f78807ccac6c9c7e050d959b9db9cb28252d05c27b06ae2d705a *-
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *-
+2a19c208adce90e1aaf5790351e2f1c5456636beae9fa85a16e7b9e2de0c72b0 *-
+9a364bf01f8f4c7a18f233b1f40ff0b2fc9b4ad0efbc481c05d733089db26064 *-
+7b3b36055626bde185eec140244a1d232a16446fcdadbbd72941fd37fa0c656a *-
+static findings 1 [('diff --git a/tools/war/measure/test_check.py b/tools/war/measure/test_check.py', '@@ -0,0 +1,443 @@')]
+PASS exact archive + filtered worktree 28 files
+diff 2a19c208adce90e1aaf5790351e2f1c5456636beae9fa85a16e7b9e2de0c72b0
+game/core 3d0fbceecf72ccb8247fbd5ae5f4cb5783b0cca1
+game/tests a4c05211d0b7ca0e4bddfdd2820ee9baf0895e2a
+tools/war/checks 1b124dfb6934b2fc73496b793860e7d3a14021c7
+tools/war/measure 1a9bac2b66e0d2d3c0627679bb600c7d97baccc3
+tools/war/guard 1b31b6b4acec741d798e0af03c624785f800204c

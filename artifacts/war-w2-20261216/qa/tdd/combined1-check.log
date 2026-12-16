@@ -1,0 +1,26 @@
+test_bad_calendar_phase_or_flow (__main__.TraceTest.test_bad_calendar_phase_or_flow) ... ok
+test_bankruptcy_between_checkpoints (__main__.TraceTest.test_bankruptcy_between_checkpoints) ... ok
+test_border_link_evidence (__main__.TraceTest.test_border_link_evidence) ... ok
+test_cycle (__main__.TraceTest.test_cycle) ... ok
+test_daily_and_zero (__main__.TraceTest.test_daily_and_zero) ... ok
+test_evidence (__main__.TraceTest.test_evidence) ... ok
+test_finance_required (__main__.TraceTest.test_finance_required) ... ok
+test_interest_and_recovery (__main__.TraceTest.test_interest_and_recovery) ... ok
+test_money_and_bankruptcy (__main__.TraceTest.test_money_and_bankruptcy) ... ok
+test_no_border_before_passages (__main__.TraceTest.test_no_border_before_passages) ... ok
+test_observer_money (__main__.TraceTest.test_observer_money) ... ok
+test_opening_at_market_tick (__main__.TraceTest.test_opening_at_market_tick) ... ok
+test_progression_required (__main__.TraceTest.test_progression_required) ... ok
+test_replay_decisions_and_rumors (__main__.TraceTest.test_replay_decisions_and_rumors) ... ok
+test_rival_money_range (__main__.TraceTest.test_rival_money_range) ... ok
+test_start_or_snapshot_missing (__main__.TraceTest.test_start_or_snapshot_missing) ... ok
+test_tables (__main__.TraceTest.test_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.195s
+
+OK
+----------------------------------------------------------------------
+Ran 17 tests in 0.228s
+
+OK

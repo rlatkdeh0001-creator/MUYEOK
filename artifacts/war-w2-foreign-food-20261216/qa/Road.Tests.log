@@ -1,0 +1,74 @@
+PASS R3 same-day drink, imported sale, inserted hint heard once before/after reload, day reset
+PASS R3 pre-hint v4: unchanged R2 cursor and immediate resave, new hint before next unheard price
+R3 border: heard=Rumor { Kind = glut, Place = lamarche, Subject = 가축, Deviation = 0, Stage = 0 }; expected=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; first=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; repeated=False; skipped=False
+R3 border: heard=Rumor { Kind = glut, Place = lamarche, Subject = 가축, Deviation = 0, Stage = 0 }; expected=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; first=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; repeated=False; skipped=False
+PASS R3 pre-hint cursor: same-day opening after load, event before prices, no repeated price even after resave
+R3 return to inn: first=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; repeated=False; skipped=False
+R3 return to inn: first=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; repeated=False; skipped=False
+R3 return to inn: first=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; repeated=False; skipped=False
+R3 return to inn: first=Rumor { Kind = event, Place = morkia, Subject = plague, Deviation = 0, Stage = 0 }; repeated=False; skipped=False
+PASS R3 legacy cursor: frozen at load even away from last inn; same-day return after opening
+PASS R3 inactive v3/R1 travel rules: original drink order and cursor-only saves across reload
+PASS R3 same-day town change: same neighbor and tier heard on both distinct roads after reload
+PASS R3 local hints: exactly 70% silent, +1 heard, one drink, both directions, capital exclusion, 21/22/30 crossings and all promotion tiers
+PASS R3 live local hint: tiel/nordheim gravel day=307, promotion day=450, same-day changes=5
+PASS R2 convoys: crossings 29+30 in one step, both rival orders, opposite direction, tied day and arrivals
+R2 winter parts=1 late=-1 day=1 openings=0 remaining=51.84499975889672,51.84499975889672,51.84499975889672
+R2 winter parts=2 late=-1 day=1 openings=0 remaining=51.84499975889672,51.84499975889672,51.84499975889672
+R2 winter parts=16 late=-1 day=1 openings=0 remaining=51.84499975889675,51.84499975889675,51.84499975889675
+R2 winter parts=1 late=0 day=1 openings=0 remaining=51.84499975889672,66.96645802190825,51.84499975889672
+R2 winter parts=2 late=0 day=1 openings=0 remaining=51.844999758896705,66.96645802190825,51.844999758896705
+R2 winter parts=16 late=0 day=1 openings=0 remaining=51.84499975889666,66.96645802190821,51.84499975889666
+R2 winter parts=1 late=1 day=1 openings=0 remaining=51.84499975889672,51.84499975889672,66.96645802190825
+R2 winter parts=2 late=1 day=1 openings=0 remaining=51.844999758896705,51.844999758896705,66.96645802190825
+R2 winter parts=16 late=1 day=1 openings=0 remaining=51.84499975889666,51.84499975889666,66.96645802190821
+PASS R2 winter end: previous speed to tick, then thaw, then opening; both rival orders and split
+R2 clock rivalFirst=False steps=1 kmLeft=43.20416646574725 expected=43.20416646574726 eta=0.12499999999999999
+R2 clock rivalFirst=False steps=40 kmLeft=43.204166465747335 expected=43.20416646574726 eta=0.12500000000000022
+R2 clock rivalFirst=True steps=1 kmLeft=43.20416646574725 expected=43.20416646574726 eta=0.12499999999999999
+R2 clock rivalFirst=True steps=40 kmLeft=43.204166465747335 expected=43.20416646574726 eta=0.12500000000000022
+PASS R2 shared opening clock: either leader, single or split, distance, ETA and arrival after load
+PASS R2 30th completed crossing opens dirt immediately; both directions, mid-trip save, km and rate; isolated=True
+PASS R2 30th completed crossing opens dirt immediately; both directions, mid-trip save, km and rate; isolated=False
+PASS R2 NPC 10 × 0.08 × .5 × .01 = 0.004; outflow and warmup excluded; 15 daily sums incl. equilibrium 591.2829175487159
+PASS R2 sale + shared endpoints: 40000 stays dirt, 40001 at next check -> gravel, loaded in-flight speed
+PASS R2 cumulative fan-out in small town, unbuilt exclusion, strict upper thresholds, one tier per 30 days, war and disuse
+PASS R1 input: west 3 gravel, 33 dirt, 31 unbuilt borders, five multipliers and fixed km
+PASS R1 validation: invalid rates, incomplete table, malformed links and balance-driven times
+PASS R1 adjacency: only shared borders, both edit directions, revision, bounds and fixed survey/map
+PASS R1 times: five ETAs and arrival boundaries, manual/offline, terrain, weather, wagon and herd
+PASS R1 routing: shortcut vs faster detour, bidirectional cache, price, physical merit and isolation
+PASS R1 automatic route: faster detour, replanned return, lap and mid-trip save
+PASS R1 rival: shared planner and moving legs, immediate ETA, isolated loads and nested validation
+PASS R1 rival AI: identical buyers, cached decision changes only with travel time
+PASS R1 saves: v3/v4 isolation, five levels, root only, malformed map and leg rejection
+PASS R1 in transit: current/future tiers, immediate ETA, waypoint memory, reverse offset and replay
+PASS R1 direct: all links both ways, rates, saved legs, offline progress and mismatch rejection
+PASS R1 live replay: moving player + rival, default bankruptcy and funded 30/360/720
+R2 resumed via: departure=kaltenbrunn memory=kaltenbrunn,nordheim to=lindenau leg=TravelLeg { Road = Route { A = nordheim, B = lindenau, Km = 172.81666586298903, Tier = none, Offroad = True }, StartOffset = 3.1250000000000284, Returning = False, DirectionUnknown = False, A = nordheim, B = lindenau, Km = 169.691665862989, StartFraction = 0.018082746732757612 }
+PASS R2 one known endpoint: return to waypoint excluded, resumed full passage after migration credited
+PASS R2 R1 v4 partial legs: no return credit, second reversal and forward counted, waypoint return excluded
+R2 partial waypoint re-turn: reached nordheim crossings=0
+R2 partial stale CityId: reached nordheim crossings=0
+R2 partial both endpoints remembered; two more turns: reached nordheim crossings=0
+PASS R2 unknown old direction: repeated reversals and stale departure do not grant a crossing; next complete leg credited
+PASS R2 pre-R2 v4 in transit, v3 opt-out, shared progress only at root and malformed saves rejected
+PASS R2 30/360/720 active rival replay: funded=False day=496 bankrupt=True changes=5 first=RoadUpgrade { Day = 450, A = tiel, B = nordheim, Tier = gravel }
+PASS R2 30/360/720 active rival replay: funded=True day=720 bankrupt=False changes=5 first=RoadUpgrade { Day = 450, A = tiel, B = nordheim, Tier = gravel }
+PASS R2 bad rules rejected, custom cycle/thresholds, opening skips same-day promotion
+PASS R2 logistics: imported lots, shared merchants, turns, waypoints and 29/30 arrivals across reload
+PASS R2 adjacency: 30 actual crossings open both realms, price rumors and front cities immediately and after load
+PASS R2 adjacency: inn events, prices and cached NPC flow across both tier boundaries
+PASS R2 adjacency: realm neighbors, event cache and war eligibility on open, load and close
+PASS R2 adjacency: active fronts, restored states, R1 v4 migration and malformed front rejection
+PASS EXP2 pair tiel/arquebus: either input missing, unequal stocks both ways, refill and v4 resume
+PASS EXP2 pair tiel/dyed_cloth: either input missing, unequal stocks both ways, refill and v4 resume
+PASS EXP2 pair marktdorf/sweets: either input missing, unequal stocks both ways, refill and v4 resume
+PASS EXP2 pairs: local before imports, second dependency, capacity, shared warehouse, ratios and malformed recipes
+PASS EXP2 merit: shortest km for both direct crossing and faster detour
+PASS EXP2 routes: only declared borders, both directions and physical km
+PASS EXP2 routes: malformed border data rejected; roads stay separate
+PASS EXP2 routes: travel time, manual, offline, mixed ETA, rerouting, encounter, terrain and weather
+PASS EXP2 single: 42 goods, 17 recipes, 27 workshops with/without input
+PASS EXP2 chains: logs -> lumber -> furniture; silica -> glass transfer -> crafts, no wood substitute
+PASS EXP2 livestock: 1 -> 3 meat, then 0 without restocking.

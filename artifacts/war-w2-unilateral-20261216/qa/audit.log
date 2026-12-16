@@ -1,0 +1,71 @@
+on-90-0.1
+rows 54005 bankrupt {2529: 425, 42: 657} empire max end-of-day (%,seed,day) 65.543102 (2026, 6043) zero defender openings 18
+D: realm (tension, attack, defense, war); median worth
+720 {'aquitania': (0, 0, 0, 0), 'morkia': (0, 0, 0, 0), 'tiel_empire': (0, 0, 0, 0)} 29990.66
+3600 {'aquitania': (10, 10, 0, 9), 'morkia': (10, 10, 0, 10), 'tiel_empire': (20, 0, 20, 19)} 1950316.08
+10800 {'aquitania': (25, 25, 0, 25), 'morkia': (35, 35, 0, 34), 'tiel_empire': (60, 0, 60, 59)} 5199601.56
+aquitania NPC raw, credit 15369962.505258 1180467.401828 merchant sold, credit 0 0
+aquitania tension n 20 days 41555 mean yr 5.771528 median yr 5.580556 range d 1576 2500 in 8..10 yr 0
+aquitania war n 20 days 41555 mean yr 5.771528 median yr 5.580556 range d 1576 2500 in 8..10 yr 0
+morkia NPC raw, credit 7460793.053726 555894.026612 merchant sold, credit 0 0
+morkia tension n 30 days 46408 mean yr 4.297037 median yr 4.070833 range d 1311 2086 in 8..10 yr 0
+morkia war n 29 days 44858 mean yr 4.296743 median yr 4.052778 range d 1311 2086 in 8..10 yr 0
+tiel_empire NPC raw, credit 187749848.295396 4890564.700822 merchant sold, credit 49789 27751
+tiel_empire tension n 55 days 47428 mean yr 2.395354 median yr 2.355556 range d 510 1539 in 8..10 yr 0
+tiel_empire war n 54 days 46388 mean yr 2.386214 median yr 2.338889 range d 510 1539 in 8..10 yr 0
+aquitania:tiel_empire n 20 days 41555 mean yr 5.771528 median yr 5.580556 range d 1576 2500 in 8..10 yr 0
+morkia:tiel_empire n 30 days 46408 mean yr 4.297037 median yr 4.070833 range d 1311 2086 in 8..10 yr 0
+all pairs n 50 days 87963 mean yr 4.886833 median yr 4.725000 range d 1311 2500 in 8..10 yr 0
+on-200-0.1
+rows 54005 bankrupt {2529: 425, 42: 657} empire max end-of-day (%,seed,day) 61.991401 (2529, 2728) zero defender openings 5
+D: realm (tension, attack, defense, war); median worth
+720 {'aquitania': (0, 0, 0, 0), 'morkia': (0, 0, 0, 0), 'tiel_empire': (0, 0, 0, 0)} 29990.66
+3600 {'aquitania': (5, 5, 0, 5), 'morkia': (5, 5, 0, 5), 'tiel_empire': (10, 0, 10, 10)} 1564763.40
+10800 {'aquitania': (11, 11, 0, 11), 'morkia': (20, 20, 0, 20), 'tiel_empire': (31, 0, 31, 31)} 2670895.32
+aquitania NPC raw, credit 16169069.826316 1456763.560475 merchant sold, credit 0 0
+aquitania tension n 6 days 23585 mean yr 10.918981 median yr 11.019444 range d 3373 4365 in 8..10 yr 1
+aquitania war n 6 days 23585 mean yr 10.918981 median yr 11.019444 range d 3373 4365 in 8..10 yr 1
+morkia NPC raw, credit 8781060.920918 747411.082533 merchant sold, credit 0 0
+morkia tension n 15 days 40013 mean yr 7.409815 median yr 7.191667 range d 2358 3143 in 8..10 yr 3
+morkia war n 15 days 40013 mean yr 7.409815 median yr 7.191667 range d 2358 3143 in 8..10 yr 3
+tiel_empire NPC raw, credit 147891122.680520 7403973.560817 merchant sold, credit 41540 32705
+tiel_empire tension n 26 days 40523 mean yr 4.329380 median yr 3.843056 range d 510 2723 in 8..10 yr 0
+tiel_empire war n 26 days 40523 mean yr 4.329380 median yr 3.843056 range d 510 2723 in 8..10 yr 0
+aquitania:tiel_empire n 6 days 23585 mean yr 10.918981 median yr 11.019444 range d 3373 4365 in 8..10 yr 1
+morkia:tiel_empire n 15 days 40013 mean yr 7.409815 median yr 7.191667 range d 2358 3143 in 8..10 yr 3
+all pairs n 21 days 63598 mean yr 8.412434 median yr 7.563889 range d 2358 4365 in 8..10 yr 4
+on-90-0.04
+rows 54005 bankrupt {2529: 425, 42: 657} empire max end-of-day (%,seed,day) 65.541258 (2529, 2963) zero defender openings 4
+D: realm (tension, attack, defense, war); median worth
+720 {'aquitania': (0, 0, 0, 0), 'morkia': (0, 0, 0, 0), 'tiel_empire': (0, 0, 0, 0)} 29990.66
+3600 {'aquitania': (2, 2, 0, 1), 'morkia': (5, 5, 0, 5), 'tiel_empire': (7, 0, 7, 6)} 1380763.87
+10800 {'aquitania': (10, 10, 0, 10), 'morkia': (17, 17, 0, 16), 'tiel_empire': (27, 0, 27, 26)} 7650667.92
+aquitania NPC raw, credit 16234991.262775 584988.535997 merchant sold, credit 0 0
+aquitania tension n 5 days 21695 mean yr 12.052778 median yr 12.005556 range d 4011 4823 in 8..10 yr 0
+aquitania war n 5 days 21695 mean yr 12.052778 median yr 12.005556 range d 4011 4823 in 8..10 yr 0
+morkia NPC raw, credit 9046170.782524 320727.507096 merchant sold, credit 0 0
+morkia tension n 12 days 34806 mean yr 8.056944 median yr 7.972222 range d 2698 3280 in 8..10 yr 6
+morkia war n 11 days 31739 mean yr 8.014899 median yr 7.825000 range d 2698 3280 in 8..10 yr 5
+tiel_empire NPC raw, credit 144492935.619917 3253997.007234 merchant sold, credit 61788 46697
+tiel_empire tension n 22 days 34806 mean yr 4.394697 median yr 4.061111 range d 510 2817 in 8..10 yr 0
+tiel_empire war n 21 days 32273 mean yr 4.268915 median yr 3.966667 range d 510 2817 in 8..10 yr 0
+aquitania:tiel_empire n 5 days 21695 mean yr 12.052778 median yr 12.005556 range d 4011 4823 in 8..10 yr 0
+morkia:tiel_empire n 12 days 34806 mean yr 8.056944 median yr 7.972222 range d 2698 3280 in 8..10 yr 6
+all pairs n 17 days 56501 mean yr 9.232190 median yr 8.177778 range d 2698 4823 in 8..10 yr 6
+off-90-0.04
+rows 54005 bankrupt {2529: 425, 42: 657} empire max end-of-day (%,seed,day) 0.000000 (12345, 10800) zero defender openings 0
+D: realm (tension, attack, defense, war); median worth
+720 {'aquitania': (0, 0, 0, 0), 'morkia': (0, 0, 0, 0), 'tiel_empire': (0, 0, 0, 0)} 29990.66
+3600 {'aquitania': (0, 0, 0, 0), 'morkia': (0, 0, 0, 0), 'tiel_empire': (0, 0, 0, 0)} 931034.03
+10800 {'aquitania': (0, 0, 0, 0), 'morkia': (0, 0, 0, 0), 'tiel_empire': (0, 0, 0, 0)} 2589655.27
+aquitania NPC raw, credit 0.000000 0.000000 merchant sold, credit 0 0
+aquitania tension n 0
+aquitania war n 0
+morkia NPC raw, credit 0.000000 0.000000 merchant sold, credit 0 0
+morkia tension n 0
+morkia war n 0
+tiel_empire NPC raw, credit 0.000000 0.000000 merchant sold, credit 41082 0
+tiel_empire tension n 0
+tiel_empire war n 0
+all pairs n 0
+PASS auto=false: identical bytes except zero-only npc 54005 20
