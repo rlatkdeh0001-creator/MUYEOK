@@ -499,5 +499,7 @@ public sealed partial class Market
             else _fulfillment[city] = f + (now - f) * (1 - Math.Pow(1 - 1.0 / days, Math.Min(_scheduleDay, fulfillmentDays)));
         }
         if (fulfillmentDays > 1) GrowCities(stagger: true);
+        // Compare today's rebuilt demand, once per shared day. Do not age a new pair on its start day.
+        if (!_warming && _balance.WarCycle is { Auto: true }) StartReadyWars();
     }
 }

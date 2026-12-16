@@ -25,6 +25,7 @@ public partial class EconomyBridge : Node
     // Keep the four recent general entries, but never evict an earlier road from a multi-road report.
     private readonly LinkedList<string> _notes = new();
     private readonly Queue<LinkedListNode<string>> _recent = new();
+    private (int Day, string City, Rumor Story)? _innRumor;
 
     public override void _Ready()
     {
@@ -59,6 +60,7 @@ public partial class EconomyBridge : Node
     private void StartNew()
     {
         _sim = new Simulation(_rules, "kornfeld", (ulong)Time.GetTicksUsec() | 1);
+        _innRumor = null;
         _notes.Clear();
         _recent.Clear();
         _sim.Market.Roads.Upgraded += NoteRoad;
@@ -439,6 +441,7 @@ public partial class EconomyBridge : Node
     /// <summary>Inn: one drink, one rumour (user decision 2026-12-04).</summary>
     public void HearRumors()
     {
+        _innRumor = null;
         var result = _sim.HearRumors();
         switch (result.Failure)
         {
@@ -446,13 +449,30 @@ public partial class EconomyBridge : Node
             case RumorFailure.NoCash: Note($"술값 {_sim.Rules.Rumors.Fee:F0}이 없습니다."); break;
             case RumorFailure.Bankrupt: Note("파산했습니다."); break;
             default:
-                var said = result.Rumors.Count == 0 ? "요즘은 별다른 이야기가 없대요." : RumorText(result.Rumors[0]);
+                var rumor = result.Rumors.FirstOrDefault();
+                if (rumor is { Kind: "rally" or "tension" })
+                {
+                    _innRumor = (_sim.Day, _sim.CityId, rumor);
+                    break; // Paid war news belongs beside the inn button, never in the journal.
+                }
+                var said = rumor is null ? "요즘은 별다른 이야기가 없대요." : RumorText(rumor);
                 // A road hint already names this town and the other end; keep it to one log line.
-                Note(result.Rumors.FirstOrDefault()?.Kind == "road" ? $"여관: {said}" :
+                Note(rumor?.Kind == "road" ? $"여관: {said}" :
                     $"{CityName(_sim.CityId)} 여관 (술값 {_sim.Rules.Rumors.Fee:F0}): \"{said}\"");
                 break;
         }
         EmitSignal(SignalName.Changed);
+    }
+
+    private string? CurrentInnRumor()
+    {
+        if (_innRumor is not { } heard) return null;
+        // Use the inn's actual scope and pair stage, including same-day changes to border roads.
+        if (_sim.Rules.WarCycle?.Auto == true && _sim.Destination is null &&
+            heard.Day == _sim.Day && heard.City == _sim.CityId && _sim.RumorPool().Contains(heard.Story))
+            return RumorText(heard.Story);
+        _innRumor = null;
+        return null;
     }
 
     /// <summary>Korean particle by final consonant: (이, 가), (은, 는), (과, 와) ...</summary>
@@ -467,6 +487,15 @@ public partial class EconomyBridge : Node
         string stage(int s) => s switch { 0 => "막 시작됐대요", 2 => "끝나간대요", _ => "한창이래요" };
         switch (r.Kind)
         {
+            case "rally":
+                return $"{_sim.Rules.Realms[r.Place]}에서 식량이 넉넉해져 병사를 모은대요.";
+            case "tension":
+            {
+                var first = _sim.Rules.Realms[r.Place];
+                var other = _sim.Rules.Realms[r.Subject];
+                var name = _sim.Rules.PriceModel.Events!.Events["tension"].Name;
+                return $"{first}{Josa(first, "과", "와")} {other} 사이에 {name}{Josa(name, "이", "가")} {stage(r.Stage)}.";
+            }
             case "road":
                 var pair = $"{CityName(_sim.CityId)}–{CityName(r.Place)}";
                 return r.Subject switch
@@ -637,7 +666,7 @@ public partial class EconomyBridge : Node
                     ["km"] = leg.Km, ["start"] = leg.StartFraction, ["tier"] = leg.Road.Tier });
         var monthDays = rules.Time.GameDaysPerMonth;
         var monthIndex = _sim.Day / monthDays;
-        return new GDict { ["city_id"] = _sim.CityId, ["place"] = local ? CityName(_sim.CityId) : $"{CityName(_sim.CityId)} → {CityName(_sim.Destination!)} 이동 중 · { _sim.TravelDaysLeft}일 남음",
+        var snapshot = new GDict { ["city_id"] = _sim.CityId, ["place"] = local ? CityName(_sim.CityId) : $"{CityName(_sim.CityId)} → {CityName(_sim.Destination!)} 이동 중 · { _sim.TravelDaysLeft}일 남음",
             ["day"] = _sim.Day, ["date"] = $"{monthIndex / 12 + 1}년 {monthIndex % 12 + 1}월 {_sim.Day % monthDays + 1}일",
             ["cash"] = (double)_sim.Cash, ["cash_text"] = $"{_sim.Cash:F2}", ["cargo"] = _sim.CargoCount,
             ["capacity"] = _sim.Capacity, ["speed"] = _speed, ["traveling"] = !local,
@@ -655,6 +684,8 @@ public partial class EconomyBridge : Node
             ["pause_on_close"] = _pauseOnClose, ["city_tag"] = local ? CityInfo(_sim.CityId) : "", ["rumor_fee"] = $"{_sim.Rules.Rumors.Fee:F0}", ["rivals"] = RivalText(), ["stall_days"] = _sim.StallDays,
             ["meet"] = MeetDict(), ["meet_result"] = _meetResult,
             ["policy"] = PolicyArray(), ["policy_text"] = PolicyText(), ["potions"] = PotionArray(), ["potions_text"] = PotionText() };
+        if (CurrentInnRumor() is { } line) snapshot["inn_rumor"] = line;
+        return snapshot;
     }
 
     /// <summary>The 상행 원칙 window's rows (user decision 2026-12-10): name, current value and its place among the values.</summary>
@@ -709,6 +740,9 @@ public partial class EconomyBridge : Node
         var city = _sim.Rules.Cities[id];
         var needs = string.Join(" ", _sim.Market.Needs(id).Select(n => $"{_sim.Rules.Population.NeedGroups[n].Name} {_sim.Market.NeedFulfillment(id, n):P0}"));
         var info = $"인구 {_sim.Market.Population(id):N0} · 충족률 {_sim.Market.Fulfillment(id):P0} ({needs})";
+        // The right end of the tag can be ellipsized. Keep the event beside the city name.
+        if (_sim.Rules.WarCycle?.Auto == true && _sim.Market.ActiveEvents.ContainsKey((city.Realm, "tension")))
+            info = $"[{_sim.Rules.PriceModel.Events!.Events["tension"].Name}]  {info}";
         var tag = CityTag(id);
         return tag.Length > 0 ? $"{info}  ·  {tag}" : info;
     }
@@ -799,7 +833,7 @@ public partial class EconomyBridge : Node
         if (city.Foreign) parts.Add($"해외 · {city.Language} · 관세 {_sim.Rules.ForeignTrade.Tariff:P0}");
         // Visiting shows what is happening in this country (user decision 2026-12-04: events are learned at the inn or on the spot).
         foreach (var ((realm, ev), _) in _sim.Market.ActiveEvents.Where(e => e.Key.Realm == city.Realm))
-            parts.Add($"{_sim.Rules.PriceModel.Events!.Events[ev].Name} 중");
+            if (ev != "tension") parts.Add($"{_sim.Rules.PriceModel.Events!.Events[ev].Name} 중");
         return string.Join(" · ", parts);
     }
 
@@ -859,7 +893,7 @@ public partial class EconomyBridge : Node
         return $"고르지 않으면 약 {Math.Ceiling(days * _rules.Time.RealSecondsPerGameDayAuto / _speed):0}초 뒤 지나치며 {rule}";
     }
 
-    /// <summary>Only a test or debug caller can start tension. Map clicks never call this.</summary>
+    /// <summary>Manual start for tests/debug. Map clicks never call this.</summary>
     public bool DebugStartTension(string a, string b)
     {
         if (!_sim.Market.TryStartTension(a, b)) return false;

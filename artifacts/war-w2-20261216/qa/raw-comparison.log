@@ -1,0 +1,4 @@
+PASS equal all except explicit W2 fields 54005 Counter({2026: 10801, 2529: 10801, 7: 10801, 42: 10801, 12345: 10801}) snapshots per input 20
+peak % seed day realm (Decimal('5.325014250507353496080949464'), 12345, 10469, 'tiel_empire') first stress hint {(2026, 'tiel_empire'): 803, (7, 'tiel_empire'): 61, (42, 'tiel_empire'): 61, (12345, 'tiel_empire'): 115}
+sales Counter({12345: 73, 7: 56, 2026: 31, 42: 3}) quantity Counter({12345: 19742, 7: 14974, 2026: 6333, 42: 33}) total Counter({10800: 41082, 3600: 7256, 720: 95}) daily {720: 0.02638888888888889, 3600: 0.4031111111111111, 10800: 0.7607777777777778}
+sales/units 163 41082

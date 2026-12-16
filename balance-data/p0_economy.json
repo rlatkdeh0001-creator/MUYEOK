@@ -1332,6 +1332,12 @@
     "war_days": 360,
     "postwar_days": 60,
     "auto": false,
+    "gauge_threshold_days": 90,
+    "rumor_fill_ratio": 0.7,
+    "tension_effects": [
+      {"classes": ["식료품", "의약품", "무기류", "총포류"], "p": 1.1, "c": 1.2},
+      {"classes": ["향신료", "귀금속", "향료", "보석"], "c": 0.9}
+    ],
     "initial_alliances": [["tiel_empire", "north_duchy"]]
   },
   "background_trade": {

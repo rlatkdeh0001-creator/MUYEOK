@@ -1,0 +1,58 @@
+======================================================================
+FAIL: test_replay_decisions_and_rumors (__main__.TraceTest.test_replay_decisions_and_rumors) (kind='early')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2\tools\war\measure\test_check.py", line 160, in test_replay_decisions_and_rumors
+    with self.subTest(kind=kind), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_replay_decisions_and_rumors (__main__.TraceTest.test_replay_decisions_and_rumors) (kind='late')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2\tools\war\measure\test_check.py", line 160, in test_replay_decisions_and_rumors
+    with self.subTest(kind=kind), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_replay_decisions_and_rumors (__main__.TraceTest.test_replay_decisions_and_rumors) (kind='false sale')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2\tools\war\measure\test_check.py", line 160, in test_replay_decisions_and_rumors
+    with self.subTest(kind=kind), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_replay_decisions_and_rumors (__main__.TraceTest.test_replay_decisions_and_rumors) (kind='not full')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2\tools\war\measure\test_check.py", line 160, in test_replay_decisions_and_rumors
+    with self.subTest(kind=kind), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_replay_decisions_and_rumors (__main__.TraceTest.test_replay_decisions_and_rumors) (kind='no start')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2\tools\war\measure\test_check.py", line 160, in test_replay_decisions_and_rumors
+    with self.subTest(kind=kind), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_replay_decisions_and_rumors (__main__.TraceTest.test_replay_decisions_and_rumors) (kind='bankrupt sale')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\project\muyeok-w2\tools\war\measure\test_check.py", line 160, in test_replay_decisions_and_rumors
+    with self.subTest(kind=kind), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.100s
+
+FAILED (failures=6)

@@ -1,0 +1,7 @@
+PASS Economy 44 ordered cases, 215 lines equal; raw differences [13, 19]
+PASS Road 51 ordered cases, 74 lines equal; raw differences []
+CHECKED base-logs INPUT .\balance-data\p0_economy.json SHA256(LF)=B09C0605ADF02DB9965E23E5FDC4ACEBE60C5A3BC7FE455B411CCD84B03A6C08 control733b52c=False
+CHECKED extended1-logs INPUT .\balance-data\p0_economy.json SHA256(LF)=DD2C2B0CDC2104CAE2F25E7343EA3C6311C007F732E742E51C2FE1468EDAFCF5 control733b52c=False
+PASS Spacing 6 ordered cases, 13 lines equal; raw differences [1]
+PASS Food 30 ordered cases, 30 lines equal; raw differences []
+PASS Workshop 13 ordered cases, 13 lines equal; raw differences []

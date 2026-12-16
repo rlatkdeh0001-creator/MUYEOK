@@ -640,6 +640,9 @@ func _refresh() -> void:
 		stable_button.pressed.connect(_open_stable)
 	elif _stable.visible:
 		_stable.hide()
+	if _state.has("inn_rumor"):
+		var rumor := _label(_facilities, _state.inn_rumor, 15, Color("f2d27a"))
+		rumor.name = "InnRumor"
 	if _stable.visible:
 		_refresh_stable()
 	for speed in _time_buttons:

@@ -593,6 +593,7 @@ public sealed partial class Simulation
     private string _rumorCity = "";
     private int _rumorIndex;
     private HashSet<RumorKey>? _heardRumors;
+    private bool UsesRumorTopics => Rules.Travel.Progression?.RumorFraction is not null || Rules.WarCycle is { Auto: true };
 
     private static RumorKey Topic(Rumor item) => new(item.Kind, item.Place, item.Subject);
 
@@ -600,7 +601,8 @@ public sealed partial class Simulation
     private IEnumerable<RumorKey>? LegacyRumorTopics()
     {
         if (_rumorIndex <= 0 || _rumorDay != Day || !Rules.Cities.ContainsKey(_rumorCity)) return null;
-        return RumorPoolFor(_rumorCity).Where(item => item.Kind != "road").Take(_rumorIndex).Select(Topic);
+        return RumorPoolFor(_rumorCity).Where(item => item.Kind is not ("road" or "rally" or "tension"))
+            .Take(_rumorIndex).Select(Topic);
     }
 
     /// <summary>
@@ -621,14 +623,22 @@ public sealed partial class Simulation
             var other = Rules.Cities[route.A == innCity ? route.B : route.A].Realm;
             if (!realms.Contains(other)) realms.Add(other);
         }
+        var list = new List<Rumor>();
+        // The pre-tension hint is local; the capital's world draw applies only to national events.
+        foreach (var realm in realms)
+            if (Market.RallyRumor(realm)) list.Add(new Rumor("rally", realm, "", 0, 0));
         if (here.Capital)
             foreach (var realm in Market.RealmIds.Where(x => !realms.Contains(x)))
                 if (DayHash(realm) < r.CapitalWorldChance) realms.Add(realm);
-        var list = new List<Rumor>();
+        // One story per actual pair, even at an inn that sees both national events.
+        if (Rules.WarCycle is { Auto: true } && Market.ExportWars() is { } wars)
+            foreach (var war in wars)
+                if (war.Phase == WarPhase.Tension && (realms.Contains(war.A) || realms.Contains(war.B)))
+                    list.Add(new Rumor("tension", war.A, war.B, 0, new ActiveEvent(war.DaysLeft, Rules.WarCycle.TensionDays).Stage));
         foreach (var realm in realms)
         {
             foreach (var ((rr, id), a) in Market.ActiveEvents.Where(e => e.Key.Realm == realm).OrderBy(e => e.Key.Event, StringComparer.Ordinal))
-                list.Add(new Rumor("event", rr, id, 0, a.Stage));
+                if (id != "tension") list.Add(new Rumor("event", rr, id, 0, a.Stage));
             foreach (var ((rr, id), _) in Market.PendingEvents.Where(e => e.Key.Realm == realm).OrderBy(e => e.Key.Event, StringComparer.Ordinal))
                 list.Add(new Rumor("coming", rr, id, 0, 0));
         }
@@ -672,7 +682,7 @@ public sealed partial class Simulation
             _heardRumors = null;
         }
         var pool = RumorPool();
-        if (Rules.Travel.Progression?.RumorFraction is null)
+        if (!UsesRumorTopics)
         {
             if (_rumorIndex < pool.Count) return new(RumorFailure.None, new[] { pool[_rumorIndex++] });
         }

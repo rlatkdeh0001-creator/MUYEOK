@@ -1,0 +1,8 @@
+PASS daily adjacent peaceful pair only; exact W1 opening length
+PASS actual player and rival settlement, split workshop, local, refusals, quote, NPC excluded
+PASS actual population tier reset independent of realm food; threshold follows new need
+PASS exact equality, sum across cities, ordinal tie, no reuse of busy realm
+FAIL W2: System.IO.InvalidDataException: both reset on transition into postwar
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Program.cs:line 8
+   at WarChecks.Boundaries(Balance live) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Food.cs:line 36
+   at WarChecks.Main(String[] args) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Program.cs:line 35

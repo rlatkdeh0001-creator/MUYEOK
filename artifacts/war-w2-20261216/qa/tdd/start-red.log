@@ -1,0 +1,4 @@
+FAIL W2: System.IO.InvalidDataException: a single full adjacent pair must enter 90-day tension
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Program.cs:line 8
+   at WarChecks.Start(Balance b) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Program.cs:line 21
+   at WarChecks.Main(String[] args) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Program.cs:line 33

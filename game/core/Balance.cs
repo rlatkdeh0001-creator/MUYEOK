@@ -279,8 +279,23 @@ public sealed record Balance(TimeRules Time, PlayerRules Player, PriceRules Pric
         if (root.TryGetProperty("war_cycle", out var cycle))
         {
             var war = cycle.Deserialize<WarCycleRules>(options);
-            if (war is not { TensionDays: > 0, WarDays: > 0, PostwarDays: > 0, Auto: false })
-                throw new InvalidDataException("W1 requires positive phase lengths and manual starts only");
+            if (war is not { TensionDays: > 0, WarDays: > 0, PostwarDays: > 0 })
+                throw new InvalidDataException("War phases require positive lengths");
+            // W1 fixtures have no gauge keys and allow manual starts only.
+            if (war.Auto || cycle.TryGetProperty("gauge_threshold_days", out _) ||
+                cycle.TryGetProperty("rumor_fill_ratio", out _) || cycle.TryGetProperty("tension_effects", out _))
+            {
+                if (!(war.GaugeThresholdDays > 0 && double.IsFinite(war.GaugeThresholdDays) &&
+                    war.RumorFillRatio is > 0 and <= 1))
+                    throw new InvalidDataException("Invalid realm food threshold or rumour fraction");
+                if (!WarFoodRatio.MatchesDays(cycle.GetProperty("gauge_threshold_days").GetRawText(), war.GaugeThresholdDays))
+                    throw new InvalidDataException("gauge_threshold_days must match its 15-significant-digit representation");
+                if (balance.PriceModel.Events is not { } events || war.TensionEffects is not { Length: > 0 } effects ||
+                    effects.Any(e => e is not { Classes.Length: > 0, P: > 0, C: > 0 } || e.Goods != null ||
+                        e.Classes.Any(string.IsNullOrWhiteSpace) || !double.IsFinite(e.P) || !double.IsFinite(e.C)) ||
+                    !events.Events.TryAdd("tension", new NationalEvent("전운", "tension", effects)))
+                    throw new InvalidDataException("Invalid tension event");
+            }
             balance = balance with { WarCycle = war };
         }
         if (root.TryGetProperty("tick_schedule", out var schedule))

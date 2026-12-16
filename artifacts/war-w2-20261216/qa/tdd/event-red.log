@@ -1,0 +1,10 @@
+PASS daily adjacent peaceful pair only; exact W1 opening length
+PASS actual player and rival settlement, split workshop, local, refusals, quote, NPC excluded
+PASS actual population tier reset independent of realm food; threshold follows new need
+PASS exact equality, sum across cities, ordinal tie, no reuse of busy realm
+PASS W1 stages, no credit in any busy phase, reset both on war end, higher minimum first
+PASS exact 70%, domestic and direct border only (even capital), dynamic paid topic once
+FAIL W2: System.IO.InvalidDataException: one paired story at stage 0 day 1
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Program.cs:line 8
+   at WarChecks.Rumors(Balance live) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Rumors.cs:line 36
+   at WarChecks.Main(String[] args) in D:\project\muyeok-w2-1216\probe\tools\war\checks\Program.cs:line 36

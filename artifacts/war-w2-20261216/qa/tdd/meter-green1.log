@@ -1,0 +1,6 @@
+control ACCEPTED
+early bankruptcy rejected ValueError seed=7 D720 r 파산일
+early border rejected ValueError seed=7 D0 국경 통행 누락·초과
+missing cash rejected ValueError seed=7 D720 관찰자·상단
+bad cash rejected ValueError seed=7 D720 관찰자·상단
+unbound hash rejected ValueError dllSha256 형식

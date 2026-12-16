@@ -1,0 +1,35 @@
+PASS daily adjacent peaceful pair only; exact W1 opening length
+PASS actual player and rival settlement, split workshop, local, refusals, quote, NPC excluded
+PASS actual population tier reset independent of realm food; threshold follows new need
+PASS exact equality, sum across cities, ordinal tie, no reuse of busy realm
+PASS W1 stages, no credit in any busy phase, reset both on war end, higher minimum first
+PASS exact 70%, domestic and direct border only (even capital), dynamic paid topic once
+PASS two national events, one named pair, three exact thirds of W1, no company notices
+PASS all price targets; same W1 fronts, higher actual food, lower luxury, neutral unchanged, same RNG
+PASS non-default fraction and T, opened road changes rumour reach and eligible pair
+PASS independent pairs can start together, shared realms cannot
+PASS auto false and old v4: no war, no historical realm credit or new save fields
+PASS shared gauge and paid rally topic survive save without duplicate drink
+PASS reject duplicate, negative, missing, null, cityless and rival-owned realm food
+PASS W2 event, heard pair, stage and v4 live/offline on both sides of each phase boundary
+FAIL second tension after save: both clocks and actual recovery draws: System.IO.InvalidDataException: D512 E|tiel_empire|tension,E|morkia|tension vs E|morkia|tension,E|tiel_empire|tension; D602 recovery differences=254 R|P|tiel|grain 0.2883187568161403 vs 0.806756687131458
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Program.cs:line 8
+   at WarChecks.<>c__DisplayClass11_0.<ReplayCases>b__1() in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 40
+   at WarChecks.<>c__DisplayClass11_0.<ReplayCases>g__Run|0(String name, Action test) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 11
+FAIL paid topic with road hints disabled, same-day insert and save: System.IO.InvalidDataException: expected first unread rally, got Rumor { Kind = event, Place = aquitania, Subject = plague, Deviation = 0, Stage = 0 }
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Program.cs:line 8
+   at WarChecks.<>c__DisplayClass11_0.<ReplayCases>b__2() in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 54
+   at WarChecks.<>c__DisplayClass11_0.<ReplayCases>g__Run|0(String name, Action test) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 11
+FAIL two missing tension clocks rejected, W1 manual pair accepted: System.IO.InvalidDataException: both clocks absent but W2 tension loaded
+   at WarChecks.<>c__DisplayClass11_0.<ReplayCases>b__3() in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 75
+   at WarChecks.<>c__DisplayClass11_0.<ReplayCases>g__Run|0(String name, Action test) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 11
+FAIL highest accepted gauge remains loadable after more credit: System.IO.InvalidDataException: Invalid realm food gauge
+   at Muyeok.Core.Market.RestoreRealmFood(RealmFoodSave[] saved) in D:\project\muyeok-w2-1216\repro1\game\core\MarketWarFood.cs:line 48
+   at Muyeok.Core.Simulation.Apply(SaveData s, Boolean shared, Boolean legacyTurns) in D:\project\muyeok-w2-1216\repro1\game\core\SimulationSave.cs:line 165
+   at Muyeok.Core.Simulation.Load(Balance rules, String json) in D:\project\muyeok-w2-1216\repro1\game\core\SimulationSave.cs:line 96
+   at WarChecks.<>c__DisplayClass11_0.<ReplayCases>b__4() in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 86
+   at WarChecks.<>c__DisplayClass11_0.<ReplayCases>g__Run|0(String name, Action test) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 11
+FAIL W2: System.IO.InvalidDataException: replay failures: 4
+   at WarChecks.Check(Boolean ok, String label) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Program.cs:line 8
+   at WarChecks.ReplayCases(Balance live) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Replay.cs:line 89
+   at WarChecks.Main(String[] args) in D:\project\muyeok-w2-1216\repro1\tools\war\checks\Program.cs:line 39

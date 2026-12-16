@@ -30,7 +30,8 @@ public sealed record SaveData(int Version, string CityId, int Day, double TimeDa
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadLink[]? RoadTiers = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RoadProgressSave? RoadProgress = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RumorKey[]? HeardRumors = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WorkshopSupplySave[]? WorkshopSupply = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WorkshopSupplySave[]? WorkshopSupply = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RealmFoodSave[]? RealmFood = null);
 
 public sealed partial class Simulation
 {
@@ -62,7 +63,7 @@ public sealed partial class Simulation
         shared ? null : Market.Roads.Progress?.Export(),
         heard?.OrderBy(k => k.Kind, StringComparer.Ordinal).ThenBy(k => k.Place, StringComparer.Ordinal)
             .ThenBy(k => k.Subject, StringComparer.Ordinal).ToArray(),
-        shared ? null : Market.ExportWorkshopSupply());
+        shared ? null : Market.ExportWorkshopSupply(), shared ? null : Market.ExportRealmFood());
     }
 
     // Version check precedes deserialization: an old cargo/road schema may not even be readable today.
@@ -126,7 +127,8 @@ public sealed partial class Simulation
 
     private void Apply(SaveData s, bool shared, bool legacyTurns)
     {
-        if (s.Version != Rules.SaveVersion || shared && (s.RoadTiers != null || s.RoadProgress != null || s.WorkshopSupply != null))
+        if (s.Version != Rules.SaveVersion || shared && (s.RoadTiers != null || s.RoadProgress != null ||
+            s.WorkshopSupply != null || s.RealmFood != null))
             throw new InvalidDataException("Incompatible caravan save");
         CityId = s.CityId;
         Day = s.Day; Cash = s.Cash; Wagons = s.Wagons; Hungry = s.Hungry; HungerDebt = s.HungerDebt;
@@ -160,16 +162,16 @@ public sealed partial class Simulation
             Market.ImportStock(s.MarketStock);
             Market.RestoreWorkshopSupply(s.WorkshopSupply, s.Day);
             Market.ImportWars(s.Wars, s.MarketStock, legacySurvey: s.RoadProgress is null);
+            Market.RestoreRealmFood(s.RealmFood);
             Market.ImportFulfillment(s.Fulfillment);
             if (s.MarketRng is { } mr) Market.RngState = mr;
             Stables.Import(s.Stables);
         }
         _rumorDay = s.RumorDay; _rumorCity = s.RumorCity ?? "";
-        var hints = Rules.Travel.Progression?.RumorFraction is not null;
-        _heardRumors = hints ? s.HeardRumors?.ToHashSet() : null;
+        _heardRumors = UsesRumorTopics ? s.HeardRumors?.ToHashSet() : null;
         _rumorIndex = _heardRumors is null ? s.RumorIndex : 0;
-        // Freeze the last inn's topics before a rival can open a road and reorder its pool.
-        if (hints && s.Version == 4) _heardRumors ??= LegacyRumorTopics()?.ToHashSet();
+        // Resolve the old cursor before a road opens or a delivery inserts a rally at the last inn.
+        if (UsesRumorTopics) _heardRumors ??= LegacyRumorTopics()?.ToHashSet();
         ActiveJourney = s.Legs is { Count: > 0 } legs
             ? new TravelPlan(legs.Select((leg, i) => RestoreLeg(leg, legacyTurns && i == s.LegIndex)).ToArray())
             : null;

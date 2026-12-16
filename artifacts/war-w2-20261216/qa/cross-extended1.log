@@ -1,0 +1,8 @@
+PASS SAME INPUT byte equality: extended1 binaries on before data Road.Tests
+PASS SAME INPUT byte equality: extended1 binaries on before data Spacing.Tests
+PASS SAME INPUT byte equality: extended1 binaries on before data Food.Tests
+PASS SAME INPUT byte equality: extended1 binaries on before data Workshop.Tests
+PASS SAME INPUT byte equality: before binaries on extended1 data Road.Tests
+PASS SAME INPUT byte equality: before binaries on extended1 data Spacing.Tests
+PASS SAME INPUT byte equality: before binaries on extended1 data Food.Tests
+PASS SAME INPUT byte equality: before binaries on extended1 data Workshop.Tests
