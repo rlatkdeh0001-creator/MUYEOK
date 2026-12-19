@@ -224,13 +224,135 @@ for c, r, need, sx_, sy_ in patches:
     blob = (np.hypot(xx - sx_ + dx2 * .5, yy - sy_ + dy2 * .5) < 10) & (tile == t)
     bio[blob] = need
 
+# 3b) 물 지형 초안 (사용자 2026-12-19): 강·호수·오아시스, 사막에도 산
+#   - 강은 산에서 시작해 물(호수·바다·오아시스·다른 강)로 내려가고 하류로 갈수록 넓어진다. 지날 때 0.5배속
+#   - 사막과 북부는 강이 드물지만 없지는 않다 → 각 1줄. 나머지(온대)는 여러 줄
+#   - 사막에 작은 산줄기 1개(강의 시작점), 북부 툰드라에 호수 1개, 사막에 오아시스 여러 개
+RIVER, OASIS = 8, 9
+COL[RIVER] = (96, 156, 214); COL[OASIS] = (86, 170, 196)
+hgt = np.fromfile(T / "heights.r16", dtype="<u2").reshape(H, W).astype(np.float32)
+
+
+def spread_pick(cand_mask, n, score=None, mind=60):
+    ys_, xs_ = np.nonzero(cand_mask)
+    if len(ys_) == 0:
+        return []
+    sc = np.zeros(len(ys_)) if score is None else score[ys_, xs_]
+    out = []
+    for _ in range(n):
+        if out:
+            dm = np.min([np.hypot(xs_ - a, ys_ - b) for a, b in out], axis=0)
+            ok = dm > mind
+            if not ok.any():
+                break
+            k = int(np.argmax(np.where(ok, sc + dm * 0.01, -1e9)))
+        else:
+            k = int(np.argmax(sc))
+        out.append((int(xs_[k]), int(ys_[k])))
+    return out
+
+
+desert = bio == DESERT
+de = ndi.distance_transform_edt(desert)
+# 사막 산줄기: 사막 깊은 곳에 휘어진 띠
+(mx_, my_), = spread_pick(de > 25, 1, de)
+t_ = np.linspace(-1, 1, 120)
+ridge = np.zeros((H, W), bool)
+for a in t_:
+    px_, py_ = mx_ + a * 70, my_ + 14 * np.sin(a * 2.2)
+    ridge |= np.hypot(xx - px_ + dx2 * .6, yy - py_ + dy2 * .6) < 7 * (1 - abs(a) * .5)
+ridge &= desert
+bio[ridge] = MOUNTAIN; hgt[ridge] = 28000
+# 오아시스 4개 (산줄기와 떨어진 사막 깊은 곳)
+oases = spread_pick((de > 18) & ~ndi.binary_dilation(ridge, iterations=25), 4, de, mind=90)
+for ox_, oy_ in oases:
+    bio[(np.hypot(xx - ox_ + dx2 * .4, (yy - oy_) * 1.3 + dy2 * .4) < 5) & desert] = OASIS
+# 북부 호수 1개: 툰드라 깊은 곳
+tun = bio == TUNDRA
+te = ndi.distance_transform_edt(tun)
+(nx_, ny_), = spread_pick(te > 20, 1, te)
+bio[(np.hypot((xx - nx_) * .8 + dx2 * .7, (yy - ny_) * 1.4 + dy2 * .7) < 18) & tun] = LAKE
+
+
+def region_of(x, y):
+    win = bio[max(0, y - 30):y + 30, max(0, x - 30):x + 30]
+    n = win.size
+    if (win == DESERT).sum() > n * .3:
+        return "desert"
+    if (win == TUNDRA).sum() > n * .3:
+        return "north"
+    return "mid"
+
+
+hs = ndi.gaussian_filter(hgt, 3)
+lab_, nl_ = ndi.label(bio == LAKE)
+east_lake = lab_ == (1 + int(np.argmax(ndi.sum(np.ones_like(lab_), lab_, range(1, nl_ + 1)))))
+rivers = []
+WANT = {"mid": 6, "desert": 1, "north": 1}
+mtn = (bio == MOUNTAIN) & (hs > 20000)
+near_emp = ndi.binary_dilation(dist > 0, iterations=40)
+srcs = spread_pick(mtn & ~ridge & near_emp, 30, -np.abs(xx - W / 2.0) * 0 + hs / 1000, mind=50) + spread_pick(mtn & ~ridge & ~near_emp, 40, hs / 1000, mind=45)
+srcs = spread_pick(ridge, 2, hs / 1000, mind=20) + srcs  # 사막 산줄기에서 먼저 시도
+count = {"mid": 0, "desert": 0, "north": 0}
+noise = np.zeros((H, W))
+for sg, am in ((40, 22), (14, 7), (5, 2)):  # 굽이치게: 큰 굽이 + 작은 굽이
+    n0 = ndi.gaussian_filter(rng.standard_normal((H, W)), sg); noise += n0 / n0.std() * am / 4
+for sx_, sy_ in srcs:
+    rg = "desert" if ridge[sy_, sx_] else region_of(sx_, sy_)
+    if count[rg] >= WANT[rg]:
+        continue
+    water = np.isin(bio, [LAKE, SEA, OASIS, RIVER])
+    dw = ndi.distance_transform_edt(~water)
+    if dw[sy_, sx_] < (25 if rg == "desert" else 50):
+        continue
+    if rg == "mid" and count["mid"] < 4:
+        # 온대 강 4줄은 제국 땅을 가로질러 동쪽 큰 호수로 흐른다 (초안)
+        tgt_mask = east_lake | (bio == RIVER)
+        dt_ = ndi.distance_transform_edt(~tgt_mask)
+        if dt_[sy_, sx_] > 900:
+            continue
+        pot = dt_ + hs * 0.0015 + noise * 4
+        water = tgt_mask
+        dw = dt_
+    elif rg == "desert":
+        # 사막 강은 산줄기에서 가장 가까운 오아시스로 흘러든다 (초안)
+        tgt_mask = bio == OASIS
+        dt_ = ndi.distance_transform_edt(~tgt_mask)
+        pot = dt_ + hs * 0.0015 + noise * 2
+        water = tgt_mask | (bio == SEA)
+        dw = dt_
+    else:
+        pot = dw + hs * 0.0015 + noise * 4
+    path = [(sx_, sy_)]; x_, y_ = sx_, sy_; seen = {(x_, y_)}
+    for _ in range(4000):
+        if water[y_, x_]:
+            break
+        nb = [(x_ + a, y_ + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a or b) and 0 <= x_ + a < W and 0 <= y_ + b < H and (x_ + a, y_ + b) not in seen]
+        if not nb:
+            break
+        lower = [p for p in nb if pot[p[1], p[0]] < pot[y_, x_]]
+        x_, y_ = min(lower or nb, key=lambda p: (pot[p[1], p[0]] if lower else dw[p[1], p[0]]))
+        seen.add((x_, y_)); path.append((x_, y_))
+    if len(path) < 25 or len(path) > 1400 or not water[y_, x_]:
+        continue
+    n_ = len(path)
+    for i, (a, b) in enumerate(path):
+        r_ = 0.7 + 2.6 * (i / n_)  # 하류로 갈수록 넓게
+        y0_, y1_, x0_, x1_ = max(0, b - 4), b + 5, max(0, a - 4), a + 5
+        disk = np.hypot(xx[y0_:y1_, x0_:x1_] - a, yy[y0_:y1_, x0_:x1_] - b) <= r_
+        tgt = bio[y0_:y1_, x0_:x1_]
+        tgt[disk & ~np.isin(tgt, [LAKE, SEA, OASIS])] = RIVER
+    rivers.append((rg, n_))
+    count[rg] += 1
+
 # 4) 그리기
 img = np.zeros((H, W, 3), np.uint8)
 for b, col in COL.items():
     img[bio == b] = col
 img[dist == 0] = (img[dist == 0] * 0.6).astype(np.uint8)
-img[(bio == LAKE)] = COL[LAKE]; img[(bio == SEA)] = COL[SEA]
-ys, xs = np.nonzero(dist > 0)
+for b in (LAKE, SEA, RIVER, OASIS):
+    img[bio == b] = COL[b]
+ys, xs = np.nonzero((dist > 0) | (bio == RIVER) | (bio == OASIS) | ridge | ((bio == LAKE) & (biome != LAKE)))
 x0, x1, y0, y1 = xs.min() - 15, xs.max() + 15, ys.min() - 15, ys.max() + 15
 big = np.kron(img[y0:y1, x0:x1], np.ones((S, S, 1), np.uint8))
 dB = np.kron(dist[y0:y1, x0:x1], np.ones((S, S), np.int16))
@@ -316,9 +438,14 @@ for c in names:
 dr.text((14, 10), "도시 타일과 1차 자원 타일 (게임 시작 때, 초안)", font=ft, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0))
 ly = 48
 for txt in ("굵은 실선 = 도시 관할구역 경계", "점선 = 도시 타일 / 1차 자원 타일 경계", "파란 네모 + 이름 = 도시 타일",
-            "그림 = 1차 자원 타일", "빨간 원 = 맞는 지형이 없어 작은 숲·산을 넣은 곳(초안)"):
+            "그림 = 1차 자원 타일", "빨간 원 = 맞는 지형이 없어 작은 숲·산을 넣은 곳(초안)",
+            "강(0.5배속)·호수·오아시스, 사막 산줄기·북부 호수는 초안"):
     dr.text((14, ly), txt, font=fn, fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0)); ly += 24
+lx_, ly_ = 14, ly + 6
+for b, nm in ((PLAIN, "평지"), (FOREST, "숲"), (MOUNTAIN, "산"), (DESERT, "사막"), (TUNDRA, "툰드라"), (LAKE, "호수"), (RIVER, "강"), (OASIS, "오아시스")):
+    dr.rectangle((lx_, ly_, lx_ + 20, ly_ + 16), fill=COL[b], outline=(0, 0, 0)); dr.text((lx_ + 26, ly_ - 3), nm, font=fn, fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0)); ly_ += 22
 im.save(OUT / "tile_map.png")
+print("rivers", rivers, "oases", len(oases))
 json.dump(dict(_comment="초안 (by 무역클로드 2026-12-19). tools/map/tile_map.py", tiles=[
     dict(id=t["id"], city=t["city"], kind="city" if t["resource"] is None else "resource", resource=t["resource"],
          seed_km=[round(t["seed"][0] / den + ox, 1), round(t["seed"][1] / den + oz, 1)]) for t in tiles],

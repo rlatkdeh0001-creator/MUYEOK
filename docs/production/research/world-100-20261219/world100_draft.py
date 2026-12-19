@@ -2,7 +2,9 @@
 """도시 100개 세계 초안 (by 무역클로드/Fable 5.2, 2026-12-19). 게임 코드가 아니라 기획 초안 계산이다.
 
 이 파일의 새 도시 72곳·거점 3곳의 자리, 이름, 나라 묶음, 교역품, 인구는 모두 초안이다.
-지금 28곳은 balance-data/p0_economy.json 에서 그대로 읽는다(고치지 않는다).
+지금 28곳은 balance-data/p0_economy.json 에서 그대로 읽는다(데이터 파일은 고치지 않는다).
+다만 2026-12-19 확정 '도시마다 1차 자원 최소 2개'에 맞추려고 TERRAIN_TILES 5차의 가안 표(GAAN)를 계산 안에서만 덧씌운다.
+같은 날 정해진 것도 넣었다: 목재·석회는 가공품, 2칸 안 식량, 호밀·순록, 북부 호수와 건어물, 사탕수수-설탕-럼주, 대추야자·수박, 오아시스.
 실행: D:/project/muyeok-tools/venv/Scripts/python.exe docs/production/research/world-100-20261219/world100_draft.py
 만드는 것(같은 폴더): cities_draft.json, verify.md, map_draft.png
 """
@@ -22,8 +24,23 @@ import w100lib as wl  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 DATA = wl.DATA
-GOODS = DATA["goods"]
+GOODS = dict(DATA["goods"])
 PROC = {k: v for k, v in DATA["processing"].items() if not k.startswith("_")}
+# 2026-12-19 사용자가 정한 지역 특산 품목(GOODS.md 2.3). 아직 balance-data 에 없어서 이 계산 안에서만 더한다. 분류·값은 초안/미정.
+NEW_GOODS = {
+    "rye": dict(ko="호밀", **{"class": "식료품"}, src="확정 2026-12-19 (북부 1차 자원)"),
+    "reindeer": dict(ko="순록", **{"class": "가축"}, src="확정 2026-12-19 (북부 1차 자원)"),
+    "dried_fish": dict(ko="건어물", **{"class": "식료품"}, src="확정 2026-12-19 (북부 호수 둘레, 생선 → 건어물)"),
+    "sugarcane": dict(ko="사탕수수", **{"class": "식료품"}, src="확정 2026-12-19 (남부 전용, 사막 안 호숫가·오아시스 둘레). 분류는 초안"),
+    "sugar": dict(ko="설탕", **{"class": "조미료"}, src="확정 2026-12-19 (사탕수수 → 설탕). 분류는 초안"),
+    "rum": dict(ko="럼주", **{"class": "주류"}, src="확정 2026-12-19 (설탕 → 럼주)"),
+    "date": dict(ko="대추야자", **{"class": "식료품"}, src="사용자 제안·과자 재료 확정 2026-12-19 (남부 사막 1차 자원)"),
+    "watermelon": dict(ko="수박", **{"class": "식료품"}, src="사용자 제안 2026-12-19 (남부 사막 1차 자원)"),
+}
+GOODS.update(NEW_GOODS)
+PROC.update({"dried_fish": {"input": "fish"}, "sugar": {"input": "sugarcane"}, "rum": {"input": "sugar"}})
+# 과자 = (꿀 또는 설탕 또는 대추야자) + 향신료 (확정 2026-12-19). 묶음 안에서는 하나만 있으면 된다.
+ALT_INPUTS = {"sweets": [["honey", "sugar", "date"], ["spice"]]}
 MIN_KM = DATA["map"]["min_city_km"]
 ROAD_MULT = DATA["travel"]["offroad"]["distance_mult"]      # 1.2: 직선 → 길 거리 환산(초안, 지금 '길 없음' 환산과 같게)
 OFFROAD_SPEED = DATA["travel"]["offroad"]["speed_mult"]      # 0.5
@@ -34,22 +51,36 @@ def G(name):
     return GOODS[name]["ko"]
 
 
-# ── 지형 → 1차 자원 (TERRAIN_TILES_20261219 4.2 초안 그대로. 목재·석회는 그 표가 지형에 묶어 둔 품목이라 같이 본다) ──
+# ── 지형 → 1차 자원 (TERRAIN_TILES_20261219 4.2 초안. 2026-12-19 5차에서 목재·석회는 가공품이라 표에서 빠졌다) ──
 ALLOWED = {
     "평지": ["grain", "barley", "livestock", "wool", "grape", "honey", "woad", "clay", "salt", "saltpeter", "herbs"],
-    "숲": ["logs", "wood", "honey", "herbs", "fur"],
-    "산": ["iron_ore", "silver_ore", "stone", "lime", "saltpeter", "salt"],
+    "숲": ["logs", "honey", "herbs", "fur"],
+    "산": ["iron_ore", "silver_ore", "stone", "saltpeter", "salt"],
     "호숫가": ["fish", "clay", "salt", "silica"],
     "사막": ["spice", "incense", "silica", "salt"],
     "툰드라": ["fur", "wool"],
     "마물 땅": ["monster", "monster_drug", "herbs"],
 }
-# 이 문서가 '질문'으로 올리는 덧붙임 후보(확정 아님). optional 칸의 품목만 이 표로 검사한다.
-ALLOWED_OPTIONAL = {"바닷가": ["fish", "salt"], "툰드라": ["livestock"], "사막": ["livestock"]}
+# 4.2 표에 덧붙이는 짝(초안): 지역 특산 품목을 사용자 말에 맞춰 지형에 묶었다.
+ALLOWED["툰드라"] += ["rye", "reindeer"]            # 북부: 호밀·순록 (확정 2026-12-19, 지형 짝은 초안)
+ALLOWED["사막"] += ["date", "watermelon"]           # 남부 사막: 대추야자·수박 (사용자 제안)
+ALLOWED["사막 물가"] = ["sugarcane"]                 # 사막 안 호숫가·오아시스 둘레 (확정 2026-12-19)
+# 조건부 칸(이 문서의 제안, 질문): 바닷가 생선. 4.2 표에는 바닷가가 없다.
+# 2칸 안 식량 규칙(확정 2026-12-19): 식량 1차 자원 = 곡물·보리·생선·포도·가축. 지역 특산 식량까지 넣은 넓은 셈도 같이 본다.
+FOOD_PRIMARY = ["grain", "barley", "fish", "grape", "livestock"]
+FOOD_SPECIAL = ["rye", "reindeer", "date", "watermelon"]
 MONSTER_GOODS = ["monster", "monster_drug"]
 
+# ── 지금 도시의 1차 자원 2개 채우기 (TERRAIN_TILES 5차의 가안 표 그대로. 사용자 확인 전) ──
+# 도시: (뺄 가공품, 더할 1차 자원)
+GAAN = {"tiel": ("arquebus", "livestock"), "eisenburg": ("armor", "fur"), "marktdorf": ("sweets", "grain"),
+        "lamarche": (None, "stone"), "montroche": (None, "fur")}
+
+# ── 북부에 새로 만드는 호수 (확정 2026-12-19 '북부지역에도 호수를 하나'. 자리·크기는 초안) ──
+NORTH_LAKE = dict(ko="북부 호수 (이름 미정)", x=-40.0, z=-795.0, rx=62.0, rz=38.0)
+
 # ── 새 도시 72곳 (모두 초안) ──
-# id, 한국어, 원어, 뜻, 구역, 나라(소국 묶음), x km, z km, 시작 인구, 1차 자원, 가공품, 조건부 칸[(품목, 조건)]
+# id, 한국어, 원어, 뜻, 구역, 나라(소국 묶음), x km, z km, 시작 인구, 1차 자원, 가공품, 덧붙임 칸[(품목, 조건)] — 도시마다 하나까지
 N = []
 
 
@@ -57,7 +88,7 @@ def add(*row):
     N.append(row)
 
 
-F, T_, D_ = ("fish", "바닷가"), ("livestock", "툰드라"), ("livestock", "사막")
+F = ("fish", "바닷가")   # 조건부 칸(제안): 바닷가 생선
 # 아퀴타니아 (서쪽 = 프랑스식)
 add("valclair", "발클레르", "Valclair", "맑은 골짜기", "aquitania", "aquitania", -420, 322, 100, ["grape", "honey"], ["wine"], [])
 add("gardefort", "가르드포르", "Gardefort", "굳센 망루", "aquitania", "aquitania", -562, -75, 1000, ["grain", "herbs"], ["sausage"], [])
@@ -66,30 +97,30 @@ add("merlande", "메를랑드", "Merlande", "바닷가 황무지", "aquitania", 
 add("hautepierre", "오트피에르", "Hautepierre", "높은 바위", "aquitania", "aquitania", -315, -458, 100, ["stone", "saltpeter", "fur"], [], [])
 add("champdor", "샹도르", "Champdor", "황금 들", "aquitania", "aquitania", -630, 352, 100, ["grain", "clay"], ["brick"], [F])
 # 북부 공국 (북쪽 = 덴마크식)
-add("stenbjerg", "스텐비에르", "Stenbjerg", "돌산", "north_duchy", "north_duchy", -555, -720, 100, ["iron_ore", "stone", "fur"], [], [])
-add("kolddal", "콜달", "Kolddal", "찬 골짜기", "north_duchy", "north_duchy", -375, -652, 100, ["wool", "salt"], ["cloth"], [T_])
-add("ulvsted", "울브스테드", "Ulvsted", "늑대 터", "north_duchy", "north_duchy", -150, -698, 100, ["fur", "silver_ore"], ["silver"], [])
-add("hvidborg", "비드보르", "Hvidborg", "흰 성", "north_duchy", "north_duchy", 75, -698, 1000, ["wool", "fur"], ["cloth", "armor"], [])
-add("granlund", "그란룬", "Granlund", "가문비 숲", "north_duchy", "north_duchy", 292, -735, 100, ["fur", "logs", "herbs"], [], [])
-add("oesterby", "외스터뷔", "Østerby", "동쪽 마을", "north_duchy", "north_duchy", 360, -592, 100, ["wool", "fur"], ["beer"], [T_])
+add("stenbjerg", "스텐비에르", "Stenbjerg", "돌산", "north_duchy", "north_duchy", -555, -720, 100, ["iron_ore", "stone", "fur", "rye"], [], [])
+add("kolddal", "콜달", "Kolddal", "찬 골짜기", "north_duchy", "north_duchy", -375, -652, 100, ["wool", "salt", "reindeer"], ["cloth"], [])
+add("ulvsted", "울브스테드", "Ulvsted", "늑대 터", "north_duchy", "north_duchy", -150, -698, 100, ["fish", "fur", "silver_ore"], ["dried_fish"], [])
+add("hvidborg", "비드보르", "Hvidborg", "흰 성", "north_duchy", "north_duchy", 75, -698, 1000, ["fish", "wool"], ["dried_fish", "armor"], [])
+add("granlund", "그란룬", "Granlund", "가문비 숲", "north_duchy", "north_duchy", 292, -735, 100, ["fur", "logs", "herbs", "rye"], [], [])
+add("oesterby", "외스터뷔", "Østerby", "동쪽 마을", "north_duchy", "north_duchy", 360, -592, 100, ["wool", "fur", "rye"], ["beer"], [])
 # 스카 왕국 (덴마크식)
 add("fjeldby", "피엘뷔", "Fjeldby", "산 마을", "ska", "ska", -690, -1058, 100, ["iron_ore", "fur"], ["iron"], [F])
-add("klippeborg", "클리페보르", "Klippeborg", "절벽 성", "ska", "ska", -386, -1022, 100, ["silver_ore", "stone", "wool"], [], [F])
-add("skagaard", "스카고르", "Skagård", "스카의 뜰", "ska", "ska", 82, -1080, 1000, ["iron_ore"], ["iron", "sword", "armor"], [])
+add("klippeborg", "클리페보르", "Klippeborg", "절벽 성", "ska", "ska", -386, -1022, 100, ["silver_ore", "stone", "wool", "rye"], [], [])
+add("skagaard", "스카고르", "Skagård", "스카의 뜰", "ska", "ska", 82, -1080, 1000, ["iron_ore", "fur"], ["iron", "arquebus"], [])
 add("saelvig", "셀비", "Sælvig", "물범 만", "ska", "ska", 310, -1090, 100, ["fur", "wool", "salt"], [], [F])
 add("jerndal", "예른달", "Jerndal", "철의 골짜기", "ska", "ska", -504, -872, 1000, ["iron_ore", "stone"], ["iron", "sword"], [])
-add("ravnborg", "라운보르", "Ravnborg", "까마귀 성", "ska", "ska", -158, -938, 100, ["saltpeter", "fur"], ["powder"], [])
-add("rensted", "렌스테드", "Rensted", "순록 터", "ska", "ska", 82, -885, 100, ["wool", "fur"], ["cloth"], [T_])
-add("taarnby", "토른뷔", "Tårnby", "탑 마을", "ska", "ska", 330, -930, 100, ["silver_ore", "wool"], ["silver"], [])
+add("ravnborg", "라운보르", "Ravnborg", "까마귀 성", "ska", "ska", -158, -938, 100, ["saltpeter", "fur", "rye"], ["powder"], [])
+add("rensted", "렌스테드", "Rensted", "순록 터", "ska", "ska", 82, -885, 100, ["fish", "reindeer", "fur"], ["dried_fish"], [])
+add("taarnby", "토른뷔", "Tårnby", "탑 마을", "ska", "ska", 330, -930, 100, ["silver_ore", "wool", "reindeer"], ["silver"], [])
 # 북동 소국들 (덴마크식은 초안 — 이름 규칙 미정)
 add("hvalsund", "발순", "Hvalsund", "고래 해협", "ne", "ne_a", 555, -1012, 100, ["fur", "wool"], ["cloth"], [F])
-add("mosegaard", "모세고르", "Mosegård", "늪 뜰", "ne", "ne_a", 540, -712, 1000, ["saltpeter", "wool"], ["powder"], [])
-add("soelvbjerg", "쇨비에르", "Sølvbjerg", "은 산", "ne", "ne_a", 742, -786, 100, ["silver_ore", "stone", "fur"], [], [])
+add("mosegaard", "모세고르", "Mosegård", "늪 뜰", "ne", "ne_a", 540, -712, 1000, ["saltpeter", "wool", "rye"], ["powder"], [])
+add("soelvbjerg", "쇨비에르", "Sølvbjerg", "은 산", "ne", "ne_a", 742, -786, 100, ["silver_ore", "stone", "fur", "reindeer"], [], [])
 add("naesby", "네스뷔", "Næsby", "곶 마을", "ne", "ne_a", 825, -1035, 100, ["iron_ore", "fur"], ["iron"], [F])
-add("birkeskov", "비르케스코우", "Birkeskov", "자작나무 숲", "ne", "ne_b", 975, -780, 100, ["logs", "fur", "wool"], ["wood"], [])
+add("birkeskov", "비르케스코우", "Birkeskov", "자작나무 숲", "ne", "ne_b", 975, -780, 100, ["logs", "fur", "reindeer"], ["wood"], [])
 add("sandvig", "산비", "Sandvig", "모래 만", "ne", "ne_b", 1095, -1035, 100, ["salt", "silver_ore"], ["silver"], [F])
-add("elgholm", "엘홀름", "Elgholm", "엘크 섬", "ne", "ne_b", 1222, -802, 100, ["fur", "saltpeter", "wool"], [], [])
-add("oesterhavn", "외스터하운", "Østerhavn", "동쪽 항구", "ne", "ne_c", 1470, -810, 100, ["fur", "wool"], ["cloth"], [F])
+add("elgholm", "엘홀름", "Elgholm", "엘크 섬", "ne", "ne_b", 1222, -802, 100, ["fur", "saltpeter", "wool", "reindeer"], [], [])
+add("oesterhavn", "외스터하운", "Østerhavn", "동쪽 항구", "ne", "ne_c", 1470, -810, 100, ["fur", "wool", "rye"], ["cloth"], [])
 add("havnsoe", "하운쇠", "Havnsø", "항구 호수", "ne", "ne_c", 1388, -1028, 100, ["iron_ore", "stone", "fur"], [], [F])
 # 호수 동부 소국들 (폴란드식은 초안 — 동쪽 이름 규칙 미정)
 add("przystan", "프시스탄", "Przystań", "나루", "east", "east_a", 550, -395, 1000, ["fish", "fur", "barley"], [], [])
@@ -111,32 +142,32 @@ add("morzyn", "모진", "Morzyn", "바다 마을", "east", "east_e", 1470, -338,
 add("bialogrod", "비아워그루트", "Białogród", "흰 성", "east", "east_e", 1485, -98, 100, ["barley", "livestock", "stone"], ["beer"], [])
 add("zurawin", "주라빈", "Żurawin", "두루미 마을", "east", "east_e", 1508, 158, 100, ["grain", "woad", "honey"], [], [F])
 add("borowo", "보로보", "Borowo", "솔숲 마을", "east", "east_e", 1470, 375, 100, ["logs", "fur"], ["wood"], [F])
-add("sniezyn", "시니에진", "Śnieżyn", "눈 마을", "east", "east_f", 810, -555, 100, ["fur", "wool", "salt"], [], [])
+add("sniezyn", "시니에진", "Śnieżyn", "눈 마을", "east", "east_f", 810, -555, 100, ["fur", "wool", "salt", "reindeer"], [], [])
 add("wilczyn", "빌친", "Wilczyn", "늑대 마을", "east", "east_f", 1095, -570, 100, ["fur", "silver_ore", "barley"], [], [])
 add("wiatrowo", "비아트로보", "Wiatrowo", "바람 마을", "east", "east_f", 1440, -585, 100, ["wool", "livestock", "saltpeter"], [], [F])
 # 모르키아 (베르베르식. 이름은 WORLD '나중에 추가'의 티즈랏·아자간을 그대로 썼다)
 add("azagan", "아자간", "Azagan", "(뜻 미정)", "morkia", "morkia", -555, 548, 100, ["salt", "silica"], ["glass"], [F])
-add("tizrat", "티즈랏", "Tizrat", "(뜻 미정)", "morkia", "morkia", -405, 480, 100, ["spice", "stone", "salt"], [], [D_])
+add("tizrat", "티즈랏", "Tizrat", "(뜻 미정)", "morkia", "morkia", -405, 480, 100, ["spice", "stone", "salt", "watermelon"], [], [])
 # 아부스 (남쪽 = 아랍식)
-add("bab_shamal", "바브알샤말", "Bab al-Shamal", "북쪽 문", "abus", "abus", 142, 465, 1000, ["spice", "salt", "silica"], [], [])
-add("ain_zarqa", "아인자르카", "Ain Zarqa", "푸른 샘", "abus", "abus", 338, 540, 100, ["incense", "silica"], ["glass"], [])
-add("bir_safra", "비르사프라", "Bir Safra", "노란 우물", "abus", "abus", -60, 555, 100, ["spice", "incense", "salt"], [], [D_])
-add("qasr_abus", "카스르아부스", "Qasr Abus", "아부스 성", "abus", "abus", 150, 668, 1000, ["incense", "saltpeter"], ["powder"], [])
+add("bab_shamal", "바브알샤말", "Bab al-Shamal", "북쪽 문", "abus", "abus", 142, 465, 1000, ["spice", "salt", "silica", "date"], [], [])
+add("ain_zarqa", "아인자르카", "Ain Zarqa", "푸른 샘", "abus", "abus", 338, 540, 100, ["incense", "silica", "watermelon"], ["glass"], [])
+add("bir_safra", "비르사프라", "Bir Safra", "노란 우물", "abus", "abus", -60, 555, 100, ["sugarcane", "date", "incense"], ["sugar"], [])
+add("qasr_abus", "카스르아부스", "Qasr Abus", "아부스 성", "abus", "abus", 150, 668, 1000, ["incense", "saltpeter"], ["powder", "rum"], [])
 # 남부 소국들 (아랍식)
 add("marsa", "마르사", "Marsa", "포구", "south", "south_a", -450, 772, 100, ["salt", "spice", "silica"], [], [F])
 add("ras_bahr", "라스알바흐르", "Ras al-Bahr", "바다의 곶", "south", "south_a", -322, 915, 100, ["incense", "silica"], ["glass"], [F])
-add("wadi_nur", "와디누르", "Wadi Nur", "빛의 골짜기", "south", "south_a", -218, 712, 100, ["spice", "incense", "salt"], [], [D_])
-add("ramla", "람라", "Ramla", "모래땅", "south", "south_b", -22, 885, 1000, ["silica", "salt"], ["glass", "craft"], [])
-add("nakhla", "나클라", "Nakhla", "대추야자", "south", "south_b", 225, 870, 100, ["spice", "incense", "salt"], [], [F])
-add("burj_rih", "부르즈알리흐", "Burj al-Rih", "바람의 탑", "south", "south_b", 450, 862, 100, ["incense", "silica", "salt"], [], [F])
-add("qantara", "칸타라", "Qantara", "다리", "south", "south_c", 560, 470, 1000, ["fish", "salt", "spice"], [], [])
-add("jabal_nar", "자발나르", "Jabal Nar", "불의 산", "south", "south_c", 772, 600, 100, ["iron_ore", "spice"], ["sword"], [])
+add("wadi_nur", "와디누르", "Wadi Nur", "빛의 골짜기", "south", "south_a", -218, 712, 100, ["spice", "incense", "salt", "date"], [], [])
+add("ramla", "람라", "Ramla", "모래땅", "south", "south_b", -22, 885, 1000, ["silica", "salt"], ["glass", "rum"], [])
+add("nakhla", "나클라", "Nakhla", "대추야자", "south", "south_b", 225, 870, 100, ["sugarcane", "date", "spice"], ["sugar"], [])
+add("burj_rih", "부르즈알리흐", "Burj al-Rih", "바람의 탑", "south", "south_b", 450, 862, 100, ["incense", "silica", "salt", "watermelon"], [], [])
+add("qantara", "칸타라", "Qantara", "다리", "south", "south_c", 560, 470, 1000, ["fish", "sugarcane"], ["sugar", "rum"], [])
+add("jabal_nar", "자발나르", "Jabal Nar", "불의 산", "south", "south_c", 772, 600, 100, ["iron_ore", "spice", "date"], ["sword"], [])
 add("suq_layl", "수크알라일", "Suq al-Layl", "밤 장터", "south", "south_c", 682, 855, 100, ["incense", "silica"], ["glass"], [F])
-add("tell_abyad", "텔아비아드", "Tell Abyad", "흰 언덕", "south", "south_d", 1012, 608, 100, ["salt", "spice", "silica"], [], [D_])
-add("zahra", "자흐라", "Zahra", "꽃", "south", "south_d", 922, 878, 100, ["spice", "incense"], ["sweets"], [])
+add("tell_abyad", "텔아비아드", "Tell Abyad", "흰 언덕", "south", "south_d", 1012, 608, 100, ["sugarcane", "watermelon", "salt"], ["sugar"], [])
+add("zahra", "자흐라", "Zahra", "꽃", "south", "south_d", 922, 878, 100, ["spice", "incense", "date"], ["sweets"], [])
 add("rimal", "리말", "Rimal", "모래들", "south", "south_d", 1178, 862, 100, ["silica", "salt"], ["glass"], [F])
-add("hisn_aswad", "히슨아스와드", "Hisn Aswad", "검은 요새", "south", "south_e", 1245, 608, 100, ["silver_ore", "stone", "incense"], [], [])
-add("sharq", "샤르크", "Sharq", "동쪽", "south", "south_e", 1478, 615, 100, ["spice", "salt", "incense"], [], [F])
+add("hisn_aswad", "히슨아스와드", "Hisn Aswad", "검은 요새", "south", "south_e", 1245, 608, 100, ["silver_ore", "stone", "incense", "watermelon"], [], [])
+add("sharq", "샤르크", "Sharq", "동쪽", "south", "south_e", 1478, 615, 100, ["spice", "salt", "incense", "date"], [], [])
 add("minya", "미냐", "Minya", "(뜻 미정)", "south", "south_e", 1432, 878, 1000, ["incense", "silica"], ["glass", "craft"], [])
 
 # ── 마물의 땅 거점 3곳 (초안. 나라가 아니다 — 사용자 확정 2026-12-19) ──
@@ -169,12 +200,12 @@ GROUP_ORDER = ["티엘 제국", "아퀴타니아", "북부 공국", "스카 왕�
 # ── 지도에 넣을 작은 숲·산 (자리는 아래에서 찾는다) ──
 # (도시, 넣을 지형, 왜)
 PATCH_REQ = [
-    ("lamarche", "숲", "지금 5곳: 목재"), ("montroche", "숲", "지금 5곳: 목재"), ("westheim", "산", "지금 5곳: 석회"),
-    ("torburg", "숲", "지금 5곳: 원목"), ("frostheim", "숲", "지금 5곳: 약초"),
+    ("torburg", "숲", "지금 도시: 원목"), ("frostheim", "숲", "지금 도시: 약초"),
     ("granlund", "숲", "새 도시: 원목·약초"), ("birkeskov", "숲", "새 도시: 원목"),
     ("qasr_abus", "산", "새 도시: 초석"), ("jabal_nar", "산", "새 도시: 철광석"), ("hisn_aswad", "산", "새 도시: 은광석·석재"),
+    ("bir_safra", "오아시스", "새 도시: 사탕수수"), ("nakhla", "오아시스", "새 도시: 사탕수수"), ("tell_abyad", "오아시스", "새 도시: 사탕수수"),
 ]
-PATCH_R = {"숲": 16.0, "산": 17.0}    # 반지름 km (초안) → 숲 약 800km², 산 약 900km²
+PATCH_R = {"숲": 16.0, "산": 17.0, "오아시스": 7.0}    # 반지름 km (초안) → 숲 약 800km², 산 약 900km², 오아시스 약 150km²
 
 
 # ── 도시 묶기 ─────────────────────────────────────────────────────────────
@@ -184,11 +215,19 @@ for cid, (x, z) in DATA["map"]["cities"].items():
     prod = list(c["prod"])
     cities[cid] = dict(ko=c["ko"], native=c["de"], meaning="", zone=wl.zone_at(x, z), realm=c["realm"], x=x, z=z, pop=c["pop"],
                        primary=[g for g in prod if g not in PROC], processed=[g for g in prod if g in PROC], optional=[],
-                       status="지금 있음", capital=bool(c.get("capital")))
+                       status="지금 있음", capital=bool(c.get("capital")), gaan="")
+    if cid in GAAN:
+        drop, addp = GAAN[cid]
+        if drop:
+            assert drop in cities[cid]["processed"], (cid, drop)
+            cities[cid]["processed"].remove(drop)
+        assert addp not in cities[cid]["primary"], (cid, addp)
+        cities[cid]["primary"].append(addp)
+        cities[cid]["gaan"] = ("%s 뺌, " % G(drop) if drop else "") + "%s 더함" % G(addp)
 for (cid, ko, native, meaning, zone, state, x, z, pop, pri, pro, opt) in N:
     assert cid not in cities, cid
     cities[cid] = dict(ko=ko, native=native, meaning=meaning, zone=zone, realm=state, x=x, z=z, pop=pop, primary=pri, processed=pro,
-                       optional=[list(o) for o in opt], status="초안", capital=False)
+                       optional=[list(o) for o in opt], status="초안", capital=False, gaan="")
 ids = list(cities)
 XY = np.array([[cities[c]["x"], cities[c]["z"]] for c in ids])
 errors = []
@@ -208,6 +247,15 @@ check(len({c["native"] for c in cities.values()}) == len(cities), "원어 이름
 
 # ── 관할구역과 지형 (지금 지도) ──
 dist, info0 = wl.analyze(cities)
+# 북부 호수를 넣은 지형: 길과 '수정 뒤' 검사는 이 지형으로 본다
+jj, ii = np.mgrid[0:wl.H, 0:wl.W]
+XK, ZK = ii / wl.den + wl.ox, jj / wl.den + wl.oz
+lake_mask = (((XK - NORTH_LAKE["x"]) / NORTH_LAKE["rx"]) ** 2 + ((ZK - NORTH_LAKE["z"]) / NORTH_LAKE["rz"]) ** 2 <= 1) & ~np.isin(wl.biome, [wl.SEA, wl.LAKE])
+BIO = wl.biome.copy()
+BIO[lake_mask] = wl.LAKE
+NORTH_LAKE["area_km2"] = int(lake_mask.sum() * wl.KM2)
+NORTH_LAKE["on"] = {wl.KO[int(t)]: int(n * wl.KM2) for t, n in zip(*np.unique(wl.biome[lake_mask], return_counts=True))}
+NORTH_LAKE["realms"] = {wl.ZONE_KO[z]: int((lake_mask & wl.zone_mask(z)).sum() * wl.KM2) for z in wl.ZONES if (lake_mask & wl.zone_mask(z)).any()}
 
 
 # ── 길 (새 도시가 낀 쌍만 새로 정한다. 지금 36개는 그대로) ──
@@ -233,7 +281,7 @@ def line_stats(a, b, bend=None):
         for t in np.linspace(0, 1, n):
             i, j = wl.px(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t)
             o = dist[j, i]
-            bb = int(wl.biome[j, i])
+            bb = int(BIO[j, i])
             total += 1
             if bb in (wl.LAKE, wl.SEA):
                 water += 1
@@ -338,14 +386,15 @@ for c in ids:
     i, j = wl.px(cities[c]["x"], cities[c]["z"])
     city_mask[j, i] = False
 city_d = ndi.distance_transform_edt(city_mask) * wl.KM
-jj, ii = np.mgrid[0:wl.H, 0:wl.W]
 patches = []
-biome2 = wl.biome.copy()
+oasis_of = {}
+oasis_mask = np.zeros((wl.H, wl.W), bool)
+biome2 = BIO.copy()
 for cid, kind, why in PATCH_REQ:
     r = PATCH_R[kind]
     k = idx[cid]
-    base_ok = [wl.PLAIN, wl.TUNDRA] if kind == "숲" else [wl.PLAIN, wl.DESERT, wl.TUNDRA]
-    inside = (dist == k + 1) & np.isin(biome2, base_ok)
+    base_ok = {"숲": [wl.PLAIN, wl.TUNDRA], "산": [wl.PLAIN, wl.DESERT, wl.TUNDRA], "오아시스": [wl.DESERT]}[kind]
+    inside = (dist == k + 1) & np.isin(biome2, base_ok) & ~oasis_mask
     edge_d = ndi.distance_transform_edt(inside) * wl.KM          # 같은 관할구역·같은 바탕 지형의 가장자리까지
     own = np.hypot(ii / wl.den + wl.ox - cities[cid]["x"], jj / wl.den + wl.oz - cities[cid]["z"])
     found = None
@@ -362,17 +411,25 @@ for cid, kind, why in PATCH_REQ:
     px_, pz_, dcity = found
     m = np.hypot(ii / wl.den + wl.ox - px_, jj / wl.den + wl.oz - pz_) <= r
     base = wl.KO[int(np.bincount(biome2[m]).argmax())]
-    biome2[m] = wl.FOREST if kind == "숲" else wl.MOUNTAIN
+    if kind == "오아시스":
+        # 오아시스는 작은 물가다. 호수(배·생선)와는 따로 센다 — 호숫가 도시로 치지 않는다(초안, 질문).
+        oasis_mask |= m
+        oasis_of[cid] = (px_, pz_)
+    else:
+        biome2[m] = wl.FOREST if kind == "숲" else wl.MOUNTAIN
     patches.append(dict(city=cid, ko=cities[cid]["ko"], kind=kind, x=px_, z=pz_, r_km=r, area_km2=int(m.sum() * wl.KM2), on=base,
                         from_city_km=round(dcity), why=why, draft_xy=[round(px_ / 3.75, 2), round(pz_ / 3.75, 2)]))
 
 _, info1 = wl.analyze(cities, biome2)
+for cid in ids:
+    info0[cid]["oasis"] = False
+    info1[cid]["oasis"] = cid in oasis_of
 
 
 # ── 지형-생산물 짝 검사 ──
 def terrain_bound(c):
-    """4.2 표가 지형에 묶어 둔 품목: 1차 자원 + (목재·석회)"""
-    return c["primary"] + [g for g in c["processed"] if g in ("wood", "lime")]
+    """지형에 묶인 품목 = 1차 자원 (목재·석회는 가공품이라 뺀다 — TERRAIN_TILES 5차 정정)"""
+    return list(c["primary"])
 
 
 def match(c, inf, table, goods, lakeside_key="호숫가"):
@@ -382,6 +439,8 @@ def match(c, inf, table, goods, lakeside_key="호숫가"):
         cap["호숫가"] = 9
     if inf["coast"]:
         cap["바닷가"] = 9
+    if inf["terrain"].get("사막", 0) > 0 and (inf["lakeside"] or inf["oasis"]):
+        cap["사막 물가"] = 9
     # 맞는 지형이 여럿이면 넓은 지형부터 준다(호숫가는 호수에만 나는 것 말고는 맨 뒤)
     area_of = dict(inf["terrain"])
     options = {g: sorted([t for t, gs in table.items() if g in gs and cap.get(t, 0) > 0], key=lambda t: -area_of.get(t, -1))
@@ -417,14 +476,8 @@ for cid, c in cities.items():
     c["tile_of"] = asg
     c["mismatch_now"] = bad0
     c["mismatch_after"] = bad1
-    # 조건부 칸
-    opt_bad = []
-    for g, cond in c["optional"]:
-        table = {cond: ALLOWED_OPTIONAL[cond]}
-        inf = info1[cid]
-        has = (cond == "바닷가" and inf["coast"]) or (cond != "바닷가" and inf["terrain"].get(cond, 0) >= wl.MIN_TILE_KM2)
-        if not (has and g in table[cond]):
-            opt_bad.append(g)
+    # 조건부 칸: 바닷가 생선만 (제안)
+    opt_bad = [g for g, cond in c["optional"] if not (cond == "바닷가" and g == "fish" and info1[cid]["coast"])]
     c["optional_bad"] = opt_bad
     check(not bad1, "%s: 지도 수정 뒤에도 지형과 안 맞는 품목 %s" % (cid, bad1))
     check(not opt_bad, "%s: 조건부 칸이 조건과 안 맞는다 %s" % (cid, opt_bad))
@@ -469,16 +522,40 @@ for cid, c in cities.items():
         makers.setdefault(g, []).append(cid)
 for cid, c in cities.items():
     need = []
+    have = c["primary"] + c["processed"]
     for g in c["processed"]:
-        for q in inputs(g):
-            if q in c["primary"] or q in c["processed"]:
+        for grp in (ALT_INPUTS.get(g) or [[q] for q in inputs(g)]):
+            if any(q in have for q in grp):
                 continue
-            src = makers.get(q, [])
-            check(bool(src), "%s: %s 의 원료 %s 를 내는 도시가 없다" % (cid, g, q))
+            src = [u for q in grp for u in makers.get(q, [])]
+            check(bool(src), "%s: %s 의 원료 %s 를 내는 도시가 없다" % (cid, g, grp))
             if src:
                 s = min(src, key=lambda u: D[idx[cid], idx[u]])
+                q = next(q for q in grp if s in makers.get(q, []))
                 need.append(dict(good=q, for_=g, nearest=s, km=int(D[idx[cid], idx[s]])))
     c["imports"] = need
+
+# ── 1차 자원 최소 2개 (확정 2026-12-19), 가안으로 뺀 가공품이 새 도시에 있는지 ──
+few_primary = [c for c in ids if len(cities[c]["primary"]) < 2]
+check(not few_primary, "1차 자원이 2개 미만인 도시: %s" % few_primary)
+moved = {}
+for cid, (drop, _a) in GAAN.items():
+    if drop:
+        moved[drop] = [u for u in makers.get(drop, []) if cities[u]["status"] == "초안"]
+        check(bool(moved[drop]), "가안으로 뺀 %s 를 만드는 새 도시가 없다" % drop)
+
+# ── 도시 타일이 다른 도시 땅과 닿지 않나: 도시 자리에서 15km 안에 남의 관할구역이 없어야 한다 (확정 목표 2026-12-19, 15km는 초안) ──
+CLEAR_KM = 15.0
+near_other = []
+for k, cid in enumerate(ids):
+    i, j = wl.px(cities[cid]["x"], cities[cid]["z"])
+    w = int(CLEAR_KM * wl.den) + 1
+    sub = dist[max(0, j - w):j + w + 1, max(0, i - w):i + w + 1]
+    yy, xx = np.mgrid[max(0, j - w):j + w + 1, max(0, i - w):i + w + 1]
+    close = np.hypot(xx - i, yy - j) * wl.KM <= CLEAR_KM
+    if ((sub > 0) & (sub != k + 1) & close).any():
+        near_other.append(cid)
+check(not near_other, "도시 자리 15km 안에 남의 관할구역: %s" % near_other)
 
 # ── 최소 거리 ──
 Dn = D.copy()
@@ -536,6 +613,30 @@ from_tiel, prev_tiel = dijkstra("tiel")
 for c in ids:
     cities[c]["road_km_from_tiel"] = int(round(from_tiel[c]))
 
+# ── 2칸 안 식량 (확정 2026-12-19): 자기·이웃·이웃의 이웃(길 기준) 안에 1차 자원 식량을 내는 도시가 있어야 한다 ──
+def within2(c):
+    s = {c} | set(adj[c])
+    for u in list(s):
+        s |= set(adj[u])
+    return s
+
+
+def has_food(c, foods):
+    return any(g in foods for g in cities[c]["primary"])
+
+
+food_strict_fail, food_wide_fail = [], []
+for c in ids:
+    near2 = within2(c)
+    ok_s = any(has_food(u, FOOD_PRIMARY) for u in near2)
+    ok_w = any(has_food(u, FOOD_PRIMARY + FOOD_SPECIAL) for u in near2)
+    cities[c]["food2_strict"], cities[c]["food2_wide"] = ok_s, ok_w
+    if not ok_s:
+        food_strict_fail.append(c)
+    if not ok_w:
+        food_wide_fail.append(c)
+check(not food_wide_fail, "2칸 안에 1차 자원 식량(특산 식량 포함)이 없는 도시: %s" % food_wide_fail)
+
 # ── 거점 가는 길 ──
 outposts = []
 for (oid, ko, native, meaning, x, z, sells) in OUTPOSTS:
@@ -565,7 +666,8 @@ for cid in ids:
         id=cid, ko=c["ko"], native=c["native"], meaning=c["meaning"], status=c["status"], group=GROUP_OF[c["realm"]], realm=c["realm"],
         realm_ko=STATE_KO[c["realm"]], x=c["x"], z=c["z"], pop=c["pop"], city_tile=inf["city_biome"],
         district_km2=inf["area"], terrain_km2=inf["terrain"], lakeside=inf["lakeside"], coast=inf["coast"],
-        primary=c["primary"], processed=c["processed"], optional=c["optional"], tile_of=c["tile_of"],
+        primary=c["primary"], processed=c["processed"], optional=c["optional"], tile_of=c["tile_of"], gaan=c["gaan"], oasis=inf["oasis"],
+        food_within_2=dict(strict=c["food2_strict"], with_specialty=c["food2_wide"]),
         mismatch_now=c["mismatch_now"], imports=c["imports"], road_km_from_tiel=c["road_km_from_tiel"],
         neighbors={k: int(v) for k, v in sorted(inf["neighbors"].items(), key=lambda kv: -kv[1]) if v >= 20}))
 roads_out = [dict(a=a, b=b, km=r["km"], straight_km=int(r["d"]), kind=r["kind"], border_km=int(r["border"]), cross_realm=r["cross"],
@@ -573,8 +675,11 @@ roads_out = [dict(a=a, b=b, km=r["km"], straight_km=int(r["d"]), kind=r["kind"],
 json.dump(dict(
     _comment="초안 (by 무역클로드/Fable 5.2, 2026-12-19). world100_draft.py 가 만든다. status '지금 있음' 28곳은 balance-data 그대로, "
              "'초안' 72곳과 거점 3곳은 자리·이름·나라 묶음·교역품·인구 모두 초안이다. 좌표는 km(티엘 0,0, +x 동, +z 남). "
-             "optional = 사용자 답에 달린 조건부 칸(바닷가 생선, 툰드라·사막 가축).",
-    cities=out_cities, outposts=outposts, new_roads=roads_out, terrain_patches=patches,
+             "optional = 사용자 답에 달린 조건부 칸(바닷가 생선 — 제안). gaan = 지금 도시의 1차 자원 2개 채우기 가안(TERRAIN_TILES 5차). "
+             "new_goods = 2026-12-19에 정한 지역 특산 품목(아직 balance-data 에 없음).",
+    cities=out_cities, outposts=outposts, new_roads=roads_out, terrain_patches=patches, north_lake=NORTH_LAKE,
+    new_goods={k: dict(ko=v["ko"], cls=v["class"], src=v["src"], made_from=(PROC[k]["input"] if k in PROC else None)) for k, v in NEW_GOODS.items()},
+    terrain_goods_table=ALLOWED, sweets_inputs=ALT_INPUTS["sweets"],
     realms={k: dict(ko=v, group=GROUP_OF[k]) for k, v in STATE_KO.items()}),
     open(HERE / "cities_draft.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
@@ -647,9 +752,17 @@ for c in cities.values():
     cnt[c["n_goods"]] = cnt.get(c["n_goods"], 0) + 1
 P("| 도시당 교역품 수 | 1차 + 가공품 (조건부 칸 빼고). 3~4개, 수도 5개 | %s |" % ", ".join("%d개 %d곳" % (k, v) for k, v in sorted(cnt.items())))
 P("| 조건부 칸까지 | 1차 + 가공품 + 조건부 ≤ 4 (수도 5) | 넘는 도시 0곳, 조건부 칸이 있는 도시 %d곳 |" % sum(1 for c in cities.values() if c["optional"]))
-P("| 지형-생산물 (지금 지도) | 1차 자원(과 목재·석회)마다 맞는 지형 타일(300 km² 이상)이 관할구역에 있나 | 안 맞는 도시 %d곳: %s |" % (
+P("| 지형-생산물 (지금 지도) | 1차 자원마다 맞는 지형 타일(300 km² 이상)이 관할구역에 있나 (목재·석회는 가공품이라 안 본다) | 안 맞는 도시 %d곳: %s |" % (
     len(mismatch_now), ", ".join("%s(%s)" % (cities[k]["ko"], gl(v)) for k, v in mismatch_now.items())))
-P("| 지형-생산물 (작은 숲·산 %d곳을 넣은 뒤) | 같은 식 | 안 맞는 도시 %d곳 |" % (len(patches), sum(1 for c in cities.values() if c["mismatch_after"])))
+P("| 지형-생산물 (북부 호수 1 + 작은 숲·산·오아시스 %d곳을 넣은 뒤) | 같은 식 | 안 맞는 도시 %d곳 |" % (len(patches), sum(1 for c in cities.values() if c["mismatch_after"])))
+P("| 1차 자원 최소 2개 (확정 2026-12-19) | 도시마다 1차 자원 수 ≥ 2. 지금 5곳은 TERRAIN_TILES 5차 가안 표를 적용 | 2개 미만 %d곳 |" % len(few_primary))
+P("| 가안으로 뺀 가공품의 새 자리 | 화승총·갑옷·과자를 만드는 새 도시가 있나 | %s |" % ", ".join("%s → %s" % (G(g), "·".join(cities[u]["ko"] for u in us)) for g, us in moved.items()))
+P("| 2칸 안 식량 (확정 2026-12-19) | 자기·이웃·이웃의 이웃(길) 안에 1차 자원 식량을 내는 도시가 있나. 좁게 = 곡물·보리·생선·포도·가축 / 넓게 = + 호밀·순록·대추야자·수박 | 좁게: 못 채운 도시 %d곳%s / 넓게: %d곳 |" % (
+    len(food_strict_fail), (" (" + ", ".join(cities[c]["ko"] for c in food_strict_fail) + ")") if food_strict_fail else "", len(food_wide_fail)))
+P("| 도시 타일 띄우기 (확정 목표 2026-12-19) | 도시 자리에서 %d km 안에 다른 도시의 관할구역이 없나 | 어긴 도시 %d곳 |" % (CLEAR_KM, len(near_other)))
+lake_cities = [c for c in ids if info1[c]["lakeside"] and not info0[c]["lakeside"]]
+P("| 북부 호수 | 가운데 (%.0f, %.0f), 반지름 %.0f × %.0f km 타원, 넓이 %s km² | 호숫가가 되는 도시 %d곳: %s |" % (
+    NORTH_LAKE["x"], NORTH_LAKE["z"], NORTH_LAKE["rx"], NORTH_LAKE["rz"], format(NORTH_LAKE["area_km2"], ","), len(lake_cities), ", ".join(cities[c]["ko"] for c in lake_cities)))
 emp_monster = [c for c in ids if cities[c]["realm"] == "tiel_empire" and any(g in MONSTER_GOODS for g in cities[c]["primary"] + cities[c]["processed"])]
 any_monster = [c for c in ids if any(g in MONSTER_GOODS for g in cities[c]["primary"] + cities[c]["processed"] + [o[0] for o in cities[c]["optional"]])]
 P("| 마물 소재 | 제국 도시의 생산에 마물 가죽·마물 약재가 있나 / 도시 100곳 어디에든 있나 | 제국 %d곳 / 모든 도시 %d곳 (거점 %d곳에만 있다) |" % (
@@ -684,19 +797,23 @@ for g in GROUP_ORDER[1:]:
             cid, c["ko"], c["native"], c["meaning"], STATE_KO[c["realm"]].split(" (")[0], c["x"], c["z"], inf["city_biome"], ter, pri,
             gl(c["processed"]), imp, opt, water.strip(), format(c["pop"], ",")))
 
-P("\n## 4. 지금 28곳 (데이터 그대로) — 지형 검사만\n")
-P("| 도시 | 나라 | 도시 타일 | 관할 지형 (천 km²) | 1차 자원 | 가공품 | 지금 지도에서 안 맞는 것 | 수정 뒤 |")
-P("|---|---|---|---|---|---|---|---|")
+P("\n## 4. 지금 28곳 — 지형 검사와 1차 자원 2개 가안\n")
+P("| 도시 | 나라 | 도시 타일 | 관할 지형 (천 km²) | 1차 자원 | 가공품 | 가안 (TERRAIN_TILES 5차) | 지금 지도에서 안 맞는 것 | 수정 뒤 |")
+P("|---|---|---|---|---|---|---|---|---|")
 for cid in ids:
     c = cities[cid]
     if c["status"] != "지금 있음":
         continue
     inf = info1[cid]
     ter = " ".join("%s %.1f" % (k, v / 1000) for k, v in sorted(inf["terrain"].items(), key=lambda kv: -kv[1]))
-    P("| %s | %s | %s | %s | %s | %s | %s | %s |" % (c["ko"], STATE_KO[c["realm"]], inf["city_biome"], ter, gl(c["primary"]), gl(c["processed"]),
+    P("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (c["ko"], STATE_KO[c["realm"]], inf["city_biome"], ter, gl(c["primary"]), gl(c["processed"]), c["gaan"],
                                                gl(c["mismatch_now"]), "맞음" if not c["mismatch_after"] else gl(c["mismatch_after"])))
 
-P("\n## 5. 지도에 넣을 작은 숲·산\n")
+P("\n## 5. 지도에 넣을 것: 북부 호수, 작은 숲·산, 오아시스\n")
+P("- 북부 호수(초안): 가운데 (%.0f, %.0f), 동서 반지름 %.0f km, 남북 반지름 %.0f km, 넓이 %s km². 바탕 지형 %s. 나라별 넓이 %s. 호숫가가 되는 도시: %s.\n" % (
+    NORTH_LAKE["x"], NORTH_LAKE["z"], NORTH_LAKE["rx"], NORTH_LAKE["rz"], format(NORTH_LAKE["area_km2"], ","),
+    ", ".join("%s %s" % (k, format(v, ",")) for k, v in NORTH_LAKE["on"].items()), ", ".join("%s %s" % (k, format(v, ",")) for k, v in NORTH_LAKE["realms"].items()),
+    ", ".join("%s(호숫가 %d km)" % (cities[c]["ko"], info1[c]["lake_km"]) for c in lake_cities)))
 P("자리 찾는 식: 그 도시 관할구역 안, 바탕 지형(평지·툰드라·사막)이 반지름 + 8 km 넘게 이어지고, 길에서 반지름 + 15 km, 도시에서 반지름 + 20 km 넘게 떨어진 표본 가운데 도시에서 35~70 km(없으면 넓힘) 안에서 가장 가까운 곳.\n")
 P("| 도시 | 넣을 것 | 가운데 (x, z) km | 시안 좌표 (÷3.75) | 반지름 | 넓이 | 바탕 지형 | 도시에서 | 까닭 |")
 P("|---|---|---|---|---:|---:|---|---:|---|")
@@ -765,7 +882,7 @@ for g in GOODS:
         by[GROUP_OF[cities[c]["realm"]]] = by.get(GROUP_OF[cities[c]["realm"]], 0) + 1
     P("| %s | %d | %d | %s |" % (G(g), tier(g), len(src), ", ".join("%s %d" % (k, by[k]) for k in GROUP_ORDER if k in by)))
 P("\n### 식료품을 파는 도시\n")
-P("| 지역 | 도시 수 | 식료품을 내는 도시 (지금 표) | 조건부 칸(바닷가 생선·툰드라/사막 가축)까지 열면 |")
+P("| 지역 | 도시 수 | 식료품을 내는 도시 (지금 표) | 조건부 칸(바닷가 생선)까지 열면 |")
 P("|---|---:|---:|---:|")
 food = [g for g, v in GOODS.items() if v["class"] == "식료품"]
 for g in GROUP_ORDER:
@@ -867,7 +984,12 @@ for (a, b), r in new_roads.items():
 for p in patches:
     X, Y = scr(p["x"], p["z"])
     rr = p["r_km"] * wl.den * S + 5
+    if p["kind"] == "오아시스":
+        d.ellipse((X - rr + 3, Y - rr + 3, X + rr - 3, Y + rr - 3), fill=COL[wl.LAKE])
     d.ellipse((X - rr, Y - rr, X + rr, Y + rr), outline=(255, 0, 200), width=3)
+X, Y = scr(NORTH_LAKE["x"], NORTH_LAKE["z"])
+rx_, rz_ = NORTH_LAKE["rx"] * wl.den * S + 5, NORTH_LAKE["rz"] * wl.den * S + 5
+d.ellipse((X - rx_, Y - rz_, X + rx_, Y + rz_), outline=(255, 0, 200), width=3)
 for cid in ids:
     c = cities[cid]
     X, Y = scr(c["x"], c["z"])
@@ -898,7 +1020,7 @@ for text, (x, z) in labels:
 d.text((20, 14), "도시 100개 세계 초안 (2026-12-19, 자리·이름·나라 묶음 모두 초안)", font=fnt_b, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0))
 lx, ly = 20, 62
 for txt in ["네모 = 지금 있는 28곳 / 동그라미 = 새 72곳(큰 동그라미는 시작 인구 1,000) / 빨간 세모 = 마물의 땅 거점 3곳(100에 안 넣음)",
-            "굵은 검은 선 = 나라(소국) 경계, 가는 선 = 관할구역 / 파란 테 = 호숫가 도시 / 분홍 동그라미 = 넣을 작은 숲·산 10곳",
+            "굵은 검은 선 = 나라(소국) 경계, 가는 선 = 관할구역 / 파란 테 = 호숫가 도시 / 분홍 테 = 새로 넣을 북부 호수·작은 숲·산·오아시스",
             "길: 짙은 갈색 = 지금 길 36개, 노랑 = 새 보통 길, 주황 = 새 산길, 하양 = 새 사막길, 빨간 점선 = 거점 가는 길(길 없음)"]:
     d.text((lx, ly), txt, font=fnt, fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0))
     ly += 22
@@ -910,3 +1032,8 @@ im.save(HERE / "map_draft.png")
 print("cities", len(ids), "new roads", len(new_roads), "patches", len(patches), "errors", len(errors), "image", im.size)
 print("min pair", min_pair)
 print("mismatch now", {cities[k]["ko"]: v for k, v in mismatch_now.items()})
+print("lake", NORTH_LAKE, [cities[c]["ko"] for c in lake_cities])
+print("food strict fail", [cities[c]["ko"] for c in food_strict_fail])
+print("food wide fail", [cities[c]["ko"] for c in food_wide_fail])
+print("few primary", few_primary, "near other", near_other, "moved", moved)
+print("ERRORS", errors)

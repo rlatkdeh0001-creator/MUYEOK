@@ -1,5 +1,5 @@
 {
- "_comment": "초안 (by 무역클로드/Fable 5.2, 2026-12-19). world100_draft.py 가 만든다. status '지금 있음' 28곳은 balance-data 그대로, '초안' 72곳과 거점 3곳은 자리·이름·나라 묶음·교역품·인구 모두 초안이다. 좌표는 km(티엘 0,0, +x 동, +z 남). optional = 사용자 답에 달린 조건부 칸(바닷가 생선, 툰드라·사막 가축).",
+ "_comment": "초안 (by 무역클로드/Fable 5.2, 2026-12-19). world100_draft.py 가 만든다. status '지금 있음' 28곳은 balance-data 그대로, '초안' 72곳과 거점 3곳은 자리·이름·나라 묶음·교역품·인구 모두 초안이다. 좌표는 km(티엘 0,0, +x 동, +z 남). optional = 사용자 답에 달린 조건부 칸(바닷가 생선 — 제안). gaan = 지금 도시의 1차 자원 2개 채우기 가안(TERRAIN_TILES 5차). new_goods = 2026-12-19에 정한 지역 특산 품목(아직 balance-data 에 없음).",
  "cities": [
   {
    "id": "tiel",
@@ -21,17 +21,24 @@
    "lakeside": false,
    "coast": false,
    "primary": [
-    "grain"
+    "grain",
+    "livestock"
    ],
    "processed": [
     "cloth",
     "craft",
-    "dyed_cloth",
-    "arquebus"
+    "dyed_cloth"
    ],
    "optional": [],
    "tile_of": {
-    "grain": "평지"
+    "grain": "평지",
+    "livestock": "평지"
+   },
+   "gaan": "화승총 뺌, 가축 더함",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [
@@ -52,18 +59,6 @@
      "for_": "dyed_cloth",
      "nearest": "mittelfeld",
      "km": 186
-    },
-    {
-     "good": "iron",
-     "for_": "arquebus",
-     "nearest": "eisenburg",
-     "km": 473
-    },
-    {
-     "good": "powder",
-     "for_": "arquebus",
-     "nearest": "marktdorf",
-     "km": 328
     }
    ],
    "road_km_from_tiel": 0,
@@ -98,16 +93,23 @@
    "lakeside": false,
    "coast": false,
    "primary": [
-    "iron_ore"
+    "iron_ore",
+    "fur"
    ],
    "processed": [
     "iron",
-    "sword",
-    "armor"
+    "sword"
    ],
    "optional": [],
    "tile_of": {
-    "iron_ore": "산"
+    "iron_ore": "산",
+    "fur": "툰드라"
+   },
+   "gaan": "갑옷 뺌, 모피 더함",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -152,6 +154,12 @@
    "tile_of": {
     "grain": "평지",
     "barley": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [
@@ -202,6 +210,12 @@
     "fish": "호숫가",
     "salt": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 450,
@@ -228,14 +242,14 @@
    "city_tile": "평지",
    "district_km2": 48821,
    "terrain_km2": {
-    "평지": 41097,
-    "숲": 798,
+    "평지": 41895,
     "산": 6925
    },
    "lakeside": false,
    "coast": false,
    "primary": [
-    "herbs"
+    "herbs",
+    "stone"
    ],
    "processed": [
     "wood",
@@ -243,12 +257,16 @@
    ],
    "optional": [],
    "tile_of": {
-    "wood": "숲",
-    "herbs": "평지"
+    "herbs": "평지",
+    "stone": "산"
    },
-   "mismatch_now": [
-    "wood"
-   ],
+   "gaan": "석재 더함",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
+   "mismatch_now": [],
    "imports": [
     {
      "good": "logs",
@@ -301,6 +319,12 @@
     "spice": "사막",
     "incense": "사막"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 771,
@@ -346,6 +370,12 @@
     "livestock": "평지",
     "wool": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 331,
@@ -389,8 +419,13 @@
    "optional": [],
    "tile_of": {
     "logs": "숲",
-    "fish": "호숫가",
-    "wood": "숲"
+    "fish": "호숫가"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -435,6 +470,12 @@
     "wool": "툰드라",
     "herbs": "숲"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 904,
@@ -477,6 +518,12 @@
     "salt": "평지",
     "barley": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 764,
@@ -504,8 +551,7 @@
    "city_tile": "평지",
    "district_km2": 104371,
    "terrain_km2": {
-    "평지": 31728,
-    "숲": 798,
+    "평지": 32526,
     "산": 19894,
     "툰드라": 928,
     "마물 땅": 51008
@@ -513,7 +559,8 @@
    "lakeside": false,
    "coast": false,
    "primary": [
-    "iron_ore"
+    "iron_ore",
+    "fur"
    ],
    "processed": [
     "wood",
@@ -522,11 +569,15 @@
    "optional": [],
    "tile_of": {
     "iron_ore": "산",
-    "wood": "숲"
+    "fur": "툰드라"
    },
-   "mismatch_now": [
-    "wood"
-   ],
+   "gaan": "모피 더함",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
+   "mismatch_now": [],
    "imports": [
     {
      "good": "logs",
@@ -577,6 +628,12 @@
     "grain": "평지",
     "livestock": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 708,
@@ -618,6 +675,12 @@
     "grain": "평지",
     "barley": "평지",
     "livestock": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -664,6 +727,12 @@
     "barley": "평지",
     "wool": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 375,
@@ -707,6 +776,12 @@
     "barley": "평지",
     "woad": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 204,
@@ -749,6 +824,12 @@
    "tile_of": {
     "grain": "평지",
     "clay": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -794,6 +875,12 @@
     "honey": "평지",
     "herbs": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 189,
@@ -835,6 +922,12 @@
    "tile_of": {
     "logs": "숲",
     "livestock": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [
@@ -888,6 +981,12 @@
     "silica": "호숫가",
     "salt": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 680,
@@ -931,6 +1030,12 @@
     "fur": "숲",
     "honey": "숲"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 758,
@@ -962,16 +1067,23 @@
    "lakeside": false,
    "coast": false,
    "primary": [
-    "saltpeter"
+    "saltpeter",
+    "grain"
    ],
    "processed": [
     "powder",
-    "spirits",
-    "sweets"
+    "spirits"
    ],
    "optional": [],
    "tile_of": {
-    "saltpeter": "평지"
+    "saltpeter": "평지",
+    "grain": "평지"
+   },
+   "gaan": "과자 뺌, 곡물 더함",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [
@@ -980,18 +1092,6 @@
      "for_": "spirits",
      "nearest": "suedufer",
      "km": 298
-    },
-    {
-     "good": "honey",
-     "for_": "sweets",
-     "nearest": "wiesental",
-     "km": 333
-    },
-    {
-     "good": "spice",
-     "for_": "sweets",
-     "nearest": "bab_shamal",
-     "km": 175
     }
    ],
    "road_km_from_tiel": 641,
@@ -1020,8 +1120,7 @@
    "city_tile": "평지",
    "district_km2": 26718,
    "terrain_km2": {
-    "평지": 25815,
-    "산": 903
+    "평지": 26718
    },
    "lakeside": false,
    "coast": false,
@@ -1035,12 +1134,15 @@
    "optional": [],
    "tile_of": {
     "grain": "평지",
-    "livestock": "평지",
-    "lime": "산"
+    "livestock": "평지"
    },
-   "mismatch_now": [
-    "lime"
-   ],
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
+   "mismatch_now": [],
    "imports": [
     {
      "good": "stone",
@@ -1091,6 +1193,12 @@
     "logs": "숲",
     "herbs": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [
     "logs"
    ],
@@ -1138,6 +1246,12 @@
     "iron_ore": "산",
     "stone": "산"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 824,
@@ -1182,6 +1296,12 @@
     "grain": "평지",
     "honey": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 167,
@@ -1224,6 +1344,12 @@
    "tile_of": {
     "livestock": "평지",
     "barley": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -1270,6 +1396,12 @@
     "herbs": "숲",
     "fur": "툰드라"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [
     "herbs"
    ],
@@ -1313,6 +1445,12 @@
     "fish": "호숫가",
     "grape": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 617,
@@ -1353,6 +1491,12 @@
    "tile_of": {
     "grape": "평지",
     "honey": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -1397,6 +1541,12 @@
    "tile_of": {
     "grain": "평지",
     "herbs": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [
@@ -1449,6 +1599,12 @@
     "wool": "평지",
     "woad": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 523,
@@ -1497,6 +1653,12 @@
     "barley": "평지",
     "livestock": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 897,
@@ -1538,6 +1700,12 @@
     "stone": "산",
     "fur": "툰드라",
     "saltpeter": "산"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -1586,6 +1754,12 @@
     "grain": "평지",
     "clay": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 913,
@@ -1619,14 +1793,22 @@
    "primary": [
     "iron_ore",
     "stone",
-    "fur"
+    "fur",
+    "rye"
    ],
    "processed": [],
    "optional": [],
    "tile_of": {
     "iron_ore": "산",
     "stone": "산",
-    "fur": "툰드라"
+    "fur": "툰드라",
+    "rye": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -1660,20 +1842,23 @@
    "coast": false,
    "primary": [
     "wool",
-    "salt"
+    "salt",
+    "reindeer"
    ],
    "processed": [
     "cloth"
    ],
-   "optional": [
-    [
-     "livestock",
-     "툰드라"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
     "wool": "툰드라",
-    "salt": "산"
+    "salt": "산",
+    "reindeer": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -1703,23 +1888,33 @@
    "district_km2": 55388,
    "terrain_km2": {
     "산": 11158,
-    "툰드라": 44230
+    "툰드라": 41825
    },
-   "lakeside": false,
+   "lakeside": true,
    "coast": false,
    "primary": [
+    "fish",
     "fur",
     "silver_ore"
    ],
    "processed": [
-    "silver"
+    "dried_fish"
    ],
    "optional": [],
    "tile_of": {
+    "fish": "호숫가",
     "fur": "툰드라",
     "silver_ore": "산"
    },
-   "mismatch_now": [],
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
+   "mismatch_now": [
+    "fish"
+   ],
    "imports": [],
    "road_km_from_tiel": 867,
    "neighbors": {
@@ -1746,24 +1941,32 @@
    "city_tile": "툰드라",
    "district_km2": 51212,
    "terrain_km2": {
-    "툰드라": 51212
+    "툰드라": 49310
    },
-   "lakeside": false,
+   "lakeside": true,
    "coast": false,
    "primary": [
-    "wool",
-    "fur"
+    "fish",
+    "wool"
    ],
    "processed": [
-    "cloth",
+    "dried_fish",
     "armor"
    ],
    "optional": [],
    "tile_of": {
-    "wool": "툰드라",
-    "fur": "툰드라"
+    "fish": "호숫가",
+    "wool": "툰드라"
    },
-   "mismatch_now": [],
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
+   "mismatch_now": [
+    "fish"
+   ],
    "imports": [
     {
      "good": "iron",
@@ -1806,14 +2009,22 @@
    "primary": [
     "fur",
     "logs",
-    "herbs"
+    "herbs",
+    "rye"
    ],
    "processed": [],
    "optional": [],
    "tile_of": {
     "logs": "숲",
     "herbs": "숲",
+    "rye": "툰드라",
     "fur": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [
     "logs",
@@ -1850,20 +2061,23 @@
    "coast": false,
    "primary": [
     "wool",
-    "fur"
+    "fur",
+    "rye"
    ],
    "processed": [
     "beer"
    ],
-   "optional": [
-    [
-     "livestock",
-     "툰드라"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
     "wool": "툰드라",
-    "fur": "툰드라"
+    "fur": "툰드라",
+    "rye": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [
@@ -1921,6 +2135,12 @@
     "iron_ore": "산",
     "fur": "툰드라"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": false,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1882,
@@ -1953,19 +2173,22 @@
    "primary": [
     "silver_ore",
     "stone",
-    "wool"
+    "wool",
+    "rye"
    ],
    "processed": [],
-   "optional": [
-    [
-     "fish",
-     "바닷가"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
     "silver_ore": "산",
     "stone": "산",
-    "wool": "툰드라"
+    "wool": "툰드라",
+    "rye": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -1997,19 +2220,33 @@
    "lakeside": false,
    "coast": true,
    "primary": [
-    "iron_ore"
+    "iron_ore",
+    "fur"
    ],
    "processed": [
     "iron",
-    "sword",
-    "armor"
+    "arquebus"
    ],
    "optional": [],
    "tile_of": {
-    "iron_ore": "산"
+    "iron_ore": "산",
+    "fur": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
-   "imports": [],
+   "imports": [
+    {
+     "good": "powder",
+     "for_": "arquebus",
+     "nearest": "ravnborg",
+     "km": 278
+    }
+   ],
    "road_km_from_tiel": 1470,
    "neighbors": {
     "ravnborg": 226,
@@ -2055,6 +2292,12 @@
     "wool": "툰드라",
     "salt": "산"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1706,
@@ -2097,6 +2340,12 @@
     "iron_ore": "산",
     "stone": "산"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": false,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1566,
@@ -2123,13 +2372,14 @@
    "district_km2": 67577,
    "terrain_km2": {
     "산": 23357,
-    "툰드라": 44216
+    "툰드라": 43080
    },
-   "lakeside": false,
+   "lakeside": true,
    "coast": true,
    "primary": [
     "saltpeter",
-    "fur"
+    "fur",
+    "rye"
    ],
    "processed": [
     "powder"
@@ -2137,7 +2387,14 @@
    "optional": [],
    "tile_of": {
     "saltpeter": "산",
-    "fur": "툰드라"
+    "fur": "툰드라",
+    "rye": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2166,28 +2423,33 @@
    "district_km2": 40647,
    "terrain_km2": {
     "산": 7048,
-    "툰드라": 33598
+    "툰드라": 31623
    },
-   "lakeside": false,
+   "lakeside": true,
    "coast": false,
    "primary": [
-    "wool",
+    "fish",
+    "reindeer",
     "fur"
    ],
    "processed": [
-    "cloth"
+    "dried_fish"
    ],
-   "optional": [
-    [
-     "livestock",
-     "툰드라"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
-    "wool": "툰드라",
+    "fish": "호숫가",
+    "reindeer": "툰드라",
     "fur": "툰드라"
    },
-   "mismatch_now": [],
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
+   "mismatch_now": [
+    "fish"
+   ],
    "imports": [],
    "road_km_from_tiel": 1236,
    "neighbors": {
@@ -2221,7 +2483,8 @@
    "coast": false,
    "primary": [
     "silver_ore",
-    "wool"
+    "wool",
+    "reindeer"
    ],
    "processed": [
     "silver"
@@ -2229,7 +2492,14 @@
    "optional": [],
    "tile_of": {
     "silver_ore": "산",
-    "wool": "툰드라"
+    "wool": "툰드라",
+    "reindeer": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2280,6 +2550,12 @@
     "fur": "툰드라",
     "wool": "툰드라"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1800,
@@ -2313,7 +2589,8 @@
    "coast": false,
    "primary": [
     "saltpeter",
-    "wool"
+    "wool",
+    "rye"
    ],
    "processed": [
     "powder"
@@ -2321,7 +2598,14 @@
    "optional": [],
    "tile_of": {
     "saltpeter": "산",
-    "wool": "툰드라"
+    "wool": "툰드라",
+    "rye": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2359,14 +2643,22 @@
    "primary": [
     "silver_ore",
     "stone",
-    "fur"
+    "fur",
+    "reindeer"
    ],
    "processed": [],
    "optional": [],
    "tile_of": {
     "silver_ore": "산",
     "stone": "산",
-    "fur": "툰드라"
+    "fur": "툰드라",
+    "reindeer": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2416,6 +2708,12 @@
     "iron_ore": "산",
     "fur": "툰드라"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": false,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1953,
@@ -2450,7 +2748,7 @@
    "primary": [
     "logs",
     "fur",
-    "wool"
+    "reindeer"
    ],
    "processed": [
     "wood"
@@ -2458,13 +2756,17 @@
    "optional": [],
    "tile_of": {
     "logs": "숲",
-    "wool": "툰드라",
-    "wood": "숲",
+    "reindeer": "툰드라",
     "fur": "툰드라"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [
-    "logs",
-    "wood"
+    "logs"
    ],
    "imports": [],
    "road_km_from_tiel": 1918,
@@ -2514,6 +2816,12 @@
     "salt": "산",
     "silver_ore": "산"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": false,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 2277,
@@ -2547,14 +2855,22 @@
    "primary": [
     "fur",
     "saltpeter",
-    "wool"
+    "wool",
+    "reindeer"
    ],
    "processed": [],
    "optional": [],
    "tile_of": {
     "fur": "툰드라",
     "saltpeter": "산",
-    "wool": "툰드라"
+    "wool": "툰드라",
+    "reindeer": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2590,20 +2906,23 @@
    "coast": true,
    "primary": [
     "fur",
-    "wool"
+    "wool",
+    "rye"
    ],
    "processed": [
     "cloth"
    ],
-   "optional": [
-    [
-     "fish",
-     "바닷가"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
     "fur": "툰드라",
-    "wool": "툰드라"
+    "wool": "툰드라",
+    "rye": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2651,6 +2970,12 @@
     "stone": "산",
     "fur": "툰드라"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 2793,
@@ -2691,6 +3016,12 @@
     "fish": "호숫가",
     "fur": "툰드라",
     "barley": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2740,6 +3071,12 @@
     "silica": "호숫가",
     "logs": "숲"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1115,
@@ -2785,6 +3122,12 @@
     "grain": "평지",
     "livestock": "평지",
     "iron_ore": "산"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2832,13 +3175,19 @@
     "salt": "평지",
     "honey": "숲"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [
     {
      "good": "spice",
      "for_": "sweets",
-     "nearest": "qantara",
-     "km": 405
+     "nearest": "jabal_nar",
+     "km": 538
     }
    ],
    "road_km_from_tiel": 1425,
@@ -2881,6 +3230,12 @@
     "fish": "호숫가",
     "grape": "평지",
     "clay": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -2928,6 +3283,12 @@
     "barley": "평지",
     "logs": "숲"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1740,
@@ -2972,8 +3333,13 @@
    "optional": [],
    "tile_of": {
     "logs": "숲",
-    "fur": "숲",
-    "wood": "숲"
+    "fur": "숲"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3022,6 +3388,12 @@
     "silver_ore": "산",
     "herbs": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1709,
@@ -3069,6 +3441,12 @@
     "wool": "평지",
     "saltpeter": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1930,
@@ -3114,6 +3492,12 @@
     "grain": "평지",
     "woad": "평지",
     "livestock": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3161,8 +3545,13 @@
    "tile_of": {
     "stone": "산",
     "logs": "숲",
-    "lime": "산",
     "honey": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3205,6 +3594,12 @@
     "grain": "평지",
     "barley": "평지",
     "livestock": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3252,6 +3647,12 @@
     "wool": "평지",
     "clay": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1972,
@@ -3294,6 +3695,12 @@
     "livestock": "평지",
     "honey": "평지",
     "herbs": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3340,6 +3747,12 @@
    "tile_of": {
     "grain": "평지",
     "grape": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3390,6 +3803,12 @@
     "wool": "평지",
     "salt": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 2304,
@@ -3433,6 +3852,12 @@
     "barley": "평지",
     "livestock": "평지",
     "stone": "산"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3481,6 +3906,12 @@
     "woad": "평지",
     "honey": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 2478,
@@ -3525,8 +3956,13 @@
    ],
    "tile_of": {
     "logs": "숲",
-    "fur": "숲",
-    "wood": "숲"
+    "fur": "숲"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3560,14 +3996,22 @@
    "primary": [
     "fur",
     "wool",
-    "salt"
+    "salt",
+    "reindeer"
    ],
    "processed": [],
    "optional": [],
    "tile_of": {
     "fur": "툰드라",
     "wool": "툰드라",
-    "salt": "산"
+    "salt": "산",
+    "reindeer": "툰드라"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3613,6 +4057,12 @@
     "fur": "툰드라",
     "silver_ore": "산",
     "barley": "평지"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3665,6 +4115,12 @@
     "wool": "툰드라",
     "saltpeter": "평지"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 2603,
@@ -3712,6 +4168,12 @@
     "salt": "사막",
     "silica": "사막"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1159,
@@ -3744,19 +4206,22 @@
    "primary": [
     "spice",
     "stone",
-    "salt"
+    "salt",
+    "watermelon"
    ],
    "processed": [],
-   "optional": [
-    [
-     "livestock",
-     "사막"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
     "spice": "사막",
     "stone": "산",
+    "watermelon": "사막",
     "salt": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3790,14 +4255,22 @@
    "primary": [
     "spice",
     "salt",
-    "silica"
+    "silica",
+    "date"
    ],
    "processed": [],
    "optional": [],
    "tile_of": {
     "spice": "사막",
     "salt": "사막",
-    "silica": "사막"
+    "silica": "사막",
+    "date": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3835,7 +4308,8 @@
    "coast": false,
    "primary": [
     "incense",
-    "silica"
+    "silica",
+    "watermelon"
    ],
    "processed": [
     "glass"
@@ -3843,7 +4317,14 @@
    "optional": [],
    "tile_of": {
     "incense": "사막",
-    "silica": "사막"
+    "silica": "사막",
+    "watermelon": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -3876,23 +4357,28 @@
    "lakeside": false,
    "coast": false,
    "primary": [
-    "spice",
-    "incense",
-    "salt"
+    "sugarcane",
+    "date",
+    "incense"
    ],
-   "processed": [],
-   "optional": [
-    [
-     "livestock",
-     "사막"
-    ]
+   "processed": [
+    "sugar"
    ],
+   "optional": [],
    "tile_of": {
-    "spice": "사막",
-    "incense": "사막",
-    "salt": "사막"
+    "sugarcane": "사막 물가",
+    "date": "사막",
+    "incense": "사막"
    },
-   "mismatch_now": [],
+   "gaan": "",
+   "oasis": true,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
+   "mismatch_now": [
+    "sugarcane"
+   ],
    "imports": [],
    "road_km_from_tiel": 933,
    "neighbors": {
@@ -3928,17 +4414,31 @@
     "saltpeter"
    ],
    "processed": [
-    "powder"
+    "powder",
+    "rum"
    ],
    "optional": [],
    "tile_of": {
     "incense": "사막",
     "saltpeter": "산"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [
     "saltpeter"
    ],
-   "imports": [],
+   "imports": [
+    {
+     "good": "sugar",
+     "for_": "rum",
+     "nearest": "nakhla",
+     "km": 215
+    }
+   ],
    "road_km_from_tiel": 912,
    "neighbors": {
     "nakhla": 350,
@@ -3983,6 +4483,12 @@
     "salt": "사막",
     "spice": "사막",
     "silica": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -4030,6 +4536,12 @@
     "incense": "사막",
     "silica": "사막"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": false,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1235,
@@ -4061,19 +4573,22 @@
    "primary": [
     "spice",
     "incense",
-    "salt"
+    "salt",
+    "date"
    ],
    "processed": [],
-   "optional": [
-    [
-     "livestock",
-     "사막"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
     "spice": "사막",
     "incense": "사막",
-    "salt": "사막"
+    "salt": "사막",
+    "date": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -4112,15 +4627,28 @@
    ],
    "processed": [
     "glass",
-    "craft"
+    "rum"
    ],
    "optional": [],
    "tile_of": {
     "silica": "사막",
     "salt": "사막"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": false,
+    "with_specialty": true
+   },
    "mismatch_now": [],
-   "imports": [],
+   "imports": [
+    {
+     "good": "sugar",
+     "for_": "rum",
+     "nearest": "nakhla",
+     "km": 247
+    }
+   ],
    "road_km_from_tiel": 1275,
    "neighbors": {
     "wadi_nur": 270,
@@ -4150,23 +4678,28 @@
    "lakeside": false,
    "coast": true,
    "primary": [
-    "spice",
-    "incense",
-    "salt"
+    "sugarcane",
+    "date",
+    "spice"
    ],
-   "processed": [],
-   "optional": [
-    [
-     "fish",
-     "바닷가"
-    ]
+   "processed": [
+    "sugar"
    ],
+   "optional": [],
    "tile_of": {
-    "spice": "사막",
-    "incense": "사막",
-    "salt": "사막"
+    "sugarcane": "사막 물가",
+    "date": "사막",
+    "spice": "사막"
    },
-   "mismatch_now": [],
+   "gaan": "",
+   "oasis": true,
+   "food_within_2": {
+    "strict": false,
+    "with_specialty": true
+   },
+   "mismatch_now": [
+    "sugarcane"
+   ],
    "imports": [],
    "road_km_from_tiel": 1171,
    "neighbors": {
@@ -4197,19 +4730,22 @@
    "primary": [
     "incense",
     "silica",
-    "salt"
+    "salt",
+    "watermelon"
    ],
    "processed": [],
-   "optional": [
-    [
-     "fish",
-     "바닷가"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
     "incense": "사막",
     "silica": "사막",
-    "salt": "사막"
+    "salt": "사막",
+    "watermelon": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -4242,15 +4778,22 @@
    "coast": false,
    "primary": [
     "fish",
-    "salt",
-    "spice"
+    "sugarcane"
    ],
-   "processed": [],
+   "processed": [
+    "sugar",
+    "rum"
+   ],
    "optional": [],
    "tile_of": {
     "fish": "호숫가",
-    "spice": "사막",
-    "salt": "사막"
+    "sugarcane": "사막 물가"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -4289,7 +4832,8 @@
    "coast": false,
    "primary": [
     "iron_ore",
-    "spice"
+    "spice",
+    "date"
    ],
    "processed": [
     "sword"
@@ -4297,7 +4841,14 @@
    "optional": [],
    "tile_of": {
     "iron_ore": "산",
-    "spice": "사막"
+    "spice": "사막",
+    "date": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [
     "iron_ore"
@@ -4349,6 +4900,12 @@
     "incense": "사막",
     "silica": "사막"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 1548,
@@ -4379,23 +4936,28 @@
    "lakeside": false,
    "coast": false,
    "primary": [
-    "salt",
-    "spice",
-    "silica"
+    "sugarcane",
+    "watermelon",
+    "salt"
    ],
-   "processed": [],
-   "optional": [
-    [
-     "livestock",
-     "사막"
-    ]
+   "processed": [
+    "sugar"
    ],
+   "optional": [],
    "tile_of": {
-    "salt": "사막",
-    "spice": "사막",
-    "silica": "사막"
+    "sugarcane": "사막 물가",
+    "watermelon": "사막",
+    "salt": "사막"
    },
-   "mismatch_now": [],
+   "gaan": "",
+   "oasis": true,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
+   "mismatch_now": [
+    "sugarcane"
+   ],
    "imports": [],
    "road_km_from_tiel": 1512,
    "neighbors": {
@@ -4428,7 +4990,8 @@
    "coast": true,
    "primary": [
     "spice",
-    "incense"
+    "incense",
+    "date"
    ],
    "processed": [
     "sweets"
@@ -4436,17 +4999,17 @@
    "optional": [],
    "tile_of": {
     "spice": "사막",
-    "incense": "사막"
+    "incense": "사막",
+    "date": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
-   "imports": [
-    {
-     "good": "honey",
-     "for_": "sweets",
-     "nearest": "lipowo",
-     "km": 591
-    }
-   ],
+   "imports": [],
    "road_km_from_tiel": 1837,
    "neighbors": {
     "suq_layl": 262,
@@ -4491,6 +5054,12 @@
     "silica": "사막",
     "salt": "사막"
    },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
+   },
    "mismatch_now": [],
    "imports": [],
    "road_km_from_tiel": 2107,
@@ -4524,14 +5093,22 @@
    "primary": [
     "silver_ore",
     "stone",
-    "incense"
+    "incense",
+    "watermelon"
    ],
    "processed": [],
    "optional": [],
    "tile_of": {
     "silver_ore": "산",
     "stone": "산",
-    "incense": "사막"
+    "incense": "사막",
+    "watermelon": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [
     "silver_ore",
@@ -4569,19 +5146,22 @@
    "primary": [
     "spice",
     "salt",
-    "incense"
+    "incense",
+    "date"
    ],
    "processed": [],
-   "optional": [
-    [
-     "fish",
-     "바닷가"
-    ]
-   ],
+   "optional": [],
    "tile_of": {
     "spice": "사막",
     "salt": "사막",
-    "incense": "사막"
+    "incense": "사막",
+    "date": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": true,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -4623,6 +5203,12 @@
    "tile_of": {
     "incense": "사막",
     "silica": "사막"
+   },
+   "gaan": "",
+   "oasis": false,
+   "food_within_2": {
+    "strict": false,
+    "with_specialty": true
    },
    "mismatch_now": [],
    "imports": [],
@@ -4694,8 +5280,8 @@
    },
    "nearest_aquitania": "montroche",
    "nearest_aquitania_km": 608,
-   "nearest_food_city": "gardefort",
-   "nearest_food_km": 660,
+   "nearest_food_city": "stenbjerg",
+   "nearest_food_km": 533,
    "second_gate": "montroche",
    "second_km": 608
   },
@@ -4726,8 +5312,8 @@
    },
    "nearest_aquitania": "montroche",
    "nearest_aquitania_km": 928,
-   "nearest_food_city": "gardefort",
-   "nearest_food_km": 1054,
+   "nearest_food_city": "stenbjerg",
+   "nearest_food_km": 637,
    "second_gate": "stenbjerg",
    "second_km": 637
   }
@@ -5971,54 +6557,6 @@
  ],
  "terrain_patches": [
   {
-   "city": "lamarche",
-   "ko": "라마르슈",
-   "kind": "숲",
-   "x": -348.8,
-   "z": -45.0,
-   "r_km": 16.0,
-   "area_km2": 798,
-   "on": "평지",
-   "from_city_km": 46,
-   "why": "지금 5곳: 목재",
-   "draft_xy": [
-    -93.01,
-    -12.0
-   ]
-  },
-  {
-   "city": "montroche",
-   "ko": "몽로셰",
-   "kind": "숲",
-   "x": -502.5,
-   "z": -335.6,
-   "r_km": 16.0,
-   "area_km2": 798,
-   "on": "평지",
-   "from_city_km": 36,
-   "why": "지금 5곳: 목재",
-   "draft_xy": [
-    -134.0,
-    -89.49
-   ]
-  },
-  {
-   "city": "westheim",
-   "ko": "베스트하임",
-   "kind": "산",
-   "x": -95.6,
-   "z": -114.4,
-   "r_km": 17.0,
-   "area_km2": 903,
-   "on": "평지",
-   "from_city_km": 37,
-   "why": "지금 5곳: 석회",
-   "draft_xy": [
-    -25.49,
-    -30.51
-   ]
-  },
-  {
    "city": "torburg",
    "ko": "토어부르크",
    "kind": "숲",
@@ -6028,7 +6566,7 @@
    "area_km2": 798,
    "on": "평지",
    "from_city_km": 52,
-   "why": "지금 5곳: 원목",
+   "why": "지금 도시: 원목",
    "draft_xy": [
     -60.0,
     -44.51
@@ -6044,7 +6582,7 @@
    "area_km2": 791,
    "on": "툰드라",
    "from_city_km": 36,
-   "why": "지금 5곳: 약초",
+   "why": "지금 도시: 약초",
    "draft_xy": [
     24.0,
     -116.0
@@ -6129,7 +6667,186 @@
     338.99,
     170.99
    ]
+  },
+  {
+   "city": "bir_safra",
+   "ko": "비르사프라",
+   "kind": "오아시스",
+   "x": -69.4,
+   "z": 521.2,
+   "r_km": 7.0,
+   "area_km2": 158,
+   "on": "사막",
+   "from_city_km": 35,
+   "why": "새 도시: 사탕수수",
+   "draft_xy": [
+    -18.51,
+    138.99
+   ]
+  },
+  {
+   "city": "nakhla",
+   "ko": "나클라",
+   "kind": "오아시스",
+   "x": 215.6,
+   "z": 903.8,
+   "r_km": 7.0,
+   "area_km2": 158,
+   "on": "사막",
+   "from_city_km": 35,
+   "why": "새 도시: 사탕수수",
+   "draft_xy": [
+    57.49,
+    241.01
+   ]
+  },
+  {
+   "city": "tell_abyad",
+   "ko": "텔아비아드",
+   "kind": "오아시스",
+   "x": 1036.9,
+   "z": 583.1,
+   "r_km": 7.0,
+   "area_km2": 158,
+   "on": "사막",
+   "from_city_km": 35,
+   "why": "새 도시: 사탕수수",
+   "draft_xy": [
+    276.51,
+    155.49
+   ]
   }
+ ],
+ "north_lake": {
+  "ko": "북부 호수 (이름 미정)",
+  "x": -40.0,
+  "z": -795.0,
+  "rx": 62.0,
+  "rz": 38.0,
+  "area_km2": 7417,
+  "on": {
+   "툰드라": 7417
+  },
+  "realms": {
+   "북부 공국": 4306,
+   "스카 왕국": 3111
+  }
+ },
+ "new_goods": {
+  "rye": {
+   "ko": "호밀",
+   "cls": "식료품",
+   "src": "확정 2026-12-19 (북부 1차 자원)",
+   "made_from": null
+  },
+  "reindeer": {
+   "ko": "순록",
+   "cls": "가축",
+   "src": "확정 2026-12-19 (북부 1차 자원)",
+   "made_from": null
+  },
+  "dried_fish": {
+   "ko": "건어물",
+   "cls": "식료품",
+   "src": "확정 2026-12-19 (북부 호수 둘레, 생선 → 건어물)",
+   "made_from": "fish"
+  },
+  "sugarcane": {
+   "ko": "사탕수수",
+   "cls": "식료품",
+   "src": "확정 2026-12-19 (남부 전용, 사막 안 호숫가·오아시스 둘레). 분류는 초안",
+   "made_from": null
+  },
+  "sugar": {
+   "ko": "설탕",
+   "cls": "조미료",
+   "src": "확정 2026-12-19 (사탕수수 → 설탕). 분류는 초안",
+   "made_from": "sugarcane"
+  },
+  "rum": {
+   "ko": "럼주",
+   "cls": "주류",
+   "src": "확정 2026-12-19 (설탕 → 럼주)",
+   "made_from": "sugar"
+  },
+  "date": {
+   "ko": "대추야자",
+   "cls": "식료품",
+   "src": "사용자 제안·과자 재료 확정 2026-12-19 (남부 사막 1차 자원)",
+   "made_from": null
+  },
+  "watermelon": {
+   "ko": "수박",
+   "cls": "식료품",
+   "src": "사용자 제안 2026-12-19 (남부 사막 1차 자원)",
+   "made_from": null
+  }
+ },
+ "terrain_goods_table": {
+  "평지": [
+   "grain",
+   "barley",
+   "livestock",
+   "wool",
+   "grape",
+   "honey",
+   "woad",
+   "clay",
+   "salt",
+   "saltpeter",
+   "herbs"
+  ],
+  "숲": [
+   "logs",
+   "honey",
+   "herbs",
+   "fur"
+  ],
+  "산": [
+   "iron_ore",
+   "silver_ore",
+   "stone",
+   "saltpeter",
+   "salt"
+  ],
+  "호숫가": [
+   "fish",
+   "clay",
+   "salt",
+   "silica"
+  ],
+  "사막": [
+   "spice",
+   "incense",
+   "silica",
+   "salt",
+   "date",
+   "watermelon"
+  ],
+  "툰드라": [
+   "fur",
+   "wool",
+   "rye",
+   "reindeer"
+  ],
+  "마물 땅": [
+   "monster",
+   "monster_drug",
+   "herbs"
+  ],
+  "사막 물가": [
+   "sugarcane"
+  ]
+ },
+ "sweets_inputs": [
+  [
+   "honey",
+   "sugar",
+   "date"
+  ],
+  [
+   "spice"
+  ]
  ],
  "realms": {
   "tiel_empire": {
