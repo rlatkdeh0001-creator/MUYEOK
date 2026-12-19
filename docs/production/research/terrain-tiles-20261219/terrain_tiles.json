@@ -1,0 +1,1170 @@
+{
+ "_comment": "초안 (by 무역클로드 2026-12-19). tools/map/terrain_tiles.py가 biomes.png·borders.png에서 만든다. MIN_KM2=300, LAKE_REACH=1표본",
+ "tiles": [
+  {
+   "id": 1,
+   "city": "tiel",
+   "terrain": "평지",
+   "area_km2": 24648,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    9.2,
+    9.4
+   ]
+  },
+  {
+   "id": 2,
+   "city": "eisenburg",
+   "terrain": "툰드라",
+   "area_km2": 35687,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -80.9,
+    -477.8
+   ]
+  },
+  {
+   "id": 3,
+   "city": "eisenburg",
+   "terrain": "산",
+   "area_km2": 4651,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -179.8,
+    -500.4
+   ]
+  },
+  {
+   "id": 4,
+   "city": "eisenburg",
+   "terrain": "평지",
+   "area_km2": 679,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -113.3,
+    -367.3
+   ]
+  },
+  {
+   "id": 5,
+   "city": "kornfeld",
+   "terrain": "평지",
+   "area_km2": 17958,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -39.0,
+    345.9
+   ]
+  },
+  {
+   "id": 6,
+   "city": "salzbrueck",
+   "terrain": "평지",
+   "area_km2": 32048,
+   "lake": true,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    342.2,
+    138.9
+   ]
+  },
+  {
+   "id": 7,
+   "city": "lamarche",
+   "terrain": "평지",
+   "area_km2": 82079,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -422.5,
+    -39.0
+   ]
+  },
+  {
+   "id": 8,
+   "city": "lamarche",
+   "terrain": "산",
+   "area_km2": 7383,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -282.8,
+    68.3
+   ]
+  },
+  {
+   "id": 9,
+   "city": "lamarche",
+   "terrain": "산",
+   "area_km2": 4085,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -289.0,
+    -162.6
+   ]
+  },
+  {
+   "id": 10,
+   "city": "lamarche",
+   "terrain": "마물 땅",
+   "area_km2": 3428,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -625.8,
+    -91.0
+   ]
+  },
+  {
+   "id": 11,
+   "city": "tamast",
+   "terrain": "사막",
+   "area_km2": 108148,
+   "lake": false,
+   "sea": true,
+   "city_tile": true,
+   "center_km": [
+    -396.8,
+    522.2
+   ]
+  },
+  {
+   "id": 12,
+   "city": "tamast",
+   "terrain": "산",
+   "area_km2": 995,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -309.3,
+    403.2
+   ]
+  },
+  {
+   "id": 13,
+   "city": "tamast",
+   "terrain": "사막",
+   "area_km2": 654,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    7.3,
+    390.3
+   ]
+  },
+  {
+   "id": 14,
+   "city": "tamast",
+   "terrain": "사막",
+   "area_km2": 60,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    78.8,
+    378.2
+   ]
+  },
+  {
+   "id": 15,
+   "city": "weidenfeld",
+   "terrain": "평지",
+   "area_km2": 12013,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -221.1,
+    170.9
+   ]
+  },
+  {
+   "id": 16,
+   "city": "weidenfeld",
+   "terrain": "산",
+   "area_km2": 9046,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -265.7,
+    176.5
+   ]
+  },
+  {
+   "id": 17,
+   "city": "holzhafen",
+   "terrain": "숲",
+   "area_km2": 14597,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    373.8,
+    -208.8
+   ]
+  },
+  {
+   "id": 18,
+   "city": "holzhafen",
+   "terrain": "평지",
+   "area_km2": 10909,
+   "lake": true,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    441.3,
+    -234.9
+   ]
+  },
+  {
+   "id": 19,
+   "city": "schneefeld",
+   "terrain": "툰드라",
+   "area_km2": 36130,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    255.0,
+    -478.0
+   ]
+  },
+  {
+   "id": 20,
+   "city": "schneefeld",
+   "terrain": "숲",
+   "area_km2": 956,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    182.5,
+    -354.1
+   ]
+  },
+  {
+   "id": 21,
+   "city": "schneefeld",
+   "terrain": "평지",
+   "area_km2": 302,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    174.6,
+    -362.4
+   ]
+  },
+  {
+   "id": 22,
+   "city": "sandburg",
+   "terrain": "평지",
+   "area_km2": 25425,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    328.1,
+    327.8
+   ]
+  },
+  {
+   "id": 23,
+   "city": "montroche",
+   "terrain": "마물 땅",
+   "area_km2": 65904,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -636.6,
+    -324.0
+   ]
+  },
+  {
+   "id": 24,
+   "city": "montroche",
+   "terrain": "산",
+   "area_km2": 41365,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -381.7,
+    -400.5
+   ]
+  },
+  {
+   "id": 25,
+   "city": "montroche",
+   "terrain": "평지",
+   "area_km2": 38014,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -471.0,
+    -252.9
+   ]
+  },
+  {
+   "id": 26,
+   "city": "montroche",
+   "terrain": "툰드라",
+   "area_km2": 24015,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -313.7,
+    -474.8
+   ]
+  },
+  {
+   "id": 27,
+   "city": "montroche",
+   "terrain": "툰드라",
+   "area_km2": 928,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -487.4,
+    -386.0
+   ]
+  },
+  {
+   "id": 28,
+   "city": "montroche",
+   "terrain": "평지",
+   "area_km2": 401,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -296.5,
+    -366.4
+   ]
+  },
+  {
+   "id": 29,
+   "city": "beaumarche",
+   "terrain": "평지",
+   "area_km2": 157816,
+   "lake": false,
+   "sea": true,
+   "city_tile": true,
+   "center_km": [
+    -556.9,
+    233.2
+   ]
+  },
+  {
+   "id": 30,
+   "city": "beaumarche",
+   "terrain": "마물 땅",
+   "area_km2": 11602,
+   "lake": false,
+   "sea": true,
+   "city_tile": false,
+   "center_km": [
+    -740.5,
+    41.4
+   ]
+  },
+  {
+   "id": 31,
+   "city": "beaumarche",
+   "terrain": "산",
+   "area_km2": 6184,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -312.9,
+    296.2
+   ]
+  },
+  {
+   "id": 32,
+   "city": "nordheim",
+   "terrain": "평지",
+   "area_km2": 27081,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    12.4,
+    -176.9
+   ]
+  },
+  {
+   "id": 33,
+   "city": "kaltenbrunn",
+   "terrain": "평지",
+   "area_km2": 28993,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    16.2,
+    -300.6
+   ]
+  },
+  {
+   "id": 34,
+   "city": "kaltenbrunn",
+   "terrain": "툰드라",
+   "area_km2": 5709,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    27.5,
+    -373.7
+   ]
+  },
+  {
+   "id": 35,
+   "city": "kaltenbrunn",
+   "terrain": "숲",
+   "area_km2": 991,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    151.8,
+    -304.6
+   ]
+  },
+  {
+   "id": 36,
+   "city": "mittelfeld",
+   "terrain": "평지",
+   "area_km2": 29422,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    21.4,
+    183.9
+   ]
+  },
+  {
+   "id": 37,
+   "city": "ostheim",
+   "terrain": "평지",
+   "area_km2": 35265,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    203.7,
+    61.9
+   ]
+  },
+  {
+   "id": 38,
+   "city": "lindenau",
+   "terrain": "평지",
+   "area_km2": 23896,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    130.4,
+    -86.9
+   ]
+  },
+  {
+   "id": 39,
+   "city": "waldheim",
+   "terrain": "숲",
+   "area_km2": 28322,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    255.9,
+    -162.3
+   ]
+  },
+  {
+   "id": 40,
+   "city": "waldheim",
+   "terrain": "평지",
+   "area_km2": 4282,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    264.6,
+    -61.9
+   ]
+  },
+  {
+   "id": 41,
+   "city": "waldheim",
+   "terrain": "평지",
+   "area_km2": 777,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    151.6,
+    -223.9
+   ]
+  },
+  {
+   "id": 42,
+   "city": "seeheim",
+   "terrain": "평지",
+   "area_km2": 21220,
+   "lake": true,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    406.4,
+    -23.9
+   ]
+  },
+  {
+   "id": 43,
+   "city": "seeheim",
+   "terrain": "숲",
+   "area_km2": 1160,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    363.9,
+    -84.7
+   ]
+  },
+  {
+   "id": 44,
+   "city": "nordwald",
+   "terrain": "숲",
+   "area_km2": 24360,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    273.6,
+    -310.0
+   ]
+  },
+  {
+   "id": 45,
+   "city": "nordwald",
+   "terrain": "툰드라",
+   "area_km2": 14910,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    380.6,
+    -403.9
+   ]
+  },
+  {
+   "id": 46,
+   "city": "nordwald",
+   "terrain": "평지",
+   "area_km2": 2809,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    403.7,
+    -342.4
+   ]
+  },
+  {
+   "id": 47,
+   "city": "marktdorf",
+   "terrain": "평지",
+   "area_km2": 35430,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    155.7,
+    278.7
+   ]
+  },
+  {
+   "id": 48,
+   "city": "westheim",
+   "terrain": "평지",
+   "area_km2": 26719,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -130.7,
+    -86.6
+   ]
+  },
+  {
+   "id": 49,
+   "city": "torburg",
+   "terrain": "평지",
+   "area_km2": 9928,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -222.7,
+    -115.5
+   ]
+  },
+  {
+   "id": 50,
+   "city": "torburg",
+   "terrain": "산",
+   "area_km2": 3319,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -260.7,
+    -153.9
+   ]
+  },
+  {
+   "id": 51,
+   "city": "torburg",
+   "terrain": "산",
+   "area_km2": 1930,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -254.3,
+    -20.9
+   ]
+  },
+  {
+   "id": 52,
+   "city": "bergstadt",
+   "terrain": "평지",
+   "area_km2": 24993,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -174.4,
+    -279.2
+   ]
+  },
+  {
+   "id": 53,
+   "city": "bergstadt",
+   "terrain": "산",
+   "area_km2": 6240,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -247.4,
+    -321.8
+   ]
+  },
+  {
+   "id": 54,
+   "city": "bergstadt",
+   "terrain": "툰드라",
+   "area_km2": 1343,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -182.1,
+    -390.8
+   ]
+  },
+  {
+   "id": 55,
+   "city": "wiesental",
+   "terrain": "평지",
+   "area_km2": 25091,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -128.4,
+    83.0
+   ]
+  },
+  {
+   "id": 56,
+   "city": "lerchenfeld",
+   "terrain": "평지",
+   "area_km2": 32948,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    -164.5,
+    285.0
+   ]
+  },
+  {
+   "id": 57,
+   "city": "lerchenfeld",
+   "terrain": "산",
+   "area_km2": 1459,
+   "lake": false,
+   "sea": false,
+   "city_tile": false,
+   "center_km": [
+    -293.0,
+    361.3
+   ]
+  },
+  {
+   "id": 58,
+   "city": "frostheim",
+   "terrain": "툰드라",
+   "area_km2": 32084,
+   "lake": false,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    88.5,
+    -481.6
+   ]
+  },
+  {
+   "id": 59,
+   "city": "suedufer",
+   "terrain": "평지",
+   "area_km2": 16724,
+   "lake": true,
+   "sea": false,
+   "city_tile": true,
+   "center_km": [
+    432.1,
+    274.6
+   ]
+  }
+ ],
+ "cities": [
+  {
+   "city": "tiel",
+   "ko": "티엘",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 24648
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "eisenburg",
+   "ko": "아이젠부르크",
+   "realm": "tiel_empire",
+   "city_terrain": "툰드라",
+   "tiles": 3,
+   "terrain_km2": {
+    "툰드라": 35687,
+    "산": 4651,
+    "평지": 679
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "kornfeld",
+   "ko": "코른펠트",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 17958
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "salzbrueck",
+   "ko": "잘츠브뤼크",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 32048
+   },
+   "lakeside": true,
+   "coast": false,
+   "lake_tiles": [
+    6
+   ]
+  },
+  {
+   "city": "lamarche",
+   "ko": "라마르슈",
+   "realm": "aquitania",
+   "city_terrain": "평지",
+   "tiles": 4,
+   "terrain_km2": {
+    "평지": 82079,
+    "산": 11468,
+    "마물 땅": 3428
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "tamast",
+   "ko": "타마스트",
+   "realm": "morkia",
+   "city_terrain": "사막",
+   "tiles": 4,
+   "terrain_km2": {
+    "사막": 108862,
+    "산": 995
+   },
+   "lakeside": false,
+   "coast": true,
+   "lake_tiles": []
+  },
+  {
+   "city": "weidenfeld",
+   "ko": "바이덴펠트",
+   "realm": "tiel_empire",
+   "city_terrain": "산",
+   "tiles": 2,
+   "terrain_km2": {
+    "평지": 12013,
+    "산": 9046
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "holzhafen",
+   "ko": "홀츠하펜",
+   "realm": "tiel_empire",
+   "city_terrain": "숲",
+   "tiles": 2,
+   "terrain_km2": {
+    "숲": 14597,
+    "평지": 10909
+   },
+   "lakeside": true,
+   "coast": false,
+   "lake_tiles": [
+    18
+   ]
+  },
+  {
+   "city": "schneefeld",
+   "ko": "슈네펠트",
+   "realm": "tiel_empire",
+   "city_terrain": "툰드라",
+   "tiles": 3,
+   "terrain_km2": {
+    "툰드라": 36130,
+    "숲": 956,
+    "평지": 302
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "sandburg",
+   "ko": "잔트부르크",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 25425
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "montroche",
+   "ko": "몽로셰",
+   "realm": "aquitania",
+   "city_terrain": "평지",
+   "tiles": 6,
+   "terrain_km2": {
+    "마물 땅": 65904,
+    "산": 41365,
+    "평지": 38415,
+    "툰드라": 24943
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "beaumarche",
+   "ko": "보마르셰",
+   "realm": "aquitania",
+   "city_terrain": "평지",
+   "tiles": 3,
+   "terrain_km2": {
+    "평지": 157816,
+    "마물 땅": 11602,
+    "산": 6184
+   },
+   "lakeside": false,
+   "coast": true,
+   "lake_tiles": []
+  },
+  {
+   "city": "nordheim",
+   "ko": "노르트하임",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 27081
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "kaltenbrunn",
+   "ko": "칼텐브룬",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 3,
+   "terrain_km2": {
+    "평지": 28993,
+    "툰드라": 5709,
+    "숲": 991
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "mittelfeld",
+   "ko": "미텔펠트",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 29422
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "ostheim",
+   "ko": "오스트하임",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 35265
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "lindenau",
+   "ko": "린데나우",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 23896
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "waldheim",
+   "ko": "발트하임",
+   "realm": "tiel_empire",
+   "city_terrain": "숲",
+   "tiles": 3,
+   "terrain_km2": {
+    "숲": 28322,
+    "평지": 5059
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "seeheim",
+   "ko": "제하임",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 2,
+   "terrain_km2": {
+    "평지": 21220,
+    "숲": 1160
+   },
+   "lakeside": true,
+   "coast": false,
+   "lake_tiles": [
+    42
+   ]
+  },
+  {
+   "city": "nordwald",
+   "ko": "노르트발트",
+   "realm": "tiel_empire",
+   "city_terrain": "숲",
+   "tiles": 3,
+   "terrain_km2": {
+    "숲": 24360,
+    "툰드라": 14910,
+    "평지": 2809
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "marktdorf",
+   "ko": "마르크트도르프",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 35430
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "westheim",
+   "ko": "베스트하임",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 26719
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "torburg",
+   "ko": "토어부르크",
+   "realm": "tiel_empire",
+   "city_terrain": "산",
+   "tiles": 3,
+   "terrain_km2": {
+    "평지": 9928,
+    "산": 5249
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "bergstadt",
+   "ko": "베르크슈타트",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 3,
+   "terrain_km2": {
+    "평지": 24993,
+    "산": 6240,
+    "툰드라": 1343
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "wiesental",
+   "ko": "비젠탈",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 25091
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "lerchenfeld",
+   "ko": "레르헨펠트",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 2,
+   "terrain_km2": {
+    "평지": 32948,
+    "산": 1459
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "frostheim",
+   "ko": "프로스트하임",
+   "realm": "tiel_empire",
+   "city_terrain": "툰드라",
+   "tiles": 1,
+   "terrain_km2": {
+    "툰드라": 32084
+   },
+   "lakeside": false,
+   "coast": false,
+   "lake_tiles": []
+  },
+  {
+   "city": "suedufer",
+   "ko": "쥐트우퍼",
+   "realm": "tiel_empire",
+   "city_terrain": "평지",
+   "tiles": 1,
+   "terrain_km2": {
+    "평지": 16724
+   },
+   "lakeside": true,
+   "coast": false,
+   "lake_tiles": [
+    59
+   ]
+  }
+ ]
+}
