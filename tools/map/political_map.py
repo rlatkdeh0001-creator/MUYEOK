@@ -24,8 +24,14 @@ H, W = wl.H, wl.W
 den, ox, oz = wl.den, wl.ox, wl.oz
 biome = wl.biome.copy() if hasattr(wl, "biome") else np.array(Image.open(wl.T / "biomes.png"))[:, :, 0].astype(np.int16)
 PLAIN, FOREST, MOUNTAIN, DESERT, TUNDRA, LAKE, SEA, WILD = range(8)
-RENAME = {"beaumarche": "캉트"}           # 사용자 2026-12-19
-CAPITALS = {"tiel", "beaumarche"}          # 다른 나라 수도는 미정
+RENAME = {"beaumarche": "캉트", "hvidborg": "노데"}   # 사용자 2026-12-19
+NV = json.loads((W100 / "names_v2.json").read_text(encoding="utf-8")) if (W100 / "names_v2.json").exists() else {"realms": {}, "cities": {}}
+RENAME.update({k: v["ko"] for k, v in NV["cities"].items()})
+CAP_FILE = W100 / "capitals.json"
+CAPITALS = (set(json.loads(CAP_FILE.read_text(encoding="utf-8")).values()) if CAP_FILE.exists() else {"tiel"}) | {"beaumarche", "hvidborg"}
+CAPITALS -= {"granlund"}  # 북부 공국 수도는 노데(사용자 지정)
+for r, v in NV["realms"].items():
+    D["realms"][r]["ko"] = v["ko"]
 rng = np.random.default_rng(20261219)
 yy, xx = np.mgrid[0:H, 0:W]
 
@@ -121,8 +127,8 @@ for o in D["outposts"]:
     dr.text((X, Y + 12), o["ko"] + " (거점)", font=fn, fill=(255, 220, 220), anchor="mt", stroke_width=3, stroke_fill=(60, 0, 0))
 dr.text((20, 16), "정치 지도 (도시 100곳 초안)", font=ft, fill=(255, 255, 255), stroke_width=5, stroke_fill=(0, 0, 0))
 ly_ = 90
-for txt in ("한 나라 = 한 색 / 굵은 선 = 나라 경계 / 옅은 선 = 도시 관할구역", "★ = 수도 (다른 나라 수도는 미정)", "빨간 마름모 = 마물의 땅 거점",
-            "소국 이름은 가칭"):
+for txt in ("한 나라 = 한 색 / 굵은 선 = 나라 경계 / 옅은 선 = 도시 관할구역", "★ = 수도 (바깥과 가장 적게 맞닿은 도시, 초안)", "빨간 마름모 = 마물의 땅 거점",
+            "소국 = 옛 실제 나라 이름 (초안)"):
     dr.text((20, ly_), txt, font=fs, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0)); ly_ += 38
 im = im.resize((im.width * 3 // 4, im.height * 3 // 4), Image.LANCZOS)
 im.save(W100 / "political_map.png")
