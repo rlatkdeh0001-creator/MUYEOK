@@ -261,3 +261,6 @@ for txt in ("한 나라 = 한 색 / 굵은 선 = 나라 경계 / 옅은 선 = �
 im = im.resize((im.width * 3 // 4, im.height * 3 // 4), Image.LANCZOS)
 im.save(W100 / "political_map.png")
 print("saved", im.size, "realms", len(realms), "cities", len(ids))
+
+# 생산물 지도가 같은 경계를 쓰도록 래스터 저장 (저장소 밖)
+np.savez_compressed("D:/project/muyeok-tools/mock2d/pol_raster.npz", dist=dist, rid=rid, biome=biome, ids=np.array(ids), dx=dx, dy=dy)

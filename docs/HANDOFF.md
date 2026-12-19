@@ -3,7 +3,17 @@
 봇이 재시작하거나 컨텍스트가 압축된 뒤에도 바로 이어서 일할 수 있게 남기는 문서다. **최신 상태만 짧게** 적고, 지난 내용은 요약해서 줄인다.
 결정 기록은 [production/DECISIONS.md](production/DECISIONS.md)에, 문서 목차는 [README.md](README.md)에 있다.
 
-## 현재 상태 (2026-12-12 밤)
+## 현재 상태 (2026-12-19 밤) — 내일: 무역지피티 구현
+- **2D 전환**: 지도 B(쿼터뷰 도트 타일), 월드맵 캐릭터 2등신 시안3, 최종 도트는 한 점씩(지피티 사용량 돌아오면). 안드로이드는 Gradle + .NET 10, 시험 빌드 멈춤(`D:/project/muyeok-android`, `feature/android-build`).
+- **세계 지도 기획 끝(초안)** → [WORLD_100_CITIES_FABLE_20261219.md](production/research/WORLD_100_CITIES_FABLE_20261219.md) 맨 끝 "사용자 답" 1~8차가 최신.
+  - 도시 100 + 마물의 땅 거점 3 = 103곳, 나라 20(소국 14곳은 모두 왕국, 옛 나라 이름에서 한 글자 바꿈). 데이터 `world-100-20261219/cities_draft.json` + 이름 덮어쓰기 `names_v2.json`·`names_v3.json` + 수도 `capitals.json`(+ 캉트=옛 보마르셰, 노데=옛 비드보르).
+  - 지도 보기 4종(지형·정치·생산물·외교). 시안: `political_map.png`(`tools/map/political_map.py`), `production_map.png`(`tools/map/production_map.py`, 정치 지도를 먼저 돌린다), 지형 타일·강 `terrain-tiles-20261219/tile_map.png`(`tools/map/tile_map.py`). 외교 지도는 아직.
+  - 경계 다듬기(모르키아 돌기, 스카·북부 공국 서쪽 → 마물 땅, 토어부르크 완충 석재 타일, 매끄럽게)는 **그림에만** 있다. 구현 때 `borders.png`·데이터에 같은 규칙으로 넣는다.
+  - 이동·배·채집·강 0.5배속 → [TRAVEL.md](design/TRAVEL.md) 9장, 채집 → [GATHERING_20261219.md](production/research/GATHERING_20261219.md), 지형 타일 → [TERRAIN_TILES_20261219.md](production/research/TERRAIN_TILES_20261219.md).
+- **내일 할 일**: 무역지피티 사용량이 들어오면 구현 지시(서브에이전트 동시 진행 가능, 사용자 2026-12-19). 1) 도시 100·나라 20·길 112를 `balance-data`·지도 데이터에 반영 2) 정치·생산물 지도 보기 3) 2등신 도트. 지시서는 무역클로드가 쓴다.
+- **사용자에게 남은 질문**: 캉트 원어 이름(기본 Cantes), 유명 도시 17곳 바꾼 이름 확인, 사막 호수 지도 반영(오아시스 → 호수는 그림에 아직 안 들어감).
+
+## 지난 상태 (2026-12-12 밤)
 - **main**: 원격 `59e37bd`(EXP1 확장 1단계 도시 12곳 + 속도 개선 1차, push함 "올려"). 그 뒤 로컬 main에 문서 커밋만 쌓임(조사·지시서·결정, push 안 함, 승인 필요).
 - **PERF2 속도 개선 2차 끝** `feature/perf2` `babcd33` (병합 안 함, 승인 필요): 19번 7.3→2.5초, 라이벌 5곳 29.2→10.6초, 결과 숫자 동일(무역지피티 보고). 무역클로드 재검증은 아직.
 - **MAP3D-1 3D 지도 땅** `feature/map3d-terrain` `6cebe58`(무역지피티): C안(땅 = 높이맵, 물건 = Blender, 소품 재활용), 시안 3 나라색, 나라 한 색·관할 얇은 선 끝. 추가 지시 2(정치·지형 보기 전환, 버튼 위치 시안 3개)는 코드만, 촬영은 공유 슬롯 대기(시티즈 지피티에 무역클로드가 요청함). 외교 보기는 전쟁 시스템 W1까지 보류.
