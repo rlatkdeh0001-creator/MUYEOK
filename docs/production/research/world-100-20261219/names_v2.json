@@ -1,246 +1,274 @@
 {
-  "realms": {
-    "ne_a": {
-      "ko": "노브고로드 공화국",
-      "native": "Novgorodskaya Respublika",
-      "history": "1136~1478년 북부 루스의 상인 공화국. 북극해까지 뻗은 모피 교역으로 부유했다. 수도 노브고로드."
-    },
-    "ne_b": {
-      "ko": "뱌트카 공화국",
-      "native": "Vyatskaya Respublika",
-      "history": "12~15세기 뱌트카강 유역의 노브고로드계 개척민 자치 땅(뱌트카 땅). 숲과 모피의 변경. 수도 흘리노프."
-    },
-    "ne_c": {
-      "ko": "대페름 공국",
-      "native": "Velikaya Perm",
-      "history": "14~15세기 카마강 상류 코미-페르먀크인의 공국. 우랄 서쪽 북방 모피의 땅. 수도 체르딘."
-    },
-    "east_a": {
-      "ko": "대폴란드 공국",
-      "native": "Księstwo wielkopolskie",
-      "history": "12~14세기 폴란드 분할기의 비엘코폴스카 공국. 폴란드 국가의 발상지. 수도 그니에즈노·포즈난."
-    },
-    "east_b": {
-      "ko": "쿠야비아 공국",
-      "native": "Księstwo kujawskie",
-      "history": "13~14세기 고플로 호수 일대의 공국. 호수·소금(이노브로츠와프)의 땅. 전설의 고도 크루슈비차."
-    },
-    "east_c": {
-      "ko": "크라쿠프 공국",
-      "native": "Księstwo krakowskie",
-      "history": "분할기 소폴란드의 으뜸 공국(1138~1320). 은광(올쿠시)·소금광이 있던 남부 산지. 수도 크라쿠프."
-    },
-    "east_d": {
-      "ko": "실레지아 공국",
-      "native": "Księstwo śląskie",
-      "history": "1138~13세기 오데르강 유역 공국. 직물·포도주·벽돌 도시가 번성. 수도 브로츠와프."
-    },
-    "east_e": {
-      "ko": "포메라니아 공국",
-      "native": "Księstwo pomorskie",
-      "history": "12~17세기 발트해 연안 공국. 소금·청어 교역. 수도 슈체친."
-    },
-    "east_f": {
-      "ko": "마조프셰 공국",
-      "native": "Księstwo mazowieckie",
-      "history": "1138~1526년 폴란드 북동 변경 공국. 숲·늪이 넓고 프로이센·리투아니아와 맞닿았다. 수도 프워츠크."
-    },
-    "south_a": {
-      "ko": "마린 왕조",
-      "native": "al-Dawla al-Marīniyya",
-      "history": "1244~1465년 모로코의 베르베르계 술탄국. 사하라 횡단 소금·금 교역로 북쪽 끝. 수도 페스."
-    },
-    "south_b": {
-      "ko": "말리 제국",
-      "native": "Manden Kurufaba",
-      "history": "1235~1600년경 서아프리카의 대제국. 만사 무사의 금과 타가자 소금으로 유명. 수도 니아니."
-    },
-    "south_c": {
-      "ko": "송가이 제국",
-      "native": "Songhai",
-      "history": "15~16세기 니제르강 중류의 제국. 팀북투·젠네를 거느린 교역 강국. 수도 가오."
-    },
-    "south_d": {
-      "ko": "카넴-보르누",
-      "native": "Kanem-Bornu",
-      "history": "9~19세기 차드 호 일대의 왕국. 빌마 소금과 사하라 동부 교역로를 쥐었다. 옛 수도 은지미."
-    },
-    "south_e": {
-      "ko": "사바 왕국",
-      "native": "Saba'",
-      "history": "기원전 1천년기 남아라비아(예멘)의 왕국. 유향 교역으로 부유했다(시바 여왕). 수도 마리브."
-    }
+ "realms": {
+  "ne_a": {
+   "ko": "노브고레드 공화국",
+   "native": "Novgorodskaya Respublika",
+   "history": "1136~1478년 북부 루스의 상인 공화국. 북극해까지 뻗은 모피 교역으로 부유했다. 수도 노브고로드.",
+   "history_ko": "노브고로드 공화국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
   },
-  "cities": {
-    "hvalsund": {
-      "ko": "노브고로드",
-      "native": "Novgorod",
-      "meaning": "새 도시 (노브고로드 공화국 수도)"
-    },
-    "mosegaard": {
-      "ko": "토르조크",
-      "native": "Torzhok",
-      "meaning": "장터 (torg)"
-    },
-    "soelvbjerg": {
-      "ko": "코렐라",
-      "native": "Korela",
-      "meaning": "카렐리야 사람들의 성채"
-    },
-    "naesby": {
-      "ko": "우스튜즈나",
-      "native": "Ustyuzhna",
-      "meaning": "유주나강 어귀 (중세 철 고장)"
-    },
-    "sandvig": {
-      "ko": "흘리노프",
-      "native": "Khlynov",
-      "meaning": "뜻 미상 (뱌트카 땅의 수도, 뒷날 뱌트카)"
-    },
-    "birkeskov": {
-      "ko": "코텔니치",
-      "native": "Kotelnich",
-      "meaning": "뜻 미상 (뱌트카강의 옛 고을)"
-    },
-    "elgholm": {
-      "ko": "오를로프",
-      "native": "Orlov",
-      "meaning": "독수리(orel)의 고을"
-    },
-    "havnsoe": {
-      "ko": "체르딘",
-      "native": "Cherdyn",
-      "meaning": "뜻 미상, 코미어 유래 (대페름 수도)"
-    },
-    "oesterhavn": {
-      "ko": "이스코르",
-      "native": "Iskor",
-      "meaning": "돌 성 (코미어 iz 돌 + kar 성)"
-    },
-    "rybnik": {
-      "ko": "그니에즈노",
-      "native": "Gniezno",
-      "meaning": "둥지 (gniazdo), 폴란드 첫 수도"
-    },
-    "przystan": {
-      "ko": "포즈난",
-      "native": "Poznań",
-      "meaning": "포즈난(사람 이름)의 땅"
-    },
-    "wielkopole": {
-      "ko": "칼리시",
-      "native": "Kalisz",
-      "meaning": "진흙·늪 (kał)"
-    },
-    "jeziorsk": {
-      "ko": "크루슈비차",
-      "native": "Kruszwica",
-      "meaning": "뜻 미상, 고플로 호숫가의 전설 고도"
-    },
-    "gorsk": {
-      "ko": "크라쿠프",
-      "native": "Kraków",
-      "meaning": "크라크의 도시"
-    },
-    "kamieniec": {
-      "ko": "올쿠시",
-      "native": "Olkusz",
-      "meaning": "뜻 미상, 중세 은광 도시"
-    },
-    "nowogrod": {
-      "ko": "브로츠와프",
-      "native": "Wrocław",
-      "meaning": "브라티스와프의 도시"
-    },
-    "zurawin": {
-      "ko": "슈체친",
-      "native": "Szczecin",
-      "meaning": "뜻 미상, 포메라니아 수도"
-    },
-    "morzyn": {
-      "ko": "코워브제크",
-      "native": "Kołobrzeg",
-      "meaning": "물가 옆 (koło brzegu), 중세 소금 도시"
-    },
-    "wiatrowo": {
-      "ko": "프워츠크",
-      "native": "Płock",
-      "meaning": "뜻 미상, 마조프셰 수도"
-    },
-    "ras_bahr": {
-      "ko": "페스",
-      "native": "Fès",
-      "meaning": "곡괭이 (전설), 마린 왕조 수도"
-    },
-    "marsa": {
-      "ko": "살레",
-      "native": "Salé",
-      "meaning": "뜻 미상, 대서양 항구"
-    },
-    "wadi_nur": {
-      "ko": "시질마사",
-      "native": "Sijilmasa",
-      "meaning": "뜻 미상, 사하라 북쪽 대상 오아시스"
-    },
-    "nakhla": {
-      "ko": "니아니",
-      "native": "Niani",
-      "meaning": "뜻 미상, 말리 제국 수도"
-    },
-    "ramla": {
-      "ko": "타가자",
-      "native": "Taghaza",
-      "meaning": "뜻 미상, 사하라 소금 광산"
-    },
-    "burj_rih": {
-      "ko": "왈라타",
-      "native": "Walata",
-      "meaning": "뜻 미상, 사막 대상 도시"
-    },
-    "suq_layl": {
-      "ko": "가오",
-      "native": "Gao",
-      "meaning": "뜻 미상, 송가이 수도"
-    },
-    "qantara": {
-      "ko": "팀북투",
-      "native": "Timbuktu",
-      "meaning": "부크투의 우물 (전설)"
-    },
-    "jabal_nar": {
-      "ko": "젠네",
-      "native": "Djenné",
-      "meaning": "뜻 미상, 니제르 내륙 삼각주 교역 도시"
-    },
-    "zahra": {
-      "ko": "은지미",
-      "native": "Njimi",
-      "meaning": "뜻 미상, 카넴 옛 수도"
-    },
-    "tell_abyad": {
-      "ko": "쿠카와",
-      "native": "Kukawa",
-      "meaning": "바오밥 나무 (kuka)"
-    },
-    "rimal": {
-      "ko": "빌마",
-      "native": "Bilma",
-      "meaning": "뜻 미상, 사하라 소금 오아시스"
-    },
-    "sharq": {
-      "ko": "마리브",
-      "native": "Ma'rib",
-      "meaning": "뜻 미상, 사바 왕국 수도"
-    },
-    "hisn_aswad": {
-      "ko": "시르와흐",
-      "native": "Sirwah",
-      "meaning": "뜻 미상, 사바의 옛 성읍"
-    },
-    "minya": {
-      "ko": "바라키시",
-      "native": "Baraqish",
-      "meaning": "뜻 미상, 옛 이름 야틸(Yathill), 유향 길 성읍"
-    }
+  "ne_b": {
+   "ko": "뱌트라 공화국",
+   "native": "Vyatskaya Respublika",
+   "history": "12~15세기 뱌트카강 유역의 노브고로드계 개척민 자치 땅(뱌트카 땅). 숲과 모피의 변경. 수도 흘리노프.",
+   "history_ko": "뱌트카 공화국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "ne_c": {
+   "ko": "페롬 공국",
+   "native": "Velikaya Perm",
+   "history": "14~15세기 카마강 상류 코미-페르먀크인의 공국. 우랄 서쪽 북방 모피의 땅. 수도 체르딘.",
+   "history_ko": "대페름 공국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "east_a": {
+   "ko": "폴레나 공국",
+   "native": "Księstwo wielkopolskie",
+   "history": "12~14세기 폴란드 분할기의 비엘코폴스카 공국. 폴란드 국가의 발상지. 수도 그니에즈노·포즈난.",
+   "history_ko": "대폴란드 공국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "east_b": {
+   "ko": "쿠야비나 공국",
+   "native": "Księstwo kujawskie",
+   "history": "13~14세기 고플로 호수 일대의 공국. 호수·소금(이노브로츠와프)의 땅. 전설의 고도 크루슈비차.",
+   "history_ko": "쿠야비아 공국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "east_c": {
+   "ko": "크라쿠스 공국",
+   "native": "Księstwo krakowskie",
+   "history": "분할기 소폴란드의 으뜸 공국(1138~1320). 은광(올쿠시)·소금광이 있던 남부 산지. 수도 크라쿠프.",
+   "history_ko": "크라쿠프 공국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "east_d": {
+   "ko": "실레지나 공국",
+   "native": "Księstwo śląskie",
+   "history": "1138~13세기 오데르강 유역 공국. 직물·포도주·벽돌 도시가 번성. 수도 브로츠와프.",
+   "history_ko": "실레지아 공국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "east_e": {
+   "ko": "포메라나 공국",
+   "native": "Księstwo pomorskie",
+   "history": "12~17세기 발트해 연안 공국. 소금·청어 교역. 수도 슈체친.",
+   "history_ko": "포메라니아 공국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "east_f": {
+   "ko": "마조비셰 공국",
+   "native": "Księstwo mazowieckie",
+   "history": "1138~1526년 폴란드 북동 변경 공국. 숲·늪이 넓고 프로이센·리투아니아와 맞닿았다. 수도 프워츠크.",
+   "history_ko": "마조프셰 공국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "south_a": {
+   "ko": "마렌 왕조",
+   "native": "al-Dawla al-Marīniyya",
+   "history": "1244~1465년 모로코의 베르베르계 술탄국. 사하라 횡단 소금·금 교역로 북쪽 끝. 수도 페스.",
+   "history_ko": "마린 왕조",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "south_b": {
+   "ko": "말라 왕국",
+   "native": "Manden Kurufaba",
+   "history": "1235~1600년경 서아프리카의 대제국. 만사 무사의 금과 타가자 소금으로 유명. 수도 니아니.",
+   "history_ko": "말리 제국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "south_c": {
+   "ko": "송가리 왕국",
+   "native": "Songhai",
+   "history": "15~16세기 니제르강 중류의 제국. 팀북투·젠네를 거느린 교역 강국. 수도 가오.",
+   "history_ko": "송가이 제국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "south_d": {
+   "ko": "카넴-보르나",
+   "native": "Kanem-Bornu",
+   "history": "9~19세기 차드 호 일대의 왕국. 빌마 소금과 사하라 동부 교역로를 쥐었다. 옛 수도 은지미.",
+   "history_ko": "카넴-보르누",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
+  },
+  "south_e": {
+   "ko": "사베 왕국",
+   "native": "Saba'",
+   "history": "기원전 1천년기 남아라비아(예멘)의 왕국. 유향 교역으로 부유했다(시바 여왕). 수도 마리브.",
+   "history_ko": "사바 왕국",
+   "rule": "사용자 2026-12-19: 제국 → 왕국, '대' 뺌, 실제 이름에서 한 글자씩 바꿈"
   }
+ },
+ "cities": {
+  "hvalsund": {
+   "ko": "노브고로드",
+   "native": "Novgorod",
+   "meaning": "새 도시 (노브고로드 공화국 수도)"
+  },
+  "mosegaard": {
+   "ko": "토르조크",
+   "native": "Torzhok",
+   "meaning": "장터 (torg)"
+  },
+  "soelvbjerg": {
+   "ko": "코렐라",
+   "native": "Korela",
+   "meaning": "카렐리야 사람들의 성채"
+  },
+  "naesby": {
+   "ko": "우스튜즈나",
+   "native": "Ustyuzhna",
+   "meaning": "유주나강 어귀 (중세 철 고장)"
+  },
+  "sandvig": {
+   "ko": "흘리노프",
+   "native": "Khlynov",
+   "meaning": "뜻 미상 (뱌트카 땅의 수도, 뒷날 뱌트카)"
+  },
+  "birkeskov": {
+   "ko": "코텔니치",
+   "native": "Kotelnich",
+   "meaning": "뜻 미상 (뱌트카강의 옛 고을)"
+  },
+  "elgholm": {
+   "ko": "오를로프",
+   "native": "Orlov",
+   "meaning": "독수리(orel)의 고을"
+  },
+  "havnsoe": {
+   "ko": "체르딘",
+   "native": "Cherdyn",
+   "meaning": "뜻 미상, 코미어 유래 (대페름 수도)"
+  },
+  "oesterhavn": {
+   "ko": "이스코르",
+   "native": "Iskor",
+   "meaning": "돌 성 (코미어 iz 돌 + kar 성)"
+  },
+  "rybnik": {
+   "ko": "그니에즈노",
+   "native": "Gniezno",
+   "meaning": "둥지 (gniazdo), 폴란드 첫 수도"
+  },
+  "przystan": {
+   "ko": "포즈난",
+   "native": "Poznań",
+   "meaning": "포즈난(사람 이름)의 땅"
+  },
+  "wielkopole": {
+   "ko": "칼리시",
+   "native": "Kalisz",
+   "meaning": "진흙·늪 (kał)"
+  },
+  "jeziorsk": {
+   "ko": "크루슈비차",
+   "native": "Kruszwica",
+   "meaning": "뜻 미상, 고플로 호숫가의 전설 고도"
+  },
+  "gorsk": {
+   "ko": "크라쿠프",
+   "native": "Kraków",
+   "meaning": "크라크의 도시"
+  },
+  "kamieniec": {
+   "ko": "올쿠시",
+   "native": "Olkusz",
+   "meaning": "뜻 미상, 중세 은광 도시"
+  },
+  "nowogrod": {
+   "ko": "브로츠와프",
+   "native": "Wrocław",
+   "meaning": "브라티스와프의 도시"
+  },
+  "zurawin": {
+   "ko": "슈체친",
+   "native": "Szczecin",
+   "meaning": "뜻 미상, 포메라니아 수도"
+  },
+  "morzyn": {
+   "ko": "코워브제크",
+   "native": "Kołobrzeg",
+   "meaning": "물가 옆 (koło brzegu), 중세 소금 도시"
+  },
+  "wiatrowo": {
+   "ko": "프워츠크",
+   "native": "Płock",
+   "meaning": "뜻 미상, 마조프셰 수도"
+  },
+  "ras_bahr": {
+   "ko": "페스",
+   "native": "Fès",
+   "meaning": "곡괭이 (전설), 마린 왕조 수도"
+  },
+  "marsa": {
+   "ko": "살레",
+   "native": "Salé",
+   "meaning": "뜻 미상, 대서양 항구"
+  },
+  "wadi_nur": {
+   "ko": "시질마사",
+   "native": "Sijilmasa",
+   "meaning": "뜻 미상, 사하라 북쪽 대상 오아시스"
+  },
+  "nakhla": {
+   "ko": "니아니",
+   "native": "Niani",
+   "meaning": "뜻 미상, 말리 제국 수도"
+  },
+  "ramla": {
+   "ko": "타가자",
+   "native": "Taghaza",
+   "meaning": "뜻 미상, 사하라 소금 광산"
+  },
+  "burj_rih": {
+   "ko": "왈라타",
+   "native": "Walata",
+   "meaning": "뜻 미상, 사막 대상 도시"
+  },
+  "suq_layl": {
+   "ko": "가오",
+   "native": "Gao",
+   "meaning": "뜻 미상, 송가이 수도"
+  },
+  "qantara": {
+   "ko": "팀북투",
+   "native": "Timbuktu",
+   "meaning": "부크투의 우물 (전설)"
+  },
+  "jabal_nar": {
+   "ko": "젠네",
+   "native": "Djenné",
+   "meaning": "뜻 미상, 니제르 내륙 삼각주 교역 도시"
+  },
+  "zahra": {
+   "ko": "은지미",
+   "native": "Njimi",
+   "meaning": "뜻 미상, 카넴 옛 수도"
+  },
+  "tell_abyad": {
+   "ko": "쿠카와",
+   "native": "Kukawa",
+   "meaning": "바오밥 나무 (kuka)"
+  },
+  "rimal": {
+   "ko": "빌마",
+   "native": "Bilma",
+   "meaning": "뜻 미상, 사하라 소금 오아시스"
+  },
+  "sharq": {
+   "ko": "마리브",
+   "native": "Ma'rib",
+   "meaning": "뜻 미상, 사바 왕국 수도"
+  },
+  "hisn_aswad": {
+   "ko": "시르와흐",
+   "native": "Sirwah",
+   "meaning": "뜻 미상, 사바의 옛 성읍"
+  },
+  "minya": {
+   "ko": "바라키시",
+   "native": "Baraqish",
+   "meaning": "뜻 미상, 옛 이름 야틸(Yathill), 유향 길 성읍"
+  }
+ }
 }
