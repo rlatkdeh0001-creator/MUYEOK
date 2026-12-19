@@ -145,7 +145,7 @@ for o in D["outposts"]:
 dr.text((20, 16), "정치 지도 (도시 100곳 초안)", font=ft, fill=(255, 255, 255), stroke_width=5, stroke_fill=(0, 0, 0))
 ly_ = 90
 for txt in ("한 나라 = 한 색 / 굵은 선 = 나라 경계 / 옅은 선 = 도시 관할구역", "★ = 수도 (바깥과 가장 적게 맞닿은 도시, 초안)", "빨간 마름모 = 마물의 땅 거점",
-            "소국 = 옛 실제 나라 이름 (초안)"):
+            "소국 = 옛 나라 이름에서 한 글자 바꿈 (초안)"):
     dr.text((20, ly_), txt, font=fs, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0)); ly_ += 38
 im = im.resize((im.width * 3 // 4, im.height * 3 // 4), Image.LANCZOS)
 im.save(W100 / "political_map.png")

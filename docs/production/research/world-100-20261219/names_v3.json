@@ -1,517 +1,434 @@
 {
-  "cities": {
-    "bellecombe": {
-      "ko": "벨롱브",
-      "native": "Bellelombe",
-      "from": "벨콩브",
-      "from_native": "Bellecombe",
-      "real": "Bellecombe (프랑스 사보아·쥐라 등 여러 코뮌)"
-    },
-    "merlande": {
-      "ko": "메를롱드",
-      "native": "Merlonde",
-      "from": "메를랑드",
-      "from_native": "Merlande",
-      "real": "Merlande (프랑스 도르도뉴의 마을·수도원)"
-    },
-    "hautepierre": {
-      "ko": "오트비에르",
-      "native": "Hautevierre",
-      "from": "오트피에르",
-      "from_native": "Hautepierre",
-      "real": "Hautepierre (스트라스부르 구역, Hautepierre-le-Châtelet 코뮌)"
-    },
-    "champdor": {
-      "ko": "샹소르",
-      "native": "Champsor",
-      "from": "샹도르",
-      "from_native": "Champdor",
-      "real": "Champdor (프랑스 앵 주 코뮌)"
-    },
-    "stenbjerg": {
-      "ko": "스톤비에르",
-      "native": "Stønbjerg",
-      "from": "스텐비에르",
-      "from_native": "Stenbjerg",
-      "real": "Stenbjerg (덴마크 튀 지방 어촌)"
-    },
-    "ulvsted": {
-      "ko": "울브슬레트",
-      "native": "Ulvslet",
-      "from": "울브스테드",
-      "from_native": "Ulvsted",
-      "real": "Ulsted (덴마크 북유틀란트 마을, 이름이 ulv에서 옴)"
-    },
-    "oesterby": {
-      "ko": "외스커뷔",
-      "native": "Øskerby",
-      "from": "외스터뷔",
-      "from_native": "Østerby",
-      "real": "Østerby (덴마크 레쇠섬 등 여러 마을)"
-    },
-    "klippeborg": {
-      "ko": "클리페볼",
-      "native": "Klippevold",
-      "from": "클리페보르",
-      "from_native": "Klippeborg",
-      "real": "Klippeborg (노르웨이 리에르의 옛 구역 이름)"
-    },
-    "saelvig": {
-      "ko": "켈비",
-      "native": "Kælvig",
-      "from": "셀비",
-      "from_native": "Sælvig",
-      "real": "Sælvig (덴마크 삼쇠섬 항구 마을)"
-    },
-    "ravnborg": {
-      "ko": "라운보크",
-      "native": "Ravnbok",
-      "from": "라운보르",
-      "from_native": "Ravnborg",
-      "real": "Ravnsborg (덴마크 롤란섬 옛 성·교구)"
-    },
-    "taarnby": {
-      "ko": "코른뷔",
-      "native": "Kårnby",
-      "from": "토른뷔",
-      "from_native": "Tårnby",
-      "real": "Tårnby (덴마크 코펜하겐 옆 도시)"
-    },
-    "hvalsund": {
-      "ko": "노브고비드",
-      "native": "Novgovid",
-      "from": "노브고로드",
-      "from_native": "Novgorod",
-      "real": "Novgorod (러시아 벨리키노브고로드)"
-    },
-    "mosegaard": {
-      "ko": "토르베크",
-      "native": "Torvek",
-      "from": "토르조크",
-      "from_native": "Torzhok",
-      "real": "Torzhok (러시아 트베리주 도시)"
-    },
-    "soelvbjerg": {
-      "ko": "코렐마",
-      "native": "Korelma",
-      "from": "코렐라",
-      "from_native": "Korela",
-      "real": "Korela (러시아 프리오조르스크의 옛 성채)"
-    },
-    "naesby": {
-      "ko": "우스튜르나",
-      "native": "Ustyurna",
-      "from": "우스튜즈나",
-      "from_native": "Ustyuzhna",
-      "real": "Ustyuzhna (러시아 볼로그다주 도시)"
-    },
-    "birkeskov": {
-      "ko": "보텔니치",
-      "native": "Votelnich",
-      "from": "코텔니치",
-      "from_native": "Kotelnich",
-      "real": "Kotelnich (러시아 키로프주 도시)"
-    },
-    "sandvig": {
-      "ko": "흘리모프",
-      "native": "Khlymov",
-      "from": "흘리노프",
-      "from_native": "Khlynov",
-      "real": "Khlynov (러시아 키로프의 옛 이름)"
-    },
-    "elgholm": {
-      "ko": "오를레프",
-      "native": "Orlev",
-      "from": "오를로프",
-      "from_native": "Orlov",
-      "real": "Orlov (러시아 키로프주 도시)"
-    },
-    "oesterhavn": {
-      "ko": "이스고르",
-      "native": "Isgor",
-      "from": "이스코르",
-      "from_native": "Iskor",
-      "real": "Iskor (러시아 페름주 옛 코미 성채 마을)"
-    },
-    "havnsoe": {
-      "ko": "체르덴",
-      "native": "Cherden",
-      "from": "체르딘",
-      "from_native": "Cherdyn",
-      "real": "Cherdyn (러시아 페름주 도시)"
-    },
-    "przystan": {
-      "ko": "포즈단",
-      "native": "Pozdań",
-      "from": "포즈난",
-      "from_native": "Poznań",
-      "real": "Poznań (폴란드 도시)"
-    },
-    "rybnik": {
-      "ko": "그니에즈코",
-      "native": "Gniezko",
-      "from": "그니에즈노",
-      "from_native": "Gniezno",
-      "real": "Gniezno (폴란드 도시)"
-    },
-    "wielkopole": {
-      "ko": "칼레시",
-      "native": "Kalesz",
-      "from": "칼리시",
-      "from_native": "Kalisz",
-      "real": "Kalisz (폴란드 도시)"
-    },
-    "jeziorsk": {
-      "ko": "크루슈미차",
-      "native": "Kruszmica",
-      "from": "크루슈비차",
-      "from_native": "Kruszwica",
-      "real": "Kruszwica (폴란드 도시)"
-    },
-    "krasnobrzeg": {
-      "ko": "크라스노린",
-      "native": "Krasnolin",
-      "from": "크라스노브제크",
-      "from_native": "Krasnobrzeg",
-      "real": "Krasnobrzeg (폴란드 비엘코폴스카 등 마을; 7글자라 줄임)"
-    },
-    "dabrowa": {
-      "ko": "돔브로나",
-      "native": "Dąbrona",
-      "from": "돔브로바",
-      "from_native": "Dąbrowa",
-      "real": "Dąbrowa (폴란드 여러 도시·마을)"
-    },
-    "czarnolas": {
-      "ko": "차르놀라크",
-      "native": "Czarnolak",
-      "from": "차르놀라스",
-      "from_native": "Czarnolas",
-      "real": "Czarnolas (폴란드 마조프셰 마을, 코하노프스키 고향)"
-    },
-    "kamieniec": {
-      "ko": "올쿠다",
-      "native": "Olkuda",
-      "from": "올쿠시",
-      "from_native": "Olkusz",
-      "real": "Olkusz (폴란드 도시)"
-    },
-    "gorsk": {
-      "ko": "크라쿠니",
-      "native": "Krakunia",
-      "from": "크라쿠프",
-      "from_native": "Kraków",
-      "real": "Kraków (폴란드 도시)"
-    },
-    "starogrod": {
-      "ko": "스타로부르",
-      "native": "Starobór",
-      "from": "스타로그루트",
-      "from_native": "Starogród",
-      "real": "Starogród (폴란드 여러 마을; 6글자라 줄임)"
-    },
-    "zimnagora": {
-      "ko": "짐나스칼라",
-      "native": "Zimnaskała",
-      "from": "짐나구라",
-      "from_native": "Zimnagóra",
-      "real": "Zimna Góra (폴란드 마을)"
-    },
-    "zlotopole": {
-      "ko": "즈워토완",
-      "native": "Złotołan",
-      "from": "즈워토폴레",
-      "from_native": "Złotopole",
-      "real": "Zolote Pole / Złotopole (우크라이나·폴란드 마을)"
-    },
-    "nowogrod": {
-      "ko": "브로츠와트",
-      "native": "Wrocłat",
-      "from": "브로츠와프",
-      "from_native": "Wrocław",
-      "real": "Wrocław (폴란드 도시)"
-    },
-    "lipowo": {
-      "ko": "리포샤",
-      "native": "Liposza",
-      "from": "리포보",
-      "from_native": "Lipowo",
-      "real": "Lipowo (폴란드 여러 마을)"
-    },
-    "polanka": {
-      "ko": "폴란사",
-      "native": "Polansza",
-      "from": "폴란카",
-      "from_native": "Polanka",
-      "real": "Polanka (폴란드 여러 마을)"
-    },
-    "morzyn": {
-      "ko": "코워브라크",
-      "native": "Kołobrak",
-      "from": "코워브제크",
-      "from_native": "Kołobrzeg",
-      "real": "Kołobrzeg (폴란드 도시)"
-    },
-    "bialogrod": {
-      "ko": "비아워무르",
-      "native": "Białomur",
-      "from": "비아워그루트",
-      "from_native": "Białogród",
-      "real": "Białogard / Białogród (폴란드 도시·마을; 6글자라 줄임)"
-    },
-    "zurawin": {
-      "ko": "슈체민",
-      "native": "Szczemin",
-      "from": "슈체친",
-      "from_native": "Szczecin",
-      "real": "Szczecin (폴란드 도시)"
-    },
-    "borowo": {
-      "ko": "보로샤",
-      "native": "Borosza",
-      "from": "보로보",
-      "from_native": "Borowo",
-      "real": "Borowo (폴란드 여러 마을)"
-    },
-    "wilczyn": {
-      "ko": "빌추르",
-      "native": "Wilczór",
-      "from": "빌친",
-      "from_native": "Wilczyn",
-      "real": "Wilczyn (폴란드 비엘코폴스카 마을)"
-    },
-    "wiatrowo": {
-      "ko": "프워체프",
-      "native": "Płoczew",
-      "from": "프워츠크",
-      "from_native": "Płock",
-      "real": "Płock (폴란드 도시)"
-    },
-    "azagan": {
-      "ko": "아자겐",
-      "native": "Azagen",
-      "from": "아자간",
-      "from_native": "Azagan",
-      "real": "Mazagan (모로코 엘자디다의 옛 이름)"
-    },
-    "tizrat": {
-      "ko": "티즈랄",
-      "native": "Tizral",
-      "from": "티즈랏",
-      "from_native": "Tizrat",
-      "real": "Tizert (모로코 타루단트 마을·광산)"
-    },
-    "ain_zarqa": {
-      "ko": "아인자르다",
-      "native": "Ain Zarda",
-      "from": "아인자르카",
-      "from_native": "Ain Zarqa",
-      "real": "Ain Zarqa / Zarqa (요르단 도시, 여러 마을)"
-    },
-    "qasr_abus": {
-      "ko": "카스라부스",
-      "native": "Qasrabus",
-      "from": "카스르아부스",
-      "from_native": "Qasr Abus",
-      "real": "(실제 도시 아님; 6글자라 줄임)"
-    },
-    "marsa": {
-      "ko": "살케",
-      "native": "Salké",
-      "from": "살레",
-      "from_native": "Salé",
-      "real": "Salé (모로코 도시)"
-    },
-    "ras_bahr": {
-      "ko": "페사",
-      "native": "Fessa",
-      "from": "페스",
-      "from_native": "Fès",
-      "real": "Fès (모로코 도시)"
-    },
-    "wadi_nur": {
-      "ko": "시질마라",
-      "native": "Sijilmara",
-      "from": "시질마사",
-      "from_native": "Sijilmasa",
-      "real": "Sijilmasa (모로코 옛 대상 도시)"
-    },
-    "ramla": {
-      "ko": "타가샤",
-      "native": "Taghasha",
-      "from": "타가자",
-      "from_native": "Taghaza",
-      "real": "Taghaza (말리 옛 소금 광산 마을)"
-    },
-    "nakhla": {
-      "ko": "니아키",
-      "native": "Niaki",
-      "from": "니아니",
-      "from_native": "Niani",
-      "real": "Niani (기니 마을, 말리 제국 수도)"
-    },
-    "burj_rih": {
-      "ko": "왈라마",
-      "native": "Walama",
-      "from": "왈라타",
-      "from_native": "Walata",
-      "real": "Walata / Oualata (모리타니 도시)"
-    },
-    "qantara": {
-      "ko": "팀북타",
-      "native": "Timbukta",
-      "from": "팀북투",
-      "from_native": "Timbuktu",
-      "real": "Timbuktu (말리 도시)"
-    },
-    "jabal_nar": {
-      "ko": "젠사",
-      "native": "Djensa",
-      "from": "젠네",
-      "from_native": "Djenné",
-      "real": "Djenné (말리 도시)"
-    },
-    "suq_layl": {
-      "ko": "가데",
-      "native": "Gadé",
-      "from": "가오",
-      "from_native": "Gao",
-      "real": "Gao (말리 도시)"
-    },
-    "tell_abyad": {
-      "ko": "쿠카바",
-      "native": "Kukaba",
-      "from": "쿠카와",
-      "from_native": "Kukawa",
-      "real": "Kukawa (나이지리아 도시)"
-    },
-    "zahra": {
-      "ko": "은지바",
-      "native": "Njiba",
-      "from": "은지미",
-      "from_native": "Njimi",
-      "real": "Njimi (카넴 옛 수도)"
-    },
-    "rimal": {
-      "ko": "빌모",
-      "native": "Bilmo",
-      "from": "빌마",
-      "from_native": "Bilma",
-      "real": "Bilma (니제르 오아시스 도시)"
-    },
-    "hisn_aswad": {
-      "ko": "시르마흐",
-      "native": "Sirmah",
-      "from": "시르와흐",
-      "from_native": "Sirwah",
-      "real": "Sirwah (예멘 옛 사바 성읍)"
-    },
-    "sharq": {
-      "ko": "마시브",
-      "native": "Masib",
-      "from": "마리브",
-      "from_native": "Ma'rib",
-      "real": "Ma'rib (예멘 도시)"
-    },
-    "minya": {
-      "ko": "바라킴",
-      "native": "Baraqim",
-      "from": "바라키시",
-      "from_native": "Baraqish",
-      "real": "Baraqish (예멘 옛 성읍)"
-    }
+ "cities": {
+  "hvalsund": {
+   "ko": "노브고비드",
+   "native": "Novgovid",
+   "from": "노브고로드",
+   "from_native": "Novgorod",
+   "real": "Novgorod (러시아 벨리키노브고로드)"
   },
-  "existing_real_matches": [
-    {
-      "id": "eisenburg",
-      "ko": "아이젠부르크",
-      "real": "Eisenburg = 헝가리 버시바르(Vasvár)의 독일어 이름; 메밍겐 근처 마을 아이젠부르크"
-    },
-    {
-      "id": "lamarche",
-      "ko": "라마르슈",
-      "real": "Lamarche (프랑스 보주 코뮌), La Marche (니에브르 코뮌), 옛 마르슈 백작령"
-    },
-    {
-      "id": "tamast",
-      "ko": "타마스트",
-      "real": "Tamast (모로코 수스마사 지역 지명)"
-    },
-    {
-      "id": "weidenfeld",
-      "ko": "바이덴펠트",
-      "real": "Weidenfeld (독일 알렌의 작은 마을)"
-    },
-    {
-      "id": "beaumarche",
-      "ko": "보마르셰",
-      "real": "Beaumarchés (프랑스 제르 코뮌, 거의 같음)"
-    },
-    {
-      "id": "nordheim",
-      "ko": "노르트하임",
-      "real": "Nordheim (독일 바덴뷔르템베르크·바이에른 여러 곳)"
-    },
-    {
-      "id": "kaltenbrunn",
-      "ko": "칼텐브룬",
-      "real": "Kaltenbrunn (독일·오스트리아 여러 마을)"
-    },
-    {
-      "id": "mittelfeld",
-      "ko": "미텔펠트",
-      "real": "Mittelfeld (하노버 시 구역)"
-    },
-    {
-      "id": "ostheim",
-      "ko": "오스트하임",
-      "real": "Ostheim vor der Rhön (바이에른 도시) 등"
-    },
-    {
-      "id": "lindenau",
-      "ko": "린데나우",
-      "real": "Lindenau (라이프치히 구역, 여러 마을)"
-    },
-    {
-      "id": "waldheim",
-      "ko": "발트하임",
-      "real": "Waldheim (독일 작센 도시)"
-    },
-    {
-      "id": "seeheim",
-      "ko": "제하임",
-      "real": "Seeheim-Jugenheim (독일 헤센)"
-    },
-    {
-      "id": "westheim",
-      "ko": "베스트하임",
-      "real": "Westheim (독일 바이에른 등 여러 곳)"
-    },
-    {
-      "id": "bergstadt",
-      "ko": "베르크슈타트",
-      "real": "Bergstadt = 체코 호르니메스토의 독일어 이름; '광산 도시' 칭호"
-    },
-    {
-      "id": "wiesental",
-      "ko": "비젠탈",
-      "real": "Wiesental (독일 바크호이젤 구역)"
-    },
-    {
-      "id": "lerchenfeld",
-      "ko": "레르헨펠트",
-      "real": "Lerchenfeld (오스트리아 크렘스·독일 프라이징 구역)"
-    },
-    {
-      "id": "marktdorf",
-      "ko": "마르크트도르프",
-      "real": "Markdorf (독일 보덴호 근처 도시, 한 글자 차이)"
-    },
-    {
-      "id": "holzhafen",
-      "ko": "홀츠하펜",
-      "real": "Holzhafen (함부르크 항구·자연보호구역 이름, 도시는 아님)"
-    }
-  ],
-  "_note": "새 도시(초안) 중 실제 도시·마을 이름과 같거나 거의 같은 것만 한 글자(음절) 바꿈. 6글자 이상이던 크라스노브제크·스타로그루트·비아워그루트·카스르아부스는 5글자 이하로 줄임. names_v2보다 우선."
+  "przystan": {
+   "ko": "포즈단",
+   "native": "Pozdań",
+   "from": "포즈난",
+   "from_native": "Poznań",
+   "real": "Poznań (폴란드 도시)"
+  },
+  "rybnik": {
+   "ko": "그니에즈코",
+   "native": "Gniezko",
+   "from": "그니에즈노",
+   "from_native": "Gniezno",
+   "real": "Gniezno (폴란드 도시)"
+  },
+  "wielkopole": {
+   "ko": "칼레시",
+   "native": "Kalesz",
+   "from": "칼리시",
+   "from_native": "Kalisz",
+   "real": "Kalisz (폴란드 도시)"
+  },
+  "gorsk": {
+   "ko": "크라쿠니",
+   "native": "Krakunia",
+   "from": "크라쿠프",
+   "from_native": "Kraków",
+   "real": "Kraków (폴란드 도시)"
+  },
+  "nowogrod": {
+   "ko": "브로츠와트",
+   "native": "Wrocłat",
+   "from": "브로츠와프",
+   "from_native": "Wrocław",
+   "real": "Wrocław (폴란드 도시)"
+  },
+  "morzyn": {
+   "ko": "코워브라크",
+   "native": "Kołobrak",
+   "from": "코워브제크",
+   "from_native": "Kołobrzeg",
+   "real": "Kołobrzeg (폴란드 도시)"
+  },
+  "zurawin": {
+   "ko": "슈체민",
+   "native": "Szczemin",
+   "from": "슈체친",
+   "from_native": "Szczecin",
+   "real": "Szczecin (폴란드 도시)"
+  },
+  "wiatrowo": {
+   "ko": "프워체프",
+   "native": "Płoczew",
+   "from": "프워츠크",
+   "from_native": "Płock",
+   "real": "Płock (폴란드 도시)"
+  },
+  "ain_zarqa": {
+   "ko": "아인자르다",
+   "native": "Ain Zarda",
+   "from": "아인자르카",
+   "from_native": "Ain Zarqa",
+   "real": "Ain Zarqa / Zarqa (요르단 도시, 여러 마을)"
+  },
+  "marsa": {
+   "ko": "살케",
+   "native": "Salké",
+   "from": "살레",
+   "from_native": "Salé",
+   "real": "Salé (모로코 도시)"
+  },
+  "ras_bahr": {
+   "ko": "페사",
+   "native": "Fessa",
+   "from": "페스",
+   "from_native": "Fès",
+   "real": "Fès (모로코 도시)"
+  },
+  "wadi_nur": {
+   "ko": "시질마라",
+   "native": "Sijilmara",
+   "from": "시질마사",
+   "from_native": "Sijilmasa",
+   "real": "Sijilmasa (모로코 옛 대상 도시)"
+  },
+  "qantara": {
+   "ko": "팀북타",
+   "native": "Timbukta",
+   "from": "팀북투",
+   "from_native": "Timbuktu",
+   "real": "Timbuktu (말리 도시)"
+  },
+  "jabal_nar": {
+   "ko": "젠사",
+   "native": "Djensa",
+   "from": "젠네",
+   "from_native": "Djenné",
+   "real": "Djenné (말리 도시)"
+  },
+  "suq_layl": {
+   "ko": "가데",
+   "native": "Gadé",
+   "from": "가오",
+   "from_native": "Gao",
+   "real": "Gao (말리 도시)"
+  },
+  "sharq": {
+   "ko": "마시브",
+   "native": "Masib",
+   "from": "마리브",
+   "from_native": "Ma'rib",
+   "real": "Ma'rib (예멘 도시)"
+  }
+ },
+ "existing_real_matches": [
+  {
+   "id": "eisenburg",
+   "ko": "아이젠부르크",
+   "real": "Eisenburg = 헝가리 버시바르(Vasvár)의 독일어 이름; 메밍겐 근처 마을 아이젠부르크"
+  },
+  {
+   "id": "lamarche",
+   "ko": "라마르슈",
+   "real": "Lamarche (프랑스 보주 코뮌), La Marche (니에브르 코뮌), 옛 마르슈 백작령"
+  },
+  {
+   "id": "tamast",
+   "ko": "타마스트",
+   "real": "Tamast (모로코 수스마사 지역 지명)"
+  },
+  {
+   "id": "weidenfeld",
+   "ko": "바이덴펠트",
+   "real": "Weidenfeld (독일 알렌의 작은 마을)"
+  },
+  {
+   "id": "beaumarche",
+   "ko": "보마르셰",
+   "real": "Beaumarchés (프랑스 제르 코뮌, 거의 같음)"
+  },
+  {
+   "id": "nordheim",
+   "ko": "노르트하임",
+   "real": "Nordheim (독일 바덴뷔르템베르크·바이에른 여러 곳)"
+  },
+  {
+   "id": "kaltenbrunn",
+   "ko": "칼텐브룬",
+   "real": "Kaltenbrunn (독일·오스트리아 여러 마을)"
+  },
+  {
+   "id": "mittelfeld",
+   "ko": "미텔펠트",
+   "real": "Mittelfeld (하노버 시 구역)"
+  },
+  {
+   "id": "ostheim",
+   "ko": "오스트하임",
+   "real": "Ostheim vor der Rhön (바이에른 도시) 등"
+  },
+  {
+   "id": "lindenau",
+   "ko": "린데나우",
+   "real": "Lindenau (라이프치히 구역, 여러 마을)"
+  },
+  {
+   "id": "waldheim",
+   "ko": "발트하임",
+   "real": "Waldheim (독일 작센 도시)"
+  },
+  {
+   "id": "seeheim",
+   "ko": "제하임",
+   "real": "Seeheim-Jugenheim (독일 헤센)"
+  },
+  {
+   "id": "westheim",
+   "ko": "베스트하임",
+   "real": "Westheim (독일 바이에른 등 여러 곳)"
+  },
+  {
+   "id": "bergstadt",
+   "ko": "베르크슈타트",
+   "real": "Bergstadt = 체코 호르니메스토의 독일어 이름; '광산 도시' 칭호"
+  },
+  {
+   "id": "wiesental",
+   "ko": "비젠탈",
+   "real": "Wiesental (독일 바크호이젤 구역)"
+  },
+  {
+   "id": "lerchenfeld",
+   "ko": "레르헨펠트",
+   "real": "Lerchenfeld (오스트리아 크렘스·독일 프라이징 구역)"
+  },
+  {
+   "id": "marktdorf",
+   "ko": "마르크트도르프",
+   "real": "Markdorf (독일 보덴호 근처 도시, 한 글자 차이)"
+  },
+  {
+   "id": "holzhafen",
+   "ko": "홀츠하펜",
+   "real": "Holzhafen (함부르크 항구·자연보호구역 이름, 도시는 아님)"
+  }
+ ],
+ "_note": "새 도시(초안) 중 실제 도시·마을 이름과 같거나 거의 같은 것만 한 글자(음절) 바꿈. 6글자 이상이던 크라스노브제크·스타로그루트·비아워그루트·카스르아부스는 5글자 이하로 줄임. names_v2보다 우선.",
+ "reverted_not_famous": {
+  "bellecombe": {
+   "ko": "벨콩브",
+   "was": "벨롱브",
+   "real": "Bellecombe (프랑스 사보아·쥐라 등 여러 코뮌)"
+  },
+  "merlande": {
+   "ko": "메를랑드",
+   "was": "메를롱드",
+   "real": "Merlande (프랑스 도르도뉴의 마을·수도원)"
+  },
+  "hautepierre": {
+   "ko": "오트피에르",
+   "was": "오트비에르",
+   "real": "Hautepierre (스트라스부르 구역, Hautepierre-le-Châtelet 코뮌)"
+  },
+  "champdor": {
+   "ko": "샹도르",
+   "was": "샹소르",
+   "real": "Champdor (프랑스 앵 주 코뮌)"
+  },
+  "stenbjerg": {
+   "ko": "스텐비에르",
+   "was": "스톤비에르",
+   "real": "Stenbjerg (덴마크 튀 지방 어촌)"
+  },
+  "ulvsted": {
+   "ko": "울브스테드",
+   "was": "울브슬레트",
+   "real": "Ulsted (덴마크 북유틀란트 마을, 이름이 ulv에서 옴)"
+  },
+  "oesterby": {
+   "ko": "외스터뷔",
+   "was": "외스커뷔",
+   "real": "Østerby (덴마크 레쇠섬 등 여러 마을)"
+  },
+  "klippeborg": {
+   "ko": "클리페보르",
+   "was": "클리페볼",
+   "real": "Klippeborg (노르웨이 리에르의 옛 구역 이름)"
+  },
+  "saelvig": {
+   "ko": "셀비",
+   "was": "켈비",
+   "real": "Sælvig (덴마크 삼쇠섬 항구 마을)"
+  },
+  "ravnborg": {
+   "ko": "라운보르",
+   "was": "라운보크",
+   "real": "Ravnsborg (덴마크 롤란섬 옛 성·교구)"
+  },
+  "taarnby": {
+   "ko": "토른뷔",
+   "was": "코른뷔",
+   "real": "Tårnby (덴마크 코펜하겐 옆 도시)"
+  },
+  "mosegaard": {
+   "ko": "토르조크",
+   "was": "토르베크",
+   "real": "Torzhok (러시아 트베리주 도시)"
+  },
+  "soelvbjerg": {
+   "ko": "코렐라",
+   "was": "코렐마",
+   "real": "Korela (러시아 프리오조르스크의 옛 성채)"
+  },
+  "naesby": {
+   "ko": "우스튜즈나",
+   "was": "우스튜르나",
+   "real": "Ustyuzhna (러시아 볼로그다주 도시)"
+  },
+  "birkeskov": {
+   "ko": "코텔니치",
+   "was": "보텔니치",
+   "real": "Kotelnich (러시아 키로프주 도시)"
+  },
+  "sandvig": {
+   "ko": "흘리노프",
+   "was": "흘리모프",
+   "real": "Khlynov (러시아 키로프의 옛 이름)"
+  },
+  "elgholm": {
+   "ko": "오를로프",
+   "was": "오를레프",
+   "real": "Orlov (러시아 키로프주 도시)"
+  },
+  "oesterhavn": {
+   "ko": "이스코르",
+   "was": "이스고르",
+   "real": "Iskor (러시아 페름주 옛 코미 성채 마을)"
+  },
+  "havnsoe": {
+   "ko": "체르딘",
+   "was": "체르덴",
+   "real": "Cherdyn (러시아 페름주 도시)"
+  },
+  "jeziorsk": {
+   "ko": "크루슈비차",
+   "was": "크루슈미차",
+   "real": "Kruszwica (폴란드 도시)"
+  },
+  "krasnobrzeg": {
+   "ko": "크라스노브제크",
+   "was": "크라스노린",
+   "real": "Krasnobrzeg (폴란드 비엘코폴스카 등 마을; 7글자라 줄임)"
+  },
+  "dabrowa": {
+   "ko": "돔브로바",
+   "was": "돔브로나",
+   "real": "Dąbrowa (폴란드 여러 도시·마을)"
+  },
+  "czarnolas": {
+   "ko": "차르놀라스",
+   "was": "차르놀라크",
+   "real": "Czarnolas (폴란드 마조프셰 마을, 코하노프스키 고향)"
+  },
+  "kamieniec": {
+   "ko": "올쿠시",
+   "was": "올쿠다",
+   "real": "Olkusz (폴란드 도시)"
+  },
+  "starogrod": {
+   "ko": "스타로그루트",
+   "was": "스타로부르",
+   "real": "Starogród (폴란드 여러 마을; 6글자라 줄임)"
+  },
+  "zimnagora": {
+   "ko": "짐나구라",
+   "was": "짐나스칼라",
+   "real": "Zimna Góra (폴란드 마을)"
+  },
+  "zlotopole": {
+   "ko": "즈워토폴레",
+   "was": "즈워토완",
+   "real": "Zolote Pole / Złotopole (우크라이나·폴란드 마을)"
+  },
+  "lipowo": {
+   "ko": "리포보",
+   "was": "리포샤",
+   "real": "Lipowo (폴란드 여러 마을)"
+  },
+  "polanka": {
+   "ko": "폴란카",
+   "was": "폴란사",
+   "real": "Polanka (폴란드 여러 마을)"
+  },
+  "bialogrod": {
+   "ko": "비아워그루트",
+   "was": "비아워무르",
+   "real": "Białogard / Białogród (폴란드 도시·마을; 6글자라 줄임)"
+  },
+  "borowo": {
+   "ko": "보로보",
+   "was": "보로샤",
+   "real": "Borowo (폴란드 여러 마을)"
+  },
+  "wilczyn": {
+   "ko": "빌친",
+   "was": "빌추르",
+   "real": "Wilczyn (폴란드 비엘코폴스카 마을)"
+  },
+  "azagan": {
+   "ko": "아자간",
+   "was": "아자겐",
+   "real": "Mazagan (모로코 엘자디다의 옛 이름)"
+  },
+  "tizrat": {
+   "ko": "티즈랏",
+   "was": "티즈랄",
+   "real": "Tizert (모로코 타루단트 마을·광산)"
+  },
+  "qasr_abus": {
+   "ko": "카스르아부스",
+   "was": "카스라부스",
+   "real": "(실제 도시 아님; 6글자라 줄임)"
+  },
+  "ramla": {
+   "ko": "타가자",
+   "was": "타가샤",
+   "real": "Taghaza (말리 옛 소금 광산 마을)"
+  },
+  "nakhla": {
+   "ko": "니아니",
+   "was": "니아키",
+   "real": "Niani (기니 마을, 말리 제국 수도)"
+  },
+  "burj_rih": {
+   "ko": "왈라타",
+   "was": "왈라마",
+   "real": "Walata / Oualata (모리타니 도시)"
+  },
+  "tell_abyad": {
+   "ko": "쿠카와",
+   "was": "쿠카바",
+   "real": "Kukawa (나이지리아 도시)"
+  },
+  "zahra": {
+   "ko": "은지미",
+   "was": "은지바",
+   "real": "Njimi (카넴 옛 수도)"
+  },
+  "rimal": {
+   "ko": "빌마",
+   "was": "빌모",
+   "real": "Bilma (니제르 오아시스 도시)"
+  },
+  "hisn_aswad": {
+   "ko": "시르와흐",
+   "was": "시르마흐",
+   "real": "Sirwah (예멘 옛 사바 성읍)"
+  },
+  "minya": {
+   "ko": "바라키시",
+   "was": "바라킴",
+   "real": "Baraqish (예멘 옛 성읍)"
+  }
+ },
+ "_rule": "사용자 2026-12-19: '안유명한도시는 냅둬도돼 노브고르드 이런건 너무 유명하니까 얘기한거야' → 유명한 실제 도시만 한 글자 바꾼다. 나머지는 원래 이름으로 되돌림(reverted_not_famous). 유명 판정은 무역클로드 초안"
 }
