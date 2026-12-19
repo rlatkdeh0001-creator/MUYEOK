@@ -107,6 +107,20 @@ for rlm in ("ska", "north_duchy"):
     print(rlm, "returned to wild km2", round(float(back.sum()) / den ** 2))
 
 # 경계 흔들기: 흔든 자리의 관할구역을 가져오되 땅(주인 있음)끼리만
+# 그 전에: 관할구역마다 도시와 이어진 덩어리만 남기고 떨어진 조각(월경지)은 가장 가까운 이웃에 준다
+# (사용자 2026-12-19 "여기도 송가리왕국의 정치지도로보이는부분이있어 수정하자")
+_stray = np.zeros((H, W), bool)
+for k, c in enumerate(ids, 1):
+    m = dist == k
+    lab_, n_ = ndi.label(m)
+    if n_ > 1:
+        cx, cy = wl.px(cities[c]["x"], cities[c]["z"])
+        keep = lab_[cy, cx] or (1 + int(np.argmax(ndi.sum(np.ones_like(lab_), lab_, range(1, n_ + 1)))))
+        _stray |= m & (lab_ != keep)
+if _stray.any():
+    _, (iy, ix) = ndi.distance_transform_edt(_stray | (dist == 0), return_indices=True)
+    dist = np.where(_stray, dist[iy, ix], dist)
+print("stray pieces km2", round(float(_stray.sum()) / den ** 2))
 dx = np.zeros((H, W)); dy = np.zeros((H, W))
 for sg, am in ((30, 11), (10, 5), (3, 1.5)):
     for a in (dx, dy):
