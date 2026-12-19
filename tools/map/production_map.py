@@ -67,7 +67,14 @@ for k, c in enumerate(ids, 1):
     cx, cy = wl.px(C[c]["x"], C[c]["z"])
     edt = ndi.distance_transform_edt(m)
     rc = min(CORE_KM * den, max(3, edt[cy, cx] * 0.55))
-    core = m & (np.hypot(xx - cx, yy - cy) <= rc)
+    # 도시 타일은 원 대신 불규칙한 다각형 (사용자 2026-12-19 "도시도 동그랗게말고 다각형으로 바꾸자")
+    nv = int(_rng.integers(6, 9)); th0 = _rng.uniform(0, 2 * np.pi)
+    ths = th0 + np.sort(_rng.uniform(0, 2 * np.pi, nv)) * 0.5 + np.arange(nv) * np.pi / nv
+    rs = rc * _rng.uniform(0.75, 1.15, nv)
+    pim = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(pim).polygon([(cx + r * np.cos(t), cy + r * np.sin(t)) for r, t in zip(rs, ths)], fill=1)
+    core = m & (np.array(pim) > 0)
+    core[cy, cx] = m[cy, cx]
     tile[core] = -k
     ring = m & ~core
     goods = C[c]["primary"]
