@@ -38,6 +38,19 @@ yy, xx = np.mgrid[0:H, 0:W]
 cities = {c["id"]: dict(x=c["x"], z=c["z"], zone=wl.zone_at(c["x"], c["z"]), realm=c["realm"], ko=c["ko"]) for c in D["cities"]}
 dist, ids = wl.districts(cities)
 
+# 토어부르크 완충지대 (사용자 2026-12-19): 도시는 옮기지 않고 아퀴타니아 국경을 서쪽으로 밀어,
+# 그 사이 땅을 토어부르크의 1차 자원 타일(완충지대)로 준다. 폭 초안 30km
+BUF_KM = 30
+tb = ids.index("torburg") + 1
+tx, ty = wl.px(cities["torburg"]["x"], cities["torburg"]["z"])
+emp_mask = wl.zone_mask("empire")
+d_emp = ndi.distance_transform_edt(~emp_mask) / den
+buffer_zone = wl.zone_mask("aquitania") & (d_emp <= BUF_KM) & (np.hypot(xx - tx, yy - ty) / den <= 75)
+dist[buffer_zone] = tb
+cities["torburg"]["buffer_km2"] = round(float(buffer_zone.sum()) / den ** 2)
+_bt = np.bincount(biome[buffer_zone].ravel(), minlength=8)
+print("torburg buffer km2", cities["torburg"]["buffer_km2"], "terrain", {k: round(int(v) / den ** 2) for k, v in zip(["평지", "숲", "산", "사막", "툰드라", "호수", "바다", "마물 땅"], _bt) if v})
+
 # 경계 흔들기: 흔든 자리의 관할구역을 가져오되 땅(주인 있음)끼리만
 dx = np.zeros((H, W)); dy = np.zeros((H, W))
 for sg, am in ((30, 11), (10, 5), (3, 1.5)):
