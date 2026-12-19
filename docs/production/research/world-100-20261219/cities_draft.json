@@ -1,0 +1,6216 @@
+{
+ "_comment": "초안 (by 무역클로드/Fable 5.2, 2026-12-19). world100_draft.py 가 만든다. status '지금 있음' 28곳은 balance-data 그대로, '초안' 72곳과 거점 3곳은 자리·이름·나라 묶음·교역품·인구 모두 초안이다. 좌표는 km(티엘 0,0, +x 동, +z 남). optional = 사용자 답에 달린 조건부 칸(바닷가 생선, 툰드라·사막 가축).",
+ "cities": [
+  {
+   "id": "tiel",
+   "ko": "티엘",
+   "native": "Tiel",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 0,
+   "z": 0,
+   "pop": 100000,
+   "city_tile": "평지",
+   "district_km2": 24648,
+   "terrain_km2": {
+    "평지": 24648
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain"
+   ],
+   "processed": [
+    "cloth",
+    "craft",
+    "dyed_cloth",
+    "arquebus"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "wool",
+     "for_": "cloth",
+     "nearest": "wiesental",
+     "km": 150
+    },
+    {
+     "good": "glass",
+     "for_": "craft",
+     "nearest": "waldheim",
+     "km": 300
+    },
+    {
+     "good": "woad",
+     "for_": "dyed_cloth",
+     "nearest": "mittelfeld",
+     "km": 186
+    },
+    {
+     "good": "iron",
+     "for_": "arquebus",
+     "nearest": "eisenburg",
+     "km": 473
+    },
+    {
+     "good": "powder",
+     "for_": "arquebus",
+     "nearest": "marktdorf",
+     "km": 328
+    }
+   ],
+   "road_km_from_tiel": 0,
+   "neighbors": {
+    "lindenau": 168,
+    "wiesental": 163,
+    "westheim": 151,
+    "mittelfeld": 108,
+    "ostheim": 84,
+    "nordheim": 73
+   }
+  },
+  {
+   "id": "eisenburg",
+   "ko": "아이젠부르크",
+   "native": "Eisenburg",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": -65.25,
+   "z": -468.5,
+   "pop": 1000,
+   "city_tile": "툰드라",
+   "district_km2": 41016,
+   "terrain_km2": {
+    "평지": 678,
+    "산": 4651,
+    "툰드라": 35687
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "iron_ore"
+   ],
+   "processed": [
+    "iron",
+    "sword",
+    "armor"
+   ],
+   "optional": [],
+   "tile_of": {
+    "iron_ore": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 573,
+   "neighbors": {
+    "bergstadt": 191,
+    "hautepierre": 191,
+    "ulvsted": 187,
+    "kaltenbrunn": 181,
+    "frostheim": 180,
+    "hvidborg": 84
+   }
+  },
+  {
+   "id": "kornfeld",
+   "ko": "코른펠트",
+   "native": "Kornfeld",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": -45.75,
+   "z": 375.875,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 17957,
+   "terrain_km2": {
+    "평지": 17947
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "barley"
+   ],
+   "processed": [
+    "beer",
+    "sausage"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "barley": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "meat",
+     "for_": "sausage",
+     "nearest": "lerchenfeld",
+     "km": 150
+    }
+   ],
+   "road_km_from_tiel": 419,
+   "neighbors": {
+    "tamast": 337,
+    "lerchenfeld": 277,
+    "marktdorf": 118,
+    "mittelfeld": 93,
+    "bab_shamal": 58
+   }
+  },
+  {
+   "id": "salzbrueck",
+   "ko": "잘츠브뤼크",
+   "native": "Salzbrück",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 348.125,
+   "z": 141.25,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 32048,
+   "terrain_km2": {
+    "평지": 32048
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "salt",
+    "herbs",
+    "fish"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "herbs": "평지",
+    "fish": "호숫가",
+    "salt": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 450,
+   "neighbors": {
+    "ostheim": 264,
+    "seeheim": 196,
+    "suedufer": 195,
+    "sandburg": 95,
+    "marktdorf": 93
+   }
+  },
+  {
+   "id": "lamarche",
+   "ko": "라마르슈",
+   "native": "La Marche",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -393.75,
+   "z": -56.25,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 48821,
+   "terrain_km2": {
+    "평지": 41097,
+    "숲": 798,
+    "산": 6925
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "herbs"
+   ],
+   "processed": [
+    "wood",
+    "sword"
+   ],
+   "optional": [],
+   "tile_of": {
+    "wood": "숲",
+    "herbs": "평지"
+   },
+   "mismatch_now": [
+    "wood"
+   ],
+   "imports": [
+    {
+     "good": "logs",
+     "for_": "wood",
+     "nearest": "torburg",
+     "km": 150
+    },
+    {
+     "good": "iron_ore",
+     "for_": "sword",
+     "nearest": "montroche",
+     "km": 265
+    }
+   ],
+   "road_km_from_tiel": 648,
+   "neighbors": {
+    "montroche": 249,
+    "torburg": 245,
+    "bellecombe": 240,
+    "gardefort": 221,
+    "weidenfeld": 30
+   }
+  },
+  {
+   "id": "tamast",
+   "ko": "타마스트",
+   "native": "Tamast",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "모르키아",
+   "realm": "morkia",
+   "realm_ko": "모르키아",
+   "x": -270,
+   "z": 562.5,
+   "pop": 1000,
+   "city_tile": "사막",
+   "district_km2": 40478,
+   "terrain_km2": {
+    "사막": 40419
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "spice",
+    "incense"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "spice": "사막",
+    "incense": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 771,
+   "neighbors": {
+    "bir_safra": 442,
+    "tizrat": 408,
+    "kornfeld": 337,
+    "wadi_nur": 281,
+    "lerchenfeld": 93,
+    "bab_shamal": 82,
+    "marsa": 76
+   }
+  },
+  {
+   "id": "weidenfeld",
+   "ko": "바이덴펠트",
+   "native": "Weidenfeld",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": -250.875,
+   "z": 161.5,
+   "pop": 1000,
+   "city_tile": "산",
+   "district_km2": 21058,
+   "terrain_km2": {
+    "평지": 12009,
+    "산": 9045
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "livestock",
+    "wool"
+   ],
+   "processed": [
+    "meat"
+   ],
+   "optional": [],
+   "tile_of": {
+    "livestock": "평지",
+    "wool": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 331,
+   "neighbors": {
+    "lerchenfeld": 333,
+    "wiesental": 230,
+    "bellecombe": 213,
+    "valclair": 151,
+    "lamarche": 30,
+    "torburg": 26
+   }
+  },
+  {
+   "id": "holzhafen",
+   "ko": "홀츠하펜",
+   "native": "Holzhafen",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 397.875,
+   "z": -210.625,
+   "pop": 1000,
+   "city_tile": "숲",
+   "district_km2": 25505,
+   "terrain_km2": {
+    "평지": 10908,
+    "숲": 14596
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "logs",
+    "fish"
+   ],
+   "processed": [
+    "wood",
+    "furniture"
+   ],
+   "optional": [],
+   "tile_of": {
+    "logs": "숲",
+    "fish": "호숫가",
+    "wood": "숲"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 568,
+   "neighbors": {
+    "nordwald": 279,
+    "waldheim": 191,
+    "seeheim": 120,
+    "przystan": 61
+   }
+  },
+  {
+   "id": "schneefeld",
+   "ko": "슈네펠트",
+   "native": "Schneefeld",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 235,
+   "z": -462.375,
+   "pop": 1000,
+   "city_tile": "툰드라",
+   "district_km2": 37388,
+   "terrain_km2": {
+    "평지": 302,
+    "숲": 956,
+    "툰드라": 36130
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "wool",
+    "herbs"
+   ],
+   "processed": [
+    "cloth"
+   ],
+   "optional": [],
+   "tile_of": {
+    "wool": "툰드라",
+    "herbs": "숲"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 904,
+   "neighbors": {
+    "nordwald": 393,
+    "oesterby": 315,
+    "frostheim": 253,
+    "hvidborg": 45,
+    "przystan": 22
+   }
+  },
+  {
+   "id": "sandburg",
+   "ko": "잔트부르크",
+   "native": "Sandburg",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 328,
+   "z": 338.875,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 25425,
+   "terrain_km2": {
+    "평지": 25425
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "salt",
+    "barley"
+   ],
+   "processed": [
+    "beer"
+   ],
+   "optional": [],
+   "tile_of": {
+    "salt": "평지",
+    "barley": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 764,
+   "neighbors": {
+    "suedufer": 266,
+    "marktdorf": 200,
+    "qantara": 148,
+    "ain_zarqa": 114,
+    "salzbrueck": 95,
+    "bab_shamal": 67
+   }
+  },
+  {
+   "id": "montroche",
+   "ko": "몽로셰",
+   "native": "Mont-Roché",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -480,
+   "z": -307.5,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 104371,
+   "terrain_km2": {
+    "평지": 31728,
+    "숲": 798,
+    "산": 19894,
+    "툰드라": 928,
+    "마물 땅": 51008
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "iron_ore"
+   ],
+   "processed": [
+    "wood",
+    "iron"
+   ],
+   "optional": [],
+   "tile_of": {
+    "iron_ore": "산",
+    "wood": "숲"
+   },
+   "mismatch_now": [
+    "wood"
+   ],
+   "imports": [
+    {
+     "good": "logs",
+     "for_": "wood",
+     "nearest": "torburg",
+     "km": 277
+    }
+   ],
+   "road_km_from_tiel": 1023,
+   "neighbors": {
+    "hautepierre": 459,
+    "gardefort": 388,
+    "lamarche": 249,
+    "stenbjerg": 99,
+    "kolddal": 95,
+    "bergstadt": 20
+   }
+  },
+  {
+   "id": "beaumarche",
+   "ko": "보마르셰",
+   "native": "Beaumarché",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -562.5,
+   "z": 195,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 31222,
+   "terrain_km2": {
+    "평지": 31222
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "livestock"
+   ],
+   "processed": [
+    "meat",
+    "sausage"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "livestock": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 708,
+   "neighbors": {
+    "merlande": 266,
+    "bellecombe": 232,
+    "champdor": 200,
+    "valclair": 157,
+    "gardefort": 58
+   }
+  },
+  {
+   "id": "nordheim",
+   "ko": "노르트하임",
+   "native": "Nordheim",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 7,
+   "z": -166.375,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 27080,
+   "terrain_km2": {
+    "평지": 27080
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "barley",
+    "livestock"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "barley": "평지",
+    "livestock": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 195,
+   "neighbors": {
+    "lindenau": 241,
+    "kaltenbrunn": 236,
+    "westheim": 200,
+    "tiel": 73,
+    "bergstadt": 46,
+    "waldheim": 22
+   }
+  },
+  {
+   "id": "kaltenbrunn",
+   "ko": "칼텐브룬",
+   "native": "Kaltenbrunn",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 6.25,
+   "z": -316.625,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 35694,
+   "terrain_km2": {
+    "평지": 28993,
+    "숲": 991,
+    "툰드라": 5709
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "barley",
+    "wool"
+   ],
+   "processed": [
+    "beer"
+   ],
+   "optional": [],
+   "tile_of": {
+    "barley": "평지",
+    "wool": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 375,
+   "neighbors": {
+    "nordheim": 236,
+    "frostheim": 215,
+    "eisenburg": 181,
+    "bergstadt": 133,
+    "nordwald": 63,
+    "waldheim": 45
+   }
+  },
+  {
+   "id": "mittelfeld",
+   "ko": "미텔펠트",
+   "native": "Mittelfeld",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 3.125,
+   "z": 186.25,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 29422,
+   "terrain_km2": {
+    "평지": 29422
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "barley",
+    "woad"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "barley": "평지",
+    "woad": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 204,
+   "neighbors": {
+    "marktdorf": 228,
+    "wiesental": 148,
+    "lerchenfeld": 148,
+    "ostheim": 116,
+    "tiel": 108,
+    "kornfeld": 93
+   }
+  },
+  {
+   "id": "ostheim",
+   "ko": "오스트하임",
+   "native": "Ostheim",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 205.125,
+   "z": 51,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 35265,
+   "terrain_km2": {
+    "평지": 35265
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "clay"
+   ],
+   "processed": [
+    "brick"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "clay": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 250,
+   "neighbors": {
+    "salzbrueck": 264,
+    "lindenau": 196,
+    "mittelfeld": 116,
+    "waldheim": 114,
+    "marktdorf": 110,
+    "tiel": 84,
+    "seeheim": 54
+   }
+  },
+  {
+   "id": "lindenau",
+   "ko": "린데나우",
+   "native": "Lindenau",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 128.375,
+   "z": -78,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 23895,
+   "terrain_km2": {
+    "평지": 23825
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "honey",
+    "herbs"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "honey": "평지",
+    "herbs": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 189,
+   "neighbors": {
+    "waldheim": 258,
+    "nordheim": 241,
+    "ostheim": 196,
+    "tiel": 168
+   }
+  },
+  {
+   "id": "waldheim",
+   "ko": "발트하임",
+   "native": "Waldheim",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 262.875,
+   "z": -144.875,
+   "pop": 100,
+   "city_tile": "숲",
+   "district_km2": 33380,
+   "terrain_km2": {
+    "평지": 5058,
+    "숲": 28142
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "logs",
+    "livestock"
+   ],
+   "processed": [
+    "glass"
+   ],
+   "optional": [],
+   "tile_of": {
+    "logs": "숲",
+    "livestock": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "silica",
+     "for_": "glass",
+     "nearest": "seeheim",
+     "km": 215
+    }
+   ],
+   "road_km_from_tiel": 378,
+   "neighbors": {
+    "lindenau": 258,
+    "holzhafen": 191,
+    "nordwald": 176,
+    "seeheim": 133,
+    "ostheim": 114,
+    "kaltenbrunn": 45,
+    "nordheim": 22
+   }
+  },
+  {
+   "id": "seeheim",
+   "ko": "제하임",
+   "native": "Seeheim",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 445,
+   "z": -30,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 22380,
+   "terrain_km2": {
+    "평지": 21220,
+    "숲": 1160
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "fish",
+    "salt",
+    "silica"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "fish": "호숫가",
+    "silica": "호숫가",
+    "salt": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 680,
+   "neighbors": {
+    "salzbrueck": 196,
+    "waldheim": 133,
+    "holzhafen": 120,
+    "ostheim": 54
+   }
+  },
+  {
+   "id": "nordwald",
+   "ko": "노르트발트",
+   "native": "Nordwald",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 309.75,
+   "z": -332.25,
+   "pop": 100,
+   "city_tile": "숲",
+   "district_km2": 42078,
+   "terrain_km2": {
+    "평지": 2808,
+    "숲": 24359,
+    "툰드라": 14899
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "logs",
+    "fur",
+    "honey"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "logs": "숲",
+    "fur": "숲",
+    "honey": "숲"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 758,
+   "neighbors": {
+    "schneefeld": 393,
+    "holzhafen": 279,
+    "przystan": 196,
+    "waldheim": 176,
+    "kaltenbrunn": 63
+   }
+  },
+  {
+   "id": "marktdorf",
+   "ko": "마르크트도르프",
+   "native": "Marktdorf",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 153.875,
+   "z": 289.875,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 35430,
+   "terrain_km2": {
+    "평지": 35430
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "saltpeter"
+   ],
+   "processed": [
+    "powder",
+    "spirits",
+    "sweets"
+   ],
+   "optional": [],
+   "tile_of": {
+    "saltpeter": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "wine",
+     "for_": "spirits",
+     "nearest": "suedufer",
+     "km": 298
+    },
+    {
+     "good": "honey",
+     "for_": "sweets",
+     "nearest": "wiesental",
+     "km": 333
+    },
+    {
+     "good": "spice",
+     "for_": "sweets",
+     "nearest": "bab_shamal",
+     "km": 175
+    }
+   ],
+   "road_km_from_tiel": 641,
+   "neighbors": {
+    "mittelfeld": 228,
+    "sandburg": 200,
+    "kornfeld": 118,
+    "bab_shamal": 116,
+    "ostheim": 110,
+    "salzbrueck": 93,
+    "qantara": 58
+   }
+  },
+  {
+   "id": "westheim",
+   "ko": "베스트하임",
+   "native": "Westheim",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": -121.375,
+   "z": -88.375,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 26718,
+   "terrain_km2": {
+    "평지": 25815,
+    "산": 903
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "livestock"
+   ],
+   "processed": [
+    "lime"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "livestock": "평지",
+    "lime": "산"
+   },
+   "mismatch_now": [
+    "lime"
+   ],
+   "imports": [
+    {
+     "good": "stone",
+     "for_": "lime",
+     "nearest": "torburg",
+     "km": 150
+    }
+   ],
+   "road_km_from_tiel": 238,
+   "neighbors": {
+    "torburg": 243,
+    "nordheim": 200,
+    "tiel": 151,
+    "wiesental": 138,
+    "bergstadt": 93
+   }
+  },
+  {
+   "id": "torburg",
+   "ko": "토어부르크",
+   "native": "Torburg",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": -264.75,
+   "z": -133.125,
+   "pop": 1000,
+   "city_tile": "산",
+   "district_km2": 15176,
+   "terrain_km2": {
+    "평지": 9130,
+    "숲": 798,
+    "산": 5248
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "stone",
+    "logs",
+    "herbs"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "stone": "산",
+    "logs": "숲",
+    "herbs": "평지"
+   },
+   "mismatch_now": [
+    "logs"
+   ],
+   "imports": [],
+   "road_km_from_tiel": 486,
+   "neighbors": {
+    "lamarche": 245,
+    "westheim": 243,
+    "bergstadt": 146,
+    "weidenfeld": 26
+   }
+  },
+  {
+   "id": "bergstadt",
+   "ko": "베르크슈타트",
+   "native": "Bergstadt",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": -211.75,
+   "z": -273.625,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 32575,
+   "terrain_km2": {
+    "평지": 24992,
+    "산": 6240,
+    "툰드라": 1342
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "silver_ore",
+    "iron_ore",
+    "stone"
+   ],
+   "processed": [
+    "silver"
+   ],
+   "optional": [],
+   "tile_of": {
+    "silver_ore": "산",
+    "iron_ore": "산",
+    "stone": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 824,
+   "neighbors": {
+    "hautepierre": 234,
+    "eisenburg": 191,
+    "torburg": 146,
+    "kaltenbrunn": 133,
+    "westheim": 93,
+    "nordheim": 46,
+    "montroche": 20
+   }
+  },
+  {
+   "id": "wiesental",
+   "ko": "비젠탈",
+   "native": "Wiesental",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": -116.25,
+   "z": 95.125,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 25091,
+   "terrain_km2": {
+    "평지": 25073
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "wool",
+    "grain",
+    "honey"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "wool": "평지",
+    "grain": "평지",
+    "honey": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 167,
+   "neighbors": {
+    "weidenfeld": 230,
+    "tiel": 163,
+    "mittelfeld": 148,
+    "westheim": 138,
+    "lerchenfeld": 86
+   }
+  },
+  {
+   "id": "lerchenfeld",
+   "ko": "레르헨펠트",
+   "native": "Lerchenfeld",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": -131.625,
+   "z": 252.625,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 34407,
+   "terrain_km2": {
+    "평지": 32948,
+    "산": 1458
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "livestock",
+    "barley"
+   ],
+   "processed": [
+    "meat"
+   ],
+   "optional": [],
+   "tile_of": {
+    "livestock": "평지",
+    "barley": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 552,
+   "neighbors": {
+    "weidenfeld": 333,
+    "kornfeld": 277,
+    "mittelfeld": 148,
+    "tamast": 93,
+    "wiesental": 86,
+    "tizrat": 65,
+    "valclair": 37
+   }
+  },
+  {
+   "id": "frostheim",
+   "ko": "프로스트하임",
+   "native": "Frostheim",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 85,
+   "z": -470.375,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 32083,
+   "terrain_km2": {
+    "숲": 791,
+    "툰드라": 31092
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "fur",
+    "wool",
+    "herbs"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "wool": "툰드라",
+    "herbs": "숲",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [
+    "herbs"
+   ],
+   "imports": [],
+   "road_km_from_tiel": 738,
+   "neighbors": {
+    "schneefeld": 253,
+    "kaltenbrunn": 215,
+    "hvidborg": 213,
+    "eisenburg": 180
+   }
+  },
+  {
+   "id": "suedufer",
+   "ko": "쥐트우퍼",
+   "native": "Südufer",
+   "meaning": "",
+   "status": "지금 있음",
+   "group": "티엘 제국",
+   "realm": "tiel_empire",
+   "realm_ko": "티엘 제국",
+   "x": 450.125,
+   "z": 251.375,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 16723,
+   "terrain_km2": {
+    "평지": 16723
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "fish",
+    "grape"
+   ],
+   "processed": [
+    "wine"
+   ],
+   "optional": [],
+   "tile_of": {
+    "fish": "호숫가",
+    "grape": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 617,
+   "neighbors": {
+    "sandburg": 266,
+    "salzbrueck": 195,
+    "qantara": 84
+   }
+  },
+  {
+   "id": "valclair",
+   "ko": "발클레르",
+   "native": "Valclair",
+   "meaning": "맑은 골짜기",
+   "status": "초안",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -420,
+   "z": 322,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 40000,
+   "terrain_km2": {
+    "평지": 34906,
+    "산": 5094
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grape",
+    "honey"
+   ],
+   "processed": [
+    "wine"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grape": "평지",
+    "honey": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 937,
+   "neighbors": {
+    "tizrat": 300,
+    "bellecombe": 180,
+    "beaumarche": 157,
+    "weidenfeld": 151,
+    "champdor": 144,
+    "lerchenfeld": 37
+   }
+  },
+  {
+   "id": "gardefort",
+   "ko": "가르드포르",
+   "native": "Gardefort",
+   "meaning": "굳센 망루",
+   "status": "초안",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -562,
+   "z": -75,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 53606,
+   "terrain_km2": {
+    "평지": 34330,
+    "마물 땅": 19276
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "herbs"
+   ],
+   "processed": [
+    "sausage"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "herbs": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "meat",
+     "for_": "sausage",
+     "nearest": "beaumarche",
+     "km": 270
+    }
+   ],
+   "road_km_from_tiel": 851,
+   "neighbors": {
+    "montroche": 388,
+    "lamarche": 221,
+    "merlande": 195,
+    "bellecombe": 75,
+    "beaumarche": 58
+   }
+  },
+  {
+   "id": "bellecombe",
+   "ko": "벨콩브",
+   "native": "Bellecombe",
+   "meaning": "고운 골짜기",
+   "status": "초안",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -405,
+   "z": 120,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 42493,
+   "terrain_km2": {
+    "평지": 36861,
+    "산": 5632
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "wool",
+    "woad"
+   ],
+   "processed": [
+    "cloth",
+    "dyed_cloth"
+   ],
+   "optional": [],
+   "tile_of": {
+    "wool": "평지",
+    "woad": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 523,
+   "neighbors": {
+    "lamarche": 240,
+    "beaumarche": 232,
+    "weidenfeld": 213,
+    "valclair": 180,
+    "gardefort": 75
+   }
+  },
+  {
+   "id": "merlande",
+   "ko": "메를랑드",
+   "native": "Merlande",
+   "meaning": "바닷가 황무지",
+   "status": "초안",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -705,
+   "z": 128,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 40950,
+   "terrain_km2": {
+    "평지": 30315,
+    "마물 땅": 10634
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "barley",
+    "livestock"
+   ],
+   "processed": [
+    "beer"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "barley": "평지",
+    "livestock": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 897,
+   "neighbors": {
+    "beaumarche": 266,
+    "gardefort": 195,
+    "champdor": 106
+   }
+  },
+  {
+   "id": "hautepierre",
+   "ko": "오트피에르",
+   "native": "Hautepierre",
+   "meaning": "높은 바위",
+   "status": "초안",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -315,
+   "z": -458,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 45885,
+   "terrain_km2": {
+    "평지": 400,
+    "산": 21469,
+    "툰드라": 24015
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "stone",
+    "saltpeter",
+    "fur"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "stone": "산",
+    "fur": "툰드라",
+    "saltpeter": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1078,
+   "neighbors": {
+    "montroche": 459,
+    "kolddal": 375,
+    "bergstadt": 234,
+    "eisenburg": 191,
+    "ulvsted": 108
+   }
+  },
+  {
+   "id": "champdor",
+   "ko": "샹도르",
+   "native": "Champdor",
+   "meaning": "황금 들",
+   "status": "초안",
+   "group": "아퀴타니아",
+   "realm": "aquitania",
+   "realm_ko": "아퀴타니아",
+   "x": -630,
+   "z": 352,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 35852,
+   "terrain_km2": {
+    "평지": 35852
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "grain",
+    "clay"
+   ],
+   "processed": [
+    "brick"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "grain": "평지",
+    "clay": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 913,
+   "neighbors": {
+    "azagan": 221,
+    "beaumarche": 200,
+    "valclair": 144,
+    "merlande": 106
+   }
+  },
+  {
+   "id": "stenbjerg",
+   "ko": "스텐비에르",
+   "native": "Stenbjerg",
+   "meaning": "돌산",
+   "status": "초안",
+   "group": "북부 공국",
+   "realm": "north_duchy",
+   "realm_ko": "북부 공국",
+   "x": -555,
+   "z": -720,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 50895,
+   "terrain_km2": {
+    "산": 22405,
+    "툰드라": 28490
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "iron_ore",
+    "stone",
+    "fur"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "iron_ore": "산",
+    "stone": "산",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1374,
+   "neighbors": {
+    "jerndal": 465,
+    "kolddal": 397,
+    "montroche": 99,
+    "fjeldby": 20
+   }
+  },
+  {
+   "id": "kolddal",
+   "ko": "콜달",
+   "native": "Kolddal",
+   "meaning": "찬 골짜기",
+   "status": "초안",
+   "group": "북부 공국",
+   "realm": "north_duchy",
+   "realm_ko": "북부 공국",
+   "x": -375,
+   "z": -652,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 64666,
+   "terrain_km2": {
+    "산": 11703,
+    "툰드라": 52959
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "wool",
+    "salt"
+   ],
+   "processed": [
+    "cloth"
+   ],
+   "optional": [
+    [
+     "livestock",
+     "툰드라"
+    ]
+   ],
+   "tile_of": {
+    "wool": "툰드라",
+    "salt": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1143,
+   "neighbors": {
+    "stenbjerg": 397,
+    "hautepierre": 375,
+    "ulvsted": 335,
+    "jerndal": 142,
+    "montroche": 95,
+    "ravnborg": 35
+   }
+  },
+  {
+   "id": "ulvsted",
+   "ko": "울브스테드",
+   "native": "Ulvsted",
+   "meaning": "늑대 터",
+   "status": "초안",
+   "group": "북부 공국",
+   "realm": "north_duchy",
+   "realm_ko": "북부 공국",
+   "x": -150,
+   "z": -698,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 55388,
+   "terrain_km2": {
+    "산": 11158,
+    "툰드라": 44230
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "fur",
+    "silver_ore"
+   ],
+   "processed": [
+    "silver"
+   ],
+   "optional": [],
+   "tile_of": {
+    "fur": "툰드라",
+    "silver_ore": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 867,
+   "neighbors": {
+    "ravnborg": 421,
+    "kolddal": 335,
+    "hvidborg": 234,
+    "eisenburg": 187,
+    "hautepierre": 108,
+    "rensted": 31
+   }
+  },
+  {
+   "id": "hvidborg",
+   "ko": "비드보르",
+   "native": "Hvidborg",
+   "meaning": "흰 성",
+   "status": "초안",
+   "group": "북부 공국",
+   "realm": "north_duchy",
+   "realm_ko": "북부 공국",
+   "x": 75,
+   "z": -698,
+   "pop": 1000,
+   "city_tile": "툰드라",
+   "district_km2": 51212,
+   "terrain_km2": {
+    "툰드라": 51212
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "wool",
+    "fur"
+   ],
+   "processed": [
+    "cloth",
+    "armor"
+   ],
+   "optional": [],
+   "tile_of": {
+    "wool": "툰드라",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "iron",
+     "for_": "armor",
+     "nearest": "eisenburg",
+     "km": 268
+    }
+   ],
+   "road_km_from_tiel": 1011,
+   "neighbors": {
+    "rensted": 303,
+    "granlund": 268,
+    "ulvsted": 234,
+    "frostheim": 213,
+    "eisenburg": 84,
+    "schneefeld": 45,
+    "oesterby": 24
+   }
+  },
+  {
+   "id": "granlund",
+   "ko": "그란룬",
+   "native": "Granlund",
+   "meaning": "가문비 숲",
+   "status": "초안",
+   "group": "북부 공국",
+   "realm": "north_duchy",
+   "realm_ko": "북부 공국",
+   "x": 292,
+   "z": -735,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 39181,
+   "terrain_km2": {
+    "숲": 798,
+    "툰드라": 38383
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "fur",
+    "logs",
+    "herbs"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "logs": "숲",
+    "herbs": "숲",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [
+    "logs",
+    "herbs"
+   ],
+   "imports": [],
+   "road_km_from_tiel": 1275,
+   "neighbors": {
+    "taarnby": 363,
+    "oesterby": 343,
+    "hvidborg": 268,
+    "mosegaard": 150,
+    "rensted": 93
+   }
+  },
+  {
+   "id": "oesterby",
+   "ko": "외스터뷔",
+   "native": "Østerby",
+   "meaning": "동쪽 마을",
+   "status": "초안",
+   "group": "북부 공국",
+   "realm": "north_duchy",
+   "realm_ko": "북부 공국",
+   "x": 360,
+   "z": -592,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 29865,
+   "terrain_km2": {
+    "툰드라": 29861
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "wool",
+    "fur"
+   ],
+   "processed": [
+    "beer"
+   ],
+   "optional": [
+    [
+     "livestock",
+     "툰드라"
+    ]
+   ],
+   "tile_of": {
+    "wool": "툰드라",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "barley",
+     "for_": "beer",
+     "nearest": "przystan",
+     "km": 273
+    }
+   ],
+   "road_km_from_tiel": 1120,
+   "neighbors": {
+    "granlund": 343,
+    "schneefeld": 315,
+    "mosegaard": 275,
+    "przystan": 185,
+    "hvidborg": 24
+   }
+  },
+  {
+   "id": "fjeldby",
+   "ko": "피엘뷔",
+   "native": "Fjeldby",
+   "meaning": "산 마을",
+   "status": "초안",
+   "group": "스카 왕국",
+   "realm": "ska",
+   "realm_ko": "스카 왕국",
+   "x": -690,
+   "z": -1058,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 67939,
+   "terrain_km2": {
+    "평지": 3241,
+    "산": 28522,
+    "툰드라": 35384
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "iron_ore",
+    "fur"
+   ],
+   "processed": [
+    "iron"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "iron_ore": "산",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1882,
+   "neighbors": {
+    "jerndal": 369,
+    "klippeborg": 129,
+    "stenbjerg": 20
+   }
+  },
+  {
+   "id": "klippeborg",
+   "ko": "클리페보르",
+   "native": "Klippeborg",
+   "meaning": "절벽 성",
+   "status": "초안",
+   "group": "스카 왕국",
+   "realm": "ska",
+   "realm_ko": "스카 왕국",
+   "x": -386,
+   "z": -1022,
+   "pop": 100,
+   "city_tile": "산",
+   "district_km2": 57800,
+   "terrain_km2": {
+    "산": 24229,
+    "툰드라": 33570
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "silver_ore",
+    "stone",
+    "wool"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "silver_ore": "산",
+    "stone": "산",
+    "wool": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1447,
+   "neighbors": {
+    "jerndal": 391,
+    "ravnborg": 376,
+    "fjeldby": 129
+   }
+  },
+  {
+   "id": "skagaard",
+   "ko": "스카고르",
+   "native": "Skagård",
+   "meaning": "스카의 뜰",
+   "status": "초안",
+   "group": "스카 왕국",
+   "realm": "ska",
+   "realm_ko": "스카 왕국",
+   "x": 82,
+   "z": -1080,
+   "pop": 1000,
+   "city_tile": "툰드라",
+   "district_km2": 43491,
+   "terrain_km2": {
+    "산": 13260,
+    "툰드라": 30230
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "iron_ore"
+   ],
+   "processed": [
+    "iron",
+    "sword",
+    "armor"
+   ],
+   "optional": [],
+   "tile_of": {
+    "iron_ore": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1470,
+   "neighbors": {
+    "ravnborg": 226,
+    "rensted": 213,
+    "saelvig": 157,
+    "taarnby": 20
+   }
+  },
+  {
+   "id": "saelvig",
+   "ko": "셀비",
+   "native": "Sælvig",
+   "meaning": "물범 만",
+   "status": "초안",
+   "group": "스카 왕국",
+   "realm": "ska",
+   "realm_ko": "스카 왕국",
+   "x": 310,
+   "z": -1090,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 30607,
+   "terrain_km2": {
+    "산": 5125,
+    "툰드라": 25481
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "fur",
+    "wool",
+    "salt"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "fur": "툰드라",
+    "wool": "툰드라",
+    "salt": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1706,
+   "neighbors": {
+    "taarnby": 279,
+    "hvalsund": 174,
+    "skagaard": 157
+   }
+  },
+  {
+   "id": "jerndal",
+   "ko": "예른달",
+   "native": "Jerndal",
+   "meaning": "철의 골짜기",
+   "status": "초안",
+   "group": "스카 왕국",
+   "realm": "ska",
+   "realm_ko": "스카 왕국",
+   "x": -504,
+   "z": -872,
+   "pop": 1000,
+   "city_tile": "산",
+   "district_km2": 46560,
+   "terrain_km2": {
+    "산": 24532,
+    "툰드라": 22025
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "iron_ore",
+    "stone"
+   ],
+   "processed": [
+    "iron",
+    "sword"
+   ],
+   "optional": [],
+   "tile_of": {
+    "iron_ore": "산",
+    "stone": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1566,
+   "neighbors": {
+    "stenbjerg": 465,
+    "klippeborg": 391,
+    "fjeldby": 369,
+    "kolddal": 142
+   }
+  },
+  {
+   "id": "ravnborg",
+   "ko": "라운보르",
+   "native": "Ravnborg",
+   "meaning": "까마귀 성",
+   "status": "초안",
+   "group": "스카 왕국",
+   "realm": "ska",
+   "realm_ko": "스카 왕국",
+   "x": -158,
+   "z": -938,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 67577,
+   "terrain_km2": {
+    "산": 23357,
+    "툰드라": 44216
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "saltpeter",
+    "fur"
+   ],
+   "processed": [
+    "powder"
+   ],
+   "optional": [],
+   "tile_of": {
+    "saltpeter": "산",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1155,
+   "neighbors": {
+    "ulvsted": 421,
+    "klippeborg": 376,
+    "skagaard": 226,
+    "rensted": 213,
+    "kolddal": 35
+   }
+  },
+  {
+   "id": "rensted",
+   "ko": "렌스테드",
+   "native": "Rensted",
+   "meaning": "순록 터",
+   "status": "초안",
+   "group": "스카 왕국",
+   "realm": "ska",
+   "realm_ko": "스카 왕국",
+   "x": 82,
+   "z": -885,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 40647,
+   "terrain_km2": {
+    "산": 7048,
+    "툰드라": 33598
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "wool",
+    "fur"
+   ],
+   "processed": [
+    "cloth"
+   ],
+   "optional": [
+    [
+     "livestock",
+     "툰드라"
+    ]
+   ],
+   "tile_of": {
+    "wool": "툰드라",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1236,
+   "neighbors": {
+    "hvidborg": 303,
+    "ravnborg": 213,
+    "skagaard": 213,
+    "taarnby": 208,
+    "granlund": 93,
+    "ulvsted": 31
+   }
+  },
+  {
+   "id": "taarnby",
+   "ko": "토른뷔",
+   "native": "Tårnby",
+   "meaning": "탑 마을",
+   "status": "초안",
+   "group": "스카 왕국",
+   "realm": "ska",
+   "realm_ko": "스카 왕국",
+   "x": 330,
+   "z": -930,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 49542,
+   "terrain_km2": {
+    "산": 11745,
+    "툰드라": 37796
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "silver_ore",
+    "wool"
+   ],
+   "processed": [
+    "silver"
+   ],
+   "optional": [],
+   "tile_of": {
+    "silver_ore": "산",
+    "wool": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1513,
+   "neighbors": {
+    "granlund": 363,
+    "saelvig": 279,
+    "hvalsund": 225,
+    "rensted": 208,
+    "mosegaard": 65,
+    "skagaard": 20
+   }
+  },
+  {
+   "id": "hvalsund",
+   "ko": "발순",
+   "native": "Hvalsund",
+   "meaning": "고래 해협",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_a",
+   "realm_ko": "북동 소국 가 (모세고르 쪽, 가칭)",
+   "x": 555,
+   "z": -1012,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 65963,
+   "terrain_km2": {
+    "산": 5312,
+    "툰드라": 60651
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "fur",
+    "wool"
+   ],
+   "processed": [
+    "cloth"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "fur": "툰드라",
+    "wool": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1800,
+   "neighbors": {
+    "taarnby": 225,
+    "naesby": 208,
+    "saelvig": 174,
+    "soelvbjerg": 174,
+    "mosegaard": 140
+   }
+  },
+  {
+   "id": "mosegaard",
+   "ko": "모세고르",
+   "native": "Mosegård",
+   "meaning": "늪 뜰",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_a",
+   "realm_ko": "북동 소국 가 (모세고르 쪽, 가칭)",
+   "x": 540,
+   "z": -712,
+   "pop": 1000,
+   "city_tile": "툰드라",
+   "district_km2": 52783,
+   "terrain_km2": {
+    "산": 6510,
+    "툰드라": 46272
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "saltpeter",
+    "wool"
+   ],
+   "processed": [
+    "powder"
+   ],
+   "optional": [],
+   "tile_of": {
+    "saltpeter": "산",
+    "wool": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1380,
+   "neighbors": {
+    "soelvbjerg": 316,
+    "oesterby": 275,
+    "sniezyn": 151,
+    "granlund": 150,
+    "hvalsund": 140,
+    "przystan": 136,
+    "taarnby": 65
+   }
+  },
+  {
+   "id": "soelvbjerg",
+   "ko": "쇨비에르",
+   "native": "Sølvbjerg",
+   "meaning": "은 산",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_a",
+   "realm_ko": "북동 소국 가 (모세고르 쪽, 가칭)",
+   "x": 742,
+   "z": -786,
+   "pop": 100,
+   "city_tile": "산",
+   "district_km2": 59600,
+   "terrain_km2": {
+    "산": 20049,
+    "툰드라": 39550
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "silver_ore",
+    "stone",
+    "fur"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "silver_ore": "산",
+    "stone": "산",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1638,
+   "neighbors": {
+    "mosegaard": 316,
+    "sniezyn": 255,
+    "birkeskov": 226,
+    "naesby": 219,
+    "hvalsund": 174
+   }
+  },
+  {
+   "id": "naesby",
+   "ko": "네스뷔",
+   "native": "Næsby",
+   "meaning": "곶 마을",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_a",
+   "realm_ko": "북동 소국 가 (모세고르 쪽, 가칭)",
+   "x": 825,
+   "z": -1035,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 58865,
+   "terrain_km2": {
+    "산": 12923,
+    "툰드라": 45942
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "iron_ore",
+    "fur"
+   ],
+   "processed": [
+    "iron"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "iron_ore": "산",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1953,
+   "neighbors": {
+    "soelvbjerg": 219,
+    "hvalsund": 208,
+    "sandvig": 189,
+    "birkeskov": 157
+   }
+  },
+  {
+   "id": "birkeskov",
+   "ko": "비르케스코우",
+   "native": "Birkeskov",
+   "meaning": "자작나무 숲",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_b",
+   "realm_ko": "북동 소국 나 (비르케스코우 쪽, 가칭)",
+   "x": 975,
+   "z": -780,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 59769,
+   "terrain_km2": {
+    "숲": 798,
+    "산": 6222,
+    "툰드라": 52748
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "logs",
+    "fur",
+    "wool"
+   ],
+   "processed": [
+    "wood"
+   ],
+   "optional": [],
+   "tile_of": {
+    "logs": "숲",
+    "wool": "툰드라",
+    "wood": "숲",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [
+    "logs",
+    "wood"
+   ],
+   "imports": [],
+   "road_km_from_tiel": 1918,
+   "neighbors": {
+    "soelvbjerg": 226,
+    "wilczyn": 225,
+    "elgholm": 213,
+    "sandvig": 189,
+    "naesby": 157,
+    "sniezyn": 150
+   }
+  },
+  {
+   "id": "sandvig",
+   "ko": "산비",
+   "native": "Sandvig",
+   "meaning": "모래 만",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_b",
+   "realm_ko": "북동 소국 나 (비르케스코우 쪽, 가칭)",
+   "x": 1095,
+   "z": -1035,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 59252,
+   "terrain_km2": {
+    "산": 13644,
+    "툰드라": 45601
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "salt",
+    "silver_ore"
+   ],
+   "processed": [
+    "silver"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "salt": "산",
+    "silver_ore": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2277,
+   "neighbors": {
+    "elgholm": 230,
+    "naesby": 189,
+    "birkeskov": 189,
+    "havnsoe": 148
+   }
+  },
+  {
+   "id": "elgholm",
+   "ko": "엘홀름",
+   "native": "Elgholm",
+   "meaning": "엘크 섬",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_b",
+   "realm_ko": "북동 소국 나 (비르케스코우 쪽, 가칭)",
+   "x": 1222,
+   "z": -802,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 57543,
+   "terrain_km2": {
+    "산": 7878,
+    "툰드라": 49665
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "fur",
+    "saltpeter",
+    "wool"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "fur": "툰드라",
+    "saltpeter": "산",
+    "wool": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2216,
+   "neighbors": {
+    "sandvig": 230,
+    "birkeskov": 213,
+    "wilczyn": 211,
+    "oesterhavn": 183,
+    "havnsoe": 178,
+    "wiatrowo": 129
+   }
+  },
+  {
+   "id": "oesterhavn",
+   "ko": "외스터하운",
+   "native": "Østerhavn",
+   "meaning": "동쪽 항구",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_c",
+   "realm_ko": "북동 소국 다 (외스터하운 쪽, 가칭)",
+   "x": 1470,
+   "z": -810,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 51999,
+   "terrain_km2": {
+    "산": 2717,
+    "툰드라": 49282
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "fur",
+    "wool"
+   ],
+   "processed": [
+    "cloth"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "fur": "툰드라",
+    "wool": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2514,
+   "neighbors": {
+    "wiatrowo": 361,
+    "havnsoe": 270,
+    "elgholm": 183
+   }
+  },
+  {
+   "id": "havnsoe",
+   "ko": "하운쇠",
+   "native": "Havnsø",
+   "meaning": "항구 호수",
+   "status": "초안",
+   "group": "북동 소국들",
+   "realm": "ne_c",
+   "realm_ko": "북동 소국 다 (외스터하운 쪽, 가칭)",
+   "x": 1388,
+   "z": -1028,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 55110,
+   "terrain_km2": {
+    "산": 10648,
+    "툰드라": 44173
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "iron_ore",
+    "stone",
+    "fur"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "iron_ore": "산",
+    "stone": "산",
+    "fur": "툰드라"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2793,
+   "neighbors": {
+    "oesterhavn": 270,
+    "elgholm": 178,
+    "sandvig": 148
+   }
+  },
+  {
+   "id": "przystan",
+   "ko": "프시스탄",
+   "native": "Przystań",
+   "meaning": "나루",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_a",
+   "realm_ko": "동부 소국 가 (프시스탄 쪽, 가칭)",
+   "x": 550,
+   "z": -395,
+   "pop": 1000,
+   "city_tile": "툰드라",
+   "district_km2": 57206,
+   "terrain_km2": {
+    "평지": 15486,
+    "툰드라": 41719
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "fish",
+    "fur",
+    "barley"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "fish": "호숫가",
+    "fur": "툰드라",
+    "barley": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 855,
+   "neighbors": {
+    "sniezyn": 281,
+    "nordwald": 196,
+    "oesterby": 185,
+    "rybnik": 144,
+    "mosegaard": 136,
+    "wielkopole": 99,
+    "holzhafen": 61,
+    "schneefeld": 22
+   }
+  },
+  {
+   "id": "rybnik",
+   "ko": "리브니크",
+   "native": "Rybnik",
+   "meaning": "물고기 터",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_a",
+   "realm_ko": "동부 소국 가 (프시스탄 쪽, 가칭)",
+   "x": 655,
+   "z": -205,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 36942,
+   "terrain_km2": {
+    "평지": 20791,
+    "숲": 16150
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "fish",
+    "silica",
+    "logs"
+   ],
+   "processed": [
+    "glass"
+   ],
+   "optional": [],
+   "tile_of": {
+    "fish": "호숫가",
+    "silica": "호숫가",
+    "logs": "숲"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1115,
+   "neighbors": {
+    "czarnolas": 251,
+    "wielkopole": 240,
+    "przystan": 144,
+    "jeziorsk": 84
+   }
+  },
+  {
+   "id": "wielkopole",
+   "ko": "비엘코폴레",
+   "native": "Wielkopole",
+   "meaning": "큰 들",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_a",
+   "realm_ko": "동부 소국 가 (프시스탄 쪽, 가칭)",
+   "x": 840,
+   "z": -368,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 56710,
+   "terrain_km2": {
+    "평지": 43143,
+    "숲": 2569,
+    "산": 8950,
+    "툰드라": 1845
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "livestock",
+    "iron_ore"
+   ],
+   "processed": [
+    "iron"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "livestock": "평지",
+    "iron_ore": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1411,
+   "neighbors": {
+    "sniezyn": 298,
+    "kamieniec": 285,
+    "rybnik": 240,
+    "czarnolas": 114,
+    "wilczyn": 106,
+    "przystan": 99
+   }
+  },
+  {
+   "id": "jeziorsk",
+   "ko": "예조르스크",
+   "native": "Jeziorsk",
+   "meaning": "호수 도시",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_b",
+   "realm_ko": "동부 소국 나 (예조르스크 쪽, 가칭)",
+   "x": 652,
+   "z": 75,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 37515,
+   "terrain_km2": {
+    "평지": 15658,
+    "숲": 21856
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "fish",
+    "salt",
+    "honey"
+   ],
+   "processed": [
+    "sweets"
+   ],
+   "optional": [],
+   "tile_of": {
+    "fish": "호숫가",
+    "salt": "평지",
+    "honey": "숲"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "spice",
+     "for_": "sweets",
+     "nearest": "qantara",
+     "km": 405
+    }
+   ],
+   "road_km_from_tiel": 1425,
+   "neighbors": {
+    "czarnolas": 221,
+    "dabrowa": 217,
+    "krasnobrzeg": 123,
+    "rybnik": 84
+   }
+  },
+  {
+   "id": "krasnobrzeg",
+   "ko": "크라스노브제크",
+   "native": "Krasnobrzeg",
+   "meaning": "고운 물가",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_b",
+   "realm_ko": "동부 소국 나 (예조르스크 쪽, 가칭)",
+   "x": 640,
+   "z": 330,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 47000,
+   "terrain_km2": {
+    "평지": 47000
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "fish",
+    "grape",
+    "clay"
+   ],
+   "processed": [
+    "wine"
+   ],
+   "optional": [],
+   "tile_of": {
+    "fish": "호숫가",
+    "grape": "평지",
+    "clay": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1119,
+   "neighbors": {
+    "qantara": 249,
+    "dabrowa": 215,
+    "zlotopole": 140,
+    "jabal_nar": 129,
+    "jeziorsk": 123
+   }
+  },
+  {
+   "id": "dabrowa",
+   "ko": "돔브로바",
+   "native": "Dąbrowa",
+   "meaning": "참나무 숲",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_b",
+   "realm_ko": "동부 소국 나 (예조르스크 쪽, 가칭)",
+   "x": 885,
+   "z": 195,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 59273,
+   "terrain_km2": {
+    "평지": 37996,
+    "숲": 12332,
+    "산": 8943
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "barley",
+    "logs"
+   ],
+   "processed": [
+    "beer"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "barley": "평지",
+    "logs": "숲"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1740,
+   "neighbors": {
+    "zlotopole": 301,
+    "jeziorsk": 217,
+    "krasnobrzeg": 215,
+    "czarnolas": 161,
+    "starogrod": 155,
+    "nowogrod": 121
+   }
+  },
+  {
+   "id": "czarnolas",
+   "ko": "차르놀라스",
+   "native": "Czarnolas",
+   "meaning": "검은 숲",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_b",
+   "realm_ko": "동부 소국 나 (예조르스크 쪽, 가칭)",
+   "x": 862,
+   "z": -82,
+   "pop": 1000,
+   "city_tile": "숲",
+   "district_km2": 61611,
+   "terrain_km2": {
+    "평지": 8026,
+    "숲": 41878,
+    "산": 11707
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "logs",
+    "fur"
+   ],
+   "processed": [
+    "wood",
+    "furniture"
+   ],
+   "optional": [],
+   "tile_of": {
+    "logs": "숲",
+    "fur": "숲",
+    "wood": "숲"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1404,
+   "neighbors": {
+    "rybnik": 251,
+    "starogrod": 225,
+    "kamieniec": 223,
+    "jeziorsk": 221,
+    "dabrowa": 161,
+    "wielkopole": 114
+   }
+  },
+  {
+   "id": "kamieniec",
+   "ko": "카미에니에츠",
+   "native": "Kamieniec",
+   "meaning": "돌 성",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_c",
+   "realm_ko": "동부 소국 다 (스타로그루트 쪽, 가칭)",
+   "x": 1065,
+   "z": -262,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 52396,
+   "terrain_km2": {
+    "평지": 18892,
+    "숲": 15430,
+    "산": 18073
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "stone",
+    "silver_ore",
+    "herbs"
+   ],
+   "processed": [
+    "silver"
+   ],
+   "optional": [],
+   "tile_of": {
+    "stone": "산",
+    "silver_ore": "산",
+    "herbs": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1709,
+   "neighbors": {
+    "wielkopole": 285,
+    "gorsk": 277,
+    "zimnagora": 266,
+    "czarnolas": 223,
+    "starogrod": 82,
+    "wilczyn": 50
+   }
+  },
+  {
+   "id": "gorsk",
+   "ko": "구르스크",
+   "native": "Górsk",
+   "meaning": "산 도시",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_c",
+   "realm_ko": "동부 소국 다 (스타로그루트 쪽, 가칭)",
+   "x": 1222,
+   "z": -165,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 51834,
+   "terrain_km2": {
+    "평지": 31197,
+    "숲": 4721,
+    "산": 15915
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "iron_ore",
+    "saltpeter",
+    "wool"
+   ],
+   "processed": [
+    "iron"
+   ],
+   "optional": [],
+   "tile_of": {
+    "iron_ore": "산",
+    "wool": "평지",
+    "saltpeter": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1930,
+   "neighbors": {
+    "kamieniec": 277,
+    "starogrod": 245,
+    "bialogrod": 178,
+    "morzyn": 151,
+    "polanka": 136,
+    "zimnagora": 123
+   }
+  },
+  {
+   "id": "starogrod",
+   "ko": "스타로그루트",
+   "native": "Starogród",
+   "meaning": "옛 성",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_c",
+   "realm_ko": "동부 소국 다 (스타로그루트 쪽, 가칭)",
+   "x": 1110,
+   "z": 15,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 50969,
+   "terrain_km2": {
+    "평지": 39557,
+    "산": 11411
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "woad",
+    "livestock"
+   ],
+   "processed": [
+    "meat"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "woad": "평지",
+    "livestock": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1724,
+   "neighbors": {
+    "gorsk": 245,
+    "czarnolas": 225,
+    "nowogrod": 206,
+    "polanka": 176,
+    "dabrowa": 155,
+    "kamieniec": 82
+   }
+  },
+  {
+   "id": "zimnagora",
+   "ko": "짐나구라",
+   "native": "Zimnagóra",
+   "meaning": "찬 산",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_c",
+   "realm_ko": "동부 소국 다 (스타로그루트 쪽, 가칭)",
+   "x": 1208,
+   "z": -428,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 53384,
+   "terrain_km2": {
+    "평지": 16632,
+    "숲": 13837,
+    "산": 19497,
+    "툰드라": 3255
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "stone",
+    "logs",
+    "honey"
+   ],
+   "processed": [
+    "lime"
+   ],
+   "optional": [],
+   "tile_of": {
+    "stone": "산",
+    "logs": "숲",
+    "lime": "산",
+    "honey": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1972,
+   "neighbors": {
+    "wilczyn": 386,
+    "kamieniec": 266,
+    "wiatrowo": 234,
+    "morzyn": 200,
+    "gorsk": 123
+   }
+  },
+  {
+   "id": "zlotopole",
+   "ko": "즈워토폴레",
+   "native": "Złotopole",
+   "meaning": "황금 들",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_d",
+   "realm_ko": "동부 소국 라 (노보그루트 쪽, 가칭)",
+   "x": 975,
+   "z": 382,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 52808,
+   "terrain_km2": {
+    "평지": 52808
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "barley",
+    "livestock"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "barley": "평지",
+    "livestock": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1787,
+   "neighbors": {
+    "tell_abyad": 311,
+    "dabrowa": 301,
+    "nowogrod": 198,
+    "jabal_nar": 166,
+    "krasnobrzeg": 140,
+    "lipowo": 114
+   }
+  },
+  {
+   "id": "nowogrod",
+   "ko": "노보그루트",
+   "native": "Nowogród",
+   "meaning": "새 성",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_d",
+   "realm_ko": "동부 소국 라 (노보그루트 쪽, 가칭)",
+   "x": 1148,
+   "z": 218,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 45024,
+   "terrain_km2": {
+    "평지": 37940,
+    "숲": 2510,
+    "산": 4573
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "wool",
+    "clay"
+   ],
+   "processed": [
+    "cloth",
+    "brick"
+   ],
+   "optional": [],
+   "tile_of": {
+    "wool": "평지",
+    "clay": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1972,
+   "neighbors": {
+    "lipowo": 307,
+    "polanka": 238,
+    "starogrod": 206,
+    "zlotopole": 198,
+    "dabrowa": 121
+   }
+  },
+  {
+   "id": "lipowo",
+   "ko": "리포보",
+   "native": "Lipowo",
+   "meaning": "보리수 마을",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_d",
+   "realm_ko": "동부 소국 라 (노보그루트 쪽, 가칭)",
+   "x": 1245,
+   "z": 382,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 47274,
+   "terrain_km2": {
+    "평지": 28954,
+    "숲": 18319
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "honey",
+    "livestock",
+    "herbs"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "livestock": "평지",
+    "honey": "평지",
+    "herbs": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2063,
+   "neighbors": {
+    "hisn_aswad": 322,
+    "nowogrod": 307,
+    "borowo": 241,
+    "zlotopole": 114,
+    "polanka": 63,
+    "tell_abyad": 22
+   }
+  },
+  {
+   "id": "polanka",
+   "ko": "폴란카",
+   "native": "Polanka",
+   "meaning": "숲속 빈터",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_d",
+   "realm_ko": "동부 소국 라 (노보그루트 쪽, 가칭)",
+   "x": 1320,
+   "z": 82,
+   "pop": 1000,
+   "city_tile": "평지",
+   "district_km2": 49661,
+   "terrain_km2": {
+    "평지": 46543,
+    "숲": 2253,
+    "산": 864
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "grain",
+    "grape"
+   ],
+   "processed": [
+    "wine",
+    "spirits"
+   ],
+   "optional": [],
+   "tile_of": {
+    "grain": "평지",
+    "grape": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2235,
+   "neighbors": {
+    "zurawin": 294,
+    "nowogrod": 238,
+    "bialogrod": 213,
+    "starogrod": 176,
+    "gorsk": 136,
+    "lipowo": 63
+   }
+  },
+  {
+   "id": "morzyn",
+   "ko": "모진",
+   "native": "Morzyn",
+   "meaning": "바다 마을",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_e",
+   "realm_ko": "동부 소국 마 (비아워그루트 쪽, 가칭)",
+   "x": 1470,
+   "z": -338,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 59677,
+   "terrain_km2": {
+    "평지": 56123,
+    "산": 3554
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "grain",
+    "wool",
+    "salt"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "grain": "평지",
+    "wool": "평지",
+    "salt": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2304,
+   "neighbors": {
+    "bialogrod": 241,
+    "wiatrowo": 221,
+    "zimnagora": 200,
+    "gorsk": 151
+   }
+  },
+  {
+   "id": "bialogrod",
+   "ko": "비아워그루트",
+   "native": "Białogród",
+   "meaning": "흰 성",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_e",
+   "realm_ko": "동부 소국 마 (비아워그루트 쪽, 가칭)",
+   "x": 1485,
+   "z": -98,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 53992,
+   "terrain_km2": {
+    "평지": 50470,
+    "산": 3522
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "barley",
+    "livestock",
+    "stone"
+   ],
+   "processed": [
+    "beer"
+   ],
+   "optional": [],
+   "tile_of": {
+    "barley": "평지",
+    "livestock": "평지",
+    "stone": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2528,
+   "neighbors": {
+    "morzyn": 241,
+    "polanka": 213,
+    "gorsk": 178,
+    "zurawin": 161
+   }
+  },
+  {
+   "id": "zurawin",
+   "ko": "주라빈",
+   "native": "Żurawin",
+   "meaning": "두루미 마을",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_e",
+   "realm_ko": "동부 소국 마 (비아워그루트 쪽, 가칭)",
+   "x": 1508,
+   "z": 158,
+   "pop": 100,
+   "city_tile": "평지",
+   "district_km2": 45924,
+   "terrain_km2": {
+    "평지": 37578,
+    "숲": 8346
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "grain",
+    "woad",
+    "honey"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "grain": "평지",
+    "woad": "평지",
+    "honey": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2478,
+   "neighbors": {
+    "polanka": 294,
+    "borowo": 277,
+    "bialogrod": 161
+   }
+  },
+  {
+   "id": "borowo",
+   "ko": "보로보",
+   "native": "Borowo",
+   "meaning": "솔숲 마을",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_e",
+   "realm_ko": "동부 소국 마 (비아워그루트 쪽, 가칭)",
+   "x": 1470,
+   "z": 375,
+   "pop": 100,
+   "city_tile": "숲",
+   "district_km2": 48491,
+   "terrain_km2": {
+    "평지": 21726,
+    "숲": 26764
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "logs",
+    "fur"
+   ],
+   "processed": [
+    "wood"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "logs": "숲",
+    "fur": "숲",
+    "wood": "숲"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2333,
+   "neighbors": {
+    "sharq": 311,
+    "zurawin": 277,
+    "lipowo": 241
+   }
+  },
+  {
+   "id": "sniezyn",
+   "ko": "시니에진",
+   "native": "Śnieżyn",
+   "meaning": "눈 마을",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_f",
+   "realm_ko": "동부 소국 바 (빌친 쪽, 가칭)",
+   "x": 810,
+   "z": -555,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 56615,
+   "terrain_km2": {
+    "산": 5361,
+    "툰드라": 51071
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "fur",
+    "wool",
+    "salt"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "fur": "툰드라",
+    "wool": "툰드라",
+    "salt": "산"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1638,
+   "neighbors": {
+    "wielkopole": 298,
+    "przystan": 281,
+    "soelvbjerg": 255,
+    "wilczyn": 183,
+    "mosegaard": 151,
+    "birkeskov": 150
+   }
+  },
+  {
+   "id": "wilczyn",
+   "ko": "빌친",
+   "native": "Wilczyn",
+   "meaning": "늑대 마을",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_f",
+   "realm_ko": "동부 소국 바 (빌친 쪽, 가칭)",
+   "x": 1095,
+   "z": -570,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 61087,
+   "terrain_km2": {
+    "평지": 4619,
+    "산": 15342,
+    "툰드라": 41122
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "fur",
+    "silver_ore",
+    "barley"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "fur": "툰드라",
+    "silver_ore": "산",
+    "barley": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2190,
+   "neighbors": {
+    "zimnagora": 386,
+    "birkeskov": 225,
+    "elgholm": 211,
+    "sniezyn": 183,
+    "wiatrowo": 121,
+    "wielkopole": 106,
+    "kamieniec": 50
+   }
+  },
+  {
+   "id": "wiatrowo",
+   "ko": "비아트로보",
+   "native": "Wiatrowo",
+   "meaning": "바람 마을",
+   "status": "초안",
+   "group": "호수 동부 소국들",
+   "realm": "east_f",
+   "realm_ko": "동부 소국 바 (빌친 쪽, 가칭)",
+   "x": 1440,
+   "z": -585,
+   "pop": 100,
+   "city_tile": "툰드라",
+   "district_km2": 67907,
+   "terrain_km2": {
+    "평지": 10504,
+    "산": 6957,
+    "툰드라": 50442
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "wool",
+    "livestock",
+    "saltpeter"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "livestock": "평지",
+    "wool": "툰드라",
+    "saltpeter": "평지"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2603,
+   "neighbors": {
+    "oesterhavn": 361,
+    "zimnagora": 234,
+    "morzyn": 221,
+    "elgholm": 129,
+    "wilczyn": 121
+   }
+  },
+  {
+   "id": "azagan",
+   "ko": "아자간",
+   "native": "Azagan",
+   "meaning": "(뜻 미정)",
+   "status": "초안",
+   "group": "모르키아",
+   "realm": "morkia",
+   "realm_ko": "모르키아",
+   "x": -555,
+   "z": 548,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 38306,
+   "terrain_km2": {
+    "사막": 38306
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "salt",
+    "silica"
+   ],
+   "processed": [
+    "glass"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "salt": "사막",
+    "silica": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1159,
+   "neighbors": {
+    "tizrat": 322,
+    "champdor": 221,
+    "marsa": 202
+   }
+  },
+  {
+   "id": "tizrat",
+   "ko": "티즈랏",
+   "native": "Tizrat",
+   "meaning": "(뜻 미정)",
+   "status": "초안",
+   "group": "모르키아",
+   "realm": "morkia",
+   "realm_ko": "모르키아",
+   "x": -405,
+   "z": 480,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 31071,
+   "terrain_km2": {
+    "산": 994,
+    "사막": 30076
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "spice",
+    "stone",
+    "salt"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "livestock",
+     "사막"
+    ]
+   ],
+   "tile_of": {
+    "spice": "사막",
+    "stone": "산",
+    "salt": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 961,
+   "neighbors": {
+    "tamast": 408,
+    "azagan": 322,
+    "valclair": 300,
+    "lerchenfeld": 65
+   }
+  },
+  {
+   "id": "bab_shamal",
+   "ko": "바브알샤말",
+   "native": "Bab al-Shamal",
+   "meaning": "북쪽 문",
+   "status": "초안",
+   "group": "아부스",
+   "realm": "abus",
+   "realm_ko": "아부스",
+   "x": 142,
+   "z": 465,
+   "pop": 1000,
+   "city_tile": "사막",
+   "district_km2": 40605,
+   "terrain_km2": {
+    "사막": 40605
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "spice",
+    "salt",
+    "silica"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "spice": "사막",
+    "salt": "사막",
+    "silica": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 668,
+   "neighbors": {
+    "bir_safra": 241,
+    "ain_zarqa": 238,
+    "qasr_abus": 155,
+    "marktdorf": 116,
+    "qantara": 97,
+    "tamast": 82,
+    "sandburg": 67,
+    "kornfeld": 58,
+    "wadi_nur": 22
+   }
+  },
+  {
+   "id": "ain_zarqa",
+   "ko": "아인자르카",
+   "native": "Ain Zarqa",
+   "meaning": "푸른 샘",
+   "status": "초안",
+   "group": "아부스",
+   "realm": "abus",
+   "realm_ko": "아부스",
+   "x": 338,
+   "z": 540,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 53391,
+   "terrain_km2": {
+    "사막": 53391
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "incense",
+    "silica"
+   ],
+   "processed": [
+    "glass"
+   ],
+   "optional": [],
+   "tile_of": {
+    "incense": "사막",
+    "silica": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 920,
+   "neighbors": {
+    "qantara": 425,
+    "qasr_abus": 247,
+    "bab_shamal": 238,
+    "burj_rih": 157,
+    "sandburg": 114
+   }
+  },
+  {
+   "id": "bir_safra",
+   "ko": "비르사프라",
+   "native": "Bir Safra",
+   "meaning": "노란 우물",
+   "status": "초안",
+   "group": "아부스",
+   "realm": "abus",
+   "realm_ko": "아부스",
+   "x": -60,
+   "z": 555,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 53648,
+   "terrain_km2": {
+    "사막": 53648
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "spice",
+    "incense",
+    "salt"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "livestock",
+     "사막"
+    ]
+   ],
+   "tile_of": {
+    "spice": "사막",
+    "incense": "사막",
+    "salt": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 933,
+   "neighbors": {
+    "tamast": 442,
+    "wadi_nur": 258,
+    "bab_shamal": 241,
+    "qasr_abus": 226,
+    "ramla": 48
+   }
+  },
+  {
+   "id": "qasr_abus",
+   "ko": "카스르아부스",
+   "native": "Qasr Abus",
+   "meaning": "아부스 성",
+   "status": "초안",
+   "group": "아부스",
+   "realm": "abus",
+   "realm_ko": "아부스",
+   "x": 150,
+   "z": 668,
+   "pop": 1000,
+   "city_tile": "사막",
+   "district_km2": 44574,
+   "terrain_km2": {
+    "산": 903,
+    "사막": 43671
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "incense",
+    "saltpeter"
+   ],
+   "processed": [
+    "powder"
+   ],
+   "optional": [],
+   "tile_of": {
+    "incense": "사막",
+    "saltpeter": "산"
+   },
+   "mismatch_now": [
+    "saltpeter"
+   ],
+   "imports": [],
+   "road_km_from_tiel": 912,
+   "neighbors": {
+    "nakhla": 350,
+    "ain_zarqa": 247,
+    "bir_safra": 226,
+    "bab_shamal": 155,
+    "ramla": 140
+   }
+  },
+  {
+   "id": "marsa",
+   "ko": "마르사",
+   "native": "Marsa",
+   "meaning": "포구",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_a",
+   "realm_ko": "남부 소국 가 (와디누르 쪽, 가칭)",
+   "x": -450,
+   "z": 772,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 46360,
+   "terrain_km2": {
+    "사막": 46360
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "salt",
+    "spice",
+    "silica"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "salt": "사막",
+    "spice": "사막",
+    "silica": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1456,
+   "neighbors": {
+    "ras_bahr": 324,
+    "azagan": 202,
+    "wadi_nur": 172,
+    "tamast": 76
+   }
+  },
+  {
+   "id": "ras_bahr",
+   "ko": "라스알바흐르",
+   "native": "Ras al-Bahr",
+   "meaning": "바다의 곶",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_a",
+   "realm_ko": "남부 소국 가 (와디누르 쪽, 가칭)",
+   "x": -322,
+   "z": 915,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 48969,
+   "terrain_km2": {
+    "사막": 48969
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "incense",
+    "silica"
+   ],
+   "processed": [
+    "glass"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "incense": "사막",
+    "silica": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1235,
+   "neighbors": {
+    "marsa": 324,
+    "wadi_nur": 223,
+    "ramla": 150
+   }
+  },
+  {
+   "id": "wadi_nur",
+   "ko": "와디누르",
+   "native": "Wadi Nur",
+   "meaning": "빛의 골짜기",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_a",
+   "realm_ko": "남부 소국 가 (와디누르 쪽, 가칭)",
+   "x": -218,
+   "z": 712,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 52375,
+   "terrain_km2": {
+    "사막": 52308
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "spice",
+    "incense",
+    "salt"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "livestock",
+     "사막"
+    ]
+   ],
+   "tile_of": {
+    "spice": "사막",
+    "incense": "사막",
+    "salt": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 961,
+   "neighbors": {
+    "tamast": 281,
+    "ramla": 270,
+    "bir_safra": 258,
+    "ras_bahr": 223,
+    "marsa": 172,
+    "bab_shamal": 22
+   }
+  },
+  {
+   "id": "ramla",
+   "ko": "람라",
+   "native": "Ramla",
+   "meaning": "모래땅",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_b",
+   "realm_ko": "남부 소국 나 (람라 쪽, 가칭)",
+   "x": -22,
+   "z": 885,
+   "pop": 1000,
+   "city_tile": "사막",
+   "district_km2": 68842,
+   "terrain_km2": {
+    "사막": 68842
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "silica",
+    "salt"
+   ],
+   "processed": [
+    "glass",
+    "craft"
+   ],
+   "optional": [],
+   "tile_of": {
+    "silica": "사막",
+    "salt": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1275,
+   "neighbors": {
+    "wadi_nur": 270,
+    "nakhla": 266,
+    "ras_bahr": 150,
+    "qasr_abus": 140,
+    "bir_safra": 48
+   }
+  },
+  {
+   "id": "nakhla",
+   "ko": "나클라",
+   "native": "Nakhla",
+   "meaning": "대추야자",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_b",
+   "realm_ko": "남부 소국 나 (람라 쪽, 가칭)",
+   "x": 225,
+   "z": 870,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 60556,
+   "terrain_km2": {
+    "사막": 60556
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "spice",
+    "incense",
+    "salt"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "spice": "사막",
+    "incense": "사막",
+    "salt": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1171,
+   "neighbors": {
+    "qasr_abus": 350,
+    "burj_rih": 309,
+    "ramla": 266
+   }
+  },
+  {
+   "id": "burj_rih",
+   "ko": "부르즈알리흐",
+   "native": "Burj al-Rih",
+   "meaning": "바람의 탑",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_b",
+   "realm_ko": "남부 소국 나 (람라 쪽, 가칭)",
+   "x": 450,
+   "z": 862,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 80170,
+   "terrain_km2": {
+    "사막": 80170
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "incense",
+    "silica",
+    "salt"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "incense": "사막",
+    "silica": "사막",
+    "salt": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1329,
+   "neighbors": {
+    "suq_layl": 335,
+    "nakhla": 309,
+    "qantara": 180,
+    "ain_zarqa": 157
+   }
+  },
+  {
+   "id": "qantara",
+   "ko": "칸타라",
+   "native": "Qantara",
+   "meaning": "다리",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_c",
+   "realm_ko": "남부 소국 다 (칸타라 쪽, 가칭)",
+   "x": 560,
+   "z": 470,
+   "pop": 1000,
+   "city_tile": "사막",
+   "district_km2": 55346,
+   "terrain_km2": {
+    "사막": 55160
+   },
+   "lakeside": true,
+   "coast": false,
+   "primary": [
+    "fish",
+    "salt",
+    "spice"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "fish": "호숫가",
+    "spice": "사막",
+    "salt": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 926,
+   "neighbors": {
+    "ain_zarqa": 425,
+    "jabal_nar": 352,
+    "krasnobrzeg": 249,
+    "burj_rih": 180,
+    "sandburg": 148,
+    "bab_shamal": 97,
+    "suedufer": 84,
+    "marktdorf": 58,
+    "suq_layl": 24
+   }
+  },
+  {
+   "id": "jabal_nar",
+   "ko": "자발나르",
+   "native": "Jabal Nar",
+   "meaning": "불의 산",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_c",
+   "realm_ko": "남부 소국 다 (칸타라 쪽, 가칭)",
+   "x": 772,
+   "z": 600,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 66332,
+   "terrain_km2": {
+    "산": 907,
+    "사막": 65425
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "iron_ore",
+    "spice"
+   ],
+   "processed": [
+    "sword"
+   ],
+   "optional": [],
+   "tile_of": {
+    "iron_ore": "산",
+    "spice": "사막"
+   },
+   "mismatch_now": [
+    "iron_ore"
+   ],
+   "imports": [],
+   "road_km_from_tiel": 1224,
+   "neighbors": {
+    "qantara": 352,
+    "suq_layl": 313,
+    "tell_abyad": 243,
+    "zlotopole": 166,
+    "krasnobrzeg": 129,
+    "zahra": 114
+   }
+  },
+  {
+   "id": "suq_layl",
+   "ko": "수크알라일",
+   "native": "Suq al-Layl",
+   "meaning": "밤 장터",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_c",
+   "realm_ko": "남부 소국 다 (칸타라 쪽, 가칭)",
+   "x": 682,
+   "z": 855,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 66786,
+   "terrain_km2": {
+    "사막": 66786
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "incense",
+    "silica"
+   ],
+   "processed": [
+    "glass"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "incense": "사막",
+    "silica": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1548,
+   "neighbors": {
+    "burj_rih": 335,
+    "jabal_nar": 313,
+    "zahra": 262,
+    "qantara": 24
+   }
+  },
+  {
+   "id": "tell_abyad",
+   "ko": "텔아비아드",
+   "native": "Tell Abyad",
+   "meaning": "흰 언덕",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_d",
+   "realm_ko": "남부 소국 라 (텔아비아드 쪽, 가칭)",
+   "x": 1012,
+   "z": 608,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 64093,
+   "terrain_km2": {
+    "사막": 64093
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "salt",
+    "spice",
+    "silica"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "livestock",
+     "사막"
+    ]
+   ],
+   "tile_of": {
+    "salt": "사막",
+    "spice": "사막",
+    "silica": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 1512,
+   "neighbors": {
+    "zlotopole": 311,
+    "hisn_aswad": 247,
+    "jabal_nar": 243,
+    "zahra": 206,
+    "rimal": 138,
+    "lipowo": 22
+   }
+  },
+  {
+   "id": "zahra",
+   "ko": "자흐라",
+   "native": "Zahra",
+   "meaning": "꽃",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_d",
+   "realm_ko": "남부 소국 라 (텔아비아드 쪽, 가칭)",
+   "x": 922,
+   "z": 878,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 66979,
+   "terrain_km2": {
+    "사막": 66979
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "spice",
+    "incense"
+   ],
+   "processed": [
+    "sweets"
+   ],
+   "optional": [],
+   "tile_of": {
+    "spice": "사막",
+    "incense": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [
+    {
+     "good": "honey",
+     "for_": "sweets",
+     "nearest": "lipowo",
+     "km": 591
+    }
+   ],
+   "road_km_from_tiel": 1837,
+   "neighbors": {
+    "suq_layl": 262,
+    "rimal": 238,
+    "tell_abyad": 206,
+    "jabal_nar": 114
+   }
+  },
+  {
+   "id": "rimal",
+   "ko": "리말",
+   "native": "Rimal",
+   "meaning": "모래들",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_d",
+   "realm_ko": "남부 소국 라 (텔아비아드 쪽, 가칭)",
+   "x": 1178,
+   "z": 862,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 65218,
+   "terrain_km2": {
+    "사막": 65218
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "silica",
+    "salt"
+   ],
+   "processed": [
+    "glass"
+   ],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "silica": "사막",
+    "salt": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2107,
+   "neighbors": {
+    "minya": 245,
+    "zahra": 238,
+    "hisn_aswad": 230,
+    "tell_abyad": 138
+   }
+  },
+  {
+   "id": "hisn_aswad",
+   "ko": "히슨아스와드",
+   "native": "Hisn Aswad",
+   "meaning": "검은 요새",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_e",
+   "realm_ko": "남부 소국 마 (미냐 쪽, 가칭)",
+   "x": 1245,
+   "z": 608,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 61734,
+   "terrain_km2": {
+    "산": 903,
+    "사막": 60830
+   },
+   "lakeside": false,
+   "coast": false,
+   "primary": [
+    "silver_ore",
+    "stone",
+    "incense"
+   ],
+   "processed": [],
+   "optional": [],
+   "tile_of": {
+    "silver_ore": "산",
+    "stone": "산",
+    "incense": "사막"
+   },
+   "mismatch_now": [
+    "silver_ore",
+    "stone"
+   ],
+   "imports": [],
+   "road_km_from_tiel": 1792,
+   "neighbors": {
+    "lipowo": 322,
+    "sharq": 255,
+    "tell_abyad": 247,
+    "rimal": 230,
+    "minya": 76
+   }
+  },
+  {
+   "id": "sharq",
+   "ko": "샤르크",
+   "native": "Sharq",
+   "meaning": "동쪽",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_e",
+   "realm_ko": "남부 소국 마 (미냐 쪽, 가칭)",
+   "x": 1478,
+   "z": 615,
+   "pop": 100,
+   "city_tile": "사막",
+   "district_km2": 60521,
+   "terrain_km2": {
+    "사막": 60521
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "spice",
+    "salt",
+    "incense"
+   ],
+   "processed": [],
+   "optional": [
+    [
+     "fish",
+     "바닷가"
+    ]
+   ],
+   "tile_of": {
+    "spice": "사막",
+    "salt": "사막",
+    "incense": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2072,
+   "neighbors": {
+    "borowo": 311,
+    "hisn_aswad": 255,
+    "minya": 238
+   }
+  },
+  {
+   "id": "minya",
+   "ko": "미냐",
+   "native": "Minya",
+   "meaning": "(뜻 미정)",
+   "status": "초안",
+   "group": "남부 소국들",
+   "realm": "south_e",
+   "realm_ko": "남부 소국 마 (미냐 쪽, 가칭)",
+   "x": 1432,
+   "z": 878,
+   "pop": 1000,
+   "city_tile": "사막",
+   "district_km2": 66258,
+   "terrain_km2": {
+    "사막": 66258
+   },
+   "lakeside": false,
+   "coast": true,
+   "primary": [
+    "incense",
+    "silica"
+   ],
+   "processed": [
+    "glass",
+    "craft"
+   ],
+   "optional": [],
+   "tile_of": {
+    "incense": "사막",
+    "silica": "사막"
+   },
+   "mismatch_now": [],
+   "imports": [],
+   "road_km_from_tiel": 2392,
+   "neighbors": {
+    "rimal": 245,
+    "sharq": 238,
+    "hisn_aswad": 76
+   }
+  }
+ ],
+ "outposts": [
+  {
+   "id": "rochebrune",
+   "ko": "로슈브륀",
+   "native": "Rochebrune",
+   "meaning": "갈색 바위",
+   "x": -820,
+   "z": -110,
+   "zone": "wild",
+   "realm": null,
+   "sells": {
+    "monster": 30,
+    "monster_drug": 30
+   },
+   "supply_period_days": 180,
+   "gate": "gardefort",
+   "gate_ko": "가르드포르",
+   "straight_km": 260,
+   "offroad_km": 312,
+   "auto_days_one_way": 25.0,
+   "manual_days_one_way": 12.5,
+   "tiel_to_gate_km": 850,
+   "line_km": {
+    "평지": 38,
+    "마물 땅": 222
+   },
+   "nearest_aquitania": "gardefort",
+   "nearest_aquitania_km": 260,
+   "nearest_food_city": "gardefort",
+   "nearest_food_km": 260,
+   "second_gate": "merlande",
+   "second_km": 264
+  },
+  {
+   "id": "mortefontaine",
+   "ko": "모르트퐁텐",
+   "native": "Mortefontaine",
+   "meaning": "죽은 샘",
+   "x": -1050,
+   "z": -520,
+   "zone": "wild",
+   "realm": null,
+   "sells": {
+    "monster_drug": 80
+   },
+   "supply_period_days": 180,
+   "gate": "stenbjerg",
+   "gate_ko": "스텐비에르",
+   "straight_km": 533,
+   "offroad_km": 640,
+   "auto_days_one_way": 51.3,
+   "manual_days_one_way": 25.6,
+   "tiel_to_gate_km": 1373,
+   "line_km": {
+    "툰드라": 40,
+    "산": 100,
+    "마물 땅": 393
+   },
+   "nearest_aquitania": "montroche",
+   "nearest_aquitania_km": 608,
+   "nearest_food_city": "gardefort",
+   "nearest_food_km": 660,
+   "second_gate": "montroche",
+   "second_km": 608
+  },
+  {
+   "id": "bout_du_monde",
+   "ko": "부뒤몽드",
+   "native": "Bout-du-Monde",
+   "meaning": "세상의 끝",
+   "x": -1150,
+   "z": -950,
+   "zone": "wild",
+   "realm": null,
+   "sells": {
+    "monster": 90
+   },
+   "supply_period_days": 180,
+   "gate": "fjeldby",
+   "gate_ko": "피엘뷔",
+   "straight_km": 472,
+   "offroad_km": 567,
+   "auto_days_one_way": 45.4,
+   "manual_days_one_way": 22.7,
+   "tiel_to_gate_km": 1881,
+   "line_km": {
+    "툰드라": 66,
+    "산": 98,
+    "마물 땅": 308
+   },
+   "nearest_aquitania": "montroche",
+   "nearest_aquitania_km": 928,
+   "nearest_food_city": "gardefort",
+   "nearest_food_km": 1054,
+   "second_gate": "stenbjerg",
+   "second_km": 637
+  }
+ ],
+ "new_roads": [
+  {
+   "a": "ain_zarqa",
+   "b": "bab_shamal",
+   "km": 252,
+   "straight_km": 209,
+   "kind": "사막길",
+   "border_km": 238,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "ain_zarqa",
+   "b": "burj_rih",
+   "km": 409,
+   "straight_km": 340,
+   "kind": "사막길",
+   "border_km": 157,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "ain_zarqa",
+   "b": "qantara",
+   "km": 279,
+   "straight_km": 232,
+   "kind": "사막길",
+   "border_km": 425,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "ain_zarqa",
+   "b": "sandburg",
+   "km": 242,
+   "straight_km": 201,
+   "kind": "사막길",
+   "border_km": 114,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "azagan",
+   "b": "champdor",
+   "km": 252,
+   "straight_km": 209,
+   "kind": "사막길",
+   "border_km": 221,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "azagan",
+   "b": "marsa",
+   "km": 297,
+   "straight_km": 247,
+   "kind": "사막길",
+   "border_km": 202,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "azagan",
+   "b": "tizrat",
+   "km": 198,
+   "straight_km": 164,
+   "kind": "사막길",
+   "border_km": 322,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bab_shamal",
+   "b": "bir_safra",
+   "km": 265,
+   "straight_km": 221,
+   "kind": "사막길",
+   "border_km": 241,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bab_shamal",
+   "b": "kornfeld",
+   "km": 249,
+   "straight_km": 207,
+   "kind": "사막길",
+   "border_km": 58,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bab_shamal",
+   "b": "marktdorf",
+   "km": 211,
+   "straight_km": 175,
+   "kind": "사막길",
+   "border_km": 116,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bab_shamal",
+   "b": "qasr_abus",
+   "km": 244,
+   "straight_km": 203,
+   "kind": "사막길",
+   "border_km": 155,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "beaumarche",
+   "b": "bellecombe",
+   "km": 209,
+   "straight_km": 174,
+   "kind": "보통",
+   "border_km": 232,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "beaumarche",
+   "b": "champdor",
+   "km": 205,
+   "straight_km": 170,
+   "kind": "보통",
+   "border_km": 200,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "beaumarche",
+   "b": "merlande",
+   "km": 189,
+   "straight_km": 157,
+   "kind": "보통",
+   "border_km": 266,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "beaumarche",
+   "b": "valclair",
+   "km": 229,
+   "straight_km": 190,
+   "kind": "보통",
+   "border_km": 157,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bellecombe",
+   "b": "lamarche",
+   "km": 212,
+   "straight_km": 176,
+   "kind": "보통",
+   "border_km": 240,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bellecombe",
+   "b": "weidenfeld",
+   "km": 192,
+   "straight_km": 159,
+   "kind": "산길",
+   "border_km": 213,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bergstadt",
+   "b": "hautepierre",
+   "km": 254,
+   "straight_km": 211,
+   "kind": "산길",
+   "border_km": 234,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bialogrod",
+   "b": "morzyn",
+   "km": 289,
+   "straight_km": 240,
+   "kind": "보통",
+   "border_km": 241,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bialogrod",
+   "b": "polanka",
+   "km": 293,
+   "straight_km": 244,
+   "kind": "보통",
+   "border_km": 213,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "bir_safra",
+   "b": "tamast",
+   "km": 252,
+   "straight_km": 210,
+   "kind": "사막길",
+   "border_km": 442,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "birkeskov",
+   "b": "elgholm",
+   "km": 298,
+   "straight_km": 247,
+   "kind": "보통",
+   "border_km": 213,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "birkeskov",
+   "b": "soelvbjerg",
+   "km": 280,
+   "straight_km": 233,
+   "kind": "보통",
+   "border_km": 226,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "birkeskov",
+   "b": "wilczyn",
+   "km": 290,
+   "straight_km": 241,
+   "kind": "보통",
+   "border_km": 225,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "borowo",
+   "b": "lipowo",
+   "km": 270,
+   "straight_km": 225,
+   "kind": "보통",
+   "border_km": 241,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "borowo",
+   "b": "sharq",
+   "km": 288,
+   "straight_km": 240,
+   "kind": "사막길",
+   "border_km": 311,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "borowo",
+   "b": "zurawin",
+   "km": 264,
+   "straight_km": 220,
+   "kind": "보통",
+   "border_km": 277,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "burj_rih",
+   "b": "nakhla",
+   "km": 270,
+   "straight_km": 225,
+   "kind": "사막길",
+   "border_km": 309,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "burj_rih",
+   "b": "suq_layl",
+   "km": 279,
+   "straight_km": 232,
+   "kind": "사막길",
+   "border_km": 335,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "czarnolas",
+   "b": "jeziorsk",
+   "km": 315,
+   "straight_km": 262,
+   "kind": "보통",
+   "border_km": 221,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "czarnolas",
+   "b": "kamieniec",
+   "km": 326,
+   "straight_km": 271,
+   "kind": "산길",
+   "border_km": 223,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "czarnolas",
+   "b": "rybnik",
+   "km": 289,
+   "straight_km": 240,
+   "kind": "보통",
+   "border_km": 251,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "czarnolas",
+   "b": "starogrod",
+   "km": 320,
+   "straight_km": 266,
+   "kind": "산길",
+   "border_km": 225,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "dabrowa",
+   "b": "jeziorsk",
+   "km": 315,
+   "straight_km": 262,
+   "kind": "보통",
+   "border_km": 217,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "dabrowa",
+   "b": "zlotopole",
+   "km": 249,
+   "straight_km": 207,
+   "kind": "보통",
+   "border_km": 301,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "eisenburg",
+   "b": "ulvsted",
+   "km": 294,
+   "straight_km": 244,
+   "kind": "보통",
+   "border_km": 187,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "elgholm",
+   "b": "oesterhavn",
+   "km": 298,
+   "straight_km": 248,
+   "kind": "보통",
+   "border_km": 183,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "elgholm",
+   "b": "sandvig",
+   "km": 318,
+   "straight_km": 265,
+   "kind": "산길",
+   "border_km": 230,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "fjeldby",
+   "b": "jerndal",
+   "km": 316,
+   "straight_km": 263,
+   "kind": "산길",
+   "border_km": 369,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "frostheim",
+   "b": "hvidborg",
+   "km": 273,
+   "straight_km": 227,
+   "kind": "보통",
+   "border_km": 213,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "gardefort",
+   "b": "lamarche",
+   "km": 203,
+   "straight_km": 169,
+   "kind": "보통",
+   "border_km": 221,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "gardefort",
+   "b": "merlande",
+   "km": 298,
+   "straight_km": 248,
+   "kind": "보통",
+   "border_km": 195,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "gardefort",
+   "b": "montroche",
+   "km": 296,
+   "straight_km": 246,
+   "kind": "보통",
+   "border_km": 388,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "gorsk",
+   "b": "kamieniec",
+   "km": 221,
+   "straight_km": 184,
+   "kind": "보통",
+   "border_km": 277,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "gorsk",
+   "b": "starogrod",
+   "km": 254,
+   "straight_km": 212,
+   "kind": "보통",
+   "border_km": 245,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "granlund",
+   "b": "hvidborg",
+   "km": 264,
+   "straight_km": 220,
+   "kind": "보통",
+   "border_km": 268,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "granlund",
+   "b": "oesterby",
+   "km": 190,
+   "straight_km": 158,
+   "kind": "보통",
+   "border_km": 343,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "granlund",
+   "b": "taarnby",
+   "km": 238,
+   "straight_km": 198,
+   "kind": "보통",
+   "border_km": 363,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hautepierre",
+   "b": "kolddal",
+   "km": 244,
+   "straight_km": 203,
+   "kind": "보통",
+   "border_km": 375,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hautepierre",
+   "b": "montroche",
+   "km": 268,
+   "straight_km": 223,
+   "kind": "산길",
+   "border_km": 459,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "havnsoe",
+   "b": "oesterhavn",
+   "km": 279,
+   "straight_km": 232,
+   "kind": "산길",
+   "border_km": 270,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hisn_aswad",
+   "b": "lipowo",
+   "km": 271,
+   "straight_km": 226,
+   "kind": "사막길",
+   "border_km": 322,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hisn_aswad",
+   "b": "rimal",
+   "km": 315,
+   "straight_km": 262,
+   "kind": "사막길",
+   "border_km": 230,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hisn_aswad",
+   "b": "sharq",
+   "km": 280,
+   "straight_km": 233,
+   "kind": "사막길",
+   "border_km": 255,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hisn_aswad",
+   "b": "tell_abyad",
+   "km": 280,
+   "straight_km": 233,
+   "kind": "사막길",
+   "border_km": 247,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "holzhafen",
+   "b": "przystan",
+   "km": 287,
+   "straight_km": 239,
+   "kind": "보통",
+   "border_km": 61,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hvalsund",
+   "b": "naesby",
+   "km": 325,
+   "straight_km": 270,
+   "kind": "보통",
+   "border_km": 208,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hvalsund",
+   "b": "taarnby",
+   "km": 287,
+   "straight_km": 239,
+   "kind": "산길",
+   "border_km": 225,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hvidborg",
+   "b": "rensted",
+   "km": 225,
+   "straight_km": 187,
+   "kind": "보통",
+   "border_km": 303,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "hvidborg",
+   "b": "ulvsted",
+   "km": 270,
+   "straight_km": 225,
+   "kind": "보통",
+   "border_km": 234,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "jabal_nar",
+   "b": "qantara",
+   "km": 298,
+   "straight_km": 248,
+   "kind": "사막길",
+   "border_km": 352,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "jabal_nar",
+   "b": "suq_layl",
+   "km": 324,
+   "straight_km": 270,
+   "kind": "사막길",
+   "border_km": 313,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "jabal_nar",
+   "b": "tell_abyad",
+   "km": 288,
+   "straight_km": 240,
+   "kind": "사막길",
+   "border_km": 243,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "jerndal",
+   "b": "klippeborg",
+   "km": 229,
+   "straight_km": 190,
+   "kind": "산길",
+   "border_km": 391,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "jerndal",
+   "b": "stenbjerg",
+   "km": 192,
+   "straight_km": 160,
+   "kind": "보통",
+   "border_km": 465,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "jeziorsk",
+   "b": "krasnobrzeg",
+   "km": 306,
+   "straight_km": 255,
+   "kind": "보통",
+   "border_km": 123,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "kamieniec",
+   "b": "wielkopole",
+   "km": 298,
+   "straight_km": 248,
+   "kind": "산길",
+   "border_km": 285,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "kamieniec",
+   "b": "zimnagora",
+   "km": 263,
+   "straight_km": 219,
+   "kind": "보통",
+   "border_km": 266,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "klippeborg",
+   "b": "ravnborg",
+   "km": 292,
+   "straight_km": 242,
+   "kind": "산길",
+   "border_km": 376,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "kolddal",
+   "b": "stenbjerg",
+   "km": 231,
+   "straight_km": 192,
+   "kind": "보통",
+   "border_km": 397,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "kolddal",
+   "b": "ulvsted",
+   "km": 276,
+   "straight_km": 229,
+   "kind": "산길",
+   "border_km": 335,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "krasnobrzeg",
+   "b": "qantara",
+   "km": 193,
+   "straight_km": 161,
+   "kind": "보통",
+   "border_km": 249,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "lipowo",
+   "b": "nowogrod",
+   "km": 229,
+   "straight_km": 190,
+   "kind": "보통",
+   "border_km": 307,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "marsa",
+   "b": "ras_bahr",
+   "km": 230,
+   "straight_km": 191,
+   "kind": "사막길",
+   "border_km": 324,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "minya",
+   "b": "rimal",
+   "km": 305,
+   "straight_km": 254,
+   "kind": "사막길",
+   "border_km": 245,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "minya",
+   "b": "sharq",
+   "km": 320,
+   "straight_km": 266,
+   "kind": "사막길",
+   "border_km": 238,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "morzyn",
+   "b": "wiatrowo",
+   "km": 299,
+   "straight_km": 248,
+   "kind": "보통",
+   "border_km": 221,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "morzyn",
+   "b": "zimnagora",
+   "km": 332,
+   "straight_km": 277,
+   "kind": "산길",
+   "border_km": 200,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "mosegaard",
+   "b": "oesterby",
+   "km": 260,
+   "straight_km": 216,
+   "kind": "보통",
+   "border_km": 275,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "mosegaard",
+   "b": "soelvbjerg",
+   "km": 258,
+   "straight_km": 215,
+   "kind": "산길",
+   "border_km": 316,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "naesby",
+   "b": "sandvig",
+   "km": 324,
+   "straight_km": 270,
+   "kind": "보통",
+   "border_km": 189,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "naesby",
+   "b": "soelvbjerg",
+   "km": 315,
+   "straight_km": 262,
+   "kind": "산길",
+   "border_km": 219,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "nakhla",
+   "b": "qasr_abus",
+   "km": 259,
+   "straight_km": 215,
+   "kind": "사막길",
+   "border_km": 350,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "nakhla",
+   "b": "ramla",
+   "km": 297,
+   "straight_km": 247,
+   "kind": "사막길",
+   "border_km": 266,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "nowogrod",
+   "b": "polanka",
+   "km": 263,
+   "straight_km": 219,
+   "kind": "보통",
+   "border_km": 238,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "nowogrod",
+   "b": "starogrod",
+   "km": 248,
+   "straight_km": 206,
+   "kind": "보통",
+   "border_km": 206,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "nowogrod",
+   "b": "zlotopole",
+   "km": 286,
+   "straight_km": 238,
+   "kind": "보통",
+   "border_km": 198,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "oesterby",
+   "b": "przystan",
+   "km": 328,
+   "straight_km": 273,
+   "kind": "보통",
+   "border_km": 185,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "oesterby",
+   "b": "schneefeld",
+   "km": 216,
+   "straight_km": 180,
+   "kind": "보통",
+   "border_km": 315,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "oesterhavn",
+   "b": "wiatrowo",
+   "km": 272,
+   "straight_km": 226,
+   "kind": "보통",
+   "border_km": 361,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "polanka",
+   "b": "zurawin",
+   "km": 243,
+   "straight_km": 202,
+   "kind": "보통",
+   "border_km": 294,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "przystan",
+   "b": "rybnik",
+   "km": 260,
+   "straight_km": 217,
+   "kind": "보통",
+   "border_km": 144,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "qantara",
+   "b": "suedufer",
+   "km": 309,
+   "straight_km": 244,
+   "kind": "보통",
+   "border_km": 84,
+   "cross_realm": true,
+   "bend": [
+    469.3,
+    378.6
+   ],
+   "added_to_connect": false
+  },
+  {
+   "a": "ramla",
+   "b": "wadi_nur",
+   "km": 314,
+   "straight_km": 261,
+   "kind": "사막길",
+   "border_km": 270,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "ras_bahr",
+   "b": "wadi_nur",
+   "km": 274,
+   "straight_km": 228,
+   "kind": "사막길",
+   "border_km": 223,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "ravnborg",
+   "b": "rensted",
+   "km": 295,
+   "straight_km": 245,
+   "kind": "보통",
+   "border_km": 213,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "ravnborg",
+   "b": "ulvsted",
+   "km": 288,
+   "straight_km": 240,
+   "kind": "산길",
+   "border_km": 421,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "rensted",
+   "b": "skagaard",
+   "km": 234,
+   "straight_km": 195,
+   "kind": "산길",
+   "border_km": 213,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "rensted",
+   "b": "taarnby",
+   "km": 302,
+   "straight_km": 252,
+   "kind": "보통",
+   "border_km": 208,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "rimal",
+   "b": "zahra",
+   "km": 308,
+   "straight_km": 256,
+   "kind": "사막길",
+   "border_km": 238,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "rybnik",
+   "b": "wielkopole",
+   "km": 296,
+   "straight_km": 246,
+   "kind": "보통",
+   "border_km": 240,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "saelvig",
+   "b": "skagaard",
+   "km": 274,
+   "straight_km": 228,
+   "kind": "보통",
+   "border_km": 157,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "saelvig",
+   "b": "taarnby",
+   "km": 193,
+   "straight_km": 161,
+   "kind": "산길",
+   "border_km": 279,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "sniezyn",
+   "b": "soelvbjerg",
+   "km": 289,
+   "straight_km": 240,
+   "kind": "산길",
+   "border_km": 255,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "sniezyn",
+   "b": "wielkopole",
+   "km": 227,
+   "straight_km": 189,
+   "kind": "보통",
+   "border_km": 298,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "suq_layl",
+   "b": "zahra",
+   "km": 289,
+   "straight_km": 241,
+   "kind": "사막길",
+   "border_km": 262,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "tamast",
+   "b": "tizrat",
+   "km": 190,
+   "straight_km": 158,
+   "kind": "사막길",
+   "border_km": 408,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "tamast",
+   "b": "wadi_nur",
+   "km": 190,
+   "straight_km": 158,
+   "kind": "사막길",
+   "border_km": 281,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "tell_abyad",
+   "b": "zahra",
+   "km": 342,
+   "straight_km": 284,
+   "kind": "사막길",
+   "border_km": 206,
+   "cross_realm": false,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "tell_abyad",
+   "b": "zlotopole",
+   "km": 275,
+   "straight_km": 229,
+   "kind": "사막길",
+   "border_km": 311,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "tizrat",
+   "b": "valclair",
+   "km": 190,
+   "straight_km": 158,
+   "kind": "보통",
+   "border_km": 300,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  },
+  {
+   "a": "wilczyn",
+   "b": "zimnagora",
+   "km": 218,
+   "straight_km": 181,
+   "kind": "보통",
+   "border_km": 386,
+   "cross_realm": true,
+   "bend": null,
+   "added_to_connect": false
+  }
+ ],
+ "terrain_patches": [
+  {
+   "city": "lamarche",
+   "ko": "라마르슈",
+   "kind": "숲",
+   "x": -348.8,
+   "z": -45.0,
+   "r_km": 16.0,
+   "area_km2": 798,
+   "on": "평지",
+   "from_city_km": 46,
+   "why": "지금 5곳: 목재",
+   "draft_xy": [
+    -93.01,
+    -12.0
+   ]
+  },
+  {
+   "city": "montroche",
+   "ko": "몽로셰",
+   "kind": "숲",
+   "x": -502.5,
+   "z": -335.6,
+   "r_km": 16.0,
+   "area_km2": 798,
+   "on": "평지",
+   "from_city_km": 36,
+   "why": "지금 5곳: 목재",
+   "draft_xy": [
+    -134.0,
+    -89.49
+   ]
+  },
+  {
+   "city": "westheim",
+   "ko": "베스트하임",
+   "kind": "산",
+   "x": -95.6,
+   "z": -114.4,
+   "r_km": 17.0,
+   "area_km2": 903,
+   "on": "평지",
+   "from_city_km": 37,
+   "why": "지금 5곳: 석회",
+   "draft_xy": [
+    -25.49,
+    -30.51
+   ]
+  },
+  {
+   "city": "torburg",
+   "ko": "토어부르크",
+   "kind": "숲",
+   "x": -225.0,
+   "z": -166.9,
+   "r_km": 16.0,
+   "area_km2": 798,
+   "on": "평지",
+   "from_city_km": 52,
+   "why": "지금 5곳: 원목",
+   "draft_xy": [
+    -60.0,
+    -44.51
+   ]
+  },
+  {
+   "city": "frostheim",
+   "ko": "프로스트하임",
+   "kind": "숲",
+   "x": 90.0,
+   "z": -435.0,
+   "r_km": 16.0,
+   "area_km2": 791,
+   "on": "툰드라",
+   "from_city_km": 36,
+   "why": "지금 5곳: 약초",
+   "draft_xy": [
+    24.0,
+    -116.0
+   ]
+  },
+  {
+   "city": "granlund",
+   "ko": "그란룬",
+   "kind": "숲",
+   "x": 328.1,
+   "z": -740.6,
+   "r_km": 16.0,
+   "area_km2": 798,
+   "on": "툰드라",
+   "from_city_km": 37,
+   "why": "새 도시: 원목·약초",
+   "draft_xy": [
+    87.49,
+    -197.49
+   ]
+  },
+  {
+   "city": "birkeskov",
+   "ko": "비르케스코우",
+   "kind": "숲",
+   "x": 969.4,
+   "z": -815.6,
+   "r_km": 16.0,
+   "area_km2": 798,
+   "on": "툰드라",
+   "from_city_km": 36,
+   "why": "새 도시: 원목",
+   "draft_xy": [
+    258.51,
+    -217.49
+   ]
+  },
+  {
+   "city": "qasr_abus",
+   "ko": "카스르아부스",
+   "kind": "산",
+   "x": 123.8,
+   "z": 693.8,
+   "r_km": 17.0,
+   "area_km2": 903,
+   "on": "사막",
+   "from_city_km": 37,
+   "why": "새 도시: 초석",
+   "draft_xy": [
+    33.01,
+    185.01
+   ]
+  },
+  {
+   "city": "jabal_nar",
+   "ko": "자발나르",
+   "kind": "산",
+   "x": 783.8,
+   "z": 564.4,
+   "r_km": 17.0,
+   "area_km2": 907,
+   "on": "사막",
+   "from_city_km": 38,
+   "why": "새 도시: 철광석",
+   "draft_xy": [
+    209.01,
+    150.51
+   ]
+  },
+  {
+   "city": "hisn_aswad",
+   "ko": "히슨아스와드",
+   "kind": "산",
+   "x": 1271.2,
+   "z": 641.2,
+   "r_km": 17.0,
+   "area_km2": 903,
+   "on": "사막",
+   "from_city_km": 42,
+   "why": "새 도시: 은광석·석재",
+   "draft_xy": [
+    338.99,
+    170.99
+   ]
+  }
+ ],
+ "realms": {
+  "tiel_empire": {
+   "ko": "티엘 제국",
+   "group": "티엘 제국"
+  },
+  "aquitania": {
+   "ko": "아퀴타니아",
+   "group": "아퀴타니아"
+  },
+  "morkia": {
+   "ko": "모르키아",
+   "group": "모르키아"
+  },
+  "north_duchy": {
+   "ko": "북부 공국",
+   "group": "북부 공국"
+  },
+  "ska": {
+   "ko": "스카 왕국",
+   "group": "스카 왕국"
+  },
+  "abus": {
+   "ko": "아부스",
+   "group": "아부스"
+  },
+  "ne_a": {
+   "ko": "북동 소국 가 (모세고르 쪽, 가칭)",
+   "group": "북동 소국들"
+  },
+  "ne_b": {
+   "ko": "북동 소국 나 (비르케스코우 쪽, 가칭)",
+   "group": "북동 소국들"
+  },
+  "ne_c": {
+   "ko": "북동 소국 다 (외스터하운 쪽, 가칭)",
+   "group": "북동 소국들"
+  },
+  "east_a": {
+   "ko": "동부 소국 가 (프시스탄 쪽, 가칭)",
+   "group": "호수 동부 소국들"
+  },
+  "east_b": {
+   "ko": "동부 소국 나 (예조르스크 쪽, 가칭)",
+   "group": "호수 동부 소국들"
+  },
+  "east_c": {
+   "ko": "동부 소국 다 (스타로그루트 쪽, 가칭)",
+   "group": "호수 동부 소국들"
+  },
+  "east_d": {
+   "ko": "동부 소국 라 (노보그루트 쪽, 가칭)",
+   "group": "호수 동부 소국들"
+  },
+  "east_e": {
+   "ko": "동부 소국 마 (비아워그루트 쪽, 가칭)",
+   "group": "호수 동부 소국들"
+  },
+  "east_f": {
+   "ko": "동부 소국 바 (빌친 쪽, 가칭)",
+   "group": "호수 동부 소국들"
+  },
+  "south_a": {
+   "ko": "남부 소국 가 (와디누르 쪽, 가칭)",
+   "group": "남부 소국들"
+  },
+  "south_b": {
+   "ko": "남부 소국 나 (람라 쪽, 가칭)",
+   "group": "남부 소국들"
+  },
+  "south_c": {
+   "ko": "남부 소국 다 (칸타라 쪽, 가칭)",
+   "group": "남부 소국들"
+  },
+  "south_d": {
+   "ko": "남부 소국 라 (텔아비아드 쪽, 가칭)",
+   "group": "남부 소국들"
+  },
+  "south_e": {
+   "ko": "남부 소국 마 (미냐 쪽, 가칭)",
+   "group": "남부 소국들"
+  }
+ }
+}

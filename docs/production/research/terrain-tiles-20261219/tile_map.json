@@ -127,22 +127,12 @@
    "kind": "resource",
    "resource": "herbs",
    "seed_km": [
-    -551.2,
-    -84.4
+    -553.1,
+    -82.5
    ]
   },
   {
    "id": 14,
-   "city": "lamarche",
-   "kind": "resource",
-   "resource": "wood",
-   "seed_km": [
-    -346.9,
-    61.9
-   ]
-  },
-  {
-   "id": 15,
    "city": "tamast",
    "kind": "city",
    "resource": null,
@@ -152,7 +142,7 @@
    ]
   },
   {
-   "id": 16,
+   "id": 15,
    "city": "tamast",
    "kind": "resource",
    "resource": "spice",
@@ -162,7 +152,7 @@
    ]
   },
   {
-   "id": 17,
+   "id": 16,
    "city": "tamast",
    "kind": "resource",
    "resource": "incense",
@@ -172,7 +162,7 @@
    ]
   },
   {
-   "id": 18,
+   "id": 17,
    "city": "weidenfeld",
    "kind": "city",
    "resource": null,
@@ -182,7 +172,7 @@
    ]
   },
   {
-   "id": 19,
+   "id": 18,
    "city": "weidenfeld",
    "kind": "resource",
    "resource": "livestock",
@@ -192,7 +182,7 @@
    ]
   },
   {
-   "id": 20,
+   "id": 19,
    "city": "weidenfeld",
    "kind": "resource",
    "resource": "wool",
@@ -202,7 +192,7 @@
    ]
   },
   {
-   "id": 21,
+   "id": 20,
    "city": "holzhafen",
    "kind": "city",
    "resource": null,
@@ -212,7 +202,7 @@
    ]
   },
   {
-   "id": 22,
+   "id": 21,
    "city": "holzhafen",
    "kind": "resource",
    "resource": "logs",
@@ -222,27 +212,17 @@
    ]
   },
   {
-   "id": 23,
+   "id": 22,
    "city": "holzhafen",
    "kind": "resource",
    "resource": "fish",
    "seed_km": [
-    438.8,
-    -170.6
+    442.5,
+    -159.4
    ]
   },
   {
-   "id": 24,
-   "city": "holzhafen",
-   "kind": "resource",
-   "resource": "wood",
-   "seed_km": [
-    373.1,
-    -161.2
-   ]
-  },
-  {
-   "id": 25,
+   "id": 23,
    "city": "schneefeld",
    "kind": "city",
    "resource": null,
@@ -252,7 +232,7 @@
    ]
   },
   {
-   "id": 26,
+   "id": 24,
    "city": "schneefeld",
    "kind": "resource",
    "resource": "wool",
@@ -262,7 +242,7 @@
    ]
   },
   {
-   "id": 27,
+   "id": 25,
    "city": "schneefeld",
    "kind": "resource",
    "resource": "herbs",
@@ -272,7 +252,7 @@
    ]
   },
   {
-   "id": 28,
+   "id": 26,
    "city": "sandburg",
    "kind": "city",
    "resource": null,
@@ -282,7 +262,7 @@
    ]
   },
   {
-   "id": 29,
+   "id": 27,
    "city": "sandburg",
    "kind": "resource",
    "resource": "salt",
@@ -292,7 +272,7 @@
    ]
   },
   {
-   "id": 30,
+   "id": 28,
    "city": "sandburg",
    "kind": "resource",
    "resource": "barley",
@@ -302,7 +282,7 @@
    ]
   },
   {
-   "id": 31,
+   "id": 29,
    "city": "montroche",
    "kind": "city",
    "resource": null,
@@ -312,27 +292,17 @@
    ]
   },
   {
-   "id": 32,
+   "id": 30,
    "city": "montroche",
    "kind": "resource",
    "resource": "iron_ore",
    "seed_km": [
-    -365.6,
-    -414.4
+    -371.2,
+    -420.0
    ]
   },
   {
-   "id": 33,
-   "city": "montroche",
-   "kind": "resource",
-   "resource": "wood",
-   "seed_km": [
-    -643.1,
-    -328.1
-   ]
-  },
-  {
-   "id": 34,
+   "id": 31,
    "city": "beaumarche",
    "kind": "city",
    "resource": null,
@@ -342,7 +312,7 @@
    ]
   },
   {
-   "id": 35,
+   "id": 32,
    "city": "beaumarche",
    "kind": "resource",
    "resource": "grain",
@@ -352,7 +322,7 @@
    ]
   },
   {
-   "id": 36,
+   "id": 33,
    "city": "beaumarche",
    "kind": "resource",
    "resource": "livestock",
@@ -362,7 +332,7 @@
    ]
   },
   {
-   "id": 37,
+   "id": 34,
    "city": "nordheim",
    "kind": "city",
    "resource": null,
@@ -372,7 +342,7 @@
    ]
   },
   {
-   "id": 38,
+   "id": 35,
    "city": "nordheim",
    "kind": "resource",
    "resource": "grain",
@@ -382,7 +352,7 @@
    ]
   },
   {
-   "id": 39,
+   "id": 36,
    "city": "nordheim",
    "kind": "resource",
    "resource": "barley",
@@ -392,7 +362,7 @@
    ]
   },
   {
-   "id": 40,
+   "id": 37,
    "city": "nordheim",
    "kind": "resource",
    "resource": "livestock",
@@ -402,7 +372,7 @@
    ]
   },
   {
-   "id": 41,
+   "id": 38,
    "city": "kaltenbrunn",
    "kind": "city",
    "resource": null,
@@ -412,7 +382,7 @@
    ]
   },
   {
-   "id": 42,
+   "id": 39,
    "city": "kaltenbrunn",
    "kind": "resource",
    "resource": "barley",
@@ -422,7 +392,7 @@
    ]
   },
   {
-   "id": 43,
+   "id": 40,
    "city": "kaltenbrunn",
    "kind": "resource",
    "resource": "wool",
@@ -432,7 +402,7 @@
    ]
   },
   {
-   "id": 44,
+   "id": 41,
    "city": "mittelfeld",
    "kind": "city",
    "resource": null,
@@ -442,7 +412,7 @@
    ]
   },
   {
-   "id": 45,
+   "id": 42,
    "city": "mittelfeld",
    "kind": "resource",
    "resource": "grain",
@@ -452,7 +422,7 @@
    ]
   },
   {
-   "id": 46,
+   "id": 43,
    "city": "mittelfeld",
    "kind": "resource",
    "resource": "barley",
@@ -462,7 +432,7 @@
    ]
   },
   {
-   "id": 47,
+   "id": 44,
    "city": "mittelfeld",
    "kind": "resource",
    "resource": "woad",
@@ -472,7 +442,7 @@
    ]
   },
   {
-   "id": 48,
+   "id": 45,
    "city": "ostheim",
    "kind": "city",
    "resource": null,
@@ -482,7 +452,7 @@
    ]
   },
   {
-   "id": 49,
+   "id": 46,
    "city": "ostheim",
    "kind": "resource",
    "resource": "grain",
@@ -492,7 +462,7 @@
    ]
   },
   {
-   "id": 50,
+   "id": 47,
    "city": "ostheim",
    "kind": "resource",
    "resource": "clay",
@@ -502,7 +472,7 @@
    ]
   },
   {
-   "id": 51,
+   "id": 48,
    "city": "lindenau",
    "kind": "city",
    "resource": null,
@@ -512,7 +482,7 @@
    ]
   },
   {
-   "id": 52,
+   "id": 49,
    "city": "lindenau",
    "kind": "resource",
    "resource": "grain",
@@ -522,7 +492,7 @@
    ]
   },
   {
-   "id": 53,
+   "id": 50,
    "city": "lindenau",
    "kind": "resource",
    "resource": "honey",
@@ -532,7 +502,7 @@
    ]
   },
   {
-   "id": 54,
+   "id": 51,
    "city": "lindenau",
    "kind": "resource",
    "resource": "herbs",
@@ -542,7 +512,7 @@
    ]
   },
   {
-   "id": 55,
+   "id": 52,
    "city": "waldheim",
    "kind": "city",
    "resource": null,
@@ -552,7 +522,7 @@
    ]
   },
   {
-   "id": 56,
+   "id": 53,
    "city": "waldheim",
    "kind": "resource",
    "resource": "logs",
@@ -562,7 +532,7 @@
    ]
   },
   {
-   "id": 57,
+   "id": 54,
    "city": "waldheim",
    "kind": "resource",
    "resource": "livestock",
@@ -572,7 +542,7 @@
    ]
   },
   {
-   "id": 58,
+   "id": 55,
    "city": "seeheim",
    "kind": "city",
    "resource": null,
@@ -582,7 +552,7 @@
    ]
   },
   {
-   "id": 59,
+   "id": 56,
    "city": "seeheim",
    "kind": "resource",
    "resource": "fish",
@@ -592,7 +562,7 @@
    ]
   },
   {
-   "id": 60,
+   "id": 57,
    "city": "seeheim",
    "kind": "resource",
    "resource": "salt",
@@ -602,7 +572,7 @@
    ]
   },
   {
-   "id": 61,
+   "id": 58,
    "city": "seeheim",
    "kind": "resource",
    "resource": "silica",
@@ -612,7 +582,7 @@
    ]
   },
   {
-   "id": 62,
+   "id": 59,
    "city": "nordwald",
    "kind": "city",
    "resource": null,
@@ -622,7 +592,7 @@
    ]
   },
   {
-   "id": 63,
+   "id": 60,
    "city": "nordwald",
    "kind": "resource",
    "resource": "logs",
@@ -632,7 +602,7 @@
    ]
   },
   {
-   "id": 64,
+   "id": 61,
    "city": "nordwald",
    "kind": "resource",
    "resource": "fur",
@@ -642,7 +612,7 @@
    ]
   },
   {
-   "id": 65,
+   "id": 62,
    "city": "nordwald",
    "kind": "resource",
    "resource": "honey",
@@ -652,7 +622,7 @@
    ]
   },
   {
-   "id": 66,
+   "id": 63,
    "city": "marktdorf",
    "kind": "city",
    "resource": null,
@@ -662,7 +632,7 @@
    ]
   },
   {
-   "id": 67,
+   "id": 64,
    "city": "marktdorf",
    "kind": "resource",
    "resource": "saltpeter",
@@ -672,7 +642,7 @@
    ]
   },
   {
-   "id": 68,
+   "id": 65,
    "city": "westheim",
    "kind": "city",
    "resource": null,
@@ -682,37 +652,27 @@
    ]
   },
   {
-   "id": 69,
+   "id": 66,
    "city": "westheim",
    "kind": "resource",
    "resource": "grain",
    "seed_km": [
-    -97.5,
-    -127.5
+    -88.1,
+    -118.1
    ]
   },
   {
-   "id": 70,
+   "id": 67,
    "city": "westheim",
    "kind": "resource",
    "resource": "livestock",
    "seed_km": [
-    -69.4,
-    -56.2
+    -135.0,
+    -30.0
    ]
   },
   {
-   "id": 71,
-   "city": "westheim",
-   "kind": "resource",
-   "resource": "lime",
-   "seed_km": [
-    -153.8,
-    -35.6
-   ]
-  },
-  {
-   "id": 72,
+   "id": 68,
    "city": "torburg",
    "kind": "city",
    "resource": null,
@@ -722,7 +682,7 @@
    ]
   },
   {
-   "id": 73,
+   "id": 69,
    "city": "torburg",
    "kind": "resource",
    "resource": "stone",
@@ -732,7 +692,7 @@
    ]
   },
   {
-   "id": 74,
+   "id": 70,
    "city": "torburg",
    "kind": "resource",
    "resource": "logs",
@@ -742,7 +702,7 @@
    ]
   },
   {
-   "id": 75,
+   "id": 71,
    "city": "torburg",
    "kind": "resource",
    "resource": "herbs",
@@ -752,7 +712,7 @@
    ]
   },
   {
-   "id": 76,
+   "id": 72,
    "city": "bergstadt",
    "kind": "city",
    "resource": null,
@@ -762,7 +722,7 @@
    ]
   },
   {
-   "id": 77,
+   "id": 73,
    "city": "bergstadt",
    "kind": "resource",
    "resource": "silver_ore",
@@ -772,7 +732,7 @@
    ]
   },
   {
-   "id": 78,
+   "id": 74,
    "city": "bergstadt",
    "kind": "resource",
    "resource": "iron_ore",
@@ -782,7 +742,7 @@
    ]
   },
   {
-   "id": 79,
+   "id": 75,
    "city": "bergstadt",
    "kind": "resource",
    "resource": "stone",
@@ -792,7 +752,7 @@
    ]
   },
   {
-   "id": 80,
+   "id": 76,
    "city": "wiesental",
    "kind": "city",
    "resource": null,
@@ -802,7 +762,7 @@
    ]
   },
   {
-   "id": 81,
+   "id": 77,
    "city": "wiesental",
    "kind": "resource",
    "resource": "wool",
@@ -812,7 +772,7 @@
    ]
   },
   {
-   "id": 82,
+   "id": 78,
    "city": "wiesental",
    "kind": "resource",
    "resource": "grain",
@@ -822,7 +782,7 @@
    ]
   },
   {
-   "id": 83,
+   "id": 79,
    "city": "wiesental",
    "kind": "resource",
    "resource": "honey",
@@ -832,7 +792,7 @@
    ]
   },
   {
-   "id": 84,
+   "id": 80,
    "city": "lerchenfeld",
    "kind": "city",
    "resource": null,
@@ -842,7 +802,7 @@
    ]
   },
   {
-   "id": 85,
+   "id": 81,
    "city": "lerchenfeld",
    "kind": "resource",
    "resource": "livestock",
@@ -852,7 +812,7 @@
    ]
   },
   {
-   "id": 86,
+   "id": 82,
    "city": "lerchenfeld",
    "kind": "resource",
    "resource": "barley",
@@ -862,7 +822,7 @@
    ]
   },
   {
-   "id": 87,
+   "id": 83,
    "city": "frostheim",
    "kind": "city",
    "resource": null,
@@ -872,7 +832,7 @@
    ]
   },
   {
-   "id": 88,
+   "id": 84,
    "city": "frostheim",
    "kind": "resource",
    "resource": "fur",
@@ -882,7 +842,7 @@
    ]
   },
   {
-   "id": 89,
+   "id": 85,
    "city": "frostheim",
    "kind": "resource",
    "resource": "wool",
@@ -892,7 +852,7 @@
    ]
   },
   {
-   "id": 90,
+   "id": 86,
    "city": "frostheim",
    "kind": "resource",
    "resource": "herbs",
@@ -902,7 +862,7 @@
    ]
   },
   {
-   "id": 91,
+   "id": 87,
    "city": "suedufer",
    "kind": "city",
    "resource": null,
@@ -912,7 +872,7 @@
    ]
   },
   {
-   "id": 92,
+   "id": 88,
    "city": "suedufer",
    "kind": "resource",
    "resource": "fish",
@@ -922,7 +882,7 @@
    ]
   },
   {
-   "id": 93,
+   "id": 89,
    "city": "suedufer",
    "kind": "resource",
    "resource": "grape",
@@ -934,39 +894,12 @@
  ],
  "terrain_patches": [
   {
-   "city": "lamarche",
-   "resource": "wood",
-   "terrain": "숲",
-   "at_km": [
-    -324.4,
-    56.2
-   ]
-  },
-  {
    "city": "schneefeld",
    "resource": "herbs",
    "terrain": "숲",
    "at_km": [
     176.2,
     -414.4
-   ]
-  },
-  {
-   "city": "montroche",
-   "resource": "wood",
-   "terrain": "숲",
-   "at_km": [
-    -643.1,
-    -300.0
-   ]
-  },
-  {
-   "city": "westheim",
-   "resource": "lime",
-   "terrain": "산",
-   "at_km": [
-    -140.6,
-    -138.8
    ]
   },
   {

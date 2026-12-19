@@ -20,12 +20,11 @@ OUT = ROOT / "docs/production/research/terrain-tiles-20261219"
 PLAIN, FOREST, MOUNTAIN, DESERT, TUNDRA, LAKE, SEA, WILD = range(8)
 COL = {PLAIN: (206, 210, 160), FOREST: (126, 160, 110), MOUNTAIN: (168, 150, 128), DESERT: (228, 206, 150),
        TUNDRA: (222, 228, 230), WILD: (140, 118, 146), LAKE: (120, 170, 220), SEA: (70, 108, 150)}
-# 지형 → 1차 자원 (TERRAIN_TILES 4.2 초안). 'lake' = 호숫가
+# 지형 → 1차 자원 (TERRAIN_TILES 4.2 초안). 'lake' = 호숫가. 목재·석회는 가공품(원목·석재로 만듦)이라 뺀다
 FIT = {"grain": [PLAIN], "barley": [PLAIN], "livestock": [PLAIN], "wool": [PLAIN, TUNDRA], "grape": [PLAIN],
        "honey": [PLAIN, FOREST], "woad": [PLAIN], "clay": [PLAIN, "lake"], "salt": [PLAIN, MOUNTAIN, DESERT, "lake"],
-       "saltpeter": [PLAIN, MOUNTAIN], "herbs": [PLAIN, FOREST, WILD], "logs": [FOREST], "wood": [FOREST],
-       "fur": [FOREST, TUNDRA], "iron_ore": [MOUNTAIN], "silver_ore": [MOUNTAIN], "stone": [MOUNTAIN],
-       "lime": [MOUNTAIN], "fish": ["lake", "sea"], "silica": ["lake", DESERT], "spice": [DESERT], "incense": [DESERT],
+       "saltpeter": [PLAIN, MOUNTAIN], "herbs": [PLAIN, FOREST, WILD], "logs": [FOREST],
+       "fur": [FOREST, TUNDRA], "iron_ore": [MOUNTAIN], "silver_ore": [MOUNTAIN], "stone": [MOUNTAIN], "fish": ["lake", "sea"], "silica": ["lake", DESERT], "spice": [DESERT], "incense": [DESERT],
        "monster": [WILD], "monster_drug": [WILD]}
 ICON = {"grain": "wheat", "barley": "barley", "grape": "berry", "woad": "flower", "honey": "flower", "herbs": "flower",
         "livestock": "sheep", "wool": "sheep", "fur": "sheep", "clay": "pot", "salt": "crystal", "saltpeter": "crystal",
