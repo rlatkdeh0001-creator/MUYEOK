@@ -138,6 +138,31 @@ city_realm = np.array([0] + [realms.index(cities[c]["realm"]) + 1 for c in ids])
 rid = city_realm[dist]
 rid[dist == 0] = 0
 
+# 나라 경계를 아퀴타니아–마물 땅처럼 매끄럽게 (사용자 2026-12-19 "너무 꺾여서 이상한부분을 지우자"):
+# 나라 지도(+주인 없는 땅)를 라벨마다 흐리게 해서 가장 큰 라벨을 고른다. 물은 그대로
+SMOOTH_SIGMA = 11
+water = np.isin(biome, [LAKE, SEA])
+labs = np.unique(rid[~water])
+score = np.full((H, W), -1.0); new = rid.copy()
+for lb in labs:
+    g = ndi.gaussian_filter(((rid == lb) & ~water).astype(np.float32), SMOOTH_SIGMA)
+    better = g > score
+    score[better] = g[better]; new[better] = lb
+new[water] = rid[water]
+changed = (new != rid) & ~water
+for lb in labs:  # 나라가 바뀐 칸은 새 나라의 가장 가까운 관할구역으로
+    sel = changed & (new == lb)
+    if not sel.any():
+        continue
+    if lb == 0:
+        dist[sel] = 0; continue
+    _, (iy, ix) = ndi.distance_transform_edt(~(rid == lb), return_indices=True)
+    dist[sel] = dist[iy[sel], ix[sel]]
+for k, c in enumerate(ids, 1):  # 도시 자리는 자기 땅
+    cx, cy = wl.px(cities[c]["x"], cities[c]["z"]); dist[cy, cx] = k
+rid = city_realm[dist]; rid[dist == 0] = 0
+print("smoothed realm border km2", round(float(changed.sum()) / den ** 2))
+
 # 색: 제국 하양, 아퀴타니아 보라, 스카 하늘색(WORLD 확정). 나머지는 묶음별 비슷한 색조(초안)
 BASE = {"tiel_empire": (242, 239, 230), "aquitania": (150, 110, 200), "ska": (126, 200, 240), "north_duchy": (120, 160, 210),
         "morkia": (214, 150, 96), "abus": (196, 176, 110)}
