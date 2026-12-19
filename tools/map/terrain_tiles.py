@@ -163,7 +163,8 @@ def draw(path, title, captured=None):
     fb = ImageFont.truetype("C:/Windows/Fonts/malgunbd.ttf", 24)
     lakeside = {c["city"] for c in cities if c["lakeside"]}
     if captured:
-        lakeside.add(captured[0])
+        # 넘어간 뒤 주인 기준으로 다시 계산한다 (잃은 쪽도 빠질 수 있다)
+        lakeside = {own_city[t["id"]] for t in tiles if t["lake"]}
     for c in names:
         cx, cy = city_px[c]
         X, Y = (cx - x0) * 2, (cy - y0) * 2
