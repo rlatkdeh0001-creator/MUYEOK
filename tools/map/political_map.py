@@ -1,0 +1,129 @@
+# -*- coding: utf-8 -*-
+"""정치 지도 (나라별) — 도시 100개 초안 위에 그린다 (by 무역클로드 2026-12-19)
+
+지도 보기 4종(지형·정치·생산물·외교, 사용자 2026-12-19) 중 정치 지도 시안.
+- 나라마다 한 색. 관할구역은 같은 색 안에 옅은 가는 선, 나라 경계는 굵은 선 (팀 규칙: 한 나라는 한 색)
+- 경계는 유럽 지도처럼 흔든다(tile_map.py와 같은 방법)
+- 수도 ★, 마물의 땅 거점은 빨간 마름모
+실행: D:/project/muyeok-tools/venv/Scripts/python.exe tools/map/political_map.py
+"""
+import json, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage as ndi
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[2]
+W100 = ROOT / "docs/production/research/world-100-20261219"
+sys.path.insert(0, str(W100))
+import w100lib as wl  # noqa: E402
+
+D = json.loads((W100 / "cities_draft.json").read_text(encoding="utf-8"))
+H, W = wl.H, wl.W
+den, ox, oz = wl.den, wl.ox, wl.oz
+biome = wl.biome.copy() if hasattr(wl, "biome") else np.array(Image.open(wl.T / "biomes.png"))[:, :, 0].astype(np.int16)
+PLAIN, FOREST, MOUNTAIN, DESERT, TUNDRA, LAKE, SEA, WILD = range(8)
+RENAME = {"beaumarche": "캉트"}           # 사용자 2026-12-19
+CAPITALS = {"tiel", "beaumarche"}          # 다른 나라 수도는 미정
+rng = np.random.default_rng(20261219)
+yy, xx = np.mgrid[0:H, 0:W]
+
+cities = {c["id"]: dict(x=c["x"], z=c["z"], zone=wl.zone_at(c["x"], c["z"]), realm=c["realm"], ko=c["ko"]) for c in D["cities"]}
+dist, ids = wl.districts(cities)
+
+# 경계 흔들기: 흔든 자리의 관할구역을 가져오되 땅(주인 있음)끼리만
+dx = np.zeros((H, W)); dy = np.zeros((H, W))
+for sg, am in ((30, 11), (10, 5), (3, 1.5)):
+    for a in (dx, dy):
+        n = ndi.gaussian_filter(rng.standard_normal((H, W)), sg); a += n / n.std() * am
+sy = np.clip((yy + dy).round().astype(int), 0, H - 1); sx = np.clip((xx + dx).round().astype(int), 0, W - 1)
+cand = dist[sy, sx]
+dist = np.where((dist > 0) & (cand > 0), cand, dist)
+for k, c in enumerate(ids, 1):  # 도시 둘레는 지킨다
+    cx, cy = wl.px(cities[c]["x"], cities[c]["z"])
+    dist[(np.hypot(xx - cx, yy - cy) < 20) & (cand > 0)] = k
+
+realms = list(D["realms"])
+rid = np.zeros((H, W), np.int16)
+city_realm = np.array([0] + [realms.index(cities[c]["realm"]) + 1 for c in ids])
+rid = city_realm[dist]
+rid[dist == 0] = 0
+
+# 색: 제국 하양, 아퀴타니아 보라, 스카 하늘색(WORLD 확정). 나머지는 묶음별 비슷한 색조(초안)
+BASE = {"tiel_empire": (242, 239, 230), "aquitania": (150, 110, 200), "ska": (126, 200, 240), "north_duchy": (120, 160, 210),
+        "morkia": (214, 150, 96), "abus": (196, 176, 110)}
+GROUP_HUE = {"북동 소국들": [(150, 190, 170), (120, 170, 150), (170, 205, 185)],
+             "호수 동부 소국들": [(220, 130, 130), (230, 170, 120), (200, 120, 160), (235, 200, 120), (190, 150, 120), (215, 160, 170)],
+             "남부 소국들": [(230, 200, 100), (210, 170, 90), (240, 215, 140), (200, 150, 80), (225, 185, 120)]}
+cols = {}
+gi = {}
+for r in realms:
+    if r in BASE:
+        cols[r] = BASE[r]
+    else:
+        g = D["realms"][r]["group"]; i = gi.get(g, 0); gi[g] = i + 1
+        cols[r] = GROUP_HUE.get(g, [(180, 180, 180)])[i % len(GROUP_HUE.get(g, [0]))]
+
+img = np.zeros((H, W, 3), np.uint8)
+img[:] = (78, 70, 84)                       # 주인 없는 땅(마물의 땅 등)
+img[biome == WILD] = (92, 72, 100)
+for k, r in enumerate(realms, 1):
+    img[rid == k] = cols[r]
+# 산은 옅은 그림자로만 (정치 지도라 지형은 흐리게)
+shade = (biome == MOUNTAIN) & (rid > 0)
+img[shade] = (img[shade] * 0.94).astype(np.uint8)
+img[biome == LAKE] = (120, 170, 220); img[biome == SEA] = (64, 100, 140)
+nl = D["north_lake"]
+lx, ly = wl.px(nl["x"], nl["z"])
+img[(np.hypot((xx - lx) / (nl["rx"] * den) + dx * .01, (yy - ly) / (nl["rz"] * den) + dy * .01) < 1)] = (120, 170, 220)
+
+S = 2
+big = np.kron(img, np.ones((S, S, 1), np.uint8))
+dB = np.kron(dist, np.ones((S, S), np.int32)); rB = np.kron(rid, np.ones((S, S), np.int16))
+edge = lambda a: (a != np.roll(a, 1, 0)) | (a != np.roll(a, 1, 1))
+land = rB > 0
+jur = edge(dB) & land & ~edge(rB)
+big[jur] = (big[jur] * 0.72).astype(np.uint8)      # 관할구역: 옅은 가는 선
+rb = ndi.binary_dilation(edge(rB) & (ndi.binary_dilation(land, iterations=1)), iterations=2)
+rb &= ~(np.kron((biome == SEA) | (biome == LAKE), np.ones((S, S), bool)) & ~land)
+big[rb] = (25, 20, 25)                               # 나라 경계: 굵은 선
+
+im = Image.fromarray(big); dr = ImageDraw.Draw(im)
+F = lambda n: ImageFont.truetype("C:/Windows/Fonts/malgunbd.ttf", n)
+fn, fc, fr, ft = F(22), F(26), F(46), F(54)
+fs = F(30)
+P = lambda x, z: tuple(v * S for v in wl.px(x, z))
+# 나라 이름: 그 나라 땅의 가운데 (도시 이름과 겹치지 않게)
+cm = np.ones((H, W), bool)
+for c in ids:
+    cx, cy = wl.px(cities[c]["x"], cities[c]["z"]); cm[max(0, cy - 8):cy + 3, max(0, cx - 30):cx + 30] = False
+cdist = ndi.distance_transform_edt(cm)
+for k, r in enumerate(realms, 1):
+    m = rid == k
+    if not m.any():
+        continue
+    e = ndi.distance_transform_edt(m)
+    e = e * np.clip(cdist / 28.0, 0, 1)  # 도시 점·이름과 떨어진 곳
+    j, i = np.unravel_index(int(np.argmax(e)), e.shape)
+    nm = D["realms"][r]["ko"].split(" (")[0]
+    dr.text((i * S, j * S), nm, font=fr if r in BASE else fs, fill=(40, 30, 40), anchor="mm", stroke_width=5, stroke_fill=(255, 255, 255))
+for c in ids:
+    X, Y = P(cities[c]["x"], cities[c]["z"])
+    cap = c in CAPITALS
+    r_ = 7 if cap else 4
+    dr.ellipse((X - r_, Y - r_, X + r_, Y + r_), fill=(30, 70, 170), outline=(255, 255, 255), width=2)
+    nm = RENAME.get(c, cities[c]["ko"]) + (" ★" if cap else "")
+    dr.text((X, Y - r_ - 2), nm, font=fc if cap else fn, fill=(25, 70, 180), anchor="mb", stroke_width=3, stroke_fill=(255, 255, 255))
+for o in D["outposts"]:
+    X, Y = P(o["x"], o["z"])
+    dr.polygon([(X, Y - 10), (X + 8, Y), (X, Y + 10), (X - 8, Y)], fill=(200, 40, 50), outline=(255, 255, 255))
+    dr.text((X, Y + 12), o["ko"] + " (거점)", font=fn, fill=(255, 220, 220), anchor="mt", stroke_width=3, stroke_fill=(60, 0, 0))
+dr.text((20, 16), "정치 지도 (도시 100곳 초안)", font=ft, fill=(255, 255, 255), stroke_width=5, stroke_fill=(0, 0, 0))
+ly_ = 90
+for txt in ("한 나라 = 한 색 / 굵은 선 = 나라 경계 / 옅은 선 = 도시 관할구역", "★ = 수도 (다른 나라 수도는 미정)", "빨간 마름모 = 마물의 땅 거점",
+            "소국 이름은 가칭"):
+    dr.text((20, ly_), txt, font=fs, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0)); ly_ += 38
+im = im.resize((im.width * 3 // 4, im.height * 3 // 4), Image.LANCZOS)
+im.save(W100 / "political_map.png")
+print("saved", im.size, "realms", len(realms), "cities", len(ids))
