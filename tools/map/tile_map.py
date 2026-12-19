@@ -33,6 +33,7 @@ ICON = {"grain": "wheat", "barley": "barley", "grape": "berry", "woad": "flower"
         "lime": "rock", "fish": "fish", "spice": "flower", "incense": "flower", "monster": "claw", "monster_drug": "claw"}
 SEED = 20261219
 S = 2  # 그림 배율
+RING = True  # 도시 타일을 1차 자원 타일이 감싼다 (사용자 2026-12-19 제안 검토)
 
 L = json.loads((T / "layout.json").read_text(encoding="utf-8"))
 D = json.loads((ROOT / "balance-data/p0_economy.json").read_text(encoding="utf-8"))
@@ -73,7 +74,7 @@ for d in range(1, len(names) + 1):
 # 도시 자리 주변은 원래 관할구역으로 지킨다 (흔들다가 도시가 남의 땅에 들어가지 않게)
 for d, c in enumerate(names, 1):
     cx_, cy_ = int(round((D["map"]["cities"][c][0] - ox) * den)), int(round((D["map"]["cities"][c][1] - oz) * den))
-    keep = (np.hypot(xx - cx_, yy - cy_) < 10) & (dist0 == d)
+    keep = (np.hypot(xx - cx_, yy - cy_) < 24) & (dist0 == d)  # 도시 둘레 약 45km
     dist[keep] = d
 
 lake_near = ndi.binary_dilation(biome == LAKE, iterations=10)
@@ -162,6 +163,41 @@ for d, c in enumerate(names, 1):
             if idx[sy_ - by0, sx_ - bx0] != i:  # 칸이 자기 씨앗(도시 자리)을 놓치면 넓힌다
                 wt[i] += 1.5
     idx = assign(seeds)
+    if RING:
+        # 도시 타일을 가운데 둥글게, 1차 자원 타일이 부채꼴로 둘레를 감싼다 → 도시 타일은 이웃 도시와 닿지 않는다
+        lx = xx[by0:by1, bx0:bx1] - cx + dx2[by0:by1, bx0:bx1] * 0.7
+        ly = yy[by0:by1, bx0:bx1] - cy + dy2[by0:by1, bx0:bx1] * 0.7
+        rad = np.hypot(lx, ly)
+        edt = ndi.distance_transform_edt(np.pad(sub, 1))[1:-1, 1:-1]
+        rc = max(6.0, min(0.34 * np.sqrt(sub.sum() / np.pi), 0.5 * edt[cy - by0, cx - bx0]))
+        ang = np.arctan2(ly, lx)
+        res = list(range(1, len(seeds)))
+        sa = [np.arctan2(seeds[i][1] - cy, seeds[i][0] - cx) for i in res]
+        if len(res) > 1:  # 같은 쪽에 몰린 자원은 고르게 벌린다 (원래 방향과 반반)
+            order = np.argsort(sa); n_ = len(res)
+            for rank, j in enumerate(order):
+                even = sa[order[0]] + 2 * np.pi * rank / n_
+                dlt = (even - sa[j] + np.pi) % (2 * np.pi) - np.pi
+                sa[j] = sa[j] + 0.6 * dlt
+        wa = [0.0] * len(res)
+        outer = sub & (rad >= rc)
+
+        def sectors():
+            best = np.full(sub.shape, np.inf); k = np.zeros(sub.shape, int)
+            for j, a in enumerate(sa):
+                dd = np.abs((ang - a + np.pi) % (2 * np.pi) - np.pi) - wa[j]
+                b_ = dd < best
+                best[b_] = dd[b_]; k[b_] = res[j]
+            return k
+        if res:
+            tgt = np.sqrt(outer.sum() / len(res))
+            for _ in range(50):
+                k = sectors()
+                for j in range(len(res)):
+                    wa[j] += 0.004 * (tgt - np.sqrt((outer & (k == res[j])).sum()))
+            idx = np.where((rad < rc) & (edt > 4), 0, sectors())  # 경계 4표본 안은 자원 타일로
+        else:
+            idx = np.zeros(sub.shape, int)
     for i, (sx_, sy_, r) in enumerate(seeds):
         tid = len(tiles) + 1
         reg = sub & (idx == i)
@@ -206,7 +242,9 @@ inner = edge(tB) & ~ndi.binary_dilation(edge(dB), iterations=1) & (tB > 0)
 hh, ww = dB.shape
 gy, gx = np.mgrid[0:hh, 0:ww]
 dash = ((gx + gy) // 7) % 2 == 0
-big[ndi.binary_dilation(inner) & dash] = (45, 35, 25)
+thick = ndi.binary_dilation(inner, iterations=2)
+big[thick] = (250, 244, 225)
+big[ndi.binary_dilation(inner) & dash] = (30, 25, 20)
 big[city_edge] = (0, 0, 0)
 im = Image.fromarray(big)
 dr = ImageDraw.Draw(im)
@@ -290,4 +328,6 @@ json.dump(dict(_comment="초안 (by 무역클로드 2026-12-19). tools/map/tile_
     open(OUT / "tile_map.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 ar=sorted(((t["area"]/den**2, D["cities"][t["city"]]["ko"], str(t["resource"])) for t in tiles), key=lambda a: a[0])
 print("smallest", [(round(a), c, r) for a, c, r in ar[:6]])
+touch = [D["cities"][t["city"]]["ko"] for t in tiles if t["resource"] is None and (ndi.binary_dilation(tile == t["id"], iterations=2) & (dist != names.index(t["city"]) + 1) & (dist > 0)).any()]
+print("city tiles touching other cities", touch)
 print("tiles", len(tiles), "patches", [(D["cities"][c]["ko"], ko[r]) for c, r, *_ in patches], "size", im.size)
