@@ -122,7 +122,7 @@ if _stray.any():
     dist = np.where(_stray, dist[iy, ix], dist)
 print("stray pieces km2", round(float(_stray.sum()) / den ** 2))
 dx = np.zeros((H, W)); dy = np.zeros((H, W))
-for sg, am in ((30, 11), (10, 5), (3, 1.5)):
+for sg, am in ((30, 11), (12, 3)):  # 잔물결(3, 1.5) 뺌 — 사용자 2026-12-19 "너무 꺾여서 이상한부분을 지우자"
     for a in (dx, dy):
         n = ndi.gaussian_filter(rng.standard_normal((H, W)), sg); a += n / n.std() * am
 sy = np.clip((yy + dy).round().astype(int), 0, H - 1); sx = np.clip((xx + dx).round().astype(int), 0, W - 1)
@@ -162,6 +162,27 @@ for k, c in enumerate(ids, 1):  # 도시 자리는 자기 땅
     cx, cy = wl.px(cities[c]["x"], cities[c]["z"]); dist[cy, cx] = k
 rid = city_realm[dist]; rid[dist == 0] = 0
 print("smoothed realm border km2", round(float(changed.sum()) / den ** 2))
+
+# 남은 작은 조각(갈고리·점·좁은 혹) 지우기: 나라마다 MIN_PIECE_KM2보다 작은 덩어리와
+# 폭 OPEN_KM*2보다 좁게 삐져나온 곳은 둘레에서 가장 많은 나라로 메운다. 두 번 돈다
+MIN_PIECE_KM2, OPEN_KM = 1500, 9
+_ro = int(OPEN_KM * den); _dk = np.hypot(*np.mgrid[-_ro:_ro + 1, -_ro:_ro + 1]) <= _ro
+for _it in range(2):
+    bad = np.zeros((H, W), bool)
+    for lb in np.unique(rid[~water]):
+        m = (rid == lb) & ~water
+        lab_, n_ = ndi.label(m)
+        if n_:
+            sz = ndi.sum(np.ones_like(lab_), lab_, range(1, n_ + 1)) / den ** 2
+            bad |= np.isin(lab_, 1 + np.where(sz < MIN_PIECE_KM2)[0])
+        bad |= m & ~ndi.binary_opening(m, structure=_dk)
+    for k, c in enumerate(ids, 1):
+        cx, cy = wl.px(cities[c]["x"], cities[c]["z"]); bad[max(0, cy - 3):cy + 4, max(0, cx - 3):cx + 4] = False
+    ok = ~bad & ~water
+    _, (iy, ix) = ndi.distance_transform_edt(~ok, return_indices=True)
+    dist = np.where(bad, dist[iy, ix], dist)
+    rid = city_realm[dist]; rid[dist == 0] = 0
+    print("cleanup pass", _it, "km2", round(float(bad.sum()) / den ** 2))
 
 # 색: 제국 하양, 아퀴타니아 보라, 스카 하늘색(WORLD 확정). 나머지는 묶음별 비슷한 색조(초안)
 BASE = {"tiel_empire": (242, 239, 230), "aquitania": (150, 110, 200), "ska": (126, 200, 240), "north_duchy": (120, 160, 210),
