@@ -99,7 +99,8 @@ def analyze(cities, biome_map=None):
         m = dist == k + 1
         sl = ndi.find_objects(m.astype(np.uint8))[0]
         sub, bs = m[sl], b[sl]
-        info["area"] = int(sub.sum() * KM2)
+        land = sub & ~np.isin(bs, [LAKE, SEA])          # 새로 넣은 호수처럼 관할구역 안에 든 물은 땅 넓이·물가 길이에서 뺀다
+        info["area"] = int(land.sum() * KM2)
         for t in (PLAIN, FOREST, MOUNTAIN, DESERT, TUNDRA, WILD):
             lab, cnt = ndi.label(sub & (bs == t))
             if not cnt:
@@ -108,9 +109,9 @@ def analyze(cities, biome_map=None):
             big = sizes[sizes >= MIN_TILE_KM2].sum()
             if big > 0:
                 info["terrain"][KO[t]] = int(big)
-        info["lakeside"] = bool((sub & lake_near[sl]).any())
-        info["coast"] = bool((sub & sea_near[sl]).any())
-        info["lake_km"] = int((sub & lake_near[sl]).sum() * KM)
+        info["lakeside"] = bool((land & lake_near[sl]).any())
+        info["coast"] = bool((land & sea_near[sl]).any())
+        info["lake_km"] = int((land & lake_near[sl]).sum() * KM)
         out[cid] = info
     # 이웃: 옆 칸의 주인이 다른 쌍의 수 × 칸의 변
     for a, bb in ((dist[:, :-1], dist[:, 1:]), (dist[:-1, :], dist[1:, :])):

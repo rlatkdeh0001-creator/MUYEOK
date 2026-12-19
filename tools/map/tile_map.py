@@ -274,6 +274,35 @@ te = ndi.distance_transform_edt(tun)
 bio[(np.hypot((xx - nx_) * .8 + dx2 * .7, (yy - ny_) * 1.4 + dy2 * .7) < 18) & tun] = LAKE
 
 
+
+def paint(path):
+    """강 그리기: 상류는 아주 가늘고(반지름 0.3) 하류로 갈수록 넓어진다(최대 3.6). 산 위에는 그리지 않는다(산 우선)"""
+    n_ = len(path)
+    for i, (a, b) in enumerate(path):
+        r_ = 0.3 + 3.3 * (i / n_) ** 1.6
+        y0_, y1_, x0_, x1_ = max(0, b - 5), b + 6, max(0, a - 5), a + 6
+        disk = np.hypot(xx[y0_:y1_, x0_:x1_] - a, yy[y0_:y1_, x0_:x1_] - b) <= r_
+        tgt = bio[y0_:y1_, x0_:x1_]
+        tgt[disk & ~np.isin(tgt, [LAKE, SEA, OASIS, MOUNTAIN])] = RIVER
+
+
+def flow(sx_, sy_, target, pot_extra, maxlen=2500):
+    """target(물) 쪽으로 내려가는 길. 거리장 + 높이 + 굽이 잡음"""
+    dt_ = ndi.distance_transform_edt(~target)
+    pot = dt_ + hs * 0.0015 + pot_extra
+    path = [(sx_, sy_)]; x_, y_ = sx_, sy_; seen = {(x_, y_)}
+    for _ in range(maxlen):
+        if target[y_, x_]:
+            return path, True
+        nb = [(x_ + a, y_ + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a or b) and 0 <= x_ + a < W and 0 <= y_ + b < H and (x_ + a, y_ + b) not in seen]
+        if not nb:
+            break
+        lower = [p for p in nb if pot[p[1], p[0]] < pot[y_, x_]]
+        x_, y_ = min(lower or nb, key=lambda p: (pot[p[1], p[0]] if lower else dt_[p[1], p[0]]))
+        seen.add((x_, y_)); path.append((x_, y_))
+    return path, False
+
+
 def region_of(x, y):
     win = bio[max(0, y - 30):y + 30, max(0, x - 30):x + 30]
     n = win.size
@@ -335,15 +364,21 @@ for sx_, sy_ in srcs:
         seen.add((x_, y_)); path.append((x_, y_))
     if len(path) < 25 or len(path) > 1400 or not water[y_, x_]:
         continue
-    n_ = len(path)
-    for i, (a, b) in enumerate(path):
-        r_ = 0.7 + 2.6 * (i / n_)  # 하류로 갈수록 넓게
-        y0_, y1_, x0_, x1_ = max(0, b - 4), b + 5, max(0, a - 4), a + 5
-        disk = np.hypot(xx[y0_:y1_, x0_:x1_] - a, yy[y0_:y1_, x0_:x1_] - b) <= r_
-        tgt = bio[y0_:y1_, x0_:x1_]
-        tgt[disk & ~np.isin(tgt, [LAKE, SEA, OASIS])] = RIVER
-    rivers.append((rg, n_))
+    paint(path)
+    rivers.append((rg, len(path)))
     count[rg] += 1
+
+# 아퀴타니아 강 (사용자 2026-12-19): 서쪽 산에서 시작해 수도 캉트(옛 보마르셰) 곁을 지나 바다로
+bx_, by_ = px(*D["map"]["cities"]["beaumarche"])
+aq_land = np.isin(realm, [k for k, v in L["realms"].items() if v == "aquitania"] and [int(k) for k, v in L["realms"].items() if v == "aquitania"])
+cand = (bio == MOUNTAIN) & aq_land & ~ridge & (np.hypot(xx - bx_, yy - by_) > 120)
+(asx, asy), = spread_pick(cand, 1, -np.hypot(xx - bx_, yy - by_).astype(np.float32) * 0 + hs / 1000)
+near_city = (np.hypot(xx - bx_, yy - by_) < 9) & (np.hypot(xx - bx_, yy - by_) > 6)
+p1, ok1 = flow(asx, asy, near_city, noise * 3)
+p2, ok2 = flow(*p1[-1], bio == SEA, noise * 3)
+if ok1 and ok2:
+    paint(p1 + p2[1:])
+    rivers.append(("aquitania", len(p1) + len(p2)))
 
 # 4) 그리기
 img = np.zeros((H, W, 3), np.uint8)
@@ -424,10 +459,12 @@ for t in tiles:
 for c, r, need, sx_, sy_ in patches:
     X, Y = P(sx_, sy_)
     dr.ellipse((X - 25, Y - 25, X + 25, Y + 25), outline=(220, 40, 40), width=3)
+RENAME = {"beaumarche": "캉트"}  # 사용자 2026-12-19: 아퀴타니아 수도, 보마르셰 → 캉트
+CAPITALS = {"tiel", "beaumarche"}
 for c in names:
     X, Y = P(*px(*D["map"]["cities"][c]))
     dr.rectangle((X - 5, Y - 5, X + 5, Y + 5), fill=(40, 80, 170), outline=(255, 255, 255), width=2)
-    nm = D["cities"][c]["ko"]
+    nm = RENAME.get(c, D["cities"][c]["ko"]) + (" ★" if c in CAPITALS else "")
     w_ = dr.textlength(nm, font=fn) / 2 + 4
     boxes = [P(*t["label"]) for t in tiles if t["resource"] is not None]
     hit = lambda y0_, y1_: any(abs(bx - X) < w_ + 18 and y0_ - 20 < by < y1_ + 40 for bx, by in boxes)

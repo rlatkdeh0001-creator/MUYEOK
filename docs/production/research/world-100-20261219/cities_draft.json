@@ -1885,7 +1885,7 @@
    "z": -698,
    "pop": 100,
    "city_tile": "툰드라",
-   "district_km2": 55388,
+   "district_km2": 52983,
    "terrain_km2": {
     "산": 11158,
     "툰드라": 41825
@@ -1939,7 +1939,7 @@
    "z": -698,
    "pop": 1000,
    "city_tile": "툰드라",
-   "district_km2": 51212,
+   "district_km2": 49310,
    "terrain_km2": {
     "툰드라": 49310
    },
@@ -2369,7 +2369,7 @@
    "z": -938,
    "pop": 100,
    "city_tile": "툰드라",
-   "district_km2": 67577,
+   "district_km2": 66441,
    "terrain_km2": {
     "산": 23357,
     "툰드라": 43080
@@ -2420,7 +2420,7 @@
    "z": -885,
    "pop": 100,
    "city_tile": "툰드라",
-   "district_km2": 40647,
+   "district_km2": 38671,
    "terrain_km2": {
     "산": 7048,
     "툰드라": 31623

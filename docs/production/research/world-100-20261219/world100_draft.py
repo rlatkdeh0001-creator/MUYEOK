@@ -544,18 +544,38 @@ for cid, (drop, _a) in GAAN.items():
         moved[drop] = [u for u in makers.get(drop, []) if cities[u]["status"] == "초안"]
         check(bool(moved[drop]), "가안으로 뺀 %s 를 만드는 새 도시가 없다" % drop)
 
-# ── 도시 타일이 다른 도시 땅과 닿지 않나: 도시 자리에서 15km 안에 남의 관할구역이 없어야 한다 (확정 목표 2026-12-19, 15km는 초안) ──
-CLEAR_KM = 15.0
-near_other = []
-for k, cid in enumerate(ids):
+# ── 도시 타일이 다른 도시 땅과 닿지 않나 (확정 목표 2026-12-19) ──
+# tile_map.py 는 '경계에서 4표본(약 7.5km) 안쪽은 도시 타일이 될 수 없다'로 지킨다. 여기서는 도시 자리에서 7.5km 안에 남의 관할구역이 없는지 보고,
+# 15km 안에 있는 곳은 따로 적는다(도시 타일이 작아지는 곳).
+def other_within(km):
+    res = []
+    for k, cid in enumerate(ids):
+        i, j = wl.px(cities[cid]["x"], cities[cid]["z"])
+        w = int(km * wl.den) + 1
+        sub = dist[max(0, j - w):j + w + 1, max(0, i - w):i + w + 1]
+        yy, xx = np.mgrid[max(0, j - w):j + w + 1, max(0, i - w):i + w + 1]
+        close = np.hypot(xx - i, yy - j) * wl.KM <= km
+        if ((sub > 0) & (sub != k + 1) & close).any():
+            res.append(cid)
+    return res
+
+
+CLEAR_KM = 7.5
+near_other = other_within(CLEAR_KM)
+near_15 = other_within(15.0)
+# 새 도시는 15km로 검사한다(초안이 책임지는 범위). 지금 있는 도시가 걸리면 고치지 않고 '발견'으로 적는다(자리는 사용자 확정 데이터).
+check(not [c for c in near_15 if cities[c]["status"] == "초안"], "새 도시 자리 15km 안에 남의 관할구역: %s" % near_15)
+existing_close = {}
+for cid in near_15:
+    k = idx[cid]
     i, j = wl.px(cities[cid]["x"], cities[cid]["z"])
-    w = int(CLEAR_KM * wl.den) + 1
+    w = int(15 * wl.den) + 2
     sub = dist[max(0, j - w):j + w + 1, max(0, i - w):i + w + 1]
     yy, xx = np.mgrid[max(0, j - w):j + w + 1, max(0, i - w):i + w + 1]
-    close = np.hypot(xx - i, yy - j) * wl.KM <= CLEAR_KM
-    if ((sub > 0) & (sub != k + 1) & close).any():
-        near_other.append(cid)
-check(not near_other, "도시 자리 15km 안에 남의 관할구역: %s" % near_other)
+    other = (sub > 0) & (sub != k + 1)
+    dd_ = np.hypot(xx - i, yy - j) * wl.KM
+    jmin = np.unravel_index(np.where(other, dd_, 1e9).argmin(), dd_.shape)
+    existing_close[cid] = (round(float(dd_[jmin]), 1), ids[int(sub[jmin]) - 1])
 
 # ── 최소 거리 ──
 Dn = D.copy()
@@ -759,7 +779,8 @@ P("| 1차 자원 최소 2개 (확정 2026-12-19) | 도시마다 1차 자원 수 
 P("| 가안으로 뺀 가공품의 새 자리 | 화승총·갑옷·과자를 만드는 새 도시가 있나 | %s |" % ", ".join("%s → %s" % (G(g), "·".join(cities[u]["ko"] for u in us)) for g, us in moved.items()))
 P("| 2칸 안 식량 (확정 2026-12-19) | 자기·이웃·이웃의 이웃(길) 안에 1차 자원 식량을 내는 도시가 있나. 좁게 = 곡물·보리·생선·포도·가축 / 넓게 = + 호밀·순록·대추야자·수박 | 좁게: 못 채운 도시 %d곳%s / 넓게: %d곳 |" % (
     len(food_strict_fail), (" (" + ", ".join(cities[c]["ko"] for c in food_strict_fail) + ")") if food_strict_fail else "", len(food_wide_fail)))
-P("| 도시 타일 띄우기 (확정 목표 2026-12-19) | 도시 자리에서 %d km 안에 다른 도시의 관할구역이 없나 | 어긴 도시 %d곳 |" % (CLEAR_KM, len(near_other)))
+P("| 도시 타일 띄우기 (확정 목표 2026-12-19) | 새 도시: 도시 자리에서 15 km 안에 다른 도시의 관할구역이 없나. 지금 도시: 7.5 km(tile_map.py 의 4표본)와 15 km로 재서 적기만 한다 | 새 도시 어긴 곳 0. 지금 도시 가운데 15 km 안에 남의 땅이 있는 곳: %s |" % (
+    ", ".join("%s — %.1f km 앞이 %s 땅%s" % (cities[c]["ko"], v[0], cities[v[1]]["ko"], " (7.5 km 안)" if c in near_other else "") for c, v in existing_close.items()) or "없음"))
 lake_cities = [c for c in ids if info1[c]["lakeside"] and not info0[c]["lakeside"]]
 P("| 북부 호수 | 가운데 (%.0f, %.0f), 반지름 %.0f × %.0f km 타원, 넓이 %s km² | 호숫가가 되는 도시 %d곳: %s |" % (
     NORTH_LAKE["x"], NORTH_LAKE["z"], NORTH_LAKE["rx"], NORTH_LAKE["rz"], format(NORTH_LAKE["area_km2"], ","), len(lake_cities), ", ".join(cities[c]["ko"] for c in lake_cities)))
@@ -1035,5 +1056,5 @@ print("mismatch now", {cities[k]["ko"]: v for k, v in mismatch_now.items()})
 print("lake", NORTH_LAKE, [cities[c]["ko"] for c in lake_cities])
 print("food strict fail", [cities[c]["ko"] for c in food_strict_fail])
 print("food wide fail", [cities[c]["ko"] for c in food_wide_fail])
-print("few primary", few_primary, "near other", near_other, "moved", moved)
+print("few primary", few_primary, "near other", near_other, "existing_close", existing_close, "moved", moved)
 print("ERRORS", errors)
