@@ -27,6 +27,10 @@ PLAIN, FOREST, MOUNTAIN, DESERT, TUNDRA, LAKE, SEA, WILD = range(8)
 RENAME = {"beaumarche": "캉트", "hvidborg": "노데"}   # 사용자 2026-12-19
 NV = json.loads((W100 / "names_v2.json").read_text(encoding="utf-8")) if (W100 / "names_v2.json").exists() else {"realms": {}, "cities": {}}
 RENAME.update({k: v["ko"] for k, v in NV["cities"].items()})
+NV3 = W100 / "names_v3.json"  # 실제 도시 이름을 한 글자씩 바꾼 것 (사용자 2026-12-19)
+if NV3.exists():
+    RENAME.update({k: v["ko"] for k, v in json.loads(NV3.read_text(encoding="utf-8"))["cities"].items()})
+RENAME.update({"beaumarche": "캉트", "hvidborg": "노데"})  # 사용자가 직접 지은 이름이 우선
 CAP_FILE = W100 / "capitals.json"
 CAPITALS = (set(json.loads(CAP_FILE.read_text(encoding="utf-8")).values()) if CAP_FILE.exists() else {"tiel"}) | {"beaumarche", "hvidborg"}
 CAPITALS -= {"granlund"}  # 북부 공국 수도는 노데(사용자 지정)
