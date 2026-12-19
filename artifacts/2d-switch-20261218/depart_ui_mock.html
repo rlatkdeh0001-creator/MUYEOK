@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+.wrap{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+h3{margin:4px 0}
+.cap{font-size:12px;color:var(--muted-foreground);margin:2px 0 6px}
+.ph{position:relative;width:300px;height:169px;border-radius:10px;overflow:hidden;border:2px solid var(--border);font-size:10px;color:#fff;flex:none}
+.map{background:
+ repeating-linear-gradient(30deg,rgba(0,0,0,.06) 0 6px,transparent 6px 12px),
+ linear-gradient(160deg,#7fa05a,#9bb46a 40%,#c9b27a 70%,#6f8fa8)}
+.city{background:linear-gradient(#5b4a3a,#8a6d4f)}
+.road{position:absolute;height:2px;background:#e8d7a8;transform-origin:left}
+.dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #3a2a1a}
+.lbl{position:absolute;font-weight:bold;text-shadow:0 0 3px #000}
+.btn{position:absolute;background:#3a2a1a;border:1px solid #e8c77a;border-radius:6px;padding:4px 8px;font-weight:bold;color:#f5e6c0}
+.btn.go{background:#7a4a1a}
+.tabs{position:absolute;display:flex;gap:2px}
+.tab{background:#2a2018;padding:3px 9px;border-radius:5px 5px 0 0;color:#cbb}
+.tab.on{background:#f3e7c9;color:#3a2a1a;font-weight:bold}
+.pop{position:absolute;left:70px;top:48px;width:160px;background:#f3e7c9;color:#3a2a1a;border:2px solid #3a2a1a;border-radius:8px;padding:8px;text-align:center}
+.pop b{display:block;margin-bottom:6px}
+.pop span{display:inline-block;margin:0 4px;padding:2px 10px;border-radius:4px;background:#3a2a1a;color:#f5e6c0}
+.bar{position:absolute;left:0;right:0;top:0;height:20px;background:rgba(20,14,8,.82);display:flex;align-items:center;justify-content:center;gap:10px}
+.bar i{font-style:normal;background:#a33;padding:1px 8px;border-radius:4px}
+.joy{position:absolute;left:12px;bottom:12px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.6)}
+.joy:after{content:"";position:absolute;left:14px;top:14px;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.8)}
+.me{position:absolute;width:10px;height:14px;background:#2d6b3a;border:1px solid #000;border-radius:5px 5px 2px 2px}
+.panel{position:absolute;background:#f3e7c9;color:#3a2a1a;border:2px solid #3a2a1a;border-radius:6px;padding:6px;line-height:1.6}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:118px;background:#f3e7c9;color:#3a2a1a;border-top:3px solid #3a2a1a;border-radius:12px 12px 0 0}
+.dash{position:absolute;border-top:2px dashed #ffe27a;transform-origin:left}
+</style></head><body><div class="wrap">
+
+<div><h3>공통: 이동 중 화면 (세 시안 모두 같음)</h3>
+<div class="cap">위: 지도 탭으로 고른 길을 갈 때 — 상단 "이동중…" + 취소, 왼쪽 아래 조이스틱. 아래: 그냥 떠나기 — 정해진 길 없이 조이스틱으로만</div>
+<div class="row">
+ <div class="ph map">
+  <div class="road" style="left:40px;top:120px;width:230px;transform:rotate(-22deg)"></div>
+  <div class="dash" style="left:120px;top:89px;width:150px;transform:rotate(-22deg)"></div>
+  <div class="dot" style="left:262px;top:30px"></div><div class="lbl" style="left:228px;top:40px">코른펠트</div>
+  <div class="me" style="left:116px;top:80px"></div>
+  <div class="bar">이동중… 코른펠트 · 약 2일 <i>취소</i></div>
+  <div class="joy"></div>
+  <div class="lbl" style="left:64px;bottom:8px;font-weight:normal;font-size:9px">손 떼면 → 다시 길 따라감</div>
+ </div>
+ <div class="ph map">
+  <div class="road" style="left:40px;top:120px;width:230px;transform:rotate(-22deg)"></div>
+  <div class="me" style="left:150px;top:96px"></div>
+  <div class="bar">자유 이동 · 티엘 근처 <i>도시로</i></div>
+  <div class="joy"></div>
+ </div>
+</div></div>
+
+<div><h3>시안 A — 지도가 화면 전체</h3>
+<div class="cap">떠나기 → 큰 지도가 바로 열림. 도시를 누르면 "이동하시겠습니까?". 아래 오른쪽 [그냥 떠나기]. 탭: 지도 / 상단(말·식량)</div>
+<div class="row">
+ <div class="ph map">
+  <div class="tabs" style="left:6px;top:4px"><div class="tab on">지도</div><div class="tab">상단</div></div>
+  <div class="road" style="left:60px;top:110px;width:200px;transform:rotate(-24deg)"></div>
+  <div class="road" style="left:60px;top:110px;width:120px;transform:rotate(14deg)"></div>
+  <div class="dot" style="left:55px;top:105px;background:#ffd34a"></div><div class="lbl" style="left:40px;top:116px">티엘</div>
+  <div class="dot" style="left:240px;top:24px"></div><div class="lbl" style="left:222px;top:34px">코른펠트</div>
+  <div class="dot" style="left:174px;top:135px"></div><div class="lbl" style="left:160px;top:146px">타마스트</div>
+  <div class="btn go" style="right:6px;bottom:6px">그냥 떠나기</div>
+  <div class="btn" style="left:6px;bottom:6px">← 도시로</div>
+ </div>
+ <div class="ph map">
+  <div class="tabs" style="left:6px;top:4px"><div class="tab on">지도</div><div class="tab">상단</div></div>
+  <div class="pop"><b>코른펠트로 이동하시겠습니까?</b>100km · 약 4일 · 식량 충분<br><br><span>이동</span><span>아니오</span></div>
+ </div>
+</div></div>
+
+<div><h3>시안 B — 왼쪽 준비표 + 오른쪽 작은 지도</h3>
+<div class="cap">출발 전에 식량·말·속도를 같이 확인. 왼쪽 아래 큰 버튼 두 개: [지도에서 고르기] [그냥 떠나기]</div>
+<div class="row">
+ <div class="ph city">
+  <div class="panel" style="left:6px;top:6px;width:120px;height:88px">떠나기 준비<br>식량 34 (약 3달)<br>말 42 / 한도 100<br>속도 25km/일<br>위험: 낮음</div>
+  <div class="btn" style="left:6px;bottom:30px">지도에서 고르기</div>
+  <div class="btn go" style="left:6px;bottom:4px">그냥 떠나기</div>
+  <div class="ph map" style="position:absolute;right:6px;top:6px;width:154px;height:150px;border-width:1px">
+   <div class="tabs" style="left:4px;top:3px"><div class="tab on">지도</div><div class="tab">시세</div></div>
+   <div class="dot" style="left:30px;top:100px;background:#ffd34a"></div><div class="dot" style="left:120px;top:30px"></div><div class="lbl" style="left:96px;top:40px">코른펠트</div>
+  </div>
+ </div>
+ <div class="ph city">
+  <div class="panel" style="left:6px;top:6px;width:120px;height:88px;opacity:.5">떠나기 준비</div>
+  <div class="pop" style="left:120px"><b>코른펠트로 이동하시겠습니까?</b>100km · 약 4일<br><br><span>이동</span><span>아니오</span></div>
+ </div>
+</div></div>
+
+<div><h3>시안 C — 도시 위로 올라오는 아래 시트</h3>
+<div class="cap">도시 그림이 위에 남아 있고, 아래에서 시트가 올라옴. 탭: 지도 / 상단. 시트 오른쪽 위 [그냥 떠나기]. 휴대폰 한 손 조작에 맞춤</div>
+<div class="row">
+ <div class="ph city">
+  <div class="lbl" style="left:10px;top:8px;font-size:12px">티엘</div>
+  <div class="sheet">
+   <div class="tabs" style="left:8px;top:-17px"><div class="tab on">지도</div><div class="tab">상단</div></div>
+   <div class="ph map" style="position:absolute;left:8px;top:8px;width:190px;height:100px;border-width:1px">
+    <div class="dot" style="left:20px;top:70px;background:#ffd34a"></div><div class="dot" style="left:160px;top:14px"></div><div class="lbl" style="left:120px;top:24px">코른펠트</div>
+    <div class="dot" style="left:100px;top:80px"></div><div class="lbl" style="left:86px;top:62px">타마스트</div>
+   </div>
+   <div class="btn go" style="right:8px;top:8px">그냥 떠나기</div>
+   <div style="position:absolute;right:8px;top:40px;width:80px;line-height:1.6">식량 3달<br>말 42/100<br>25km/일</div>
+  </div>
+ </div>
+ <div class="ph city">
+  <div class="sheet"><div class="pop" style="left:60px;top:10px"><b>코른펠트로 이동하시겠습니까?</b>100km · 약 4일<br><br><span>이동</span><span>아니오</span></div></div>
+ </div>
+</div></div>
+</div></body></html>
