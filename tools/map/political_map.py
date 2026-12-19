@@ -55,6 +55,57 @@ cities["torburg"]["buffer_km2"] = round(float(buffer_zone.sum()) / den ** 2)
 _bt = np.bincount(biome[buffer_zone].ravel(), minlength=8)
 print("torburg buffer km2", cities["torburg"]["buffer_km2"], "terrain", {k: round(int(v) / den ** 2) for k, v in zip(["평지", "숲", "산", "사막", "툰드라", "호수", "바다", "마물 땅"], _bt) if v})
 
+# 나라 경계 다듬기 (사용자 2026-12-19 "모르키아가 말도안되게 먹고있는거같아 저기 조금 부드럽게"):
+# 나라마다 가는 돌기(폭 SMOOTH_KM*2 미만)를 깎고, 깎인 땅은 가장 가까운 다른 땅의 관할구역에 준다
+SMOOTH_KM = 22
+_realm0 = np.array([0] + [list(D["realms"]).index(cities[c]["realm"]) + 1 for c in ids])[dist]
+_realm0[dist == 0] = 0
+_r = int(SMOOTH_KM * den)
+_disk = np.hypot(*np.mgrid[-_r:_r + 1, -_r:_r + 1]) <= _r
+thin = np.zeros((H, W), bool)
+for k in range(1, len(D["realms"]) + 1):
+    m = _realm0 == k
+    if m.any():
+        thin |= m & ~ndi.binary_opening(m, structure=_disk)
+keep_land = (dist > 0) & ~thin
+_, (iy, ix) = ndi.distance_transform_edt(~keep_land, return_indices=True)
+dist = np.where(thin, dist[iy, ix], dist)
+for c in ("torburg",):  # 도시 자리는 자기 땅으로
+    cx, cy = wl.px(cities[c]["x"], cities[c]["z"]); dist[cy, cx] = ids.index(c) + 1
+print("smoothed km2", round(float(thin.sum()) / den ** 2))
+
+# 스카·북부 공국 서쪽 (사용자 2026-12-19 "스카왕국도 마물쪽 지형을 먹는거같은데 부드럽게하자"):
+# 가장 서쪽 도시보다 서쪽이고 자기 나라 도시에서 WEST_KM보다 먼 땅은 마물의 땅으로 돌려준다(흔든 거리로 굽게)
+WEST_KM = 110
+_nz = np.zeros((H, W)); _nz2 = np.zeros((H, W))
+for sg, am in ((25, 14), (8, 5)):
+    for a in (_nz, _nz2):
+        n = ndi.gaussian_filter(rng.standard_normal((H, W)), sg); a += n / n.std() * am
+for rlm in ("ska", "north_duchy"):
+    cs = [c for c in ids if cities[c]["realm"] == rlm]
+    pts = [wl.px(cities[c]["x"], cities[c]["z"]) for c in cs]
+    own = np.isin(dist, [ids.index(c) + 1 for c in cs])
+    dmin = np.min([np.hypot(xx + _nz - a, yy + _nz2 - b) for a, b in pts], axis=0) / den
+    west_x = min(a for a, b in pts)
+    back = own & (xx + _nz * 3 < west_x + 10) & (dmin > WEST_KM)  # 서쪽만, 자르는 선도 흔든다
+    _keep = own & ~back
+    _lab, _n = ndi.label(_keep)
+    if _n > 1:  # 떨어져 나간 조각은 다시 붙이지 않고 본토와 이어진 것만 남긴다
+        _sz = ndi.sum(np.ones_like(_lab), _lab, range(1, _n + 1)); _main = 1 + int(np.argmax(_sz))
+        _cityl = {_lab[b, a] for a, b in pts}
+        back |= _keep & ~np.isin(_lab, list(_cityl | {_main}))
+    _hole = ndi.binary_fill_holes(own & ~back) & back  # 안쪽 구멍은 메운다
+    back &= ~_hole
+    _wild = back | ((dist == 0) & ~np.isin(biome, [LAKE, SEA]))
+    _r2 = int(18 * den); _d2 = np.hypot(*np.mgrid[-_r2:_r2 + 1, -_r2:_r2 + 1]) <= _r2
+    back &= ndi.binary_opening(_wild, structure=_d2)  # 좁게 파고든 마물 땅(만 모양)은 메운다
+    _orig = (dist == 0) & ~np.isin(biome, [LAKE, SEA])
+    _lb, _ = ndi.label(back | _orig)
+    back &= np.isin(_lb, np.unique(_lb[_orig & (_lb > 0)]))  # 원래 마물 땅과 이어진 것만 (섬 모양 구멍은 메운다)
+    dist[back] = 0
+    biome[back & ~np.isin(biome, [LAKE, SEA])] = WILD
+    print(rlm, "returned to wild km2", round(float(back.sum()) / den ** 2))
+
 # 경계 흔들기: 흔든 자리의 관할구역을 가져오되 땅(주인 있음)끼리만
 dx = np.zeros((H, W)); dy = np.zeros((H, W))
 for sg, am in ((30, 11), (10, 5), (3, 1.5)):
