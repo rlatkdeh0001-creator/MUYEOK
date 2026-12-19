@@ -49,7 +49,14 @@ def group(g):
 TER = {"평지": [PLAIN], "숲": [FOREST], "산": [MOUNTAIN], "사막": [DESERT], "툰드라": [TUNDRA]}
 water = np.isin(biome, [LAKE, SEA])
 near_water = ndi.binary_dilation(water, iterations=int(25 * den)) & ~water
+touch_water = ndi.binary_dilation(water, iterations=2) & ~water
 
+# 타일 경계 흔들기 (사용자 2026-12-19 "남부쪽은 … 완전 직선인데 완전 직선이면안돼 … 조금 자글자글하게")
+_rng = np.random.default_rng(1219)
+wx = np.zeros((H, W)); wy = np.zeros((H, W))
+for sg, am in ((14, 7), (5, 2.5), (2, 1)):
+    for a in (wx, wy):
+        n = ndi.gaussian_filter(_rng.standard_normal((H, W)), sg); a += n / n.std() * am
 tile = np.zeros((H, W), np.int32)     # 0 없음, -k 도시 타일, 양수 = 자원 타일 번호
 tiles = []                            # (city, good)
 CORE_KM = 40
@@ -66,7 +73,7 @@ for k, c in enumerate(ids, 1):
     goods = C[c]["primary"]
     if not goods or not ring.any():
         tile[ring] = -k; continue
-    ang = np.arctan2(yy - cy, xx - cx)
+    ang = np.arctan2(yy + wy - cy, xx + wx - cx)  # 흔든 자리로 각도를 재서 타일 경계가 직선이 안 되게
     seeds = []
     used = []
     for g in goods:
@@ -85,9 +92,19 @@ for k, c in enumerate(ids, 1):
     sa = [seeds[i] % (2 * np.pi) for i in order]
     a0 = (sa[-1] + (sa[0] + 2 * np.pi - sa[-1]) / 2) % (2 * np.pi) if len(sa) > 1 else (sa[0] + np.pi) % (2 * np.pi)
     ry, rx = np.nonzero(ring)
-    rel = (ang[ry, rx] - a0) % (2 * np.pi)
-    srt = np.argsort(rel, kind="stable")
-    chunks = np.array_split(srt, len(goods))
+    def split(a0_):
+        rel = (ang[ry, rx] - a0_) % (2 * np.pi)
+        return np.array_split(np.argsort(rel, kind="stable"), len(goods))
+    chunks = split(a0)
+    # 물가 자원(생선 등)은 그 타일이 꼭 물에 닿게 (사용자 2026-12-19 "여긴 생선이 호숫가에 안닿아있어"):
+    # 나누는 시작 각도를 돌려 가며 물가 자원 타일이 물에 가장 많이 닿는 것을 고른다
+    wet = [k_ for k_, i in enumerate(order) if C[c]["tile_of"].get(goods[i]) in ("호숫가", "사막 물가", "바닷가")]
+    if wet:
+        shore_px = touch_water[ry, rx]
+        def score(ch_):
+            return min(int(shore_px[ch_[k_]].sum()) for k_ in wet)
+        cands = [split(a0 + t) for t in np.linspace(0, 2 * np.pi, 72, endpoint=False)]
+        chunks = max(cands, key=score)
     for i, ch in zip(order, chunks):
         tiles.append((c, goods[i])); tile[ry[ch], rx[ch]] = len(tiles)
 
