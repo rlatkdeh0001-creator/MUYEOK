@@ -94,7 +94,7 @@ img[biome == WILD] = (92, 72, 100)
 for i, (c, g) in enumerate(tiles, 1):
     img[tile == i] = GROUP[group(g)]
 img[tile < 0] = (245, 242, 235)
-img[biome == LAKE] = (120, 170, 220); img[biome == SEA] = (64, 100, 140)
+img[water] = (64, 100, 140)  # 호수도 바다와 같은 색 (사용자 2026-12-19 "산출물이랑 같은색이라 어지러워")
 big = np.kron(img, np.ones((S, S, 1), np.uint8))
 tB = np.kron(tile, np.ones((S, S), np.int32)); dB = np.kron(dist, np.ones((S, S), np.int32)); rB = np.kron(rid, np.ones((S, S), np.int16))
 edge = lambda a: (a != np.roll(a, 1, 0)) | (a != np.roll(a, 1, 1))
