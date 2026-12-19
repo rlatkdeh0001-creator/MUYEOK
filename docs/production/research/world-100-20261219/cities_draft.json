@@ -1638,7 +1638,8 @@
    "coast": true,
    "primary": [
     "barley",
-    "livestock"
+    "livestock",
+    "fish"
    ],
    "processed": [
     "beer"
@@ -1651,9 +1652,10 @@
    ],
    "tile_of": {
     "barley": "평지",
-    "livestock": "평지"
+    "livestock": "평지",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -1739,7 +1741,8 @@
    "coast": true,
    "primary": [
     "grain",
-    "clay"
+    "clay",
+    "fish"
    ],
    "processed": [
     "brick"
@@ -1752,9 +1755,10 @@
    ],
    "tile_of": {
     "grain": "평지",
-    "clay": "평지"
+    "clay": "평지",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -2120,7 +2124,9 @@
    "coast": true,
    "primary": [
     "iron_ore",
-    "fur"
+    "fur",
+    "fish",
+    "reindeer"
    ],
    "processed": [
     "iron"
@@ -2133,12 +2139,14 @@
    ],
    "tile_of": {
     "iron_ore": "산",
-    "fur": "툰드라"
+    "fur": "툰드라",
+    "fish": "바닷가",
+    "reindeer": "툰드라"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19); 순록 더함(사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
-    "strict": false,
+    "strict": true,
     "with_specialty": true
    },
    "mismatch_now": [],
@@ -2174,7 +2182,8 @@
     "silver_ore",
     "stone",
     "wool",
-    "rye"
+    "rye",
+    "fish"
    ],
    "processed": [],
    "optional": [],
@@ -2182,9 +2191,10 @@
     "silver_ore": "산",
     "stone": "산",
     "wool": "툰드라",
-    "rye": "툰드라"
+    "rye": "툰드라",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -2221,7 +2231,8 @@
    "coast": true,
    "primary": [
     "iron_ore",
-    "fur"
+    "fur",
+    "fish"
    ],
    "processed": [
     "iron",
@@ -2230,9 +2241,10 @@
    "optional": [],
    "tile_of": {
     "iron_ore": "산",
-    "fur": "툰드라"
+    "fur": "툰드라",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -2278,7 +2290,8 @@
    "primary": [
     "fur",
     "wool",
-    "salt"
+    "salt",
+    "fish"
    ],
    "processed": [],
    "optional": [
@@ -2290,9 +2303,10 @@
    "tile_of": {
     "fur": "툰드라",
     "wool": "툰드라",
-    "salt": "산"
+    "salt": "산",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -2379,7 +2393,8 @@
    "primary": [
     "saltpeter",
     "fur",
-    "rye"
+    "rye",
+    "fish"
    ],
    "processed": [
     "powder"
@@ -2388,9 +2403,10 @@
    "tile_of": {
     "saltpeter": "산",
     "fur": "툰드라",
-    "rye": "툰드라"
+    "rye": "툰드라",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -2535,7 +2551,8 @@
    "coast": true,
    "primary": [
     "fur",
-    "wool"
+    "wool",
+    "fish"
    ],
    "processed": [
     "cloth"
@@ -2548,9 +2565,10 @@
    ],
    "tile_of": {
     "fur": "툰드라",
-    "wool": "툰드라"
+    "wool": "툰드라",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -2693,7 +2711,8 @@
    "coast": true,
    "primary": [
     "iron_ore",
-    "fur"
+    "fur",
+    "fish"
    ],
    "processed": [
     "iron"
@@ -2706,9 +2725,10 @@
    ],
    "tile_of": {
     "iron_ore": "산",
-    "fur": "툰드라"
+    "fur": "툰드라",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": false,
@@ -2801,7 +2821,8 @@
    "coast": true,
    "primary": [
     "salt",
-    "silver_ore"
+    "silver_ore",
+    "fish"
    ],
    "processed": [
     "silver"
@@ -2814,9 +2835,10 @@
    ],
    "tile_of": {
     "salt": "산",
-    "silver_ore": "산"
+    "silver_ore": "산",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": false,
@@ -2907,7 +2929,8 @@
    "primary": [
     "fur",
     "wool",
-    "rye"
+    "rye",
+    "fish"
    ],
    "processed": [
     "cloth"
@@ -2916,9 +2939,10 @@
    "tile_of": {
     "fur": "툰드라",
     "wool": "툰드라",
-    "rye": "툰드라"
+    "rye": "툰드라",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -2956,7 +2980,8 @@
    "primary": [
     "iron_ore",
     "stone",
-    "fur"
+    "fur",
+    "fish"
    ],
    "processed": [],
    "optional": [
@@ -2968,9 +2993,10 @@
    "tile_of": {
     "iron_ore": "산",
     "stone": "산",
-    "fur": "툰드라"
+    "fur": "툰드라",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -3789,7 +3815,8 @@
    "primary": [
     "grain",
     "wool",
-    "salt"
+    "salt",
+    "fish"
    ],
    "processed": [],
    "optional": [
@@ -3801,9 +3828,10 @@
    "tile_of": {
     "grain": "평지",
     "wool": "평지",
-    "salt": "평지"
+    "salt": "평지",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -3842,7 +3870,8 @@
    "primary": [
     "barley",
     "livestock",
-    "stone"
+    "stone",
+    "fish"
    ],
    "processed": [
     "beer"
@@ -3851,9 +3880,10 @@
    "tile_of": {
     "barley": "평지",
     "livestock": "평지",
-    "stone": "산"
+    "stone": "산",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -3892,7 +3922,8 @@
    "primary": [
     "grain",
     "woad",
-    "honey"
+    "honey",
+    "fish"
    ],
    "processed": [],
    "optional": [
@@ -3904,9 +3935,10 @@
    "tile_of": {
     "grain": "평지",
     "woad": "평지",
-    "honey": "평지"
+    "honey": "평지",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -3943,7 +3975,8 @@
    "coast": true,
    "primary": [
     "logs",
-    "fur"
+    "fur",
+    "fish"
    ],
    "processed": [
     "wood"
@@ -3956,9 +3989,10 @@
    ],
    "tile_of": {
     "logs": "숲",
-    "fur": "숲"
+    "fur": "숲",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -4101,7 +4135,8 @@
    "primary": [
     "wool",
     "livestock",
-    "saltpeter"
+    "saltpeter",
+    "fish"
    ],
    "processed": [],
    "optional": [
@@ -4113,9 +4148,10 @@
    "tile_of": {
     "livestock": "평지",
     "wool": "툰드라",
-    "saltpeter": "평지"
+    "saltpeter": "평지",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -4153,7 +4189,8 @@
    "coast": true,
    "primary": [
     "salt",
-    "silica"
+    "silica",
+    "fish"
    ],
    "processed": [
     "glass"
@@ -4166,9 +4203,10 @@
    ],
    "tile_of": {
     "salt": "사막",
-    "silica": "사막"
+    "silica": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -4470,7 +4508,8 @@
    "primary": [
     "salt",
     "spice",
-    "silica"
+    "silica",
+    "fish"
    ],
    "processed": [],
    "optional": [
@@ -4482,9 +4521,10 @@
    "tile_of": {
     "salt": "사막",
     "spice": "사막",
-    "silica": "사막"
+    "silica": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -4521,7 +4561,8 @@
    "coast": true,
    "primary": [
     "incense",
-    "silica"
+    "silica",
+    "fish"
    ],
    "processed": [
     "glass"
@@ -4534,9 +4575,10 @@
    ],
    "tile_of": {
     "incense": "사막",
-    "silica": "사막"
+    "silica": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": false,
@@ -4623,7 +4665,8 @@
    "coast": true,
    "primary": [
     "silica",
-    "salt"
+    "salt",
+    "fish"
    ],
    "processed": [
     "glass",
@@ -4632,9 +4675,10 @@
    "optional": [],
    "tile_of": {
     "silica": "사막",
-    "salt": "사막"
+    "salt": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": false,
@@ -4680,7 +4724,8 @@
    "primary": [
     "sugarcane",
     "date",
-    "spice"
+    "spice",
+    "fish"
    ],
    "processed": [
     "sugar"
@@ -4689,9 +4734,10 @@
    "tile_of": {
     "sugarcane": "사막 물가",
     "date": "사막",
-    "spice": "사막"
+    "spice": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": true,
    "food_within_2": {
     "strict": false,
@@ -4731,7 +4777,8 @@
     "incense",
     "silica",
     "salt",
-    "watermelon"
+    "watermelon",
+    "fish"
    ],
    "processed": [],
    "optional": [],
@@ -4739,9 +4786,10 @@
     "incense": "사막",
     "silica": "사막",
     "salt": "사막",
-    "watermelon": "사막"
+    "watermelon": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -4885,7 +4933,8 @@
    "coast": true,
    "primary": [
     "incense",
-    "silica"
+    "silica",
+    "fish"
    ],
    "processed": [
     "glass"
@@ -4898,9 +4947,10 @@
    ],
    "tile_of": {
     "incense": "사막",
-    "silica": "사막"
+    "silica": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -4991,7 +5041,8 @@
    "primary": [
     "spice",
     "incense",
-    "date"
+    "date",
+    "fish"
    ],
    "processed": [
     "sweets"
@@ -5000,9 +5051,10 @@
    "tile_of": {
     "spice": "사막",
     "incense": "사막",
-    "date": "사막"
+    "date": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -5039,7 +5091,8 @@
    "coast": true,
    "primary": [
     "silica",
-    "salt"
+    "salt",
+    "fish"
    ],
    "processed": [
     "glass"
@@ -5052,9 +5105,10 @@
    ],
    "tile_of": {
     "silica": "사막",
-    "salt": "사막"
+    "salt": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -5147,7 +5201,8 @@
     "spice",
     "salt",
     "incense",
-    "date"
+    "date",
+    "fish"
    ],
    "processed": [],
    "optional": [],
@@ -5155,9 +5210,10 @@
     "spice": "사막",
     "salt": "사막",
     "incense": "사막",
-    "date": "사막"
+    "date": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": true,
@@ -5193,7 +5249,8 @@
    "coast": true,
    "primary": [
     "incense",
-    "silica"
+    "silica",
+    "fish"
    ],
    "processed": [
     "glass",
@@ -5202,9 +5259,10 @@
    "optional": [],
    "tile_of": {
     "incense": "사막",
-    "silica": "사막"
+    "silica": "사막",
+    "fish": "바닷가"
    },
-   "gaan": "",
+   "gaan": "생선 더함(바닷가, 사용자 2026-12-19)",
    "oasis": false,
    "food_within_2": {
     "strict": false,
