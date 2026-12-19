@@ -1,0 +1,991 @@
+{
+ "_comment": "초안 (by 무역클로드 2026-12-19). tools/map/tile_map.py",
+ "tiles": [
+  {
+   "id": 1,
+   "city": "tiel",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": 2,
+   "city": "tiel",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    63.8,
+    46.9
+   ]
+  },
+  {
+   "id": 3,
+   "city": "eisenburg",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -65.6,
+    -468.8
+   ]
+  },
+  {
+   "id": 4,
+   "city": "eisenburg",
+   "kind": "resource",
+   "resource": "iron_ore",
+   "seed_km": [
+    -180.0,
+    -468.8
+   ]
+  },
+  {
+   "id": 5,
+   "city": "kornfeld",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -45.0,
+    375.0
+   ]
+  },
+  {
+   "id": 6,
+   "city": "kornfeld",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    -13.1,
+    303.8
+   ]
+  },
+  {
+   "id": 7,
+   "city": "kornfeld",
+   "kind": "resource",
+   "resource": "barley",
+   "seed_km": [
+    -108.8,
+    363.8
+   ]
+  },
+  {
+   "id": 8,
+   "city": "salzbrueck",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    348.8,
+    140.6
+   ]
+  },
+  {
+   "id": 9,
+   "city": "salzbrueck",
+   "kind": "resource",
+   "resource": "salt",
+   "seed_km": [
+    288.8,
+    174.4
+   ]
+  },
+  {
+   "id": 10,
+   "city": "salzbrueck",
+   "kind": "resource",
+   "resource": "herbs",
+   "seed_km": [
+    378.8,
+    202.5
+   ]
+  },
+  {
+   "id": 11,
+   "city": "salzbrueck",
+   "kind": "resource",
+   "resource": "fish",
+   "seed_km": [
+    450.0,
+    91.9
+   ]
+  },
+  {
+   "id": 12,
+   "city": "lamarche",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -393.8,
+    -56.2
+   ]
+  },
+  {
+   "id": 13,
+   "city": "lamarche",
+   "kind": "resource",
+   "resource": "herbs",
+   "seed_km": [
+    -526.9,
+    -95.6
+   ]
+  },
+  {
+   "id": 14,
+   "city": "lamarche",
+   "kind": "resource",
+   "resource": "wood",
+   "seed_km": [
+    -324.4,
+    58.1
+   ]
+  },
+  {
+   "id": 15,
+   "city": "tamast",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -270.0,
+    562.5
+   ]
+  },
+  {
+   "id": 16,
+   "city": "tamast",
+   "kind": "resource",
+   "resource": "spice",
+   "seed_km": [
+    -390.0,
+    483.8
+   ]
+  },
+  {
+   "id": 17,
+   "city": "tamast",
+   "kind": "resource",
+   "resource": "incense",
+   "seed_km": [
+    -534.4,
+    511.9
+   ]
+  },
+  {
+   "id": 18,
+   "city": "weidenfeld",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -251.2,
+    161.2
+   ]
+  },
+  {
+   "id": 19,
+   "city": "weidenfeld",
+   "kind": "resource",
+   "resource": "livestock",
+   "seed_km": [
+    -208.1,
+    95.6
+   ]
+  },
+  {
+   "id": 20,
+   "city": "weidenfeld",
+   "kind": "resource",
+   "resource": "wool",
+   "seed_km": [
+    -223.1,
+    232.5
+   ]
+  },
+  {
+   "id": 21,
+   "city": "holzhafen",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    397.5,
+    -210.0
+   ]
+  },
+  {
+   "id": 22,
+   "city": "holzhafen",
+   "kind": "resource",
+   "resource": "logs",
+   "seed_km": [
+    418.1,
+    -294.4
+   ]
+  },
+  {
+   "id": 23,
+   "city": "holzhafen",
+   "kind": "resource",
+   "resource": "fish",
+   "seed_km": [
+    468.8,
+    -262.5
+   ]
+  },
+  {
+   "id": 24,
+   "city": "holzhafen",
+   "kind": "resource",
+   "resource": "wood",
+   "seed_km": [
+    365.6,
+    -159.4
+   ]
+  },
+  {
+   "id": 25,
+   "city": "schneefeld",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    234.4,
+    -463.1
+   ]
+  },
+  {
+   "id": 26,
+   "city": "schneefeld",
+   "kind": "resource",
+   "resource": "wool",
+   "seed_km": [
+    288.8,
+    -521.2
+   ]
+  },
+  {
+   "id": 27,
+   "city": "schneefeld",
+   "kind": "resource",
+   "resource": "herbs",
+   "seed_km": [
+    172.5,
+    -412.5
+   ]
+  },
+  {
+   "id": 28,
+   "city": "sandburg",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    328.1,
+    339.4
+   ]
+  },
+  {
+   "id": 29,
+   "city": "sandburg",
+   "kind": "resource",
+   "resource": "salt",
+   "seed_km": [
+    258.8,
+    281.2
+   ]
+  },
+  {
+   "id": 30,
+   "city": "sandburg",
+   "kind": "resource",
+   "resource": "barley",
+   "seed_km": [
+    241.9,
+    352.5
+   ]
+  },
+  {
+   "id": 31,
+   "city": "montroche",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -480.0,
+    -307.5
+   ]
+  },
+  {
+   "id": 32,
+   "city": "montroche",
+   "kind": "resource",
+   "resource": "iron_ore",
+   "seed_km": [
+    -339.4,
+    -390.0
+   ]
+  },
+  {
+   "id": 33,
+   "city": "montroche",
+   "kind": "resource",
+   "resource": "wood",
+   "seed_km": [
+    -622.5,
+    -410.6
+   ]
+  },
+  {
+   "id": 34,
+   "city": "beaumarche",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -562.5,
+    195.0
+   ]
+  },
+  {
+   "id": 35,
+   "city": "beaumarche",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    -701.2,
+    73.1
+   ]
+  },
+  {
+   "id": 36,
+   "city": "beaumarche",
+   "kind": "resource",
+   "resource": "livestock",
+   "seed_km": [
+    -382.5,
+    230.6
+   ]
+  },
+  {
+   "id": 37,
+   "city": "nordheim",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    7.5,
+    -166.9
+   ]
+  },
+  {
+   "id": 38,
+   "city": "nordheim",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    73.1,
+    -219.4
+   ]
+  },
+  {
+   "id": 39,
+   "city": "nordheim",
+   "kind": "resource",
+   "resource": "barley",
+   "seed_km": [
+    -58.1,
+    -202.5
+   ]
+  },
+  {
+   "id": 40,
+   "city": "nordheim",
+   "kind": "resource",
+   "resource": "livestock",
+   "seed_km": [
+    58.1,
+    -170.6
+   ]
+  },
+  {
+   "id": 41,
+   "city": "kaltenbrunn",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    5.6,
+    -316.9
+   ]
+  },
+  {
+   "id": 42,
+   "city": "kaltenbrunn",
+   "kind": "resource",
+   "resource": "barley",
+   "seed_km": [
+    -80.6,
+    -354.4
+   ]
+  },
+  {
+   "id": 43,
+   "city": "kaltenbrunn",
+   "kind": "resource",
+   "resource": "wool",
+   "seed_km": [
+    -65.6,
+    -275.6
+   ]
+  },
+  {
+   "id": 44,
+   "city": "mittelfeld",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    3.8,
+    185.6
+   ]
+  },
+  {
+   "id": 45,
+   "city": "mittelfeld",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    45.0,
+    129.4
+   ]
+  },
+  {
+   "id": 46,
+   "city": "mittelfeld",
+   "kind": "resource",
+   "resource": "barley",
+   "seed_km": [
+    101.2,
+    165.0
+   ]
+  },
+  {
+   "id": 47,
+   "city": "mittelfeld",
+   "kind": "resource",
+   "resource": "woad",
+   "seed_km": [
+    61.9,
+    219.4
+   ]
+  },
+  {
+   "id": 48,
+   "city": "ostheim",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    204.4,
+    50.6
+   ]
+  },
+  {
+   "id": 49,
+   "city": "ostheim",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    157.5,
+    99.4
+   ]
+  },
+  {
+   "id": 50,
+   "city": "ostheim",
+   "kind": "resource",
+   "resource": "clay",
+   "seed_km": [
+    234.4,
+    110.6
+   ]
+  },
+  {
+   "id": 51,
+   "city": "lindenau",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    127.5,
+    -78.8
+   ]
+  },
+  {
+   "id": 52,
+   "city": "lindenau",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    135.0,
+    -153.8
+   ]
+  },
+  {
+   "id": 53,
+   "city": "lindenau",
+   "kind": "resource",
+   "resource": "honey",
+   "seed_km": [
+    183.8,
+    -48.8
+   ]
+  },
+  {
+   "id": 54,
+   "city": "lindenau",
+   "kind": "resource",
+   "resource": "herbs",
+   "seed_km": [
+    133.1,
+    -9.4
+   ]
+  },
+  {
+   "id": 55,
+   "city": "waldheim",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    262.5,
+    -144.4
+   ]
+  },
+  {
+   "id": 56,
+   "city": "waldheim",
+   "kind": "resource",
+   "resource": "logs",
+   "seed_km": [
+    195.0,
+    -213.8
+   ]
+  },
+  {
+   "id": 57,
+   "city": "waldheim",
+   "kind": "resource",
+   "resource": "livestock",
+   "seed_km": [
+    256.9,
+    -63.8
+   ]
+  },
+  {
+   "id": 58,
+   "city": "seeheim",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    444.4,
+    -30.0
+   ]
+  },
+  {
+   "id": 59,
+   "city": "seeheim",
+   "kind": "resource",
+   "resource": "fish",
+   "seed_km": [
+    455.6,
+    -123.8
+   ]
+  },
+  {
+   "id": 60,
+   "city": "seeheim",
+   "kind": "resource",
+   "resource": "salt",
+   "seed_km": [
+    386.2,
+    -65.6
+   ]
+  },
+  {
+   "id": 61,
+   "city": "seeheim",
+   "kind": "resource",
+   "resource": "silica",
+   "seed_km": [
+    453.8,
+    37.5
+   ]
+  },
+  {
+   "id": 62,
+   "city": "nordwald",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    309.4,
+    -331.9
+   ]
+  },
+  {
+   "id": 63,
+   "city": "nordwald",
+   "kind": "resource",
+   "resource": "logs",
+   "seed_km": [
+    225.0,
+    -339.4
+   ]
+  },
+  {
+   "id": 64,
+   "city": "nordwald",
+   "kind": "resource",
+   "resource": "fur",
+   "seed_km": [
+    399.4,
+    -416.2
+   ]
+  },
+  {
+   "id": 65,
+   "city": "nordwald",
+   "kind": "resource",
+   "resource": "honey",
+   "seed_km": [
+    144.4,
+    -315.0
+   ]
+  },
+  {
+   "id": 66,
+   "city": "marktdorf",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    153.8,
+    290.6
+   ]
+  },
+  {
+   "id": 67,
+   "city": "marktdorf",
+   "kind": "resource",
+   "resource": "saltpeter",
+   "seed_km": [
+    80.6,
+    330.0
+   ]
+  },
+  {
+   "id": 68,
+   "city": "westheim",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -121.9,
+    -88.1
+   ]
+  },
+  {
+   "id": 69,
+   "city": "westheim",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    -103.1,
+    -165.0
+   ]
+  },
+  {
+   "id": 70,
+   "city": "westheim",
+   "kind": "resource",
+   "resource": "livestock",
+   "seed_km": [
+    -75.0,
+    -108.8
+   ]
+  },
+  {
+   "id": 71,
+   "city": "westheim",
+   "kind": "resource",
+   "resource": "lime",
+   "seed_km": [
+    -97.5,
+    -43.1
+   ]
+  },
+  {
+   "id": 72,
+   "city": "torburg",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -264.4,
+    -133.1
+   ]
+  },
+  {
+   "id": 73,
+   "city": "torburg",
+   "kind": "resource",
+   "resource": "stone",
+   "seed_km": [
+    -243.8,
+    -43.1
+   ]
+  },
+  {
+   "id": 74,
+   "city": "torburg",
+   "kind": "resource",
+   "resource": "logs",
+   "seed_km": [
+    -213.8,
+    -157.5
+   ]
+  },
+  {
+   "id": 75,
+   "city": "torburg",
+   "kind": "resource",
+   "resource": "herbs",
+   "seed_km": [
+    -183.8,
+    -110.6
+   ]
+  },
+  {
+   "id": 76,
+   "city": "bergstadt",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -211.9,
+    -273.8
+   ]
+  },
+  {
+   "id": 77,
+   "city": "bergstadt",
+   "kind": "resource",
+   "resource": "silver_ore",
+   "seed_km": [
+    -226.9,
+    -360.0
+   ]
+  },
+  {
+   "id": 78,
+   "city": "bergstadt",
+   "kind": "resource",
+   "resource": "iron_ore",
+   "seed_km": [
+    -238.1,
+    -313.1
+   ]
+  },
+  {
+   "id": 79,
+   "city": "bergstadt",
+   "kind": "resource",
+   "resource": "stone",
+   "seed_km": [
+    -215.6,
+    -420.0
+   ]
+  },
+  {
+   "id": 80,
+   "city": "wiesental",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -116.2,
+    95.6
+   ]
+  },
+  {
+   "id": 81,
+   "city": "wiesental",
+   "kind": "resource",
+   "resource": "wool",
+   "seed_km": [
+    -142.5,
+    11.2
+   ]
+  },
+  {
+   "id": 82,
+   "city": "wiesental",
+   "kind": "resource",
+   "resource": "grain",
+   "seed_km": [
+    -84.4,
+    26.2
+   ]
+  },
+  {
+   "id": 83,
+   "city": "wiesental",
+   "kind": "resource",
+   "resource": "honey",
+   "seed_km": [
+    -103.1,
+    153.8
+   ]
+  },
+  {
+   "id": 84,
+   "city": "lerchenfeld",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    -131.2,
+    253.1
+   ]
+  },
+  {
+   "id": 85,
+   "city": "lerchenfeld",
+   "kind": "resource",
+   "resource": "livestock",
+   "seed_km": [
+    -183.8,
+    305.6
+   ]
+  },
+  {
+   "id": 86,
+   "city": "lerchenfeld",
+   "kind": "resource",
+   "resource": "barley",
+   "seed_km": [
+    -249.4,
+    343.1
+   ]
+  },
+  {
+   "id": 87,
+   "city": "frostheim",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    84.4,
+    -470.6
+   ]
+  },
+  {
+   "id": 88,
+   "city": "frostheim",
+   "kind": "resource",
+   "resource": "fur",
+   "seed_km": [
+    39.4,
+    -560.6
+   ]
+  },
+  {
+   "id": 89,
+   "city": "frostheim",
+   "kind": "resource",
+   "resource": "wool",
+   "seed_km": [
+    129.4,
+    -555.0
+   ]
+  },
+  {
+   "id": 90,
+   "city": "frostheim",
+   "kind": "resource",
+   "resource": "herbs",
+   "seed_km": [
+    153.8,
+    -496.9
+   ]
+  },
+  {
+   "id": 91,
+   "city": "suedufer",
+   "kind": "city",
+   "resource": null,
+   "seed_km": [
+    450.0,
+    251.2
+   ]
+  },
+  {
+   "id": 92,
+   "city": "suedufer",
+   "kind": "resource",
+   "resource": "fish",
+   "seed_km": [
+    450.0,
+    157.5
+   ]
+  },
+  {
+   "id": 93,
+   "city": "suedufer",
+   "kind": "resource",
+   "resource": "grape",
+   "seed_km": [
+    408.8,
+    285.0
+   ]
+  }
+ ],
+ "terrain_patches": [
+  {
+   "city": "lamarche",
+   "resource": "wood",
+   "terrain": "숲",
+   "at_km": [
+    -324.4,
+    58.1
+   ]
+  },
+  {
+   "city": "schneefeld",
+   "resource": "herbs",
+   "terrain": "숲",
+   "at_km": [
+    172.5,
+    -412.5
+   ]
+  },
+  {
+   "city": "montroche",
+   "resource": "wood",
+   "terrain": "숲",
+   "at_km": [
+    -622.5,
+    -410.6
+   ]
+  },
+  {
+   "city": "westheim",
+   "resource": "lime",
+   "terrain": "산",
+   "at_km": [
+    -97.5,
+    -43.1
+   ]
+  },
+  {
+   "city": "torburg",
+   "resource": "logs",
+   "terrain": "숲",
+   "at_km": [
+    -213.8,
+    -157.5
+   ]
+  },
+  {
+   "city": "frostheim",
+   "resource": "herbs",
+   "terrain": "숲",
+   "at_km": [
+    153.8,
+    -496.9
+   ]
+  }
+ ]
+}

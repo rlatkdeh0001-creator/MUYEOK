@@ -1,0 +1,222 @@
+# -*- coding: utf-8 -*-
+"""도시 타일 · 1차 자원 타일 지도 (초안, by 무역클로드 2026-12-19)
+
+- 굵은 검은 실선: 게임 시작 때의 도시 관할구역 경계 (유럽 지도처럼 삐뚤빼뚤하게 흔든다)
+- 점선: 관할구역 안에서 도시 타일과 1차 자원 타일의 경계 (역시 흔든다)
+- 1차 자원 타일: 지형에 맞는 자리에 씨앗을 두고 나눈다. 맞는 지형이 없으면(5곳) 작은 숲·산을 그려 넣는다(초안)
+- 이름: 도시 타일 위, 파란 글자 + 흰 테두리
+실행: D:/project/muyeok-tools/venv/Scripts/python.exe tools/map/tile_map.py
+"""
+import json, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage as ndi
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[2]
+T = ROOT / "game/map3d/terrain"
+OUT = ROOT / "docs/production/research/terrain-tiles-20261219"
+PLAIN, FOREST, MOUNTAIN, DESERT, TUNDRA, LAKE, SEA, WILD = range(8)
+COL = {PLAIN: (206, 210, 160), FOREST: (126, 160, 110), MOUNTAIN: (168, 150, 128), DESERT: (228, 206, 150),
+       TUNDRA: (222, 228, 230), WILD: (140, 118, 146), LAKE: (120, 170, 220), SEA: (70, 108, 150)}
+# 지형 → 1차 자원 (TERRAIN_TILES 4.2 초안). 'lake' = 호숫가
+FIT = {"grain": [PLAIN], "barley": [PLAIN], "livestock": [PLAIN], "wool": [PLAIN, TUNDRA], "grape": [PLAIN],
+       "honey": [PLAIN, FOREST], "woad": [PLAIN], "clay": [PLAIN, "lake"], "salt": [PLAIN, MOUNTAIN, DESERT, "lake"],
+       "saltpeter": [PLAIN, MOUNTAIN], "herbs": [PLAIN, FOREST, WILD], "logs": [FOREST], "wood": [FOREST],
+       "fur": [FOREST, TUNDRA], "iron_ore": [MOUNTAIN], "silver_ore": [MOUNTAIN], "stone": [MOUNTAIN],
+       "lime": [MOUNTAIN], "fish": ["lake", "sea"], "silica": ["lake", DESERT], "spice": [DESERT], "incense": [DESERT],
+       "monster": [WILD], "monster_drug": [WILD]}
+ICON = {"grain": "wheat", "barley": "wheat", "grape": "berry", "woad": "flower", "honey": "flower", "herbs": "flower",
+        "livestock": "sheep", "wool": "sheep", "fur": "sheep", "clay": "pot", "salt": "crystal", "saltpeter": "crystal",
+        "silica": "crystal", "logs": "tree", "wood": "tree", "iron_ore": "rock", "silver_ore": "rock", "stone": "rock",
+        "lime": "rock", "fish": "fish", "spice": "flower", "incense": "flower", "monster": "claw", "monster_drug": "claw"}
+SEED = 20261219
+S = 2  # 그림 배율
+
+L = json.loads((T / "layout.json").read_text(encoding="utf-8"))
+D = json.loads((ROOT / "balance-data/p0_economy.json").read_text(encoding="utf-8"))
+den, (ox, oz) = L["density"], L["origin"]
+names = L["districts"]
+biome = np.array(Image.open(T / "biomes.png"))[:, :, 0].astype(np.int16)
+bor = np.array(Image.open(T / "borders.png"))
+realm, dist0 = bor[:, :, 0].astype(np.int16), bor[:, :, 1].astype(np.int16)
+H, W = biome.shape
+rng = np.random.default_rng(SEED)
+yy, xx = np.mgrid[0:H, 0:W]
+
+
+def warp(amps):
+    """여러 크기의 부드러운 잡음을 더한 (dx, dy)"""
+    dx = np.zeros((H, W)); dy = np.zeros((H, W))
+    for sigma, amp in amps:
+        for a in (dx, dy):
+            n = ndi.gaussian_filter(rng.standard_normal((H, W)), sigma)
+            a += n / n.std() * amp
+    return dx, dy
+
+
+# 1) 관할구역 경계를 흔든다: 흔든 자리의 관할구역을 가져오되, 같은 나라·땅일 때만
+dx, dy = warp([(30, 11), (10, 5), (3, 1.5)])
+sy = np.clip((yy + dy).round().astype(int), 0, H - 1)
+sx = np.clip((xx + dx).round().astype(int), 0, W - 1)
+cand = dist0[sy, sx]
+dist = np.where((dist0 > 0) & (cand > 0) & (realm[sy, sx] == realm), cand, dist0)
+# 조각 정리: 각 관할구역에서 가장 큰 덩어리만 남기고 나머지는 원래 값
+for d in range(1, len(names) + 1):
+    lab, n = ndi.label(dist == d)
+    if n > 1:
+        sizes = ndi.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = 1 + int(np.argmax(sizes))
+        stray = (lab > 0) & (lab != keep)
+        dist[stray] = dist0[stray]
+
+lake_near = ndi.binary_dilation(biome == LAKE, iterations=3)
+sea_near = ndi.binary_dilation(biome == SEA, iterations=3)
+
+
+def fits(r, mask):
+    ok = np.zeros_like(mask)
+    for t in FIT.get(r, []):
+        ok |= (lake_near if t == "lake" else sea_near if t == "sea" else biome == t) & mask
+    return ok
+
+
+def px(x, z):
+    return int(round((x - ox) * den)), int(round((z - oz) * den))
+
+
+# 2) 관할구역마다 씨앗: 도시 + 1차 자원 1개씩
+dx2, dy2 = warp([(16, 9), (6, 4), (2, 1.2)])
+tile = np.zeros((H, W), np.int32)
+tiles, patches = [], []
+for d, c in enumerate(names, 1):
+    mask = dist == d
+    prims = [g for g in D["cities"][c]["prod"] if g in FIT]
+    cx, cy = px(*D["map"]["cities"][c])
+    seeds = [(cx, cy, None)]
+    ys, xs = np.nonzero(mask)
+    for r in prims:
+        ok = fits(r, mask)
+        oy, oxs = np.nonzero(ok)
+        added = False
+        if len(oy) == 0:  # 맞는 지형이 없다 → 작은 숲/산을 그려 넣을 자리를 고른다 (초안)
+            oy, oxs = ys, xs
+            added = True
+        dmin = np.full(len(oy), np.inf)
+        for sx_, sy_, _ in seeds:
+            dmin = np.minimum(dmin, np.hypot(oxs - sx_, oy - sy_))
+        # 너무 멀지도 가깝지도 않게: 도시에서 먼 곳을 고르되 경계 바로 옆은 피한다
+        inner = ndi.distance_transform_edt(mask)[oy, oxs]
+        R = max(14, np.sqrt(mask.sum() / (len(prims) + 1)) * 0.75)
+        k = int(np.argmax(np.minimum(dmin, R) + np.minimum(inner, R * 0.5) * 1.5))
+        seeds.append((int(oxs[k]), int(oy[k]), r))
+        if added:
+            need = FOREST if FOREST in FIT[r] else MOUNTAIN
+            patches.append((c, r, need, int(oxs[k]), int(oy[k])))
+    # 흔든 좌표로 가장 가까운 씨앗
+    bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    sub = mask[by0:by1, bx0:bx1]
+    wx = xx[by0:by1, bx0:bx1] + dx2[by0:by1, bx0:bx1]
+    wy = yy[by0:by1, bx0:bx1] + dy2[by0:by1, bx0:bx1]
+    best = np.full(sub.shape, np.inf); idx = np.zeros(sub.shape, int)
+    for i, (sx_, sy_, r) in enumerate(seeds):
+        dd = np.hypot(wx - sx_, wy - sy_) * (0.8 if r is None else 1.0)  # 도시 타일을 조금 크게 (초안)
+        better = dd < best
+        best[better] = dd[better]; idx[better] = i
+    for i, (sx_, sy_, r) in enumerate(seeds):
+        tid = len(tiles) + 1
+        tile[by0:by1, bx0:bx1][sub & (idx == i)] = tid
+        tiles.append(dict(id=tid, city=c, resource=r, seed=(sx_, sy_)))
+
+# 3) 지형 수정 초안: 맞는 지형이 없던 자원 타일 씨앗 주변에 작은 숲/산
+bio = biome.copy()
+for c, r, need, sx_, sy_ in patches:
+    t = tile[sy_, sx_]
+    blob = (np.hypot(xx - sx_ + dx2 * .5, yy - sy_ + dy2 * .5) < 9) & (tile == t)
+    bio[blob] = need
+
+# 4) 그리기
+img = np.zeros((H, W, 3), np.uint8)
+for b, col in COL.items():
+    img[bio == b] = col
+img[dist == 0] = (img[dist == 0] * 0.6).astype(np.uint8)
+img[(bio == LAKE)] = COL[LAKE]; img[(bio == SEA)] = COL[SEA]
+ys, xs = np.nonzero(dist > 0)
+x0, x1, y0, y1 = xs.min() - 15, xs.max() + 15, ys.min() - 15, ys.max() + 15
+big = np.kron(img[y0:y1, x0:x1], np.ones((S, S, 1), np.uint8))
+dB = np.kron(dist[y0:y1, x0:x1], np.ones((S, S), np.int16))
+tB = np.kron(tile[y0:y1, x0:x1], np.ones((S, S), np.int32))
+edge = lambda a: (a != np.roll(a, 1, 0)) | (a != np.roll(a, 1, 1))
+city_edge = ndi.binary_dilation(edge(dB) & ((dB > 0) | (np.roll(dB, 1, 0) > 0) | (np.roll(dB, 1, 1) > 0)), iterations=2)
+inner = edge(tB) & ~ndi.binary_dilation(edge(dB), iterations=1) & (tB > 0)
+hh, ww = dB.shape
+gy, gx = np.mgrid[0:hh, 0:ww]
+dash = ((gx + gy) // 7) % 2 == 0
+big[ndi.binary_dilation(inner) & dash] = (45, 35, 25)
+big[city_edge] = (0, 0, 0)
+im = Image.fromarray(big)
+dr = ImageDraw.Draw(im)
+F = lambda n: ImageFont.truetype("C:/Windows/Fonts/malgunbd.ttf", n)
+fn, fs, ft = F(17), F(11), F(26)
+P = lambda sx_, sy_: ((sx_ - x0) * S, (sy_ - y0) * S)
+
+
+def icon(kind, X, Y):
+    k = 7
+    dr.ellipse((X - k - 3, Y - k - 3, X + k + 3, Y + k + 3), fill=(250, 246, 232), outline=(60, 50, 40), width=1)
+    if kind == "wheat":
+        for o in (-3, 0, 3):
+            dr.line((X + o, Y + 6, X + o, Y - 5), fill=(170, 130, 30), width=2)
+            dr.ellipse((X + o - 2, Y - 7, X + o + 2, Y - 2), fill=(220, 180, 50))
+    elif kind == "tree":
+        dr.polygon([(X, Y - 8), (X - 6, Y + 3), (X + 6, Y + 3)], fill=(50, 120, 60)); dr.rectangle((X - 1, Y + 3, X + 1, Y + 7), fill=(110, 70, 40))
+    elif kind == "rock":
+        dr.polygon([(X - 7, Y + 5), (X - 3, Y - 5), (X + 2, Y - 2), (X + 7, Y + 5)], fill=(120, 120, 130), outline=(60, 60, 70))
+    elif kind == "fish":
+        dr.ellipse((X - 6, Y - 3, X + 3, Y + 3), fill=(60, 130, 200)); dr.polygon([(X + 2, Y), (X + 7, Y - 4), (X + 7, Y + 4)], fill=(60, 130, 200))
+    elif kind == "sheep":
+        dr.ellipse((X - 6, Y - 4, X + 5, Y + 4), fill=(255, 255, 255), outline=(90, 90, 90)); dr.ellipse((X + 3, Y - 3, X + 7, Y + 1), fill=(60, 60, 60))
+    elif kind == "crystal":
+        dr.polygon([(X, Y - 7), (X - 5, Y), (X, Y + 7), (X + 5, Y)], fill=(230, 230, 240), outline=(120, 120, 150))
+    elif kind == "pot":
+        dr.ellipse((X - 5, Y - 3, X + 5, Y + 6), fill=(180, 100, 60)); dr.rectangle((X - 3, Y - 6, X + 3, Y - 2), fill=(180, 100, 60))
+    elif kind == "berry":
+        for a, b in ((-3, -2), (2, -2), (0, 3)):
+            dr.ellipse((X + a - 3, Y + b - 3, X + a + 3, Y + b + 3), fill=(120, 50, 140))
+    elif kind == "flower":
+        for a, b in ((0, -4), (4, 0), (0, 4), (-4, 0)):
+            dr.ellipse((X + a - 3, Y + b - 3, X + a + 3, Y + b + 3), fill=(200, 90, 160))
+        dr.ellipse((X - 2, Y - 2, X + 2, Y + 2), fill=(250, 220, 60))
+    elif kind == "claw":
+        for o in (-4, 0, 4):
+            dr.line((X + o - 2, Y + 6, X + o + 2, Y - 6), fill=(140, 30, 60), width=2)
+
+
+ko = {g: v["ko"] for g, v in D["goods"].items()}
+for t in tiles:
+    if t["resource"] is None:
+        continue
+    X, Y = P(*t["seed"])
+    icon(ICON[t["resource"]], X, Y)
+    dr.text((X, Y + 13), ko[t["resource"]], font=fs, fill=(30, 30, 30), anchor="mt", stroke_width=2, stroke_fill=(250, 246, 232))
+for c, r, need, sx_, sy_ in patches:
+    X, Y = P(sx_, sy_)
+    dr.ellipse((X - 13, Y - 13, X + 13, Y + 13), outline=(220, 40, 40), width=2)
+for c in names:
+    X, Y = P(*px(*D["map"]["cities"][c]))
+    dr.rectangle((X - 5, Y - 5, X + 5, Y + 5), fill=(40, 80, 170), outline=(255, 255, 255), width=2)
+    dr.text((X, Y - 9), D["cities"][c]["ko"], font=fn, fill=(30, 80, 190), anchor="mb", stroke_width=3, stroke_fill=(255, 255, 255))
+dr.text((14, 10), "도시 타일과 1차 자원 타일 (게임 시작 때, 초안)", font=ft, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0))
+ly = 48
+for txt in ("굵은 실선 = 도시 관할구역 경계", "점선 = 도시 타일 / 1차 자원 타일 경계", "파란 네모 + 이름 = 도시 타일",
+            "그림 = 1차 자원 타일", "빨간 원 = 맞는 지형이 없어 작은 숲·산을 넣은 곳(초안)"):
+    dr.text((14, ly), txt, font=fn, fill=(255, 255, 255), stroke_width=3, stroke_fill=(0, 0, 0)); ly += 24
+im.save(OUT / "tile_map.png")
+json.dump(dict(_comment="초안 (by 무역클로드 2026-12-19). tools/map/tile_map.py", tiles=[
+    dict(id=t["id"], city=t["city"], kind="city" if t["resource"] is None else "resource", resource=t["resource"],
+         seed_km=[round(t["seed"][0] / den + ox, 1), round(t["seed"][1] / den + oz, 1)]) for t in tiles],
+    terrain_patches=[dict(city=c, resource=r, terrain=["평지", "숲", "산"][need], at_km=[round(a / den + ox, 1), round(b / den + oz, 1)])
+                     for c, r, need, a, b in patches]),
+    open(OUT / "tile_map.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("tiles", len(tiles), "patches", [(D["cities"][c]["ko"], ko[r]) for c, r, *_ in patches], "size", im.size)
