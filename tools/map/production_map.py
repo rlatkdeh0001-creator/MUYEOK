@@ -79,13 +79,17 @@ for k, c in enumerate(ids, 1):
             if abs(np.angle(np.exp(1j * (a - u)))) < 0.9:
                 a = u + 0.9 * (1 if np.angle(np.exp(1j * (a - u))) >= 0 else -1)
         used.append(a); seeds.append(a)
-    # 각도 보로노이 (도시 둘레를 부채꼴로 나눈다)
-    diff = np.stack([np.abs(np.angle(np.exp(1j * (ang - a)))) for a in seeds])
-    pick = diff.argmin(0)
-    for i, g in enumerate(goods):
-        sel = ring & (pick == i)
-        if sel.any():
-            tiles.append((c, g)); tile[sel] = len(tiles)
+    # 같은 넓이 부채꼴 (사용자 2026-12-19 "자원 타일별로 크기가 너무 다른부분 … 최소 크기를 좀더 늘려야"):
+    # 자원을 방향 순서로 세우고, 도시 둘레 땅을 각도 순으로 같은 개수씩 나눈다 → 타일 넓이가 같다
+    order = sorted(range(len(goods)), key=lambda i: seeds[i] % (2 * np.pi))
+    sa = [seeds[i] % (2 * np.pi) for i in order]
+    a0 = (sa[-1] + (sa[0] + 2 * np.pi - sa[-1]) / 2) % (2 * np.pi) if len(sa) > 1 else (sa[0] + np.pi) % (2 * np.pi)
+    ry, rx = np.nonzero(ring)
+    rel = (ang[ry, rx] - a0) % (2 * np.pi)
+    srt = np.argsort(rel, kind="stable")
+    chunks = np.array_split(srt, len(goods))
+    for i, ch in zip(order, chunks):
+        tiles.append((c, goods[i])); tile[ry[ch], rx[ch]] = len(tiles)
 
 # 그리기
 S = 2
