@@ -27,7 +27,7 @@ FIT = {"grain": [PLAIN], "barley": [PLAIN], "livestock": [PLAIN], "wool": [PLAIN
        "fur": [FOREST, TUNDRA], "iron_ore": [MOUNTAIN], "silver_ore": [MOUNTAIN], "stone": [MOUNTAIN],
        "lime": [MOUNTAIN], "fish": ["lake", "sea"], "silica": ["lake", DESERT], "spice": [DESERT], "incense": [DESERT],
        "monster": [WILD], "monster_drug": [WILD]}
-ICON = {"grain": "wheat", "barley": "wheat", "grape": "berry", "woad": "flower", "honey": "flower", "herbs": "flower",
+ICON = {"grain": "wheat", "barley": "barley", "grape": "berry", "woad": "flower", "honey": "flower", "herbs": "flower",
         "livestock": "sheep", "wool": "sheep", "fur": "sheep", "clay": "pot", "salt": "crystal", "saltpeter": "crystal",
         "silica": "crystal", "logs": "tree", "wood": "tree", "iron_ore": "rock", "silver_ore": "rock", "stone": "rock",
         "lime": "rock", "fish": "fish", "spice": "flower", "incense": "flower", "monster": "claw", "monster_drug": "claw"}
@@ -70,9 +70,14 @@ for d in range(1, len(names) + 1):
         keep = 1 + int(np.argmax(sizes))
         stray = (lab > 0) & (lab != keep)
         dist[stray] = dist0[stray]
+# 도시 자리 주변은 원래 관할구역으로 지킨다 (흔들다가 도시가 남의 땅에 들어가지 않게)
+for d, c in enumerate(names, 1):
+    cx_, cy_ = int(round((D["map"]["cities"][c][0] - ox) * den)), int(round((D["map"]["cities"][c][1] - oz) * den))
+    keep = (np.hypot(xx - cx_, yy - cy_) < 10) & (dist0 == d)
+    dist[keep] = d
 
-lake_near = ndi.binary_dilation(biome == LAKE, iterations=3)
-sea_near = ndi.binary_dilation(biome == SEA, iterations=3)
+lake_near = ndi.binary_dilation(biome == LAKE, iterations=10)
+sea_near = ndi.binary_dilation(biome == SEA, iterations=10)
 
 
 def fits(r, mask):
@@ -114,26 +119,74 @@ for d, c in enumerate(names, 1):
         if added:
             need = FOREST if FOREST in FIT[r] else MOUNTAIN
             patches.append((c, r, need, int(oxs[k]), int(oy[k])))
-    # 흔든 좌표로 가장 가까운 씨앗
+    # 흔든 좌표로 가장 가까운 씨앗. 로이드 방식으로 씨앗을 자기 칸 가운데로 옮겨 칸 크기를 고르게 한다
     bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     sub = mask[by0:by1, bx0:bx1]
     wx = xx[by0:by1, bx0:bx1] + dx2[by0:by1, bx0:bx1]
     wy = yy[by0:by1, bx0:bx1] + dy2[by0:by1, bx0:bx1]
-    best = np.full(sub.shape, np.inf); idx = np.zeros(sub.shape, int)
-    for i, (sx_, sy_, r) in enumerate(seeds):
-        dd = np.hypot(wx - sx_, wy - sy_) * (0.8 if r is None else 1.0)  # 도시 타일을 조금 크게 (초안)
-        better = dd < best
-        best[better] = dd[better]; idx[better] = i
+
+    wt = [0.0] * len(seeds)
+
+    def assign(seeds):
+        best = np.full(sub.shape, np.inf); idx = np.zeros(sub.shape, int)
+        for i, (sx_, sy_, r) in enumerate(seeds):
+            dd = np.hypot(wx - sx_, wy - sy_) - wt[i]
+            better = dd < best
+            best[better] = dd[better]; idx[better] = i
+        return idx
+
+    fitmask = {r: fits(r, mask)[by0:by1, bx0:bx1] for r in prims}
+    fixed = {r for (cc, r, *_ ) in patches if cc == c}
+    for _ in range(8):
+        idx = assign(seeds)
+        new = [seeds[0]]
+        for i, (sx_, sy_, r) in enumerate(seeds[1:], 1):
+            reg = sub & (idx == i)
+            if not reg.any():
+                new.append((sx_, sy_, r)); continue
+            ry, rx = np.nonzero(reg)
+            mx, my = rx.mean() + bx0, ry.mean() + by0
+            ok = fitmask[r] if r not in fixed else sub
+            far = np.hypot(xx[by0:by1, bx0:bx1] - seeds[0][0], yy[by0:by1, bx0:bx1] - seeds[0][1]) > R * 0.7
+            oy, oxs = np.nonzero(ok & far) if (ok & far).any() else np.nonzero(ok)
+            k = int(np.argmin(np.hypot(oxs + bx0 - mx, oy + by0 - my)))
+            new.append((int(oxs[k] + bx0), int(oy[k] + by0), r))
+        seeds = new
+    # 칸 크기 맞추기: 작은 칸은 가중치를 올려 넓힌다 (도시 타일 포함 고르게, 초안)
+    target = np.sqrt(sub.sum() / len(seeds))
+    for _ in range(70):
+        idx = assign(seeds)
+        for i in range(len(seeds)):
+            wt[i] += 0.15 * (target - np.sqrt((sub & (idx == i)).sum()))
+            sx_, sy_, _ = seeds[i]
+            if idx[sy_ - by0, sx_ - bx0] != i:  # 칸이 자기 씨앗(도시 자리)을 놓치면 넓힌다
+                wt[i] += 1.5
+    idx = assign(seeds)
     for i, (sx_, sy_, r) in enumerate(seeds):
         tid = len(tiles) + 1
-        tile[by0:by1, bx0:bx1][sub & (idx == i)] = tid
-        tiles.append(dict(id=tid, city=c, resource=r, seed=(sx_, sy_)))
+        reg = sub & (idx == i)
+        tile[by0:by1, bx0:bx1][reg] = tid
+        # 그림 자리: 칸 안에서 경계와 가장 먼 점 (칸을 벗어나지 않게)
+        dt = ndi.distance_transform_edt(reg)
+        if r is not None and r in fitmask and (fitmask[r] & reg).any() and r not in fixed:
+            dt = dt * np.where(fitmask[r], 1.0, 0.35)
+        if r is not None:  # 도시 이름 자리(도시 점 위쪽)를 피한다
+            near = np.hypot((xx[by0:by1, bx0:bx1] - seeds[0][0]) * 0.6, yy[by0:by1, bx0:bx1] - seeds[0][1] + 6) < 16
+            dc = np.hypot((xx[by0:by1, bx0:bx1] - seeds[0][0]) * 0.6, yy[by0:by1, bx0:bx1] - seeds[0][1] + 6)
+            dt = dt * np.clip(dc / 22, 0.05, 1) * np.where(near, 0.3, 1)
+        ly_, lx_ = np.unravel_index(int(np.argmax(dt)), dt.shape)
+        tiles.append(dict(id=tid, city=c, resource=r, seed=(sx_, sy_), label=(int(lx_ + bx0), int(ly_ + by0)),
+                          area=int(reg.sum())))
+    for j, p in enumerate(patches):
+        if p[0] == c:
+            t = next(t for t in tiles if t["city"] == c and t["resource"] == p[1])
+            patches[j] = (p[0], p[1], p[2], *t["label"])
 
-# 3) 지형 수정 초안: 맞는 지형이 없던 자원 타일 씨앗 주변에 작은 숲/산
+# 3) 지형 수정 초안: 맞는 지형이 없던 자원 타일 그림 자리 주변에 작은 숲/산
 bio = biome.copy()
 for c, r, need, sx_, sy_ in patches:
     t = tile[sy_, sx_]
-    blob = (np.hypot(xx - sx_ + dx2 * .5, yy - sy_ + dy2 * .5) < 9) & (tile == t)
+    blob = (np.hypot(xx - sx_ + dx2 * .5, yy - sy_ + dy2 * .5) < 10) & (tile == t)
     bio[blob] = need
 
 # 4) 그리기
@@ -158,55 +211,71 @@ big[city_edge] = (0, 0, 0)
 im = Image.fromarray(big)
 dr = ImageDraw.Draw(im)
 F = lambda n: ImageFont.truetype("C:/Windows/Fonts/malgunbd.ttf", n)
-fn, fs, ft = F(17), F(11), F(26)
+fn, fs, ft = F(17), F(14), F(26)
 P = lambda sx_, sy_: ((sx_ - x0) * S, (sy_ - y0) * S)
 
 
-def icon(kind, X, Y):
+def icon(kind, X0, Y0):
+    Z = 2
+    X, Y = 0, 0
+    def q(*v):
+        return [X0 + v[i] * Z if i % 2 == 0 else Y0 + v[i] * Z for i in range(len(v))]
     k = 7
-    dr.ellipse((X - k - 3, Y - k - 3, X + k + 3, Y + k + 3), fill=(250, 246, 232), outline=(60, 50, 40), width=1)
+    dr.ellipse(q(X - k - 3, Y - k - 3, X + k + 3, Y + k + 3), fill=(250, 246, 232), outline=(60, 50, 40), width=2)
     if kind == "wheat":
         for o in (-3, 0, 3):
-            dr.line((X + o, Y + 6, X + o, Y - 5), fill=(170, 130, 30), width=2)
-            dr.ellipse((X + o - 2, Y - 7, X + o + 2, Y - 2), fill=(220, 180, 50))
+            dr.line(q(X + o, Y + 6, X + o, Y - 5), fill=(170, 130, 30), width=2)
+            dr.ellipse(q(X + o - 2, Y - 7, X + o + 2, Y - 2), fill=(220, 180, 50))
     elif kind == "tree":
-        dr.polygon([(X, Y - 8), (X - 6, Y + 3), (X + 6, Y + 3)], fill=(50, 120, 60)); dr.rectangle((X - 1, Y + 3, X + 1, Y + 7), fill=(110, 70, 40))
+        dr.polygon([tuple(q(*pt)) for pt in [(X, Y - 8), (X - 6, Y + 3), (X + 6, Y + 3)]], fill=(50, 120, 60)); dr.rectangle(q(X - 1, Y + 3, X + 1, Y + 7), fill=(110, 70, 40))
     elif kind == "rock":
-        dr.polygon([(X - 7, Y + 5), (X - 3, Y - 5), (X + 2, Y - 2), (X + 7, Y + 5)], fill=(120, 120, 130), outline=(60, 60, 70))
+        dr.polygon([tuple(q(*pt)) for pt in [(X - 7, Y + 5), (X - 3, Y - 5), (X + 2, Y - 2), (X + 7, Y + 5)]], fill=(120, 120, 130), outline=(60, 60, 70))
     elif kind == "fish":
-        dr.ellipse((X - 6, Y - 3, X + 3, Y + 3), fill=(60, 130, 200)); dr.polygon([(X + 2, Y), (X + 7, Y - 4), (X + 7, Y + 4)], fill=(60, 130, 200))
+        dr.ellipse(q(X - 6, Y - 3, X + 3, Y + 3), fill=(60, 130, 200)); dr.polygon([tuple(q(*pt)) for pt in [(X + 2, Y), (X + 7, Y - 4), (X + 7, Y + 4)]], fill=(60, 130, 200))
     elif kind == "sheep":
-        dr.ellipse((X - 6, Y - 4, X + 5, Y + 4), fill=(255, 255, 255), outline=(90, 90, 90)); dr.ellipse((X + 3, Y - 3, X + 7, Y + 1), fill=(60, 60, 60))
+        dr.ellipse(q(X - 6, Y - 4, X + 5, Y + 4), fill=(255, 255, 255), outline=(90, 90, 90)); dr.ellipse(q(X + 3, Y - 3, X + 7, Y + 1), fill=(60, 60, 60))
     elif kind == "crystal":
-        dr.polygon([(X, Y - 7), (X - 5, Y), (X, Y + 7), (X + 5, Y)], fill=(230, 230, 240), outline=(120, 120, 150))
+        dr.polygon([tuple(q(*pt)) for pt in [(X, Y - 7), (X - 5, Y), (X, Y + 7), (X + 5, Y)]], fill=(230, 230, 240), outline=(120, 120, 150))
     elif kind == "pot":
-        dr.ellipse((X - 5, Y - 3, X + 5, Y + 6), fill=(180, 100, 60)); dr.rectangle((X - 3, Y - 6, X + 3, Y - 2), fill=(180, 100, 60))
+        dr.ellipse(q(X - 5, Y - 3, X + 5, Y + 6), fill=(180, 100, 60)); dr.rectangle(q(X - 3, Y - 6, X + 3, Y - 2), fill=(180, 100, 60))
+    elif kind == "barley":
+        for o in (-4, 0, 4):
+            dr.line(q(X + o, Y + 6, X + o, Y - 4), fill=(150, 110, 40), width=2)
+            dr.line(q(X + o - 2, Y - 7, X + o, Y - 3), fill=(200, 150, 60), width=2)
+            dr.line(q(X + o + 2, Y - 7, X + o, Y - 3), fill=(200, 150, 60), width=2)
     elif kind == "berry":
         for a, b in ((-3, -2), (2, -2), (0, 3)):
-            dr.ellipse((X + a - 3, Y + b - 3, X + a + 3, Y + b + 3), fill=(120, 50, 140))
+            dr.ellipse(q(X + a - 3, Y + b - 3, X + a + 3, Y + b + 3), fill=(120, 50, 140))
     elif kind == "flower":
         for a, b in ((0, -4), (4, 0), (0, 4), (-4, 0)):
-            dr.ellipse((X + a - 3, Y + b - 3, X + a + 3, Y + b + 3), fill=(200, 90, 160))
-        dr.ellipse((X - 2, Y - 2, X + 2, Y + 2), fill=(250, 220, 60))
+            dr.ellipse(q(X + a - 3, Y + b - 3, X + a + 3, Y + b + 3), fill=(200, 90, 160))
+        dr.ellipse(q(X - 2, Y - 2, X + 2, Y + 2), fill=(250, 220, 60))
     elif kind == "claw":
         for o in (-4, 0, 4):
-            dr.line((X + o - 2, Y + 6, X + o + 2, Y - 6), fill=(140, 30, 60), width=2)
+            dr.line(q(X + o - 2, Y + 6, X + o + 2, Y - 6), fill=(140, 30, 60), width=2)
 
 
 ko = {g: v["ko"] for g, v in D["goods"].items()}
 for t in tiles:
     if t["resource"] is None:
         continue
-    X, Y = P(*t["seed"])
+    X, Y = P(*t["label"])
     icon(ICON[t["resource"]], X, Y)
-    dr.text((X, Y + 13), ko[t["resource"]], font=fs, fill=(30, 30, 30), anchor="mt", stroke_width=2, stroke_fill=(250, 246, 232))
+    dr.text((X, Y + 24), ko[t["resource"]], font=fs, fill=(30, 30, 30), anchor="mt", stroke_width=2, stroke_fill=(250, 246, 232))
 for c, r, need, sx_, sy_ in patches:
     X, Y = P(sx_, sy_)
-    dr.ellipse((X - 13, Y - 13, X + 13, Y + 13), outline=(220, 40, 40), width=2)
+    dr.ellipse((X - 25, Y - 25, X + 25, Y + 25), outline=(220, 40, 40), width=3)
 for c in names:
     X, Y = P(*px(*D["map"]["cities"][c]))
     dr.rectangle((X - 5, Y - 5, X + 5, Y + 5), fill=(40, 80, 170), outline=(255, 255, 255), width=2)
-    dr.text((X, Y - 9), D["cities"][c]["ko"], font=fn, fill=(30, 80, 190), anchor="mb", stroke_width=3, stroke_fill=(255, 255, 255))
+    nm = D["cities"][c]["ko"]
+    w_ = dr.textlength(nm, font=fn) / 2 + 4
+    boxes = [P(*t["label"]) for t in tiles if t["resource"] is not None]
+    hit = lambda y0_, y1_: any(abs(bx - X) < w_ + 18 and y0_ - 20 < by < y1_ + 40 for bx, by in boxes)
+    if hit(Y - 30, Y - 9) and not hit(Y + 9, Y + 30):  # 위가 그림과 겹치면 아래에 쓴다
+        dr.text((X, Y + 9), nm, font=fn, fill=(30, 80, 190), anchor="mt", stroke_width=3, stroke_fill=(255, 255, 255))
+    else:
+        dr.text((X, Y - 9), nm, font=fn, fill=(30, 80, 190), anchor="mb", stroke_width=3, stroke_fill=(255, 255, 255))
 dr.text((14, 10), "도시 타일과 1차 자원 타일 (게임 시작 때, 초안)", font=ft, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0))
 ly = 48
 for txt in ("굵은 실선 = 도시 관할구역 경계", "점선 = 도시 타일 / 1차 자원 타일 경계", "파란 네모 + 이름 = 도시 타일",
@@ -219,4 +288,6 @@ json.dump(dict(_comment="초안 (by 무역클로드 2026-12-19). tools/map/tile_
     terrain_patches=[dict(city=c, resource=r, terrain=["평지", "숲", "산"][need], at_km=[round(a / den + ox, 1), round(b / den + oz, 1)])
                      for c, r, need, a, b in patches]),
     open(OUT / "tile_map.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+ar=sorted(((t["area"]/den**2, D["cities"][t["city"]]["ko"], str(t["resource"])) for t in tiles), key=lambda a: a[0])
+print("smallest", [(round(a), c, r) for a, c, r in ar[:6]])
 print("tiles", len(tiles), "patches", [(D["cities"][c]["ko"], ko[r]) for c, r, *_ in patches], "size", im.size)
